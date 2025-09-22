@@ -12,6 +12,7 @@ import { Slider } from "@/components/ui/slider";
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { findMatchingServices, MatchServiceOutput } from '../action';
 import { Loader, Star } from 'lucide-react';
+import Link from 'next/link';
 
 const formSchema = z.object({
   projectNeeds: z.string().min(20, "Please provide more details about your project needs."),
@@ -166,7 +167,9 @@ export function MatchForm() {
                       <Star className="w-4 h-4 text-primary fill-primary" />
                       <span className="font-bold">{provider.userRating.toFixed(1)}</span>
                     </div>
-                    <Button variant="secondary" size="sm">View</Button>
+                    <Button asChild variant="secondary" size="sm">
+                      <Link href={`/services/${provider.providerId}`}>View</Link>
+                    </Button>
                   </div>
                 </CardContent>
               </Card>

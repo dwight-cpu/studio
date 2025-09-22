@@ -10,19 +10,25 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ListPlus, Upload } from 'lucide-react';
-import { services } from '@/lib/data';
 
 const formSchema = z.object({
   title: z.string().min(10, "Title must be at least 10 characters."),
   description: z.string().min(50, "Description must be at least 50 characters."),
-  category: z.string({ required_error: "Please select a category." }),
+  category: z.string({ required_error: "Please select a service." }),
   price: z.coerce.number().min(1, "Price must be at least $1."),
 });
 
 type FormValues = z.infer<typeof formSchema>;
 
 export default function CreateListingPage() {
-  const categories = [...new Set(services.map(s => s.category))];
+  const services = [
+    'Cloud Infrastructure Setup',
+    'Cybersecurity Audit',
+    'Custom Software Development',
+    'Data Analytics & Visualization',
+    '24/7 IT Support & Helpdesk',
+    'Native Mobile App Development',
+  ];
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -99,19 +105,20 @@ export default function CreateListingPage() {
                   name="category"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Category</FormLabel>
+                      <FormLabel>Service</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Select a service category" />
+                            <SelectValue placeholder="Select a service you offer" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {categories.map(cat => (
-                            <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                          {services.map(service => (
+                            <SelectItem key={service} value={service}>{service}</SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
+                      <FormDescription>Select a service from Volicron Marketplace.</FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
