@@ -66,7 +66,7 @@ export default function ServicesPage() {
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Browse Services</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Browse Technology Services</h1>
         <p className="text-muted-foreground mt-1">Find the perfect IT service for your needs.</p>
       </div>
 
@@ -82,7 +82,7 @@ export default function ServicesPage() {
           <SelectContent>
             <SelectItem value="all">All Categories</SelectItem>
             {categories.map(category => (
-              <SelectItem key={category} value={category.toLowerCase().replace(' ', '-')}>{category}</SelectItem>
+              <SelectItem key={category} value={category.toLowerCase().replace(/ /g, '-')}>{category}</SelectItem>
             ))}
           </SelectContent>
         </Select>

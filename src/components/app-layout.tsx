@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Briefcase, Sparkles, MessageSquare, ListPlus, LogOut, User } from 'lucide-react';
+import { LayoutDashboard, Briefcase, Sparkles, MessageSquare, ListPlus, LogOut, User, FileText } from 'lucide-react';
 import {
   SidebarProvider,
   Sidebar,
@@ -33,9 +33,10 @@ const getInitials = (name: string) => name.split(' ').map(n => n[0]).join('');
 
 const navItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/services', label: 'Browse Services', icon: Briefcase },
-  { href: '/match', label: 'AI Matcher', icon: Sparkles },
+  { href: '/services', label: 'Browse Technology Services', icon: Briefcase },
+  { href: '/match', label: 'AI Technology Providers', icon: Sparkles },
   { href: '/messages', label: 'Messages', icon: MessageSquare },
+  { href: '/contracts', label: 'Contracts', icon: FileText },
   { href: '/listings/create', label: 'Create Listing', icon: ListPlus },
 ];
 
@@ -104,7 +105,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               <SidebarMenuItem key={item.href}>
                 <Link href={item.href} legacyBehavior passHref>
                   <SidebarMenuButton
-                    isActive={pathname === item.href}
+                    isActive={pathname.startsWith(item.href) && (item.href !== '/' || pathname === '/')}
                     tooltip={item.label}
                   >
                     <item.icon />
