@@ -1,0 +1,94 @@
+import Image from "next/image";
+import { services } from "@/lib/data";
+import { notFound } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Star, Briefcase, DollarSign, MessageSquare } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+
+const getInitials = (name: string) => name.split(' ').map(n => n[0]).join('');
+
+export default function ServiceDetailPage({ params }: { params: { id: string } }) {
+  const service = services.find((s) => s.id === params.id);
+
+  if (!service) {
+    notFound();
+  }
+
+  return (
+    <div className="max-w-6xl mx-auto">
+      <div className="grid md:grid-cols-3 gap-8 lg:gap-12">
+        <div className="md:col-span-2 space-y-6">
+          <div className="relative w-full aspect-video rounded-lg overflow-hidden border">
+            <Image
+              src={service.imageUrl}
+              alt={service.title}
+              fill
+              className="object-cover"
+              data-ai-hint={service.imageHint}
+            />
+          </div>
+          <div>
+            <Badge variant="outline">{service.category}</Badge>
+            <h1 className="text-3xl font-bold tracking-tight mt-2">{service.title}</h1>
+            <div className="flex items-center gap-2 mt-2 text-muted-foreground">
+              <div className="flex items-center gap-1">
+                <Star className="w-4 h-4 text-primary fill-primary" />
+                <span className="font-bold text-foreground">{service.rating}</span>
+                <span>({service.reviews} reviews)</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <h2 className="text-xl font-semibold">Service Description</h2>
+            <p className="mt-2 text-muted-foreground leading-relaxed">{service.description}</p>
+          </div>
+        </div>
+
+        <div className="md:col-span-1 space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Seller Information</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-center gap-4">
+                <Avatar className="h-16 w-16">
+                  <AvatarImage src={service.seller.avatarUrl} alt={service.seller.name} />
+                  <AvatarFallback>{getInitials(service.seller.name)}</AvatarFallback>
+                </Avatar>
+                <div>
+                  <p className="font-bold text-lg">{service.seller.name}</p>
+                  <p className="text-sm text-muted-foreground">Pro Seller</p>
+                </div>
+              </div>
+              <Button variant="secondary" className="w-full">
+                <MessageSquare className="mr-2 h-4 w-4" />
+                Contact Seller
+              </Button>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardHeader>
+              <CardTitle>Pricing</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-center justify-between text-2xl font-bold">
+                <span>Price</span>
+                <span>${service.price.toLocaleString()}</span>
+              </div>
+              <ul className="text-sm text-muted-foreground space-y-2">
+                  <li className="flex items-center"><Briefcase className="w-4 h-4 mr-2 text-primary"/>Standard package</li>
+                  <li className="flex items-center"><DollarSign className="w-4 h-4 mr-2 text-primary"/>One-time payment</li>
+              </ul>
+              <Button size="lg" className="w-full">
+                Initiate Service Request
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,3 +1,124 @@
-export default function Home() {
-  return <></>;
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { transactions, currentUser } from '@/lib/data';
+import type { Transaction } from '@/lib/types';
+import { DollarSign, ShoppingCart, Activity } from 'lucide-react';
+
+const statusVariant: { [key: string]: 'default' | 'secondary' | 'destructive' } = {
+  'In Progress': 'secondary',
+  'Completed': 'default',
+  'Cancelled': 'destructive',
+  'Initiated': 'secondary'
+};
+
+const getInitials = (name: string) => {
+  return name.split(' ').map(n => n[0]).join('');
+}
+
+
+export default function DashboardPage() {
+  const userTransactions = transactions.filter(t => t.buyer.id === currentUser.id || t.service.seller.id === currentUser.id);
+
+  return (
+    <div className="flex flex-col gap-8">
+      <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
+            <DollarSign className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">$45,231.89</div>
+            <p className="text-xs text-muted-foreground">
+              +20.1% from last month
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Services Sold</CardTitle>
+            <ShoppingCart className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">+2350</div>
+            <p className="text-xs text-muted-foreground">
+              +180.1% from last month
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Active Projects</CardTitle>
+            <Activity className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">+12</div>
+            <p className="text-xs text-muted-foreground">
+              +2 from last month
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Recent Transactions</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Service</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Partner</TableHead>
+                <TableHead className="text-right">Amount</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {userTransactions.slice(0, 5).map((transaction: Transaction) => {
+                const partner = transaction.buyer.id === currentUser.id ? transaction.service.seller : transaction.buyer;
+                return (
+                  <TableRow key={transaction.id}>
+                    <TableCell>
+                      <div className="font-medium">{transaction.service.title}</div>
+                      <div className="text-sm text-muted-foreground">{transaction.service.category}</div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={statusVariant[transaction.status] || 'default'}>
+                        {transaction.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <Avatar className="h-8 w-8">
+                          <AvatarImage src={partner.avatarUrl} alt={partner.name} />
+                          <AvatarFallback>{getInitials(partner.name)}</AvatarFallback>
+                        </Avatar>
+                        <span>{partner.name}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-right">${transaction.amount.toFixed(2)}</TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </div>
+  );
 }
