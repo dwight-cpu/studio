@@ -36,7 +36,7 @@ export default function DashboardPage() {
   return (
     <div className="flex flex-col gap-8">
       <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Site Visits</CardTitle>
@@ -96,7 +96,7 @@ export default function DashboardPage() {
               <TableRow>
                 <TableHead>Service</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead>Partner</TableHead>
+                <TableHead className="hidden md:table-cell">Partner</TableHead>
                 <TableHead className="text-right">Amount</TableHead>
               </TableRow>
             </TableHeader>
@@ -107,14 +107,14 @@ export default function DashboardPage() {
                   <TableRow key={transaction.id}>
                     <TableCell>
                       <div className="font-medium">{transaction.service.title}</div>
-                      <div className="text-sm text-muted-foreground">{transaction.service.category}</div>
+                      <div className="text-sm text-muted-foreground md:hidden">{partner.name}</div>
                     </TableCell>
                     <TableCell>
                       <Badge variant={statusVariant[transaction.status] || 'default'}>
                         {transaction.status}
                       </Badge>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="hidden md:table-cell">
                       <div className="flex items-center gap-2">
                         <Avatar className="h-8 w-8">
                           <AvatarImage src={partner.avatarUrl} alt={partner.name} />

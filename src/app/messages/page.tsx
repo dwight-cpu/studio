@@ -4,7 +4,8 @@ import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { conversations, currentUser } from "@/lib/data";
 import { cn } from "@/lib/utils";
-import { Send, Search } from "lucide-react";
+import { Send, Search, ArrowLeft } from "lucide-react";
+import Link from "next/link";
 
 const getInitials = (name: string) => name.split(' ').map(n => n[0]).join('');
 
@@ -12,9 +13,16 @@ export default function MessagesPage() {
   const selectedConversation = conversations[0];
 
   return (
-    <div className="h-[calc(100vh-10rem)] flex flex-col">
-      <h1 className="text-3xl font-bold tracking-tight mb-8">AI Chat</h1>
-      <div className="flex-1 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 border rounded-lg bg-card overflow-hidden">
+    <div className="h-[calc(100vh-8rem)] flex flex-col">
+      <div className="flex items-center gap-4 mb-8">
+         <Link href="/" className="md:hidden">
+           <Button variant="ghost" size="icon">
+              <ArrowLeft />
+           </Button>
+         </Link>
+         <h1 className="text-3xl font-bold tracking-tight">AI Chat</h1>
+      </div>
+      <div className="flex-1 grid grid-cols-1 md:grid-cols-[300px_1fr] lg:grid-cols-[350px_1fr] gap-4 border rounded-lg bg-card overflow-hidden">
         
         {/* Conversations List */}
         <div className="flex flex-col border-r">
@@ -44,7 +52,7 @@ export default function MessagesPage() {
         </div>
 
         {/* Chat Window */}
-        <div className="md:col-span-2 lg:col-span-3 flex flex-col h-full">
+        <div className="hidden md:flex flex-col h-full">
           {selectedConversation ? (
             <>
               <div className="p-4 border-b flex items-center gap-4">

@@ -48,9 +48,9 @@ function Header() {
     <header className="flex h-16 items-center gap-4 border-b bg-card px-4 md:px-6 sticky top-0 z-30">
       <div className="flex items-center gap-4">
         <SidebarTrigger className="md:hidden" />
-        <h1 className="text-lg font-semibold md:hidden">
-          <Logo />
-        </h1>
+        <div className="md:hidden">
+            <Logo />
+        </div>
       </div>
       <div className="flex w-full items-center justify-end gap-4">
         <DropdownMenu>
@@ -95,7 +95,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     <SidebarProvider>
       <Sidebar>
         <SidebarHeader>
-          <div className="p-2 flex justify-center">
+          <div className="p-2 hidden md:flex justify-center">
             <Logo />
           </div>
         </SidebarHeader>
