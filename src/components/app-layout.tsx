@@ -37,7 +37,7 @@ const navItems = [
   { href: '/commerce', label: 'Commerce Space', icon: ShoppingCart },
   { href: '/listings/create', label: 'Create Listing', icon: ListPlus },
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/messages', label: 'Messages', icon: MessageSquare },
+  { href: '/messages', label: 'AI Chat', icon: MessageSquare },
 ];
 
 function Header() {

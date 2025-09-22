@@ -13,7 +13,7 @@ export default function MessagesPage() {
 
   return (
     <div className="h-[calc(100vh-10rem)] flex flex-col">
-      <h1 className="text-3xl font-bold tracking-tight mb-8">Messages</h1>
+      <h1 className="text-3xl font-bold tracking-tight mb-8">AI Chat</h1>
       <div className="flex-1 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 border rounded-lg bg-card overflow-hidden">
         
         {/* Conversations List */}
