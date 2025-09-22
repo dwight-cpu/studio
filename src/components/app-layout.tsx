@@ -32,11 +32,11 @@ import Logo from './logo';
 const getInitials = (name: string) => name.split(' ').map(n => n[0]).join('');
 
 const navItems = [
-  { href: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/listings/create', label: 'Create Listing', icon: ListPlus },
   { href: '/services', label: 'Browse Technology Services', icon: Briefcase },
   { href: '/match', label: 'AI Technology Providers', icon: Sparkles },
   { href: '/commerce', label: 'Commerce Space', icon: ShoppingCart },
+  { href: '/listings/create', label: 'Create Listing', icon: ListPlus },
+  { href: '/', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/messages', label: 'Messages', icon: MessageSquare },
 ];
 
