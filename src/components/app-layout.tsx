@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Briefcase, Sparkles, MessageSquare, ListPlus, LogOut, User, FileText } from 'lucide-react';
+import { LayoutDashboard, Briefcase, Sparkles, MessageSquare, ListPlus, LogOut, User, ShoppingCart } from 'lucide-react';
 import {
   SidebarProvider,
   Sidebar,
@@ -35,8 +35,8 @@ const navItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/services', label: 'Browse Technology Services', icon: Briefcase },
   { href: '/match', label: 'AI Technology Providers', icon: Sparkles },
+  { href: '/commerce', label: 'Commerce Space', icon: ShoppingCart },
   { href: '/messages', label: 'Messages', icon: MessageSquare },
-  { href: '/contracts', label: 'Contracts', icon: FileText },
   { href: '/listings/create', label: 'Create Listing', icon: ListPlus },
 ];
 
