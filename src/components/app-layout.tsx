@@ -42,7 +42,7 @@ const navItems = [
 
 function Header() {
   const pathname = usePathname();
-  const pageTitle = navItems.find(item => item.href === pathname)?.label || 'Volicron Marketplace';
+  const pageTitle = navItems.find(item => item.href === pathname)?.label || 'Technology Marketplace';
 
   return (
     <header className="flex h-16 items-center gap-4 border-b bg-card px-4 md:px-6 sticky top-0 z-30">

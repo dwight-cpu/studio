@@ -1,10 +1,10 @@
-import { Share2 } from "lucide-react";
+import Image from "next/image";
 
 export default function Logo() {
   return (
     <div className="flex items-center gap-2 text-primary">
-      <Share2 className="h-6 w-6" />
-      <span className="font-bold text-xl text-foreground">Volicron Marketplace</span>
+      <Image src="/logo.png" alt="Volicron Logo" width={32} height={32} />
+      <span className="font-bold text-xl text-foreground">Technology Marketplace</span>
     </div>
   );
 }
