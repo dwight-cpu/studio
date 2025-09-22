@@ -33,11 +33,11 @@ const getInitials = (name: string) => name.split(' ').map(n => n[0]).join('');
 
 const navItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/listings/create', label: 'Create Listing', icon: ListPlus },
   { href: '/services', label: 'Browse Technology Services', icon: Briefcase },
   { href: '/match', label: 'AI Technology Providers', icon: Sparkles },
   { href: '/commerce', label: 'Commerce Space', icon: ShoppingCart },
   { href: '/messages', label: 'Messages', icon: MessageSquare },
-  { href: '/listings/create', label: 'Create Listing', icon: ListPlus },
 ];
 
 function Header() {
