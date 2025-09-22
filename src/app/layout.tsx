@@ -4,7 +4,7 @@ import { AppLayout } from '@/components/app-layout';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'Technology Marketplace',
+  title: 'Volicron Technology Marketplace',
   description: 'A dedicated marketplace for IT technology service sales.',
 };
 
