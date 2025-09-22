@@ -22,12 +22,29 @@ type FormValues = z.infer<typeof formSchema>;
 
 export default function CreateListingPage() {
   const services = [
-    'Cloud Infrastructure Setup',
-    'Cybersecurity Audit',
-    'Custom Software Development',
+    'Broadband Internet',
+    'Dedicated Internet Access',
+    'SD-WAN Implementation',
+    'DDoS Mitigation',
+    'Managed Detection and Response (MDR)',
+    'Extended Detection and Response (XDR)',
+    'Security Operations Center (SOC)',
+    'Penetration Testing',
+    'Incident Response',
+    'Network Security',
+    'Cybersecurity Assessments',
+    'VoIP',
+    'Contact Center Services',
+    'MS Teams',
+    'Cisco Webex',
+    'GoTo Meeting',
+    'Zoom',
+    'RingCentral',
+    'POTS Replacement',
     'Data Analytics & Visualization',
     '24/7 IT Support & Helpdesk',
     'Native Mobile App Development',
+    'Cloud Infrastructure Setup',
   ];
 
   const form = useForm<FormValues>({

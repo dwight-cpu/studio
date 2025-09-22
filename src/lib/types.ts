@@ -5,7 +5,7 @@ export type User = {
   isSeller: boolean;
 };
 
-export type ServiceCategory = 'Cloud Solutions' | 'Cybersecurity' | 'Software Development' | 'Data Analytics' | 'IT Support' | 'Mobile Development' | 'Connectivity';
+export type ServiceCategory = 'Connectivity' | 'Security Services' | 'Unified Communications' | 'POTS Replacement' | 'Cloud Solutions' | 'Data Analytics' | 'IT Support' | 'Mobile Development';
 
 export type Service = {
   id: string;

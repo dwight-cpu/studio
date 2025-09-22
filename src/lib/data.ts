@@ -18,6 +18,126 @@ export const users: User[] = [
 
 export const services: Service[] = [
   {
+    id: 'service-7',
+    seller: users[0],
+    title: 'Broadband Internet',
+    description: 'High-speed broadband internet for your business needs. Reliable and fast connection.',
+    category: 'Connectivity',
+    price: 100,
+    rating: 4.5,
+    reviews: 200,
+    imageUrl: 'https://picsum.photos/seed/7/600/400',
+    imageHint: 'internet cable'
+  },
+  {
+    id: 'service-8',
+    seller: users[1],
+    title: 'Dedicated Internet Access',
+    description: 'A dedicated, high-performance internet connection for your business. Guaranteed bandwidth and uptime.',
+    category: 'Connectivity',
+    price: 500,
+    rating: 4.9,
+    reviews: 50,
+    imageUrl: 'https://picsum.photos/seed/8/600/400',
+    imageHint: 'server room'
+  },
+  {
+    id: 'service-9',
+    seller: users[3],
+    title: 'SD-WAN Implementation',
+    description: 'Software-Defined Wide Area Network implementation to optimize your network performance and reduce costs.',
+    category: 'Connectivity',
+    price: 3000,
+    rating: 4.8,
+    reviews: 45,
+    imageUrl: 'https://picsum.photos/seed/9/600/400',
+    imageHint: 'network diagram'
+  },
+  {
+    id: 'service-10',
+    seller: users[1],
+    title: 'DDoS Mitigation',
+    description: 'Protect your network from Distributed Denial of Service attacks with our advanced mitigation solutions.',
+    category: 'Security Services',
+    price: 1200,
+    rating: 4.9,
+    reviews: 60,
+    imageUrl: 'https://picsum.photos/seed/10/600/400',
+    imageHint: 'network security'
+  },
+  {
+    id: 'service-11',
+    seller: users[3],
+    title: 'Managed Detection and Response (MDR)',
+    description: '24/7 monitoring, detection, and response to threats across your environment.',
+    category: 'Security Services',
+    price: 4000,
+    rating: 4.8,
+    reviews: 55,
+    imageUrl: 'https://picsum.photos/seed/11/600/400',
+    imageHint: 'security dashboard'
+  },
+  {
+    id: 'service-12',
+    seller: users[0],
+    title: 'Security Operations Center (SOC)',
+    description: 'A dedicated team of security experts providing 24/7 monitoring and analysis of your security posture.',
+    category: 'Security Services',
+    price: 6000,
+    rating: 4.9,
+    reviews: 70,
+    imageUrl: 'https://picsum.photos/seed/12/600/400',
+    imageHint: 'security operations'
+  },
+  {
+    id: 'service-2',
+    seller: users[1],
+    title: 'Cybersecurity Assessments',
+    description: 'In-depth security assessments to identify vulnerabilities and ensure compliance with standards like CMMC, PCI, HIPAA, GDPR, and NIST (800-171, etc.).',
+    category: 'Security Services',
+    price: 3500,
+    rating: 4.8,
+    reviews: 92,
+    imageUrl: 'https://picsum.photos/seed/2/600/400',
+    imageHint: 'cyber security'
+  },
+  {
+    id: 'service-13',
+    seller: users[0],
+    title: 'VoIP Solutions',
+    description: 'Modern, cloud-based VoIP phone systems for your business, offering flexibility and cost savings.',
+    category: 'Unified Communications',
+    price: 50,
+    rating: 4.7,
+    reviews: 150,
+    imageUrl: 'https://picsum.photos/seed/13/600/400',
+    imageHint: 'office phone'
+  },
+  {
+    id: 'service-14',
+    seller: users[3],
+    title: 'Contact Center as a Service (CCaaS)',
+    description: 'Advanced contact center solutions with AI-powered features, workforce management (WFM), and integrations with MS Teams, Cisco Webex, Zoom, and RingCentral.',
+    category: 'Unified Communications',
+    price: 5000,
+    rating: 4.9,
+    reviews: 80,
+    imageUrl: 'https://picsum.photos/seed/14/600/400',
+    imageHint: 'call center'
+  },
+  {
+    id: 'service-15',
+    seller: users[1],
+    title: 'POTS Replacement',
+    description: 'Transition your old copper phone lines (POTS) to modern IP-based solutions with providers like Mach Technologies, Fortify, Granite, and Ooma.',
+    category: 'POTS Replacement',
+    price: 200,
+    rating: 4.8,
+    reviews: 110,
+    imageUrl: 'https://picsum.photos/seed/15/600/400',
+    imageHint: 'telephone lines'
+  },
+  {
     id: 'service-1',
     seller: users[0],
     title: 'Cloud Infrastructure Setup',
@@ -28,30 +148,6 @@ export const services: Service[] = [
     reviews: 124,
     imageUrl: 'https://picsum.photos/seed/1/600/400',
     imageHint: 'cloud server'
-  },
-  {
-    id: 'service-2',
-    seller: users[1],
-    title: 'Cybersecurity Audit',
-    description: 'In-depth security audit of your web applications and network to identify vulnerabilities. We provide a detailed report with actionable recommendations.',
-    category: 'Cybersecurity',
-    price: 2500,
-    rating: 4.8,
-    reviews: 88,
-    imageUrl: 'https://picsum.photos/seed/2/600/400',
-    imageHint: 'cyber security'
-  },
-  {
-    id: 'service-3',
-    seller: users[0],
-    title: 'Custom Software Development',
-    description: 'End-to-end custom software development services. We build robust, scalable, and high-performance software solutions tailored to your specific business needs.',
-    category: 'Software Development',
-    price: 8000,
-    rating: 5.0,
-    reviews: 210,
-    imageUrl: 'https://picsum.photos/seed/3/600/400',
-    imageHint: 'software code'
   },
   {
     id: 'service-4',
@@ -89,52 +185,16 @@ export const services: Service[] = [
     imageUrl: 'https://picsum.photos/seed/6/600/400',
     imageHint: 'mobile app'
   },
-  {
-    id: 'service-7',
-    seller: users[0],
-    title: 'Broadband Internet',
-    description: 'High-speed broadband internet for your business needs. Reliable and fast connection.',
-    category: 'Connectivity',
-    price: 100,
-    rating: 4.5,
-    reviews: 200,
-    imageUrl: 'https://picsum.photos/seed/7/600/400',
-    imageHint: 'internet cable'
-  },
-  {
-    id: 'service-8',
-    seller: users[1],
-    title: 'Dedicated Internet Access',
-    description: 'A dedicated, high-performance internet connection for your business. Guaranteed bandwidth and uptime.',
-    category: 'Connectivity',
-    price: 500,
-    rating: 4.9,
-    reviews: 50,
-    imageUrl: 'https://picsum.photos/seed/8/600/400',
-    imageHint: 'server room'
-  },
-  {
-    id: 'service-9',
-    seller: users[3],
-    title: 'SD-WAN Implementation',
-    description: 'Software-Defined Wide Area Network implementation to optimize your network performance and reduce costs.',
-    category: 'Connectivity',
-    price: 3000,
-    rating: 4.8,
-    reviews: 45,
-    imageUrl: 'https://picsum.photos/seed/9/600/400',
-    imageHint: 'network diagram'
-  },
 ];
 
 export const transactions: Transaction[] = [
-  { id: 'tran-1', service: services[0], buyer: users[2], status: 'Completed', date: '2023-10-15', amount: 1500 },
-  { id: 'tran-2', service: services[2], buyer: users[4], status: 'In Progress', date: '2023-11-01', amount: 8000 },
-  { id: 'tran-3', service: services[3], buyer: currentUser, status: 'In Progress', date: '2023-11-05', amount: 3200 },
-  { id: 'tran-4', service: services[1], buyer: users[2], status: 'Completed', date: '2023-09-20', amount: 2500 },
-  { id: 'tran-5', service: services[4], buyer: currentUser, status: 'Completed', date: '2023-10-28', amount: 500 },
-  { id: 'tran-6', service: services[5], buyer: users[4], status: 'Initiated', date: '2023-11-10', amount: 12000 },
-  { id: 'tran-7', service: services[0], buyer: currentUser, status: 'Cancelled', date: '2023-08-12', amount: 1500 },
+  { id: 'tran-1', service: services[10], buyer: users[2], status: 'Completed', date: '2023-10-15', amount: 1500 },
+  { id: 'tran-2', service: services[13], buyer: users[4], status: 'In Progress', date: '2023-11-01', amount: 12000 },
+  { id: 'tran-3', service: services[11], buyer: currentUser, status: 'In Progress', date: '2023-11-05', amount: 3200 },
+  { id: 'tran-4', service: services[6], buyer: users[2], status: 'Completed', date: '2023-09-20', amount: 3500 },
+  { id: 'tran-5', service: services[12], buyer: currentUser, status: 'Completed', date: '2023-10-28', amount: 500 },
+  { id: 'tran-6', service: services[13], buyer: users[4], status: 'Initiated', date: '2023-11-10', amount: 12000 },
+  { id: 'tran-7', service: services[10], buyer: currentUser, status: 'Cancelled', date: '2023-08-12', amount: 1500 },
 ];
 
 export const conversations: Conversation[] = [

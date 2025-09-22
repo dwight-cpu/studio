@@ -13,6 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { findMatchingServices, MatchServiceOutput } from '../action';
 import { Loader, Star } from 'lucide-react';
 import Link from 'next/link';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const formSchema = z.object({
   projectNeeds: z.string().min(20, "Please provide more details about your project needs."),
@@ -28,6 +29,17 @@ export function MatchForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [results, setResults] = useState<MatchServiceOutput | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const serviceCategories = [
+      "Connectivity",
+      "Security Services",
+      "Unified Communications",
+      "POTS Replacement",
+      "Cloud Solutions",
+      "Data Analytics",
+      "IT Support",
+      "Mobile Development"
+  ]
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -84,9 +96,18 @@ export function MatchForm() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Service Category</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., Cloud Solutions, Cybersecurity" {...field} />
-                    </FormControl>
+                     <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a service category" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {serviceCategories.map(category => (
+                            <SelectItem key={category} value={category}>{category}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     <FormMessage />
                   </FormItem>
                 )}
