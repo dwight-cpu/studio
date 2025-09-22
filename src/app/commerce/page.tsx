@@ -21,10 +21,12 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
-import { ShoppingCart, Trash2 } from 'lucide-react';
+import { ShoppingCart, Trash2, PlusCircle } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useState } from "react";
 
 // Mock data for cart items
-const cartItems = [
+const initialCartItems = [
   {
     id: 'service-11',
     name: 'Managed Detection and Response (MDR)',
@@ -34,25 +36,44 @@ const cartItems = [
     imageUrl: 'https://picsum.photos/seed/11/100/100',
     imageHint: 'security dashboard'
   },
-  {
-    id: 'service-13',
-    name: 'VoIP Solutions',
-    provider: 'RingCentral',
-    price: 25,
-    quantity: 50,
-    imageUrl: 'https://picsum.photos/seed/13/100/100',
-    imageHint: 'office phone'
-  },
 ];
 
-const calculateSubtotal = () => {
-  return cartItems.reduce((total, item) => total + item.price * item.quantity, 0);
-};
+// Mock data for AI recommended services and providers
+const recommendedServices = [
+    {
+        serviceName: "VoIP Solutions",
+        providers: [
+            { id: 'service-13-ringcentral', name: 'RingCentral', price: 25, imageUrl: 'https://picsum.photos/seed/13/100/100', imageHint: 'office phone' },
+            { id: 'service-13-zoom', name: 'Zoom', price: 22, imageUrl: 'https://picsum.photos/seed/16/100/100', imageHint: 'video conference' },
+            { id: 'service-13-webex', name: 'Cisco Webex', price: 28, imageUrl: 'https://picsum.photos/seed/17/100/100', imageHint: 'team collaboration' },
+        ]
+    }
+];
 
 export default function CommerceSpacePage() {
+  const [cartItems, setCartItems] = useState(initialCartItems);
+
+  const calculateSubtotal = () => {
+    return cartItems.reduce((total, item) => total + item.price * item.quantity, 0);
+  };
+
   const subtotal = calculateSubtotal();
   const tax = subtotal * 0.08; // 8% tax
   const total = subtotal + tax;
+
+  const handleAddToCart = (service: any, provider: any, quantity: number) => {
+    // This is a mock implementation. In a real app, this would be more robust.
+    const newItem = {
+        id: provider.id,
+        name: service.serviceName,
+        provider: provider.name,
+        price: provider.price,
+        quantity: quantity,
+        imageUrl: provider.imageUrl,
+        imageHint: provider.imageHint,
+    };
+    setCartItems([...cartItems, newItem]);
+  }
 
   return (
     <div className="flex flex-col gap-8">
@@ -61,13 +82,25 @@ export default function CommerceSpacePage() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Commerce Space</h1>
           <p className="text-muted-foreground mt-1">
-            Review your order and proceed to checkout.
+            Order services and initiate contracts.
           </p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2">
+        <div className="lg:col-span-2 space-y-8">
+          <Card>
+            <CardHeader>
+                <CardTitle>AI Recommended Services</CardTitle>
+                <CardDescription>Select from providers matched by our AI tool.</CardDescription>
+            </CardHeader>
+            <CardContent>
+               {recommendedServices.map(service => (
+                   <RecommendedServiceRow key={service.serviceName} service={service} onAddToCart={handleAddToCart} />
+               ))}
+            </CardContent>
+          </Card>
+        
           <Card>
             <CardHeader>
               <CardTitle>Shopping Cart</CardTitle>
@@ -143,7 +176,7 @@ export default function CommerceSpacePage() {
               </div>
             </CardContent>
             <CardFooter>
-              <Button className="w-full" size="lg">Proceed to Checkout</Button>
+              <Button className="w-full" size="lg">Initiate Contract Documents</Button>
             </CardFooter>
           </Card>
         </div>
@@ -151,3 +184,47 @@ export default function CommerceSpacePage() {
     </div>
   );
 }
+
+
+function RecommendedServiceRow({ service, onAddToCart }: { service: any, onAddToCart: Function }) {
+    const [selectedProviderId, setSelectedProviderId] = useState('');
+    const [quantity, setQuantity] = useState(1);
+
+    const selectedProvider = service.providers.find((p:any) => p.id === selectedProviderId);
+
+    const handleAddClick = () => {
+        if (selectedProvider) {
+            onAddToCart(service, selectedProvider, quantity);
+        }
+    }
+
+    return (
+        <div className="flex items-center gap-4 py-4 border-b last:border-none">
+            <div className="flex-1">
+                <h4 className="font-medium">{service.serviceName}</h4>
+            </div>
+            <div className="w-[180px]">
+                <Select onValueChange={setSelectedProviderId}>
+                    <SelectTrigger>
+                        <SelectValue placeholder="Select Provider" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {service.providers.map((p:any) => (
+                            <SelectItem key={p.id} value={p.id}>
+                                {p.name} (${p.price})
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            </div>
+            <div className="w-24">
+                <Input type="number" min="1" value={quantity} onChange={(e) => setQuantity(parseInt(e.target.value, 10))} placeholder="Qty" />
+            </div>
+            <Button size="icon" variant="ghost" onClick={handleAddClick} disabled={!selectedProviderId}>
+                <PlusCircle className="h-5 w-5 text-primary" />
+            </Button>
+        </div>
+    )
+}
+
+    

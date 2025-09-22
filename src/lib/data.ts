@@ -21,7 +21,7 @@ export const services: Service[] = [
     id: 'service-7',
     seller: users[0],
     title: 'Broadband Internet',
-    description: 'High-speed broadband internet for your business needs. Reliable and fast connection.',
+    description: 'High-speed broadband internet for your business needs. Reliable and fast connection. Includes access loops.',
     category: 'Connectivity',
     price: 100,
     rating: 4.5,
@@ -33,7 +33,7 @@ export const services: Service[] = [
     id: 'service-8',
     seller: users[1],
     title: 'Dedicated Internet Access',
-    description: 'A dedicated, high-performance internet connection for your business. Guaranteed bandwidth and uptime.',
+    description: 'A dedicated, high-performance internet connection for your business. Guaranteed bandwidth and uptime. Includes access loops.',
     category: 'Connectivity',
     price: 500,
     rating: 4.9,
@@ -45,7 +45,7 @@ export const services: Service[] = [
     id: 'service-9',
     seller: users[3],
     title: 'SD-WAN Implementation',
-    description: 'Software-Defined Wide Area Network implementation to optimize your network performance and reduce costs.',
+    description: 'Software-Defined Wide Area Network implementation to optimize your network performance and reduce costs. Includes access loops.',
     category: 'Connectivity',
     price: 3000,
     rating: 4.8,
@@ -225,3 +225,5 @@ export const conversations: Conversation[] = [
         ]
     }
 ]
+
+    
