@@ -29,7 +29,13 @@ import {
 import { currentUser } from '@/lib/data';
 import Logo from './logo';
 
-const getInitials = (name: string) => name.split(' ').map(n => n[0]).join('');
+const getInitials = (name: string) => {
+    const parts = name.split(' ');
+    if (parts.length > 1) {
+        return parts.map(n => n[0]).join('');
+    }
+    return parts[0].substring(0, 2).toUpperCase();
+};
 
 const navItems = [
   { href: '/', label: 'Browse Technology Services', icon: Briefcase },

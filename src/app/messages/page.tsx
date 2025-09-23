@@ -7,7 +7,13 @@ import { cn } from "@/lib/utils";
 import { Send, Search, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
-const getInitials = (name: string) => name.split(' ').map(n => n[0]).join('');
+const getInitials = (name: string) => {
+    const parts = name.split(' ');
+    if (parts.length > 1) {
+        return parts.map(n => n[0]).join('');
+    }
+    return parts[0].substring(0, 2).toUpperCase();
+};
 
 export default function MessagesPage() {
   const selectedConversation = conversations[0];

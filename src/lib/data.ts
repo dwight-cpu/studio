@@ -2,8 +2,8 @@ import type { User, Service, Transaction, Conversation } from './types';
 
 export const currentUser: User = {
   id: 'user-current',
-  name: 'Emily White',
-  avatarUrl: 'https://picsum.photos/seed/100/100/100',
+  name: 'Volicron',
+  avatarUrl: 'https://picsum.photos/seed/200/100/100',
   isSeller: true,
 };
 

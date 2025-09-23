@@ -16,7 +16,13 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
-const getInitials = (name: string) => name.split(' ').map(n => n[0]).join('');
+const getInitials = (name: string) => {
+    const parts = name.split(' ');
+    if (parts.length > 1) {
+        return parts.map(n => n[0]).join('');
+    }
+    return parts[0].substring(0, 2).toUpperCase();
+};
 
 function ServiceCard({ service }: { service: Service }) {
   return (
