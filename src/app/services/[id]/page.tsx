@@ -12,7 +12,7 @@ const getInitials = (name: string) => {
     if (parts.length > 1) {
         return parts.map(n => n[0]).join('');
     }
-    return parts[0].substring(0, 2).toUpperCase();
+    return name.substring(0, 1).toUpperCase();
 };
 
 export default function ServiceDetailPage({ params }: { params: { id: string } }) {

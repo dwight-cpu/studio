@@ -34,7 +34,7 @@ const getInitials = (name: string) => {
     if (parts.length > 1) {
         return parts.map(n => n[0]).join('');
     }
-    return name.substring(0, 2).toUpperCase();
+    return name.substring(0, 1).toUpperCase();
 };
 
 const navItems = [
@@ -63,7 +63,7 @@ function Header() {
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="relative h-10 w-10 rounded-full">
               <Avatar className="h-10 w-10">
-                <img src={currentUser.avatarUrl} alt={currentUser.name} className="aspect-square h-full w-full" />
+                <AvatarImage src={currentUser.avatarUrl} alt={currentUser.name} className="aspect-square h-full w-full" />
                 <AvatarFallback>{getInitials(currentUser.name)}</AvatarFallback>
               </Avatar>
             </Button>
