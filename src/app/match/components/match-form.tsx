@@ -189,7 +189,7 @@ export function MatchForm() {
                       <span className="font-bold">{provider.userRating.toFixed(1)}</span>
                     </div>
                     <Button asChild variant="secondary" size="sm">
-                      <Link href={`/services/${provider.providerId}`}>View</Link>
+                      <Link href="/services">View</Link>
                     </Button>
                   </div>
                 </CardContent>

@@ -28,7 +28,7 @@ function ServiceCard({ service }: { service: Service }) {
   return (
     <Card className="flex flex-col overflow-hidden transition-shadow hover:shadow-lg">
       <CardHeader className="p-0">
-        <Link href={`/services/${service.id}`} passHref>
+        <Link href="/services" passHref>
           <div className="relative h-48 w-full">
             <Image
               src={service.imageUrl}
@@ -60,7 +60,7 @@ function ServiceCard({ service }: { service: Service }) {
         </div>
       </CardFooter>
       <div className="p-4 pt-0">
-        <Link href={`/services/${service.id}`} className="w-full" passHref>
+        <Link href="/services" className="w-full" passHref>
           <Button className="w-full">View Service</Button>
         </Link>
       </div>
