@@ -3,7 +3,7 @@ import type { User, Service, Transaction, Conversation } from './types';
 export const currentUser: User = {
   id: 'user-current',
   name: 'Volicron',
-  avatarUrl: 'https://picsum.photos/seed/200/100/100',
+  avatarUrl: '/logo.png',
   isSeller: true,
 };
 
