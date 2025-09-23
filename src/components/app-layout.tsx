@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Briefcase, Sparkles, MessageSquare, ListPlus, LogOut, User, ShoppingCart } from 'lucide-react';
+import { LayoutDashboard, Briefcase, Sparkles, MessageSquare, ListPlus, LogOut, User, ShoppingCart, UserPlus } from 'lucide-react';
 import {
   SidebarProvider,
   Sidebar,
@@ -17,7 +17,7 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { Button } from './ui/button';
-import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
+import { Avatar, AvatarFallback } from './ui/avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -44,14 +44,12 @@ const navItems = [
   { href: '/listings/create', label: 'Create Listing', icon: ListPlus },
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/messages', label: 'AI Chat', icon: MessageSquare },
+  { href: '/register', label: 'Register', icon: UserPlus },
 ];
 
 function Header() {
-  const pathname = usePathname();
-  const pageTitle = navItems.find(item => item.href === pathname)?.label || 'Technology Marketplace';
-
   return (
-    <header className="flex h-20 items-center gap-4 border-b bg-card px-4 md:px-6 sticky top-0 z-30">
+    <header className="flex h-16 items-center gap-4 border-b bg-card px-4 md:px-6 sticky top-0 z-30 md:h-20">
       <div className="flex items-center gap-4">
         <SidebarTrigger className="md:hidden" />
         <div className="md:hidden">
@@ -63,7 +61,6 @@ function Header() {
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="relative h-10 w-10 rounded-full">
               <Avatar className="h-10 w-10">
-                <AvatarImage src={currentUser.avatarUrl} alt={currentUser.name} className="aspect-square h-full w-full" />
                 <AvatarFallback>{getInitials(currentUser.name)}</AvatarFallback>
               </Avatar>
             </Button>
