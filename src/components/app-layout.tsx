@@ -32,11 +32,11 @@ import Logo from './logo';
 const getInitials = (name: string) => name.split(' ').map(n => n[0]).join('');
 
 const navItems = [
-  { href: '/services', label: 'Browse Technology Services', icon: Briefcase },
+  { href: '/', label: 'Browse Technology Services', icon: Briefcase },
   { href: '/match', label: 'AI Technology Providers', icon: Sparkles },
   { href: '/commerce', label: 'Commerce Space', icon: ShoppingCart },
   { href: '/listings/create', label: 'Create Listing', icon: ListPlus },
-  { href: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/messages', label: 'AI Chat', icon: MessageSquare },
 ];
 
@@ -105,7 +105,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               <SidebarMenuItem key={item.href}>
                 <Link href={item.href} legacyBehavior passHref>
                   <SidebarMenuButton
-                    isActive={pathname.startsWith(item.href) && (item.href !== '/' || pathname === '/')}
+                    isActive={pathname === item.href || (pathname.startsWith(item.href) && item.href !== '/')}
                     tooltip={item.label}
                   >
                     <item.icon />

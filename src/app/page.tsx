@@ -1,136 +1,107 @@
+import Image from "next/image";
+import Link from "next/link";
+import { services } from "@/lib/data";
+import type { Service } from "@/lib/types";
 import {
   Card,
   CardContent,
+  CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
-} from '@/components/ui/card';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { transactions, currentUser } from '@/lib/data';
-import type { Transaction } from '@/lib/types';
-import { ShoppingCart, Activity, Users, Sparkles } from 'lucide-react';
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Star, Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
-const statusVariant: { [key: string]: 'default' | 'secondary' | 'destructive' } = {
-  'In Progress': 'secondary',
-  'Completed': 'default',
-  'Cancelled': 'destructive',
-  'Initiated': 'secondary'
-};
+const getInitials = (name: string) => name.split(' ').map(n => n[0]).join('');
 
-const getInitials = (name: string) => {
-  return name.split(' ').map(n => n[0]).join('');
+function ServiceCard({ service }: { service: Service }) {
+  return (
+    <Card className="flex flex-col overflow-hidden transition-shadow hover:shadow-lg">
+      <CardHeader className="p-0">
+        <div className="relative h-48 w-full">
+          <Image
+            src={service.imageUrl}
+            alt={service.title}
+            fill
+            className="object-cover"
+            data-ai-hint={service.imageHint}
+          />
+        </div>
+      </CardHeader>
+      <CardContent className="p-4 flex-grow">
+        <p className="text-sm text-muted-foreground">{service.category}</p>
+        <CardTitle className="mt-1 text-lg font-semibold line-clamp-2">{service.title}</CardTitle>
+        <p className="mt-2 text-sm text-muted-foreground line-clamp-3">{service.description}</p>
+      </CardContent>
+      <CardFooter className="p-4 pt-0 flex justify-between items-center">
+        <div className="flex items-center gap-2">
+            <Avatar className="h-8 w-8">
+                <AvatarImage src={service.seller.avatarUrl} alt={service.seller.name} />
+                <AvatarFallback>{getInitials(service.seller.name)}</AvatarFallback>
+            </Avatar>
+            <span className="text-sm font-medium">{service.seller.name}</span>
+        </div>
+        <div className="flex items-center gap-1">
+          <Star className="w-4 h-4 text-primary fill-primary" />
+          <span className="font-bold">{service.rating}</span>
+          <span className="text-sm text-muted-foreground">({service.reviews})</span>
+        </div>
+      </CardFooter>
+      <div className="p-4 pt-0">
+        <Link href={`/services/${service.id}`} className="w-full" passHref>
+          <Button className="w-full">View Service</Button>
+        </Link>
+      </div>
+    </Card>
+  );
 }
 
-
-export default function DashboardPage() {
-  const userTransactions = transactions.filter(t => t.buyer.id === currentUser.id || t.service.seller.id === currentUser.id);
+export default function ServicesPage() {
+  const categories = [...new Set(services.map(s => s.category))];
 
   return (
     <div className="flex flex-col gap-8">
-      <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Site Visits</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">12,492</div>
-            <p className="text-xs text-muted-foreground">
-              +15.2% from last month
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">AI Matches Generated</CardTitle>
-            <Sparkles className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">1,204</div>
-            <p className="text-xs text-muted-foreground">
-              +22% from last month
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Services Sold</CardTitle>
-            <ShoppingCart className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">+2350</div>
-            <p className="text-xs text-muted-foreground">
-              +180.1% from last month
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Projects</CardTitle>
-            <Activity className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">+12</div>
-            <p className="text-xs text-muted-foreground">
-              +2 from last month
-            </p>
-          </CardContent>
-        </Card>
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight">Browse Technology Services</h1>
+        <p className="text-muted-foreground mt-1">Find the perfect IT service for your needs.</p>
       </div>
-      <Card>
-        <CardHeader>
-          <CardTitle>Recent Transactions</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Service</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="hidden md:table-cell">Partner</TableHead>
-                <TableHead className="text-right">Amount</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {userTransactions.slice(0, 5).map((transaction: Transaction) => {
-                const partner = transaction.buyer.id === currentUser.id ? transaction.service.seller : transaction.buyer;
-                return (
-                  <TableRow key={transaction.id}>
-                    <TableCell>
-                      <div className="font-medium">{transaction.service.title}</div>
-                      <div className="text-sm text-muted-foreground md:hidden">{partner.name}</div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={statusVariant[transaction.status] || 'default'}>
-                        {transaction.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="hidden md:table-cell">
-                      <div className="flex items-center gap-2">
-                        <Avatar className="h-8 w-8">
-                          <AvatarImage src={partner.avatarUrl} alt={partner.name} />
-                          <AvatarFallback>{getInitials(partner.name)}</AvatarFallback>
-                        </Avatar>
-                        <span>{partner.name}</span>
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-right">${transaction.amount.toFixed(2)}</TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+
+      <div className="flex flex-col md:flex-row gap-4">
+        <div className="relative flex-grow">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+          <Input placeholder="Search services..." className="pl-10" />
+        </div>
+        <Select>
+          <SelectTrigger className="w-full md:w-[200px]">
+            <SelectValue placeholder="All Categories" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Categories</SelectItem>
+            {categories.map(category => (
+              <SelectItem key={category} value={category.toLowerCase().replace(/ /g, '-')}>{category}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select>
+          <SelectTrigger className="w-full md:w-[180px]">
+            <SelectValue placeholder="Sort by rating" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="highest">Highest Rating</SelectItem>
+            <SelectItem value="lowest">Lowest Rating</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        {services.map((service) => (
+          <ServiceCard key={service.id} service={service} />
+        ))}
+      </div>
     </div>
   );
 }
