@@ -43,7 +43,7 @@ const getInitials = (name: string) => {
 };
 
 const navItems = [
-  { href: '/', label: 'Dashboard', icon: LayoutDashboard, auth: false }, // Made public
+  { href: '/', label: 'Dashboard', icon: LayoutDashboard, auth: false },
   { href: '/services', label: 'Browse Technology Services', icon: Briefcase, auth: false },
   { href: '/match', label: 'AI Technology Providers', icon: Sparkles, auth: false },
   { href: '/commerce', label: 'Commerce Space', icon: ShoppingCart, auth: true },
@@ -150,15 +150,16 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           <SidebarMenu>
             {allNavItems.map((item) => (
               <SidebarMenuItem key={item.href}>
-                <Link href={item.href} legacyBehavior passHref>
-                  <SidebarMenuButton
-                    isActive={pathname === item.href || (pathname.startsWith(item.href) && item.href !== '/')}
-                    tooltip={item.label}
-                  >
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname === item.href || (pathname.startsWith(item.href) && item.href !== '/')}
+                  tooltip={item.label}
+                >
+                  <Link href={item.href}>
                     <item.icon />
                     <span>{item.label}</span>
-                  </SidebarMenuButton>
-                </Link>
+                  </Link>
+                </SidebarMenuButton>
               </SidebarMenuItem>
             ))}
           </SidebarMenu>
