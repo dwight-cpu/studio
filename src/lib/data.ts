@@ -3,7 +3,7 @@ import type { User, Service, Transaction, Conversation } from './types';
 export const currentUser: User = {
   id: 'user-current',
   name: 'Volicron',
-  avatarUrl: '',
+  avatarUrl: '/logo.png',
   isSeller: true,
 };
 
@@ -13,7 +13,6 @@ export const users: User[] = [
   { id: 'user-3', name: 'Alex Ray', avatarUrl: 'https://picsum.photos/seed/103/100/100', isSeller: false },
   { id: 'user-4', name: 'Sarah Bell', avatarUrl: 'https://picsum.photos/seed/104/100/100', isSeller: true },
   { id: 'user-5', name: 'Mike Chan', avatarUrl: 'https://picsum.photos/seed/105/100/100', isSeller: false },
-  currentUser,
 ];
 
 export const services: Service[] = [
@@ -225,5 +224,3 @@ export const conversations: Conversation[] = [
         ]
     }
 ]
-
-    

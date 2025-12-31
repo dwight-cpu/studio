@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Briefcase, Sparkles, MessageSquare, ListPlus, LogOut, User, ShoppingCart, UserPlus } from 'lucide-react';
+import { LayoutDashboard, Briefcase, Sparkles, MessageSquare, ListPlus, LogOut, User, ShoppingCart, UserPlus, LogIn } from 'lucide-react';
 import {
   SidebarProvider,
   Sidebar,
@@ -17,7 +17,7 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { Button } from './ui/button';
-import { Avatar, AvatarFallback } from './ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,10 +26,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
-import { currentUser } from '@/lib/data';
 import Logo from './logo';
+import { useAuth, useUser } from '@/firebase';
+import { getAuth } from 'firebase/auth';
+
 
 const getInitials = (name: string) => {
+    if (!name) return '';
     const parts = name.split(' ');
     if (parts.length > 1) {
         return parts.map(n => n[0]).join('');
@@ -38,16 +41,40 @@ const getInitials = (name: string) => {
 };
 
 const navItems = [
-  { href: '/', label: 'Browse Technology Services', icon: Briefcase },
-  { href: '/match', label: 'AI Technology Providers', icon: Sparkles },
-  { href: '/commerce', label: 'Commerce Space', icon: ShoppingCart },
-  { href: '/listings/create', label: 'Create Listing', icon: ListPlus },
-  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/messages', label: 'AI Chat', icon: MessageSquare },
-  { href: '/register', label: 'Register', icon: UserPlus },
+  { href: '/', label: 'Browse Technology Services', icon: Briefcase, auth: false },
+  { href: '/match', label: 'AI Technology Providers', icon: Sparkles, auth: false },
+  { href: '/commerce', label: 'Commerce Space', icon: ShoppingCart, auth: true },
+  { href: '/listings/create', label: 'Create Listing', icon: ListPlus, auth: true },
+  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, auth: true },
+  { href: '/messages', label: 'AI Chat', icon: MessageSquare, auth: true },
+];
+
+const publicNavItems = [
+    { href: '/register', label: 'Register', icon: UserPlus, auth: false },
+    { href: '/login', label: 'Login', icon: LogIn, auth: false },
 ];
 
 function Header() {
+    const { user, isUserLoading } = useUser();
+    const auth = useAuth();
+
+    const handleLogout = () => {
+        auth.signOut();
+    }
+
+    if (isUserLoading) {
+        return (
+            <header className="flex h-16 items-center gap-4 border-b bg-card px-4 md:px-6 sticky top-0 z-30 md:h-20">
+                 <div className="flex items-center gap-4">
+                    <SidebarTrigger className="md:hidden" />
+                    <div className="md:hidden">
+                        <Logo />
+                    </div>
+                 </div>
+            </header>
+        )
+    }
+
   return (
     <header className="flex h-16 items-center gap-4 border-b bg-card px-4 md:px-6 sticky top-0 z-30 md:h-20">
       <div className="flex items-center gap-4">
@@ -57,35 +84,42 @@ function Header() {
         </div>
       </div>
       <div className="flex w-full items-center justify-end gap-4">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="relative h-10 w-10 rounded-full">
-              <Avatar className="h-10 w-10">
-                <AvatarFallback>{getInitials(currentUser.name)}</AvatarFallback>
-              </Avatar>
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent className="w-56" align="end" forceMount>
-            <DropdownMenuLabel className="font-normal">
-              <div className="flex flex-col space-y-1">
-                <p className="text-sm font-medium leading-none">{currentUser.name}</p>
-                <p className="text-xs leading-none text-muted-foreground">
-                  {currentUser.isSeller ? 'Seller' : 'Buyer'}
-                </p>
-              </div>
-            </DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem>
-              <User className="mr-2 h-4 w-4" />
-              <span>Profile</span>
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem>
-              <LogOut className="mr-2 h-4 w-4" />
-              <span>Log out</span>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        {user ? (
+            <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="relative h-10 w-10 rounded-full">
+                <Avatar className="h-10 w-10">
+                    {user.photoURL && <AvatarImage src={user.photoURL} alt={user.displayName || 'User'} />}
+                    <AvatarFallback>{getInitials(user.displayName || user.email || '')}</AvatarFallback>
+                </Avatar>
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-56" align="end" forceMount>
+                <DropdownMenuLabel className="font-normal">
+                <div className="flex flex-col space-y-1">
+                    <p className="text-sm font-medium leading-none">{user.displayName}</p>
+                    <p className="text-xs leading-none text-muted-foreground">
+                    {user.email}
+                    </p>
+                </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem>
+                <User className="mr-2 h-4 w-4" />
+                <span>Profile</span>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={handleLogout}>
+                <LogOut className="mr-2 h-4 w-4" />
+                <span>Log out</span>
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+            </DropdownMenu>
+        ) : (
+            <Link href="/login">
+                <Button>Login</Button>
+            </Link>
+        )}
       </div>
     </header>
   );
@@ -93,6 +127,14 @@ function Header() {
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { user } = useUser();
+  const auth = useAuth();
+
+  const handleLogout = () => {
+    auth.signOut();
+  }
+
+  const allNavItems = user ? navItems : [...navItems.filter(item => !item.auth), ...publicNavItems];
 
   return (
     <SidebarProvider>
@@ -104,7 +146,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
-            {navItems.map((item) => (
+            {allNavItems.map((item) => (
               <SidebarMenuItem key={item.href}>
                 <Link href={item.href} legacyBehavior passHref>
                   <SidebarMenuButton
@@ -119,16 +161,18 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             ))}
           </SidebarMenu>
         </SidebarContent>
-        <SidebarFooter>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton>
-                <LogOut />
-                <span>Log Out</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarFooter>
+        {user && (
+            <SidebarFooter>
+            <SidebarMenu>
+                <SidebarMenuItem>
+                <SidebarMenuButton onClick={handleLogout}>
+                    <LogOut />
+                    <span>Log Out</span>
+                </SidebarMenuButton>
+                </SidebarMenuItem>
+            </SidebarMenu>
+            </SidebarFooter>
+        )}
       </Sidebar>
       <SidebarInset>
         <Header />

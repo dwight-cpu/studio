@@ -1,3 +1,5 @@
+
+'use client';
 import {
   Card,
   CardContent,
@@ -17,6 +19,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { transactions, currentUser } from '@/lib/data';
 import type { Transaction } from '@/lib/types';
 import { ShoppingCart, Activity, Users, Sparkles } from 'lucide-react';
+import { useUser } from '@/firebase';
 
 const statusVariant: { [key: string]: 'default' | 'secondary' | 'destructive' } = {
   'In Progress': 'secondary',
@@ -26,6 +29,7 @@ const statusVariant: { [key: string]: 'default' | 'secondary' | 'destructive' } 
 };
 
 const getInitials = (name: string) => {
+    if (!name) return '';
     const parts = name.split(' ');
     if (parts.length > 1) {
         return parts.map(n => n[0]).join('');
@@ -35,6 +39,16 @@ const getInitials = (name: string) => {
 
 
 export default function DashboardPage() {
+  const { user } = useUser();
+  
+  if (!user) {
+    return (
+      <div className="flex flex-col gap-8">
+        <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+        <p>Please log in to view your dashboard.</p>
+      </div>
+    )
+  }
   const userTransactions = transactions.filter(t => t.buyer.id === currentUser.id || t.service.seller.id === currentUser.id);
 
   return (

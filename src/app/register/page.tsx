@@ -10,23 +10,28 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { UserPlus, Loader } from 'lucide-react';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { registerUser, RegisterInput } from './action';
+import { registerUser } from './action';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 const formSchema = z.object({
-  fullName: z.string().min(2, "Full name must be at least 2 characters."),
+  displayName: z.string().min(2, "Full name must be at least 2 characters."),
   email: z.string().email("Please enter a valid email address."),
   companyName: z.string().min(2, "Company name must be at least 2 characters."),
   password: z.string().min(8, "Password must be at least 8 characters."),
 });
 
+type RegisterInput = z.infer<typeof formSchema>;
+
 export default function RegisterPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
+  const router = useRouter();
 
   const form = useForm<RegisterInput>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      fullName: "",
+      displayName: "",
       email: "",
       companyName: "",
       password: "",
@@ -41,9 +46,9 @@ export default function RegisterPage() {
     if (result.success) {
       toast({
         title: "Registration Successful",
-        description: result.message,
+        description: "You have been successfully registered.",
       });
-      form.reset();
+      router.push('/'); // Redirect to home page after successful registration
     } else {
       toast({
         title: "Registration Failed",
@@ -74,7 +79,7 @@ export default function RegisterPage() {
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               <FormField
                 control={form.control}
-                name="fullName"
+                name="displayName"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Full Name</FormLabel>
@@ -132,6 +137,12 @@ export default function RegisterPage() {
           </Form>
         </CardContent>
       </Card>
+      <p className="text-center text-sm text-muted-foreground">
+          Already have an account?{" "}
+          <Link href="/login" className="underline underline-offset-4 hover:text-primary">
+            Login
+          </Link>
+        </p>
     </div>
   );
 }
