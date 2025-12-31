@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from 'react';
@@ -28,8 +29,6 @@ import {
 } from './ui/dropdown-menu';
 import Logo from './logo';
 import { useAuth, useUser } from '@/firebase';
-import { getAuth } from 'firebase/auth';
-
 
 const getInitials = (name: string) => {
     if (!name) return '';
@@ -41,11 +40,11 @@ const getInitials = (name: string) => {
 };
 
 const navItems = [
-  { href: '/', label: 'Browse Technology Services', icon: Briefcase, auth: false },
+  { href: '/', label: 'Dashboard', icon: LayoutDashboard, auth: true },
+  { href: '/services', label: 'Browse Technology Services', icon: Briefcase, auth: false },
   { href: '/match', label: 'AI Technology Providers', icon: Sparkles, auth: false },
   { href: '/commerce', label: 'Commerce Space', icon: ShoppingCart, auth: true },
   { href: '/listings/create', label: 'Create Listing', icon: ListPlus, auth: true },
-  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, auth: true },
   { href: '/messages', label: 'AI Chat', icon: MessageSquare, auth: true },
 ];
 
@@ -89,7 +88,7 @@ function Header() {
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="relative h-10 w-10 rounded-full">
                 <Avatar className="h-10 w-10">
-                    {user.photoURL && <AvatarImage src={user.photoURL} alt={user.displayName || 'User'} />}
+                    <AvatarImage src={user.photoURL || ''} alt={user.displayName || 'User'} />
                     <AvatarFallback>{getInitials(user.displayName || user.email || '')}</AvatarFallback>
                 </Avatar>
                 </Button>

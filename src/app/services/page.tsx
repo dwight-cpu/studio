@@ -1,3 +1,4 @@
+
 import Image from "next/image";
 import Link from "next/link";
 import { services } from "@/lib/data";
@@ -22,15 +23,17 @@ function ServiceCard({ service }: { service: Service }) {
   return (
     <Card className="flex flex-col overflow-hidden transition-shadow hover:shadow-lg">
       <CardHeader className="p-0">
-        <div className="relative h-48 w-full">
-          <Image
-            src={service.imageUrl}
-            alt={service.title}
-            fill
-            className="object-cover"
-            data-ai-hint={service.imageHint}
-          />
-        </div>
+        <Link href={`/services/${service.id}`} passHref>
+          <div className="relative h-48 w-full">
+            <Image
+              src={service.imageUrl}
+              alt={service.title}
+              fill
+              className="object-cover"
+              data-ai-hint={service.imageHint}
+            />
+          </div>
+        </Link>
       </CardHeader>
       <CardContent className="p-4 flex-grow">
         <p className="text-sm text-muted-foreground">{service.category}</p>
@@ -98,7 +101,7 @@ export default function ServicesPage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {services.map((service) => (
+        {services..map((service) => (
           <ServiceCard key={service.id} service={service} />
         ))}
       </div>
