@@ -31,16 +31,19 @@ import Logo from './logo';
 import { useAuth, useUser } from '@/firebase';
 
 const getInitials = (name: string) => {
-    if (!name) return '';
+    if (!name) return 'V';
     const parts = name.split(' ');
-    if (parts.length > 1) {
+    if (parts.length > 1 && parts.every(p => p.length > 0)) {
         return parts.map(n => n[0]).join('');
     }
-    return name.substring(0, 1).toUpperCase();
+    if (name.length > 0) {
+      return name.substring(0, 1).toUpperCase();
+    }
+    return 'V';
 };
 
 const navItems = [
-  { href: '/', label: 'Dashboard', icon: LayoutDashboard, auth: true },
+  { href: '/', label: 'Dashboard', icon: LayoutDashboard, auth: false }, // Made public
   { href: '/services', label: 'Browse Technology Services', icon: Briefcase, auth: false },
   { href: '/match', label: 'AI Technology Providers', icon: Sparkles, auth: false },
   { href: '/commerce', label: 'Commerce Space', icon: ShoppingCart, auth: true },
