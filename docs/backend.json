@@ -1,0 +1,480 @@
+{
+  "entities": {
+    "ServiceListing": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ServiceListing",
+      "type": "object",
+      "description": "Detailed information about a service offered on the marketplace.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the service listing."
+        },
+        "sellerId": {
+          "type": "string",
+          "description": "Reference to the Seller who created this listing. (Relationship: Seller 1:N ServiceListing)"
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the service listing."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the service offered."
+        },
+        "pricing": {
+          "type": "number",
+          "description": "Price of the service."
+        },
+        "category": {
+          "type": "string",
+          "description": "Category of the service (e.g., Web Development, Data Analysis)."
+        },
+        "expertise": {
+          "type": "string",
+          "description": "Level of expertise offered (e.g., Beginner, Intermediate, Expert)."
+        },
+        "keywords": {
+          "type": "array",
+          "description": "Keywords associated with the service listing for search purposes.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of the image associated with the service listing.",
+          "format": "uri"
+        },
+        "createdDate": {
+          "type": "string",
+          "description": "Date the service listing was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "sellerId",
+        "title",
+        "description",
+        "pricing",
+        "category",
+        "expertise",
+        "keywords"
+      ]
+    },
+    "ServiceRequest": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ServiceRequest",
+      "type": "object",
+      "description": "Represents a service request initiated by a buyer.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the service request."
+        },
+        "buyerId": {
+          "type": "string",
+          "description": "Reference to the Buyer who initiated the request. (Relationship: Buyer 1:N ServiceRequest)"
+        },
+        "serviceListingId": {
+          "type": "string",
+          "description": "Reference to the ServiceListing being requested. (Relationship: ServiceListing 1:N ServiceRequest)"
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the buyer's needs and requirements."
+        },
+        "status": {
+          "type": "string",
+          "description": "Current status of the service request (e.g., Pending, Accepted, Completed)."
+        },
+        "createdDate": {
+          "type": "string",
+          "description": "Date the service request was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "buyerId",
+        "serviceListingId",
+        "description",
+        "status"
+      ]
+    },
+    "Message": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Message",
+      "type": "object",
+      "description": "Represents a message exchanged between a buyer and a seller.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the message."
+        },
+        "senderId": {
+          "type": "string",
+          "description": "Reference to the User who sent the message. (Relationship: User 1:N Message)"
+        },
+        "recipientId": {
+          "type": "string",
+          "description": "Reference to the User who received the message. (Relationship: User 1:N Message)"
+        },
+        "serviceRequestId": {
+          "type": "string",
+          "description": "Reference to the ServiceRequest this message pertains to. (Relationship: ServiceRequest 1:N Message)"
+        },
+        "content": {
+          "type": "string",
+          "description": "Content of the message."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of when the message was sent.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "senderId",
+        "recipientId",
+        "serviceRequestId",
+        "content",
+        "timestamp"
+      ]
+    },
+    "Transaction": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Transaction",
+      "type": "object",
+      "description": "Represents a transaction related to a service request.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the transaction."
+        },
+        "serviceRequestId": {
+          "type": "string",
+          "description": "Reference to the ServiceRequest associated with this transaction. (Relationship: ServiceRequest 1:N Transaction)"
+        },
+        "amount": {
+          "type": "number",
+          "description": "Amount of the transaction."
+        },
+        "transactionDate": {
+          "type": "string",
+          "description": "Date of the transaction.",
+          "format": "date-time"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "description": "Payment method used for the transaction (e.g., Credit Card, PayPal)."
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the transaction (e.g., Pending, Completed, Failed)."
+        }
+      },
+      "required": [
+        "id",
+        "serviceRequestId",
+        "amount",
+        "transactionDate",
+        "paymentMethod",
+        "status"
+      ]
+    },
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the application (either a buyer or a seller).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user."
+        },
+        "userType": {
+          "type": "string",
+          "description": "Type of user (e.g., Buyer, Seller)."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "First name of the user."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "Last name of the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user.",
+          "format": "email"
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "Phone number of the user."
+        },
+        "companyName": {
+          "type": "string",
+          "description": "Company name of the user (if applicable)."
+        },
+        "location": {
+          "type": "string",
+          "description": "Location of the user."
+        }
+      },
+      "required": [
+        "id",
+        "userType",
+        "firstName",
+        "lastName",
+        "email"
+      ]
+    },
+    "Seller": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Seller",
+      "type": "object",
+      "description": "Represents a seller on the marketplace, extending the user information.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the seller."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User entity. (Relationship: User 1:1 Seller)"
+        },
+        "rating": {
+          "type": "number",
+          "description": "Seller's average rating."
+        },
+        "description": {
+          "type": "string",
+          "description": "Seller's description."
+        },
+        "verificationStatus": {
+          "type": "string",
+          "description": "Verification status of the seller."
+        },
+        "paymentInformation": {
+          "type": "string",
+          "description": "Encrypted Payment information for the seller."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "rating",
+        "description",
+        "verificationStatus",
+        "paymentInformation"
+      ]
+    },
+    "Buyer": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Buyer",
+      "type": "object",
+      "description": "Represents a buyer on the marketplace, extending the user information.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the buyer."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User entity. (Relationship: User 1:1 Buyer)"
+        },
+        "paymentInformation": {
+          "type": "string",
+          "description": "Encrypted Payment information for the buyer."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "paymentInformation"
+      ]
+    },
+    "AiRecommendation": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AiRecommendation",
+      "type": "object",
+      "description": "Recommendations for a specific buyer or service listing",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the AI recommendation."
+        },
+        "buyerId": {
+          "type": "string",
+          "description": "Reference to the Buyer who received the recommendation. (Relationship: Buyer 1:N AiRecommendation)"
+        },
+        "serviceListingId": {
+          "type": "string",
+          "description": "Reference to the recommended ServiceListing. (Relationship: ServiceListing 1:N AiRecommendation)"
+        },
+        "reason": {
+          "type": "string",
+          "description": "Explanation of why the service was recommended."
+        },
+        "confidenceScore": {
+          "type": "number",
+          "description": "Confidence level of the recommendation."
+        }
+      },
+      "required": [
+        "id",
+        "buyerId",
+        "serviceListingId",
+        "reason",
+        "confidenceScore"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles. Each document represents a user in the application.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/sellers/{sellerId}",
+        "definition": {
+          "entityName": "Seller",
+          "schema": {
+            "$ref": "#/backend/entities/Seller"
+          },
+          "description": "Stores seller-specific information, linked to user profiles.",
+          "params": [
+            {
+              "name": "sellerId",
+              "description": "The unique identifier for the seller."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/buyers/{buyerId}",
+        "definition": {
+          "entityName": "Buyer",
+          "schema": {
+            "$ref": "#/backend/entities/Buyer"
+          },
+          "description": "Stores buyer-specific information, linked to user profiles.",
+          "params": [
+            {
+              "name": "buyerId",
+              "description": "The unique identifier for the buyer."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/serviceListings/{serviceListingId}",
+        "definition": {
+          "entityName": "ServiceListing",
+          "schema": {
+            "$ref": "#/backend/entities/ServiceListing"
+          },
+          "description": "Stores service listings created by sellers. Includes 'sellerId' for authorization.",
+          "params": [
+            {
+              "name": "serviceListingId",
+              "description": "The unique identifier for the service listing."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/serviceRequests/{serviceRequestId}",
+        "definition": {
+          "entityName": "ServiceRequest",
+          "schema": {
+            "$ref": "#/backend/entities/ServiceRequest"
+          },
+          "description": "Stores service requests initiated by buyers. Includes 'buyerId' for authorization.",
+          "params": [
+            {
+              "name": "serviceRequestId",
+              "description": "The unique identifier for the service request."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/serviceRequests/{serviceRequestId}/messages/{messageId}",
+        "definition": {
+          "entityName": "Message",
+          "schema": {
+            "$ref": "#/backend/entities/Message"
+          },
+          "description": "Stores messages exchanged between buyers and sellers for a specific service request.  Includes 'senderId' and 'recipientId' for authorization.",
+          "params": [
+            {
+              "name": "serviceRequestId",
+              "description": "The unique identifier for the service request."
+            },
+            {
+              "name": "messageId",
+              "description": "The unique identifier for the message."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/transactions/{transactionId}",
+        "definition": {
+          "entityName": "Transaction",
+          "schema": {
+            "$ref": "#/backend/entities/Transaction"
+          },
+          "description": "Stores transaction details related to service requests.",
+          "params": [
+            {
+              "name": "transactionId",
+              "description": "The unique identifier for the transaction."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/aiRecommendations/{aiRecommendationId}",
+        "definition": {
+          "entityName": "AiRecommendation",
+          "schema": {
+            "$ref": "#/backend/entities/AiRecommendation"
+          },
+          "description": "Stores AI-powered service recommendations for buyers.",
+          "params": [
+            {
+              "name": "aiRecommendationId",
+              "description": "The unique identifier for the AI recommendation."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to support a service marketplace, TechConnect Marketplace, connecting buyers and sellers of IT services. The design prioritizes Authorization Independence, QAPs, and overall rule simplicity through strategic denormalization and structural segregation.  User data is stored under `/users/{userId}`. Seller and Buyer profiles are stored in separate collections (`/sellers/{sellerId}`, `/buyers/{buyerId}`) and linked to user profiles via `userId`.  Service listings are stored under `/serviceListings/{serviceListingId}`, enabling efficient browsing and search. Service requests are managed under `/serviceRequests/{serviceRequestId}`.  Messages are stored under `/serviceRequests/{serviceRequestId}/messages/{messageId}`, nested under the related service request. Transactions are stored under `/transactions/{transactionId}`, referencing the corresponding service request. AI recommendations are stored under `/aiRecommendations/{aiRecommendationId}`, linking to both buyers and service listings.\n\n**Authorization Independence (CRITICAL):**\n*   Service Listings: The `sellerId` is directly stored in the `serviceListings` document, thus authorization rules can directly reference `request.auth.uid == resource.data.sellerId` without needing a `get()` call.\n*   Service Requests: The `buyerId` is directly stored in the `serviceRequests` document, enabling rules to validate `request.auth.uid == resource.data.buyerId` directly.\n*   Messages: The `senderId` and `recipientId` are stored directly in the message, enabling rule-based authorization on send and read based on `request.auth.uid`.\n\n**QAPs (Rules are not Filters):**\n*   The structure supports secure `list` operations by segregating data with different access needs into different collections (e.g., public service listings vs. private user data).  Path-based ownership (e.g., `/users/{userId}/...`) ensures that listing and reading data is controlled by the user ID."
+  }
+}

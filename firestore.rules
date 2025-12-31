@@ -1,0 +1,206 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * Core Philosophy: This ruleset enforces a strict, user-centric security model for a service marketplace.
+     * The primary principle is "Authorization Independence," where authorization data (like owner IDs) is denormalized
+     * onto documents to create simple, performant, and secure rules without costly cross-document `get()` calls where possible.
+     *
+     * Data Structure: Data is organized into top-level collections for primary entities like users, sellers, buyers,
+     * service listings, and service requests. This flat structure supports scalable queries. Messages are nested
+     * logically under the service request they belong to.
+     *
+     * Key Security Decisions:
+     * - User-Owned Data: User, Seller, and Buyer profiles are strictly private and can only be accessed by their owner.
+     *   Listing of users, sellers, or buyers is explicitly disabled to protect user privacy.
+     * - Public vs. Private Content: Service listings are segregated into a public collection that is world-readable
+     *   but writable only by the owner. In contrast, private data like service requests and messages are protected.
+     * - Collaborative Access: Access to shared resources like Service Requests and their subcollections (Messages)
+     *   is granted to the participants (buyer and seller). This is achieved by looking up the related service listing
+     *   to identify the seller, which has performance implications noted in the rules.
+     * - Immutable Records: Destructive operations are restricted. Sensitive records like transactions are made
+     *   immutable from the client-side, assuming they are managed by a trusted backend process.
+     *
+     * Denormalization for Authorization: The rules rely on ownership fields like `sellerId` on `serviceListings`
+     * and `buyerId` on `serviceRequests`. To improve performance and reduce rule complexity, it is highly
+     * recommended to denormalize the `sellerId` onto `serviceRequest`, `message`, and `transaction` documents.
+     *
+     * Structural Segregation: The separation of public `serviceListings` from private `serviceRequests` allows for
+     * safe and efficient listing of public data without exposing any private information.
+     */
+
+    // ------------------------------------------------------------------------
+    // Helper Functions
+    // ------------------------------------------------------------------------
+
+    /**
+     * Returns true if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Returns true if the requesting user's UID matches the provided userId.
+     */
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    /**
+     * Returns true if the document being operated on already exists.
+     * CRITICAL: Must be used for all update and delete operations.
+     */
+    function isExistingDoc() {
+      return resource != null;
+    }
+
+    /**
+     * Returns true if the document exists AND the user is the owner.
+     * A common, more readable check for update/delete operations.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && isExistingDoc();
+    }
+
+    /**
+     * Checks if the requesting user is a participant (buyer or seller) in a given Service Request.
+     * NOTE: This function performs TWO `get` operations, which impacts performance and cost.
+     * For better performance, denormalize the `sellerId` onto the `serviceRequest` document.
+     */
+    function isServiceRequestParticipant(serviceRequestId) {
+      let serviceRequest = get(/databases/$(database)/documents/serviceRequests/$(serviceRequestId));
+      // Check if the request exists and if the user is the buyer.
+      let isBuyer = serviceRequest.data.buyerId == request.auth.uid;
+      // Check if the service listing exists and if the user is the seller.
+      let listing = get(/databases/$(database)/documents/serviceListings/$(serviceRequest.data.serviceListingId));
+      let isSeller = listing.data.sellerId == request.auth.uid;
+      return isBuyer || isSeller;
+    }
+
+    // ------------------------------------------------------------------------
+    // Collection Rules
+    // ------------------------------------------------------------------------
+
+    /**
+     * @description Users can create, read, update, and delete their own user profile.
+     * @path /users/{userId}
+     * @allow (create) A new user with auth.uid 'user_abc' creating their own profile at /users/user_abc.
+     * @deny (get) User 'user_123' trying to read the profile document at /users/user_abc.
+     * @principle Restricts access to a user's own data tree and enforces relational integrity.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Sellers can manage their own private seller-specific profile. Listing is disabled.
+     * @path /sellers/{sellerId}
+     * @allow (update) An authenticated seller with auth.uid 'seller_abc' updating their profile at /sellers/seller_abc.
+     * @deny (list) Any user trying to list all documents in the /sellers collection.
+     * @principle Enforces strict ownership over sensitive profile data.
+     */
+    match /sellers/{sellerId} {
+      allow get: if isOwner(sellerId);
+      allow list: if false;
+      allow create: if isOwner(sellerId) && request.resource.data.userId == sellerId;
+      allow update: if isExistingOwner(sellerId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(sellerId);
+    }
+
+    /**
+     * @description Buyers can manage their own private buyer-specific profile. Listing is disabled.
+     * @path /buyers/{buyerId}
+     * @allow (create) An authenticated buyer with auth.uid 'buyer_abc' creating their profile at /buyers/buyer_abc.
+     * @deny (get) Any user other than 'buyer_abc' trying to read the document at /buyers/buyer_abc.
+     * @principle Enforces strict ownership over sensitive profile data.
+     */
+    match /buyers/{buyerId} {
+      allow get: if isOwner(buyerId);
+      allow list: if false;
+      allow create: if isOwner(buyerId) && request.resource.data.userId == buyerId;
+      allow update: if isExistingOwner(buyerId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(buyerId);
+    }
+
+    /**
+     * @description Service listings are public and can be read by anyone, but only created, updated, or deleted by the seller who owns them.
+     * @path /serviceListings/{serviceListingId}
+     * @allow (get) Any user, signed in or not, can read a service listing.
+     * @deny (update) A seller trying to modify a service listing document where their UID does not match the `sellerId` field.
+     * @principle Implements a "Public Read, Owner-Only Write" access pattern.
+     */
+    match /serviceListings/{serviceListingId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isSignedIn() && request.resource.data.sellerId == request.auth.uid;
+      allow update: if isExistingOwner(resource.data.sellerId) && request.resource.data.sellerId == resource.data.sellerId;
+      allow delete: if isExistingOwner(resource.data.sellerId);
+    }
+
+    /**
+     * @description Service requests can be read by the buyer or the seller of the associated service. Only the buyer can create or delete them.
+     * @path /serviceRequests/{serviceRequestId}
+     * @allow (get) The user who is the buyer, or the seller from the linked service listing, can read the request.
+     * @deny (list) Any user trying to list all service requests to prevent data leakage.
+     * @principle Implements a "Shared Access" model between two specific collaborators (buyer and seller).
+     */
+    match /serviceRequests/{serviceRequestId} {
+      allow get: if isSignedIn() && isServiceRequestParticipant(serviceRequestId);
+      allow list: if false;
+      allow create: if isSignedIn() && request.resource.data.buyerId == request.auth.uid;
+      allow update: if isExistingDoc() && isServiceRequestParticipant(serviceRequestId);
+      allow delete: if isExistingOwner(resource.data.buyerId);
+
+      /**
+       * @description Messages within a service request can be accessed only by participants of that request.
+       * @path /serviceRequests/{serviceRequestId}/messages/{messageId}
+       * @allow (list) The buyer or seller of the parent service request can list all messages in the thread.
+       * @deny (get) A user who is not the buyer or seller for the parent service request trying to read a message.
+       * @principle Secures a subcollection based on ownership data in the parent document.
+       */
+      match /messages/{messageId} {
+        allow get: if isSignedIn() && isServiceRequestParticipant(serviceRequestId);
+        allow list: if isSignedIn() && isServiceRequestParticipant(serviceRequestId);
+        allow create: if isSignedIn() && isServiceRequestParticipant(serviceRequestId) && request.resource.data.senderId == request.auth.uid;
+        allow update: if isExistingOwner(resource.data.senderId);
+        allow delete: if isExistingOwner(resource.data.senderId);
+      }
+    }
+
+    /**
+     * @description Transactions can only be read by participants of the associated service request. They cannot be created, updated, or deleted by clients.
+     * @path /transactions/{transactionId}
+     * @allow (get) The buyer or seller of the referenced service request can read the transaction details.
+     * @deny (create) Any client-side attempt to create a transaction is blocked to ensure data integrity.
+     * @principle Restricts write access to a trusted backend and provides read-only access to authorized users.
+     */
+    match /transactions/{transactionId} {
+      allow get: if isSignedIn() && isServiceRequestParticipant(resource.data.serviceRequestId);
+      allow list: if false;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description AI recommendations can only be read by the buyer they are intended for. They cannot be written by clients.
+     * @path /aiRecommendations/{aiRecommendationId}
+     * @allow (get) A user can read a recommendation if their UID matches the document's `buyerId` field.
+     * @deny (list) Listing all recommendations is disabled. This data should be moved to a user subcollection for secure querying.
+     * @principle Enforces document ownership for reads and blocks all client-side writes.
+     */
+    match /aiRecommendations/{aiRecommendationId} {
+      allow get: if isOwner(resource.data.buyerId);
+      allow list: if false; // To enable secure listing, nest these under /users/{userId}/recommendations
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}
