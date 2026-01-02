@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -148,11 +149,11 @@ export default function MessagesPage() {
         </div>
         <div className="relative h-64 md:h-full w-full rounded-lg overflow-hidden min-h-[200px]">
             <Image 
-                src="https://picsum.photos/seed/ai-chat/800/600" 
+                src="https://picsum.photos/seed/robot-assistant/800/600" 
                 alt="AI Chat" 
                 fill 
                 className="object-cover" 
-                data-ai-hint="robot chat"
+                data-ai-hint="robot assistant"
             />
         </div>
       </div>
