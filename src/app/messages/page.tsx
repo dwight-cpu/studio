@@ -4,18 +4,28 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Send, Sparkles, User as UserIcon } from 'lucide-react';
+import { Send, Sparkles, User as UserIcon, MessageSquarePlus } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { getAiChatResponse } from './action';
 import { useUser } from '@/firebase';
 import { cn } from '@/lib/utils';
 import Markdown from 'react-markdown';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+
 
 type Message = {
   id: string;
   role: 'user' | 'model';
   text: string;
 };
+
+const suggestedPrompts = [
+    "What is SD-WAN?",
+    "Find me a provider for cloud security",
+    "Compare MDR and XDR",
+    "What services does Cisco offer?",
+    "I need a new VoIP solution",
+];
 
 const getInitials = (name?: string | null) => {
     if (!name) return 'U';
@@ -51,15 +61,14 @@ export default function MessagesPage() {
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
-
-  const handleSendMessage = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!inputValue.trim() || isLoading) return;
+  
+  const submitMessage = async (messageText: string) => {
+    if (!messageText.trim() || isLoading) return;
 
     const userMessage: Message = {
       id: `msg-${Date.now()}`,
       role: 'user',
-      text: inputValue,
+      text: messageText,
     };
     
     const newMessages = [...messages, userMessage];
@@ -67,8 +76,7 @@ export default function MessagesPage() {
     setInputValue('');
     setIsLoading(true);
 
-    const historyForApi = newMessages
-      .map(m => ({ role: m.role, content: m.text }));
+    const historyForApi = newMessages.map(m => ({ role: m.role, content: m.text }));
     
     const modelMessageId = `model-${Date.now()}`;
     setMessages(prev => [...prev, { id: modelMessageId, role: 'model', text: '' }]);
@@ -105,7 +113,17 @@ export default function MessagesPage() {
       setIsLoading(false);
       inputRef.current?.focus();
     }
+  }
+
+
+  const handleSendMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await submitMessage(inputValue);
   };
+
+  const handleSuggestedPromptClick = (prompt: string) => {
+    submitMessage(prompt);
+  }
 
 
   return (
@@ -132,7 +150,7 @@ export default function MessagesPage() {
                     </Avatar>
                  )}
                 <div className={cn(
-                  "rounded-lg px-4 py-3 max-w-2xl prose prose-p:my-0 prose-headings:my-2 dark:prose-invert",
+                  "rounded-lg px-4 py-3 max-w-2xl prose prose-p:my-0 prose-headings:my-2 dark:prose-invert break-words",
                   message.role === 'user' ? "bg-primary text-primary-foreground" : "bg-secondary",
                   message.text === '' && isLoading && message.role === 'model' ? "animate-pulse" : ""
                 )}>
@@ -153,14 +171,6 @@ export default function MessagesPage() {
                  )}
               </div>
             ))}
-             {isLoading && messages.length > 0 && messages[messages.length-1].role === 'user' && (
-                <div className="flex items-start gap-4">
-                    <Avatar className="w-8 h-8 border-2 border-primary">
-                        <AvatarFallback><Sparkles className="w-4 h-4"/></AvatarFallback>
-                    </Avatar>
-                    <div className="rounded-lg px-4 py-3 bg-secondary animate-pulse">...</div>
-                </div>
-             )}
           </div>
         </ScrollArea>
         <div className="p-4 border-t mt-auto bg-card">
@@ -170,12 +180,28 @@ export default function MessagesPage() {
               value={inputValue}
               onChange={e => setInputValue(e.target.value)}
               placeholder="Ask about services, project needs, or providers..."
-              className="pr-12 h-12"
+              className="pr-24 h-12"
               disabled={isLoading}
             />
-            <Button type="submit" size="icon" className="absolute right-2 top-1/2 -translate-y-1/2 h-9 w-9" disabled={isLoading || !inputValue.trim()}>
-              <Send className="h-4 w-4" />
-            </Button>
+            <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button type="button" variant="ghost" size="icon" className="h-9 w-9" disabled={isLoading}>
+                            <MessageSquarePlus className="h-4 w-4" />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        {suggestedPrompts.map((prompt, i) => (
+                            <DropdownMenuItem key={i} onClick={() => handleSuggestedPromptClick(prompt)}>
+                                {prompt}
+                            </DropdownMenuItem>
+                        ))}
+                    </DropdownMenuContent>
+                </DropdownMenu>
+                <Button type="submit" size="icon" className="h-9 w-9" disabled={isLoading || !inputValue.trim()}>
+                <Send className="h-4 w-4" />
+                </Button>
+            </div>
           </form>
         </div>
       </div>

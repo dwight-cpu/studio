@@ -37,7 +37,6 @@ const getServiceProviders = ai.defineTool(
         service.seller.name.toLowerCase().includes(lowerCaseQuery)
     );
     
-    // Ensure we always return an array, even if it's empty.
     if (!matchingServices) {
         return [];
     }
@@ -51,20 +50,28 @@ const getServiceProviders = ai.defineTool(
   }
 );
 
-
-export async function chat(history: { role: 'user' | 'model'; content: string }[]) {
-  
-  const systemPrompt = `You are a friendly and helpful AI assistant for Volicron IT Marketplace. 
+const chatPrompt = ai.definePrompt(
+    {
+        name: 'chatPrompt',
+        model: 'googleai/gemini-1.5-flash',
+        tools: [getServiceProviders],
+        system: `You are a friendly and helpful AI assistant for Volicron IT Marketplace. 
             Your goal is to help users find the right technology services for their business needs.
             You MUST use the getServiceProviders tool to find and recommend services based on the user's query.
             When you recommend a service, provide a link to the service page using its ID, for example: '/services/[id]'.
-            Be conversational and proactive in helping the user.`;
+            Be conversational and proactive in helping the user.`,
+    }
+)
+
+
+export async function chat(history: { role: 'user' | 'model'; content: string }[]) {
   
-  const { stream } = await ai.generateStream({
-    model: 'googleai/gemini-pro',
-    system: systemPrompt,
-    messages: history.map(msg => ({ role: msg.role, content: [{text: msg.content}] })),
-    tools: [getServiceProviders],
+  const { stream } = await ai.run(chatPrompt, {
+    stream: true,
+    input: {
+      messages: history.map(msg => ({ role: msg.role, content: [{text: msg.content}] })),
+    }
   });
+
   return stream;
 }
