@@ -1,37 +1,60 @@
 'use server';
 
-import { chat } from '@/ai/flows/chat-agent';
+import { services } from '@/lib/data';
+import type { Service } from '@/lib/types';
+
+function searchServices(query: string): Service[] {
+  if (!query) {
+    return [];
+  }
+  const lowerCaseQuery = query.toLowerCase();
+  
+  const matchingServices = services.filter(service => 
+    service.title.toLowerCase().includes(lowerCaseQuery) ||
+    service.category.toLowerCase().includes(lowerCaseQuery) ||
+    service.description.toLowerCase().includes(lowerCaseQuery) ||
+    service.seller.name.toLowerCase().includes(lowerCaseQuery)
+  );
+
+  return matchingServices;
+}
+
+function generateResponse(query: string): string {
+    const results = searchServices(query);
+
+    if (results.length === 0) {
+        return "I couldn't find any services matching that query. Please try searching for something else, like 'SD-WAN', 'security', or 'cloud'.";
+    }
+
+    let response = "I found a few services that might be a good fit for you:\n\n";
+
+    results.slice(0, 5).forEach(service => { // Limit to 5 results
+        response += `*   **[${service.title}](/services/${service.id})** by ${service.seller.name} - *${service.category}*\n`;
+    });
+    
+    if (results.length > 5) {
+        response += "\nThere are more results available. Try refining your search if these aren't quite right.";
+    }
+
+    return response;
+}
 
 export async function getAiChatResponse(
   history: { role: 'user' | 'model'; content: string }[]
 ) {
   try {
-    const { stream, response } = await chat(history);
+    const userQuery = history.findLast(m => m.role === 'user')?.content || '';
+    const responseText = generateResponse(userQuery);
 
-    // Convert the AI stream to a ReadableStream for the client
+    // Convert the text response to a ReadableStream for the client
     return new ReadableStream({
-      async start(controller) {
+      start(controller) {
         const encoder = new TextEncoder();
-        try {
-          // Iterate over the stream to get chunks
-          for await (const chunk of stream) {
-            // We only care about the text part for the client UI
-            const text = chunk.text;
-            if (text) {
-              controller.enqueue(encoder.encode(text));
-            }
-          }
-          // The `response` promise resolves when the generation is complete.
-          // We can await it to ensure tools are finished before closing the stream.
-          await response;
-        } catch (error) {
-          console.error('Error while reading stream:', error);
-          controller.error(error);
-        } finally {
-          controller.close();
-        }
+        controller.enqueue(encoder.encode(responseText));
+        controller.close();
       },
     });
+
   } catch (error) {
     console.error('Error in getAiChatResponse:', error);
     // Return a stream that emits an error message
