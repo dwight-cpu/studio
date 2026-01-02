@@ -25,6 +25,8 @@ import { ShoppingCart, Trash2, PlusCircle, Link as LinkIcon } from 'lucide-react
 import { useState } from "react";
 import Link from "next/link";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { ContractDialog } from "./components/contract-dialog";
+import { useToast } from "@/hooks/use-toast";
 
 // Mock data for cart items
 const initialCartItems = [
@@ -127,6 +129,8 @@ const highestRatedProviders = [
 export default function CommerceSpacePage() {
   const [cartItems, setCartItems] = useState(initialCartItems);
   const [quantities, setQuantities] = useState<{[key: string]: number}>({});
+  const [isContractDialogOpen, setIsContractDialogOpen] = useState(false);
+  const { toast } = useToast();
 
   const calculateSubtotal = () => {
     return cartItems.reduce((total, item) => total + item.price * item.quantity, 0);
@@ -159,8 +163,17 @@ export default function CommerceSpacePage() {
   const handleRemoveFromCart = (itemId: string) => {
     setCartItems(cartItems.filter(item => item.id !== itemId));
   };
+  
+  const handleRequestSent = () => {
+    setIsContractDialogOpen(false);
+    toast({
+        title: "Request Sent",
+        description: "Your contract request has been sent to the provider(s).",
+    })
+  }
 
   return (
+    <>
     <div className="flex flex-col gap-8">
       <div className="flex items-center gap-4">
         <ShoppingCart className="h-8 w-8 text-primary" />
@@ -279,12 +292,20 @@ export default function CommerceSpacePage() {
               </div>
             </CardContent>
             <CardFooter>
-              <Button className="w-full" size="lg">Initiate Contract Documents</Button>
+              <Button className="w-full" size="lg" onClick={() => setIsContractDialogOpen(true)} disabled={cartItems.length === 0}>Initiate Contract Documents</Button>
             </CardFooter>
           </Card>
         </div>
       </div>
     </div>
+    <ContractDialog 
+        isOpen={isContractDialogOpen}
+        onClose={() => setIsContractDialogOpen(false)}
+        cartItems={cartItems}
+        total={total}
+        onSendRequest={handleRequestSent}
+    />
+    </>
   );
 }
 
@@ -324,3 +345,4 @@ function ProviderCard({ provider, category, onAddToCart, quantity, onQuantityCha
         </Card>
     );
 }
+
