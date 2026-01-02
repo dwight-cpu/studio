@@ -1,0 +1,23 @@
+{
+  "hosting": {
+    "source": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "frameworksBackend": {
+      "region": "us-central1"
+    },
+    "public": "public",
+    "rewrites": [
+      {
+        "source": "**",
+        "function": "ssrstudio5634335830ccd00"
+      }
+    ],
+    "i18n": {
+      "root": "/intl/{locale}"
+    }
+  }
+}
