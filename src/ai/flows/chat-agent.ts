@@ -7,8 +7,10 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
+import { z } from 'zod';
 import { services } from '@/lib/data';
+import { Readable } from 'stream';
+
 
 const getServiceProviders = ai.defineTool(
   {
@@ -112,12 +114,7 @@ export async function chat(history: { role: 'user' | 'model'; content: string }[
 
   } catch (error) {
     console.error('Error in getAiChatResponse:', error);
-    return new ReadableStream({
-      start(controller) {
-        const encoder = new TextEncoder();
-        controller.enqueue(encoder.encode('Sorry, an unexpected error occurred on the server.'));
-        controller.close();
-      }
-    });
+    // Instead of creating a new stream, let's re-throw to have a more informative client error
+    throw new Error('An unexpected error occurred on the server while processing the chat response.');
   }
 }
