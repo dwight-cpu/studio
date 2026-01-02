@@ -58,11 +58,6 @@ export default function HomePage() {
               <Briefcase className="mr-2" /> Browse Services
             </Link>
           </Button>
-          <Button asChild size="lg" variant="secondary">
-            <Link href="/listings/create">
-              <Sparkles className="mr-2" /> Become a Seller
-            </Link>
-          </Button>
         </div>
       </section>
 

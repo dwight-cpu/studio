@@ -47,7 +47,7 @@ const navItems = [
   { href: '/services', label: 'Browse Technology Services', icon: Briefcase, auth: false },
   { href: '/match', label: 'AI Technology Providers', icon: Sparkles, auth: false },
   { href: '/commerce', label: 'Commerce Space', icon: ShoppingCart, auth: true },
-  { href: '/listings/create', label: 'Create Listing', icon: ListPlus, auth: true },
+  { href: '/listings/create', label: 'Become a Partner', icon: ListPlus, auth: true },
   { href: '/messages', label: 'AI Chat', icon: MessageSquare, auth: true },
 ];
 
