@@ -46,7 +46,7 @@ export default function HomePage() {
       {/* Hero Section */}
       <section className="text-center bg-card p-8 md:p-16 rounded-xl shadow-lg border">
         <h1 className="text-4xl md:text-5xl font-extrabold tracking-tighter text-foreground">
-          Find & Sell Premier IT Services
+          Find IT Solutions that meet your business needs
         </h1>
         <p className="max-w-2xl mx-auto mt-4 text-muted-foreground text-lg">
           Your dedicated marketplace for sourcing and providing high-quality technology solutions.
