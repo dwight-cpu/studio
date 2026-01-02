@@ -1,6 +1,7 @@
 'use server';
 
 import { chat } from '@/ai/flows/chat-agent';
+import { type AIStreamChunk } from 'genkit/ai';
 
 export async function getAiChatResponse(
   history: { role: 'user' | 'model'; content: string }[]

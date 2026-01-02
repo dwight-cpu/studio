@@ -7,9 +7,8 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
+import { z, generateStream } from 'genkit';
 import { services } from '@/lib/data';
-import { generateStream } from 'genkit/ai';
 
 const getServiceProviders = ai.defineTool(
   {
@@ -48,7 +47,7 @@ const getServiceProviders = ai.defineTool(
 
 
 export async function chat(history: { role: 'user' | 'model'; content: string }[]) {
-  return generateStream({
+  const { stream } = generateStream({
     model: 'googleai/gemini-2.5-flash',
     prompt: [
         {
@@ -63,4 +62,5 @@ export async function chat(history: { role: 'user' | 'model'; content: string }[
     ],
     tools: [getServiceProviders],
   });
+  return stream;
 }
