@@ -75,6 +75,10 @@ export default function CommerceSpacePage() {
     setCartItems([...cartItems, newItem]);
   }
 
+  const handleRemoveFromCart = (itemId: string) => {
+    setCartItems(cartItems.filter(item => item.id !== itemId));
+  };
+
   return (
     <div className="flex flex-col gap-8">
       <div className="flex items-center gap-4">
@@ -143,7 +147,7 @@ export default function CommerceSpacePage() {
                       <TableCell className="text-right">${item.price.toFixed(2)}</TableCell>
                       <TableCell className="text-right">${(item.price * item.quantity).toFixed(2)}</TableCell>
                       <TableCell>
-                        <Button variant="ghost" size="icon">
+                        <Button variant="ghost" size="icon" onClick={() => handleRemoveFromCart(item.id)}>
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       </TableCell>
