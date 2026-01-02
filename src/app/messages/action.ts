@@ -12,7 +12,9 @@ export async function getAiChatResponse(
   return new ReadableStream({
     async start(controller) {
       for await (const chunk of stream) {
-        controller.enqueue(chunk.content ?? '');
+        if (chunk.content) {
+            controller.enqueue(chunk.content);
+        }
       }
       controller.close();
     },
