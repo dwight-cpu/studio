@@ -43,17 +43,17 @@ const getInitials = (name: string) => {
 };
 
 const navItems = [
-  { href: '/', label: 'Home', icon: LayoutDashboard, auth: false },
-  { href: '/services', label: 'Browse Technology Services', icon: Briefcase, auth: false },
-  { href: '/match', label: 'AI Technology Providers', icon: Sparkles, auth: false },
-  { href: '/commerce', label: 'Commerce Space', icon: ShoppingCart, auth: false },
-  { href: '/listings/create', label: 'Become a Partner', icon: ListPlus, auth: false },
-  { href: '/messages', label: 'AI Chat', icon: MessageSquare, auth: false },
+  { href: '/', label: 'Home', icon: LayoutDashboard },
+  { href: '/services', label: 'Browse Technology Services', icon: Briefcase },
+  { href: '/match', label: 'AI Technology Providers', icon: Sparkles },
+  { href: '/commerce', label: 'Commerce Space', icon: ShoppingCart },
+  { href: '/listings/create', label: 'Become a Partner', icon: ListPlus },
+  { href: '/messages', label: 'AI Chat', icon: MessageSquare },
 ];
 
 const publicNavItems = [
-    { href: '/register', label: 'Register', icon: UserPlus, auth: false },
-    { href: '/login', label: 'Login', icon: LogIn, auth: false },
+    { href: '/register', label: 'Register', icon: UserPlus },
+    { href: '/login', label: 'Login', icon: LogIn },
 ];
 
 function Header() {
@@ -143,8 +143,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     }
   }
 
-  const allNavItems = navItems;
-
   return (
     <SidebarProvider>
       <Sidebar>
@@ -155,7 +153,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
-            {allNavItems.map((item) => (
+            {navItems.map((item) => (
               <SidebarMenuItem key={item.href}>
                 <SidebarMenuButton
                   asChild

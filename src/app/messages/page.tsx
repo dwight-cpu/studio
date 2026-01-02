@@ -1,13 +1,24 @@
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { conversations, currentUser } from "@/lib/data";
-import { cn } from "@/lib/utils";
-import { Send, Search, ArrowLeft } from "lucide-react";
-import Link from "next/link";
+'use client';
+
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Send, Sparkles, User as UserIcon } from 'lucide-react';
+import { useState, useRef, useEffect } from 'react';
+import { getAiChatResponse } from './action';
+import { currentUser } from '@/lib/data';
+import { cn } from '@/lib/utils';
+import Markdown from 'react-markdown';
+
+type Message = {
+  id: string;
+  role: 'user' | 'model';
+  text: string;
+};
 
 const getInitials = (name: string) => {
+    if (!name) return 'AI';
     const parts = name.split(' ');
     if (parts.length > 1) {
         return parts.map(n => n[0]).join('');
@@ -16,89 +27,144 @@ const getInitials = (name: string) => {
 };
 
 export default function MessagesPage() {
-  const selectedConversation = conversations[0];
+  const [messages, setMessages] = useState<Message[]>([
+    {
+        id: 'initial-1',
+        role: 'model',
+        text: 'Hello! I am your AI assistant for the Volicron IT Marketplace. How can I help you find the perfect technology solution today?'
+    }
+  ]);
+  const [inputValue, setInputValue] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const scrollToBottom = () => {
+    setTimeout(() => {
+        if (scrollAreaRef.current) {
+            const viewport = scrollAreaRef.current.querySelector('div[data-radix-scroll-area-viewport]');
+            if (viewport) {
+                viewport.scrollTop = viewport.scrollHeight;
+            }
+        }
+    }, 0);
+  };
+  
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
+
+  const handleSendMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!inputValue.trim() || isLoading) return;
+
+    const userMessage: Message = {
+      id: `msg-${Date.now()}`,
+      role: 'user',
+      text: inputValue,
+    };
+    
+    setMessages(prev => [...prev, userMessage]);
+    setInputValue('');
+    setIsLoading(true);
+
+    const historyForApi = [...messages, userMessage].map(m => ({ role: m.role, content: m.text }));
+    
+    // Add an empty model message to start appending to
+    setMessages(prev => [...prev, { id: `model-${Date.now()}`, role: 'model', text: '' }]);
+
+    try {
+      const responseStream = await getAiChatResponse(historyForApi);
+      const reader = responseStream.getReader();
+      const decoder = new TextDecoder();
+      
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) {
+          break;
+        }
+        const chunk = decoder.decode(value, { stream: true });
+        setMessages(prev => {
+            const lastMessage = prev[prev.length - 1];
+            if (lastMessage.role === 'model') {
+                lastMessage.text += chunk;
+                return [...prev.slice(0, -1), lastMessage];
+            }
+            return prev;
+        });
+      }
+    } catch (error) {
+      console.error('Error getting AI response:', error);
+       setMessages(prev => {
+            const lastMessage = prev[prev.length - 1];
+            if (lastMessage.role === 'model') {
+                lastMessage.text = 'Sorry, something went wrong. Please try again.';
+                return [...prev.slice(0, -1), lastMessage];
+            }
+            return prev;
+        });
+    } finally {
+      setIsLoading(false);
+      inputRef.current?.focus();
+    }
+  };
+
 
   return (
     <div className="h-[calc(100vh-8rem)] flex flex-col">
       <div className="flex items-center gap-4 mb-8">
-         <Link href="/" className="md:hidden">
-           <Button variant="ghost" size="icon">
-              <ArrowLeft />
-           </Button>
-         </Link>
-         <h1 className="text-3xl font-bold tracking-tight">AI Chat</h1>
+        <Sparkles className="h-8 w-8 text-primary" />
+        <h1 className="text-3xl font-bold tracking-tight">AI Agent Chat</h1>
       </div>
-      <div className="flex-1 grid grid-cols-1 md:grid-cols-[300px_1fr] lg:grid-cols-[350px_1fr] gap-4 border rounded-lg bg-card overflow-hidden">
-        
-        {/* Conversations List */}
-        <div className="flex flex-col border-r">
-          <div className="p-4 border-b">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input placeholder="Search messages..." className="pl-9" />
-            </div>
-          </div>
-          <ScrollArea className="flex-1">
-            {conversations.map((convo, index) => (
-              <button key={convo.id} className={cn(
-                "w-full text-left p-4 flex items-center gap-4 hover:bg-accent transition-colors",
-                index === 0 ? "bg-accent" : ""
-              )}>
-                <Avatar>
-                  <AvatarImage src={convo.participant.avatarUrl} alt={convo.participant.name} />
-                  <AvatarFallback>{getInitials(convo.participant.name)}</AvatarFallback>
-                </Avatar>
-                <div className="flex-1 truncate">
-                  <p className="font-semibold">{convo.participant.name}</p>
-                  <p className="text-sm text-muted-foreground truncate">{convo.messages[convo.messages.length - 1].text}</p>
+      <div className="flex-1 flex flex-col border rounded-lg bg-card overflow-hidden">
+        <ScrollArea className="flex-1 p-4" ref={scrollAreaRef}>
+          <div className="space-y-6">
+            {messages.map(message => (
+              <div key={message.id} className={cn("flex items-start gap-4", message.role === 'user' ? "justify-end" : "")}>
+                 {message.role === 'model' && (
+                    <Avatar className="w-8 h-8 border-2 border-primary">
+                        <AvatarFallback><Sparkles className="w-4 h-4"/></AvatarFallback>
+                    </Avatar>
+                 )}
+                <div className={cn(
+                  "rounded-lg px-4 py-3 max-w-2xl prose prose-p:my-0 prose-headings:my-2 dark:prose-invert",
+                  message.role === 'user' ? "bg-primary text-primary-foreground" : "bg-secondary",
+                  message.text === '' && isLoading && message.role === 'model' ? "animate-pulse" : ""
+                )}>
+                  <Markdown>{message.text || '...'}</Markdown>
                 </div>
-              </button>
+                 {message.role === 'user' && (
+                    <Avatar className="w-8 h-8">
+                        <AvatarImage src={currentUser.avatarUrl} alt={currentUser.name} />
+                        <AvatarFallback>{getInitials(currentUser.name)}</AvatarFallback>
+                    </Avatar>
+                 )}
+              </div>
             ))}
-          </ScrollArea>
-        </div>
-
-        {/* Chat Window */}
-        <div className="hidden md:flex flex-col h-full">
-          {selectedConversation ? (
-            <>
-              <div className="p-4 border-b flex items-center gap-4">
-                <Avatar>
-                  <AvatarImage src={selectedConversation.participant.avatarUrl} alt={selectedConversation.participant.name} />
-                  <AvatarFallback>{getInitials(selectedConversation.participant.name)}</AvatarFallback>
-                </Avatar>
-                <h2 className="font-semibold text-lg">{selectedConversation.participant.name}</h2>
-              </div>
-              <ScrollArea className="flex-1 p-4">
-                <div className="space-y-4">
-                  {selectedConversation.messages.map(message => (
-                    <div key={message.id} className={cn(
-                      "flex items-end gap-2 max-w-md",
-                      message.senderId === currentUser.id ? "ml-auto flex-row-reverse" : "mr-auto"
-                    )}>
-                      <div className={cn(
-                        "rounded-lg px-4 py-2",
-                        message.senderId === currentUser.id ? "bg-primary text-primary-foreground" : "bg-secondary"
-                      )}>
-                        <p>{message.text}</p>
-                      </div>
-                    </div>
-                  ))}
+             {isLoading && messages[messages.length-1].role === 'user' && (
+                <div className="flex items-start gap-4">
+                    <Avatar className="w-8 h-8 border-2 border-primary">
+                        <AvatarFallback><Sparkles className="w-4 h-4"/></AvatarFallback>
+                    </Avatar>
+                    <div className="rounded-lg px-4 py-3 bg-secondary animate-pulse">...</div>
                 </div>
-              </ScrollArea>
-              <div className="p-4 border-t mt-auto">
-                <div className="relative">
-                  <Input placeholder="Type a message..." className="pr-12" />
-                  <Button size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8">
-                    <Send className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-            </>
-          ) : (
-            <div className="flex items-center justify-center h-full text-muted-foreground">
-              <p>Select a conversation to start chatting</p>
-            </div>
-          )}
+             )}
+          </div>
+        </ScrollArea>
+        <div className="p-4 border-t mt-auto bg-card">
+          <form onSubmit={handleSendMessage} className="relative">
+            <Input
+              ref={inputRef}
+              value={inputValue}
+              onChange={e => setInputValue(e.target.value)}
+              placeholder="Ask about services, project needs, or providers..."
+              className="pr-12 h-12"
+              disabled={isLoading}
+            />
+            <Button type="submit" size="icon" className="absolute right-2 top-1/2 -translate-y-1/2 h-9 w-9" disabled={isLoading || !inputValue.trim()}>
+              <Send className="h-4 w-4" />
+            </Button>
+          </form>
         </div>
       </div>
     </div>
