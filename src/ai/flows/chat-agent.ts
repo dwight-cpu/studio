@@ -13,7 +13,7 @@ import { services } from '@/lib/data';
 const getServiceProviders = ai.defineTool(
   {
     name: 'getServiceProviders',
-    description: 'Returns a list of service providers that match the given query.',
+    description: 'Returns a list of service providers that match the given query. Use this to answer any questions about technology services offered in the marketplace.',
     inputSchema: z.object({
       query: z.string().describe('The user\'s search query for a service provider. e.g. "cloud services", "voip", "security"'),
     }),
@@ -29,6 +29,7 @@ const getServiceProviders = ai.defineTool(
   async (input) => {
     console.log(`Tool getServiceProviders called with query: ${input.query}`);
     const lowerCaseQuery = input.query.toLowerCase();
+    
     const matchingServices = services.filter(service => 
         service.title.toLowerCase().includes(lowerCaseQuery) ||
         service.category.toLowerCase().includes(lowerCaseQuery) ||
@@ -36,6 +37,11 @@ const getServiceProviders = ai.defineTool(
         service.seller.name.toLowerCase().includes(lowerCaseQuery)
     );
     
+    // Ensure we always return an array, even if it's empty.
+    if (!matchingServices) {
+        return [];
+    }
+
     return matchingServices.map(service => ({
       id: service.id,
       title: service.title,
@@ -48,11 +54,11 @@ const getServiceProviders = ai.defineTool(
 
 export async function chat(history: { role: 'user' | 'model'; content: string }[]) {
   
-  const systemPrompt = `You are a helpful AI assistant for Volicron IT Marketplace. 
-            Your goal is to help users find the right technology services for their needs.
-            You can use the getServiceProviders tool to find services.
-            When you recommend a service, provide a link to the service page, e.g., '/services/[id]'.
-            Be friendly and conversational.`;
+  const systemPrompt = `You are a friendly and helpful AI assistant for Volicron IT Marketplace. 
+            Your goal is to help users find the right technology services for their business needs.
+            You MUST use the getServiceProviders tool to find and recommend services based on the user's query.
+            When you recommend a service, provide a link to the service page using its ID, for example: '/services/[id]'.
+            Be conversational and proactive in helping the user.`;
   
   const { stream } = await ai.generateStream({
     model: 'googleai/gemini-pro',
