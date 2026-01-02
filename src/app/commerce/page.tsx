@@ -21,9 +21,10 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
-import { ShoppingCart, Trash2, PlusCircle } from 'lucide-react';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ShoppingCart, Trash2, PlusCircle, Link as LinkIcon } from 'lucide-react';
 import { useState } from "react";
+import Link from "next/link";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 // Mock data for cart items
 const initialCartItems = [
@@ -38,20 +39,47 @@ const initialCartItems = [
   },
 ];
 
-// Mock data for AI recommended services and providers
-const recommendedServices = [
+// Gartner Magic Quadrant Inspired Mock Data
+const highestRatedProviders = [
     {
-        serviceName: "VoIP Solutions",
+        categoryName: "SD-WAN",
         providers: [
-            { id: 'service-13-ringcentral', name: 'RingCentral', price: 25, imageUrl: 'https://picsum.photos/seed/13/100/100', imageHint: 'office phone' },
-            { id: 'service-13-zoom', name: 'Zoom', price: 22, imageUrl: 'https://picsum.photos/seed/16/100/100', imageHint: 'video conference' },
-            { id: 'service-13-webex', name: 'Cisco Webex', price: 28, imageUrl: 'https://picsum.photos/seed/17/100/100', imageHint: 'team collaboration' },
+            { id: 'sdwan-cisco', name: 'Cisco', url: 'https://www.cisco.com/c/en/us/solutions/enterprise-networks/sd-wan/index.html', price: 150, imageUrl: 'https://picsum.photos/seed/cisco/100/100', imageHint: 'network router' },
+            { id: 'sdwan-fortinet', name: 'Fortinet', url: 'https://www.fortinet.com/products/sd-wan', price: 130, imageUrl: 'https://picsum.photos/seed/fortinet/100/100', imageHint: 'firewall security' },
+            { id: 'sdwan-paloalto', name: 'Palo Alto Networks', url: 'https://www.paloaltonetworks.com/sase/sd-wan', price: 160, imageUrl: 'https://picsum.photos/seed/paloalto/100/100', imageHint: 'network security' },
+            { id: 'sdwan-vmware', name: 'VMware', url: 'https://www.vmware.com/products/sd-wan.html', price: 145, imageUrl: 'https://picsum.photos/seed/vmware/100/100', imageHint: 'cloud networking' },
         ]
-    }
+    },
+    {
+        categoryName: "VoIP Solutions",
+        providers: [
+            { id: 'voip-ringcentral', name: 'RingCentral', url: 'https://www.ringcentral.com/', imageUrl: 'https://picsum.photos/seed/ringcentral/100/100', imageHint: 'office phone' },
+            { id: 'voip-microsoft', name: 'Microsoft Teams', url: 'https://www.microsoft.com/en-us/microsoft-teams/phone', imageUrl: 'https://picsum.photos/seed/msteams/100/100', imageHint: 'video conference' },
+            { id: 'voip-zoom', name: 'Zoom', url: 'https://zoom.us/phonet', imageUrl: 'https://picsum.photos/seed/zoom/100/100', imageHint: 'team collaboration' },
+            { id: 'voip-cisco', name: 'Cisco Webex', url: 'https://www.webex.com/calling.html', imageUrl: 'https://picsum.photos/seed/webex/100/100', imageHint: 'business communication' },
+        ]
+    },
+     {
+        categoryName: "Contact Center",
+        providers: [
+            { id: 'cc-nice', name: 'NICE', url: 'https://www.nice.com/engage/contact-center', price: 100, imageUrl: 'https://picsum.photos/seed/nice/100/100', imageHint: 'customer service' },
+            { id: 'cc-genesys', name: 'Genesys', url: 'https://www.genesys.com/cctr/contact-center-modernization', price: 95, imageUrl: 'https://picsum.photos/seed/genesys/100/100', imageHint: 'call center' },
+            { id: 'cc-talkdesk', name: 'Talkdesk', url: 'https://www.talkdesk.com/', price: 90, imageUrl: 'https://picsum.photos/seed/talkdesk/100/100', imageHint: 'headset support' },
+        ]
+    },
+     {
+        categoryName: "Cloud Security Services",
+        providers: [
+            { id: 'cloudsec-zscaler', name: 'Zscaler', url: 'https://www.zscaler.com/products/zscaler-internet-access', price: 50, imageUrl: 'https://picsum.photos/seed/zscaler/100/100', imageHint: 'cloud protection' },
+            { id: 'cloudsec-paloalto', name: 'Palo Alto Networks', url: 'https://www.paloaltonetworks.com/prisma/cloud', price: 55, imageUrl: 'https://picsum.photos/seed/paloaltocloud/100/100', imageHint: 'cloud firewall' },
+            { id: 'cloudsec-netskope', name: 'Netskope', url: 'https://www.netskope.com/platform/security-service-edge', price: 48, imageUrl: 'https://picsum.photos/seed/netskope/100/100', imageHint: 'network security' },
+        ]
+    },
 ];
 
 export default function CommerceSpacePage() {
   const [cartItems, setCartItems] = useState(initialCartItems);
+  const [quantities, setQuantities] = useState<{[key: string]: number}>({});
 
   const calculateSubtotal = () => {
     return cartItems.reduce((total, item) => total + item.price * item.quantity, 0);
@@ -61,13 +89,19 @@ export default function CommerceSpacePage() {
   const tax = subtotal * 0.08; // 8% tax
   const total = subtotal + tax;
 
-  const handleAddToCart = (service: any, provider: any, quantity: number) => {
-    // This is a mock implementation. In a real app, this would be more robust.
+  const handleQuantityChange = (providerId: string, quantity: number) => {
+    setQuantities(prev => ({...prev, [providerId]: quantity}));
+  }
+
+  const handleAddToCart = (category: any, provider: any) => {
+    const quantity = quantities[provider.id] || 1;
+    if (quantity <= 0) return;
+
     const newItem = {
         id: provider.id,
-        name: service.serviceName,
+        name: category.categoryName,
         provider: provider.name,
-        price: provider.price,
+        price: provider.price || 0,
         quantity: quantity,
         imageUrl: provider.imageUrl,
         imageHint: provider.imageHint,
@@ -95,13 +129,31 @@ export default function CommerceSpacePage() {
         <div className="lg:col-span-2 space-y-8">
           <Card>
             <CardHeader>
-                <CardTitle>AI Recommended Services</CardTitle>
-                <CardDescription>Select from providers matched by our AI tool.</CardDescription>
+                <CardTitle>Highest Rated Technology Providers</CardTitle>
+                <CardDescription>Select from Gartner Magic Quadrant leaders.</CardDescription>
             </CardHeader>
             <CardContent>
-               {recommendedServices.map(service => (
-                   <RecommendedServiceRow key={service.serviceName} service={service} onAddToCart={handleAddToCart} />
-               ))}
+                <Accordion type="single" collapsible className="w-full">
+                    {highestRatedProviders.map(category => (
+                        <AccordionItem value={category.categoryName} key={category.categoryName}>
+                            <AccordionTrigger className="text-lg font-medium">{category.categoryName}</AccordionTrigger>
+                            <AccordionContent>
+                                <div className="space-y-4 pt-2">
+                                {category.providers.map(provider => (
+                                    <ProviderCard 
+                                        key={provider.id} 
+                                        provider={provider} 
+                                        category={category}
+                                        onAddToCart={handleAddToCart}
+                                        quantity={quantities[provider.id] || 1}
+                                        onQuantityChange={handleQuantityChange}
+                                    />
+                                ))}
+                                </div>
+                            </AccordionContent>
+                        </AccordionItem>
+                    ))}
+                </Accordion>
             </CardContent>
           </Card>
         
@@ -189,46 +241,39 @@ export default function CommerceSpacePage() {
   );
 }
 
-
-function RecommendedServiceRow({ service, onAddToCart }: { service: any, onAddToCart: Function }) {
-    const [selectedProviderId, setSelectedProviderId] = useState('');
-    const [quantity, setQuantity] = useState(1);
-
-    const selectedProvider = service.providers.find((p:any) => p.id === selectedProviderId);
-
-    const handleAddClick = () => {
-        if (selectedProvider) {
-            onAddToCart(service, selectedProvider, quantity);
-        }
-    }
-
+function ProviderCard({ provider, category, onAddToCart, quantity, onQuantityChange }: { provider: any, category: any, onAddToCart: Function, quantity: number, onQuantityChange: (id: string, q: number) => void }) {
     return (
-        <div className="flex items-center gap-4 py-4 border-b last:border-none">
+        <Card className="flex items-center p-4 gap-4">
+             <Image
+                src={provider.imageUrl}
+                alt={provider.name}
+                width={50}
+                height={50}
+                className="rounded-md"
+                data-ai-hint={provider.imageHint}
+              />
             <div className="flex-1">
-                <h4 className="font-medium">{service.serviceName}</h4>
+                <div className="flex items-center gap-2">
+                    <h4 className="font-semibold">{provider.name}</h4>
+                    <Link href={provider.url} target="_blank" rel="noopener noreferrer">
+                        <LinkIcon className="h-4 w-4 text-primary hover:underline"/>
+                    </Link>
+                </div>
+                 {provider.price && <p className="text-sm text-muted-foreground">${provider.price}/user</p>}
             </div>
-            <div className="w-[180px]">
-                <Select onValueChange={setSelectedProviderId}>
-                    <SelectTrigger>
-                        <SelectValue placeholder="Select Provider" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {service.providers.map((p:any) => (
-                            <SelectItem key={p.id} value={p.id}>
-                                {p.name} (${p.price})
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
+            <div className="flex items-center gap-2">
+                <Input 
+                    type="number" 
+                    min="1" 
+                    value={quantity} 
+                    onChange={(e) => onQuantityChange(provider.id, parseInt(e.target.value, 10))} 
+                    placeholder="Qty" 
+                    className="w-20"
+                />
+                <Button size="icon" variant="ghost" onClick={() => onAddToCart(category, provider)}>
+                    <PlusCircle className="h-5 w-5 text-primary" />
+                </Button>
             </div>
-            <div className="w-24">
-                <Input type="number" min="1" value={quantity} onChange={(e) => setQuantity(parseInt(e.target.value, 10))} placeholder="Qty" />
-            </div>
-            <Button size="icon" variant="ghost" onClick={handleAddClick} disabled={!selectedProviderId}>
-                <PlusCircle className="h-5 w-5 text-primary" />
-            </Button>
-        </div>
-    )
+        </Card>
+    );
 }
-
-    
