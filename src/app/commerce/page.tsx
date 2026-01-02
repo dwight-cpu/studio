@@ -31,13 +31,13 @@ import { useToast } from "@/hooks/use-toast";
 // Mock data for cart items
 const initialCartItems = [
   {
-    id: 'service-11',
+    id: 'mdr-sentinelone',
     name: 'Managed Detection and Response (MDR)',
     provider: 'SentinelOne',
-    price: 15, // Price per user
-    quantity: 1000,
-    imageUrl: 'https://picsum.photos/seed/11/100/100',
-    imageHint: 'security dashboard'
+    price: 28, // Price per user
+    quantity: 100,
+    imageUrl: 'https://picsum.photos/seed/s1-mdr/100/100',
+    imageHint: 'endpoint security'
   },
 ];
 

@@ -138,10 +138,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const auth = useAuth();
 
   const handleLogout = () => {
-    auth.signOut();
+    if (auth) {
+      auth.signOut();
+    }
   }
 
-  const allNavItems = user ? navItems : [...navItems.filter(item => !item.auth)];
+  const allNavItems = navItems;
 
   return (
     <SidebarProvider>

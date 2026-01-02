@@ -5,7 +5,22 @@ export type User = {
   isSeller: boolean;
 };
 
-export type ServiceCategory = 'Connectivity' | 'Security Services' | 'Unified Communications' | 'POTS Replacement' | 'Cloud Solutions' | 'Data Analytics' | 'IT Support' | 'Mobile Development';
+export type ServiceCategory = 
+  | 'SD-WAN'
+  | 'Data Center Services'
+  | 'Cloud Hosting Services (IaaS & PaaS)'
+  | 'Dedicated Internet Access'
+  | 'Broadband & Fixed Wireless Access'
+  | 'VoIP Solutions'
+  | 'Contact Center'
+  | 'Cloud Security Services (SSE)'
+  | 'Managed Detection and Response (MDR)'
+  | 'Extended Detection and Response (XDR)'
+  | 'Security Professional Services'
+  | 'Cloud Solutions'
+  | 'Data Analytics'
+  | 'IT Support'
+  | 'Mobile Development';
 
 export type Service = {
   id: string;
