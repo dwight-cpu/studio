@@ -17,6 +17,7 @@ const MatchServiceOutputSchema = z.object({
     z.object({
       providerId: z.string(),
       providerName: z.string(),
+      providerUrl: z.string().url(),
       matchScore: z.number(),
       userRating: z.number(),
     })

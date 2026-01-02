@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/ui/slider";
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { findMatchingServices, MatchServiceOutput } from '../action';
-import { Loader, Star } from 'lucide-react';
+import { Loader, Star, Link as LinkIcon } from 'lucide-react';
 import Link from 'next/link';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
@@ -178,9 +178,14 @@ export function MatchForm() {
           <div className="space-y-4">
             {results.matchedProviders.map(provider => (
               <Card key={provider.providerId}>
-                <CardContent className="p-4 flex justify-between items-center">
-                  <div>
-                    <h3 className="font-semibold">{provider.providerName}</h3>
+                <CardContent className="p-4 flex justify-between items-center gap-4">
+                  <div className='flex-1'>
+                    <div className="flex items-center gap-2">
+                        <h3 className="font-semibold">{provider.providerName}</h3>
+                        <Link href={provider.providerUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                            <LinkIcon className="h-4 w-4" />
+                        </Link>
+                    </div>
                     <p className="text-sm text-muted-foreground">Match Score: {(provider.matchScore * 100).toFixed(0)}%</p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -189,7 +194,7 @@ export function MatchForm() {
                       <span className="font-bold">{provider.userRating.toFixed(1)}</span>
                     </div>
                     <Button asChild variant="secondary" size="sm">
-                      <Link href="/services">View</Link>
+                      <Link href="/commerce">Go to Commerce</Link>
                     </Button>
                   </div>
                 </CardContent>

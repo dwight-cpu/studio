@@ -30,6 +30,7 @@ const MatchServiceOutputSchema = z.object({
     z.object({
       providerId: z.string().describe('Unique identifier of the service provider.'),
       providerName: z.string().describe('Name of the service provider.'),
+      providerUrl: z.string().url().describe("The provider's official website URL."),
       matchScore: z
         .number()
         .min(0)
@@ -49,9 +50,9 @@ const prompt = ai.definePrompt({
   name: 'matchServicePrompt',
   input: {schema: MatchServiceInputSchema},
   output: {schema: MatchServiceOutputSchema},
-  prompt: `You are an AI-powered service matching tool designed to connect buyers with the most suitable service providers.
+  prompt: `You are an AI-powered service matching tool designed to connect buyers with the most suitable service providers, acting as an expert technology advisor familiar with the Gartner Magic Quadrant.
 
-  Analyze the following project needs and match the buyer with service providers based on their expertise, user ratings, and service category.
+  Analyze the following project needs and match the buyer with top-tier service providers based on their expertise, user ratings, and service category. For the provider's website URL, provide a real, valid URL.
 
   Project Needs: {{{projectNeeds}}}
   Keywords: {{{keywords}}}
@@ -60,7 +61,7 @@ const prompt = ai.definePrompt({
   User Ratings Weight: {{{userRatingsWeight}}}
 
   Provide a list of matched service providers with a match score between 0 and 1, indicating how well they fit the project needs.
-  Include the provider's ID, name, and user rating.
+  Include the provider's ID, name, official website URL, and user rating.
   Consider the weight of user ratings in the matching process.
   The user rating is a number.
 
