@@ -43,12 +43,12 @@ const getInitials = (name: string) => {
 };
 
 const navItems = [
-  { href: '/', label: 'Dashboard', icon: LayoutDashboard, auth: false },
+  { href: '/', label: 'Home', icon: LayoutDashboard, auth: false },
   { href: '/services', label: 'Browse Technology Services', icon: Briefcase, auth: false },
   { href: '/match', label: 'AI Technology Providers', icon: Sparkles, auth: false },
-  { href: '/commerce', label: 'Commerce Space', icon: ShoppingCart, auth: true },
-  { href: '/listings/create', label: 'Become a Partner', icon: ListPlus, auth: true },
-  { href: '/messages', label: 'AI Chat', icon: MessageSquare, auth: true },
+  { href: '/commerce', label: 'Commerce Space', icon: ShoppingCart, auth: false },
+  { href: '/listings/create', label: 'Become a Partner', icon: ListPlus, auth: false },
+  { href: '/messages', label: 'AI Chat', icon: MessageSquare, auth: false },
 ];
 
 const publicNavItems = [
@@ -80,7 +80,7 @@ function Header() {
   return (
     <header className="flex h-16 items-center gap-4 border-b bg-card px-4 md:px-6 sticky top-0 z-30 md:h-20">
       <div className="flex items-center gap-4">
-        <SidebarTrigger className="md:hidden" />
+        <SidebarTrigger className="md-hidden" />
         <div className="md:hidden">
             <Logo />
         </div>
