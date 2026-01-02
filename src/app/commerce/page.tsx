@@ -25,7 +25,7 @@ import { Separator } from '@/components/ui/separator';
 import { ShoppingCart, Trash2, PlusCircle, Link as LinkIcon } from 'lucide-react';
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { ContractDialog } from "./components/contract-dialog";
 import { useToast } from "@/hooks/use-toast";
@@ -251,6 +251,7 @@ function CommercePageContent() {
   const [isContractDialogOpen, setIsContractDialogOpen] = useState(false);
   const { toast } = useToast();
   const searchParams = useSearchParams();
+  const router = useRouter();
 
   useEffect(() => {
     const addItem = searchParams.get('addItem');
@@ -262,24 +263,33 @@ function CommercePageContent() {
 
     if (addItem === 'true' && id && name && provider && price && quantity) {
         const newItem: CartItem = {
-            id: id,
-            name: name,
-            provider: provider,
+            id,
+            name,
+            provider,
             price: parseFloat(price),
             quantity: parseInt(quantity, 10),
             imageUrl: `https://picsum.photos/seed/${id}/100/100`,
             imageHint: 'custom service'
         };
 
-        if (!cartItems.find(item => item.id === newItem.id)) {
-            setCartItems(prevItems => [...prevItems, newItem]);
+        setCartItems(prevItems => {
+            // Check if item already exists
+            if (prevItems.find(item => item.id === newItem.id)) {
+                // If you want to notify the user, you can toast here, but returning previous state is key
+                return prevItems;
+            }
+            // If item does not exist, add it and show toast
             toast({
                 title: "Service Added",
                 description: `${newItem.name} by ${newItem.provider} has been added to your cart.`,
-            })
-        }
+            });
+            return [...prevItems, newItem];
+        });
+
+        // Clean up URL
+        router.replace('/commerce', {scroll: false});
     }
-  }, [searchParams, cartItems, toast]);
+  }, [searchParams, router, toast]);
 
 
   const calculateSubtotal = () => {
@@ -522,3 +532,4 @@ export default function CommerceSpacePage() {
     
 
     
+
