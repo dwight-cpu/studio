@@ -1,154 +1,134 @@
 
 'use client';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { transactions, currentUser } from '@/lib/data';
-import type { Transaction } from '@/lib/types';
-import { ShoppingCart, Activity, Users, Sparkles } from 'lucide-react';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ArrowRight, Briefcase, Sparkles, Zap } from 'lucide-react';
+import { services } from '@/lib/data';
+import Image from 'next/image';
+import type { Service } from '@/lib/types';
 import { useUser } from '@/firebase';
 
-const statusVariant: { [key: string]: 'default' | 'secondary' | 'destructive' } = {
-  'In Progress': 'secondary',
-  'Completed': 'default',
-  'Cancelled': 'destructive',
-  'Initiated': 'secondary'
-};
+function ServiceCard({ service }: { service: Service }) {
+  return (
+    <Card className="flex flex-col overflow-hidden transition-transform duration-300 ease-in-out hover:-translate-y-2 hover:shadow-2xl">
+      <CardHeader className="p-0">
+        <div className="relative h-48 w-full">
+          <Image
+            src={service.imageUrl}
+            alt={service.title}
+            fill
+            className="object-cover"
+            data-ai-hint={service.imageHint}
+          />
+        </div>
+      </CardHeader>
+      <CardContent className="p-4 flex-grow flex flex-col">
+        <p className="text-sm text-primary font-semibold">{service.category}</p>
+        <CardTitle className="mt-1 text-lg font-bold line-clamp-2">{service.title}</CardTitle>
+        <div className="mt-auto pt-4">
+            <Link href={`/services/${service.id}`} className="w-full" passHref>
+                <Button className="w-full" variant="secondary">
+                    View Service <ArrowRight className="ml-2 h-4 w-4" />
+                </Button>
+            </Link>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
 
-const getInitials = (name: string) => {
-    if (!name) return '';
-    const parts = name.split(' ');
-    if (parts.length > 1) {
-        return parts.map(n => n[0]).join('');
-    }
-    return name.substring(0, 1).toUpperCase();
-};
-
-
-export default function DashboardPage() {
-  const { user } = useUser();
-  
-  if (!user) {
-    return (
-      <div className="flex flex-col gap-8">
-        <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-        <p>Please log in to view your dashboard.</p>
-      </div>
-    )
-  }
-  const userTransactions = transactions.filter(t => t.buyer.id === currentUser.id || t.service.seller.id === currentUser.id);
+export default function HomePage() {
+  const { user, isUserLoading } = useUser();
 
   return (
-    <div className="flex flex-col gap-8">
-      <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Site Visits</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">12,492</div>
-            <p className="text-xs text-muted-foreground">
-              +15.2% from last month
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">AI Matches Generated</CardTitle>
-            <Sparkles className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">1,204</div>
-            <p className="text-xs text-muted-foreground">
-              +22% from last month
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Services Sold</CardTitle>
-            <ShoppingCart className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">+2350</div>
-            <p className="text-xs text-muted-foreground">
-              +180.1% from last month
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Projects</CardTitle>
-            <Activity className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">+12</div>
-            <p className="text-xs text-muted-foreground">
-              +2 from last month
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-      <Card>
-        <CardHeader>
-          <CardTitle>Recent Transactions</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Service</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="hidden md:table-cell">Partner</TableHead>
-                <TableHead className="text-right">Amount</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {userTransactions.slice(0, 5).map((transaction: Transaction) => {
-                const partner = transaction.buyer.id === currentUser.id ? transaction.service.seller : transaction.buyer;
-                return (
-                  <TableRow key={transaction.id}>
-                    <TableCell>
-                      <div className="font-medium">{transaction.service.title}</div>
-                      <div className="text-sm text-muted-foreground md:hidden">{partner.name}</div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={statusVariant[transaction.status] || 'default'}>
-                        {transaction.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="hidden md:table-cell">
-                      <div className="flex items-center gap-2">
-                        <Avatar className="h-8 w-8">
-                          <AvatarImage src={partner.avatarUrl} alt={partner.name} />
-                          <AvatarFallback>{getInitials(partner.name)}</AvatarFallback>
-                        </Avatar>
-                        <span>{partner.name}</span>
+    <div className="flex flex-col gap-12 md:gap-16">
+      {/* Hero Section */}
+      <section className="text-center bg-card p-8 md:p-16 rounded-xl shadow-lg border">
+        <h1 className="text-4xl md:text-5xl font-extrabold tracking-tighter text-foreground">
+          Find & Sell Premier IT Services
+        </h1>
+        <p className="max-w-2xl mx-auto mt-4 text-muted-foreground text-lg">
+          Your dedicated marketplace for sourcing and providing high-quality technology solutions.
+          Connect with experts and grow your business.
+        </p>
+        <div className="mt-8 flex justify-center gap-4">
+          <Button asChild size="lg">
+            <Link href="/services">
+              <Briefcase className="mr-2" /> Browse Services
+            </Link>
+          </Button>
+          <Button asChild size="lg" variant="secondary">
+            <Link href="/listings/create">
+              <Sparkles className="mr-2" /> Become a Seller
+            </Link>
+          </Button>
+        </div>
+      </section>
+
+      {/* Why Choose Us Section */}
+      <section>
+          <h2 className="text-3xl font-bold text-center mb-8">Why Volicron IT Marketplace?</h2>
+          <div className="grid md:grid-cols-3 gap-8">
+              <Card>
+                  <CardHeader>
+                      <div className="flex justify-center mb-4">
+                        <div className="bg-primary/10 p-3 rounded-full">
+                            <Zap className="h-8 w-8 text-primary" />
+                        </div>
                       </div>
-                    </TableCell>
-                    <TableCell className="text-right">${transaction.amount.toFixed(2)}</TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+                      <CardTitle className="text-center">Efficient Matching</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                      <p className="text-center text-muted-foreground">Our AI-powered tools connect you with the perfect service provider or client in minutes, not days.</p>
+                  </CardContent>
+              </Card>
+               <Card>
+                  <CardHeader>
+                        <div className="flex justify-center mb-4">
+                            <div className="bg-primary/10 p-3 rounded-full">
+                                <Briefcase className="h-8 w-8 text-primary" />
+                            </div>
+                        </div>
+                      <CardTitle className="text-center">Curated Professionals</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                      <p className="text-center text-muted-foreground">Access a network of vetted IT experts and agencies with proven track records of success.</p>
+                  </CardContent>
+              </Card>
+               <Card>
+                  <CardHeader>
+                    <div className="flex justify-center mb-4">
+                        <div className="bg-primary/10 p-3 rounded-full">
+                            <Sparkles className="h-8 w-8 text-primary" />
+                        </div>
+                    </div>
+                      <CardTitle className="text-center">Streamlined Workflow</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                      <p className="text-center text-muted-foreground">From service requests to contract initiation, manage your entire process on one platform.</p>
+                  </CardContent>
+              </Card>
+          </div>
+      </section>
+
+
+      {/* Featured Services Section */}
+      <section>
+        <div className="flex justify-between items-center mb-8">
+          <h2 className="text-3xl font-bold">Featured Services</h2>
+          <Button variant="link" asChild>
+            <Link href="/services">
+              View All <ArrowRight className="ml-2 h-4 w-4" />
+            </Link>
+          </Button>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {services.slice(0, 4).map((service) => (
+            <ServiceCard key={service.id} service={service} />
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

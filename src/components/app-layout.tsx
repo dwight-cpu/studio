@@ -90,7 +90,7 @@ function Header() {
             <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="relative h-10 w-10 rounded-full">
-                <Avatar className="h-10 w-10">
+                <Avatar className="h-10 w-10 border-2 border-primary">
                     <AvatarImage src={user.photoURL || ''} alt={user.displayName || 'User'} />
                     <AvatarFallback>{getInitials(user.displayName || user.email || '')}</AvatarFallback>
                 </Avatar>
@@ -118,9 +118,14 @@ function Header() {
             </DropdownMenuContent>
             </DropdownMenu>
         ) : (
-            <Link href="/login">
-                <Button>Login</Button>
-            </Link>
+            <div className="flex items-center gap-2">
+                 <Button asChild variant={'ghost'}>
+                    <Link href="/login">Login</Link>
+                </Button>
+                <Button asChild>
+                    <Link href="/register">Register</Link>
+                </Button>
+            </div>
         )}
       </div>
     </header>
@@ -136,13 +141,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     auth.signOut();
   }
 
-  const allNavItems = user ? navItems : [...navItems.filter(item => !item.auth), ...publicNavItems];
+  const allNavItems = user ? navItems : [...navItems.filter(item => !item.auth)];
 
   return (
     <SidebarProvider>
       <Sidebar>
         <SidebarHeader>
-          <div className="p-2 hidden md:flex justify-center">
+          <div className="p-4 hidden md:flex justify-center">
             <Logo />
           </div>
         </SidebarHeader>
@@ -152,7 +157,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               <SidebarMenuItem key={item.href}>
                 <SidebarMenuButton
                   asChild
-                  isActive={pathname === item.href || (pathname.startsWith(item.href) && item.href !== '/')}
+                  isActive={item.href === '/' ? pathname === '/' : pathname.startsWith(item.href)}
                   tooltip={item.label}
                 >
                   <Link href={item.href}>
@@ -162,6 +167,27 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 </SidebarMenuButton>
               </SidebarMenuItem>
             ))}
+             {!user && (
+                <>
+                <div className="px-2 my-2">
+                    <div className="h-px w-full bg-sidebar-border" />
+                </div>
+                 {publicNavItems.map((item) => (
+                    <SidebarMenuItem key={item.href}>
+                        <SidebarMenuButton
+                        asChild
+                        isActive={pathname.startsWith(item.href)}
+                        tooltip={item.label}
+                        >
+                        <Link href={item.href}>
+                            <item.icon />
+                            <span>{item.label}</span>
+                        </Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                ))}
+                </>
+             )}
           </SidebarMenu>
         </SidebarContent>
         {user && (
@@ -179,7 +205,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       </Sidebar>
       <SidebarInset>
         <Header />
-        <main className="p-4 md:p-6 lg:p-8 flex-1">
+        <main className="p-4 md:p-6 lg:p-8 flex-1 bg-background">
           {children}
         </main>
       </SidebarInset>
