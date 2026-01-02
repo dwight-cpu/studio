@@ -43,6 +43,11 @@ type CartItem = {
     imageHint: string;
 }
 
+type ToastInfo = {
+    title: string;
+    description: string;
+};
+
 // Gartner Magic Quadrant Inspired Mock Data
 const highestRatedProviders = [
     {
@@ -61,6 +66,9 @@ const highestRatedProviders = [
             { id: 'sdwan-forcepoint', name: 'Forcepoint', url: 'https://www.forcepoint.com/product/next-generation-firewall/sd-wan', price: 154, imageUrl: 'https://picsum.photos/seed/forcepoint-sdwan/100/100', imageHint: 'data-first security' },
             { id: 'sdwan-barracuda', name: 'Barracuda', url: 'https://www.barracuda.com/products/cloudgenfirewall', price: 125, imageUrl: 'https://picsum.photos/seed/barracuda-sdwan/100/100', imageHint: 'email security' },
             { id: 'sdwan-peplink', name: 'Peplink', url: 'https://www.peplink.com/technology/speedfusion-sd-wan/', price: 135, imageUrl: 'https://picsum.photos/seed/peplink-sdwan/100/100', imageHint: 'unbreakable connectivity' },
+            { id: 'sdwan-cradlepoint', name: 'Cradlepoint', url: 'https://cradlepoint.com/products/sd-wan/', price: 142, imageUrl: 'https://picsum.photos/seed/cradlepoint/100/100', imageHint: 'wireless wan' },
+            { id: 'sdwan-open-systems', name: 'Open Systems', url: 'https://www.open-systems.com/sase/sd-wan/', price: 148, imageUrl: 'https://picsum.photos/seed/opensystems/100/100', imageHint: 'secure sase' },
+            { id: 'sdwan-masergy', name: 'Masergy', url: 'https://www.masergy.com/sd-wan/', price: 162, imageUrl: 'https://picsum.photos/seed/masergy/100/100', imageHint: 'managed sdwan' },
         ]
     },
     {
@@ -80,7 +88,10 @@ const highestRatedProviders = [
             { id: 'dc-vantage', name: 'Vantage Data Centers', url: 'https://vantage-dc.com/', price: 5120, imageUrl: 'https://picsum.photos/seed/vantage-dc/100/100', imageHint: 'sustainable data' },
             { id: 'dc-global-switch', name: 'Global Switch', url: 'https://www.globalswitch.com/', price: 5180, imageUrl: 'https://picsum.photos/seed/globalswitch/100/100', imageHint: 'carrier-neutral' },
             { id: 'dc-edgeconnex', name: 'EdgeConneX', url: 'https://www.edgeconnex.com/', price: 5220, imageUrl: 'https://picsum.photos/seed/edgeconnex/100/100', imageHint: 'edge data' },
-            { id: 'dc-data-foundry', name: 'Data Foundry', url: 'https://www.datafoundry.com/', price: 5080, imageUrl: 'https://picsum.photos/seed/datafoundry/100/100', imageHint: 'custom data' }
+            { id: 'dc-data-foundry', name: 'Data Foundry', url: 'https://www.datafoundry.com/', price: 5080, imageUrl: 'https://picsum.photos/seed/datafoundry/100/100', imageHint: 'custom data' },
+            { id: 'dc-tierpoint', name: 'TierPoint', url: 'https://www.tierpoint.com/', price: 5020, imageUrl: 'https://picsum.photos/seed/tierpoint/100/100', imageHint: 'hybrid it' },
+            { id: 'dc-sungard', name: 'Sungard AS', url: 'https://www.sungardas.com/', price: 5280, imageUrl: 'https://picsum.photos/seed/sungard/100/100', imageHint: 'disaster recovery' },
+            { id: 'dc-rackspace', name: 'Rackspace', url: 'https://www.rackspace.com/', price: 5350, imageUrl: 'https://picsum.photos/seed/rackspace/100/100', imageHint: 'managed hosting' },
         ]
     },
     {
@@ -100,7 +111,10 @@ const highestRatedProviders = [
             { id: 'cloud-hetzner', name: 'Hetzner', url: 'https://www.hetzner.com/cloud', price: 860, imageUrl: 'https://picsum.photos/seed/hetzner-cloud/100/100', imageHint: 'affordable cloud' },
             { id: 'cloud-upcloud', name: 'UpCloud', url: 'https://upcloud.com/', price: 875, imageUrl: 'https://picsum.photos/seed/upcloud/100/100', imageHint: 'fastest cloud' },
             { id: 'cloud-kamatera', name: 'Kamatera', url: 'https://www.kamatera.com/', price: 865, imageUrl: 'https://picsum.photos/seed/kamatera/100/100', imageHint: 'flexible cloud' },
-            { id: 'cloud-hostwinds', name: 'Hostwinds', url: 'https://www.hostwinds.com/cloud', price: 855, imageUrl: 'https://picsum.photos/seed/hostwinds/100/100', imageHint: 'managed cloud' }
+            { id: 'cloud-hostwinds', name: 'Hostwinds', url: 'https://www.hostwinds.com/cloud', price: 855, imageUrl: 'https://picsum.photos/seed/hostwinds/100/100', imageHint: 'managed cloud' },
+            { id: 'cloud-scaleway', name: 'Scaleway', url: 'https://www.scaleway.com/en/', price: 840, imageUrl: 'https://picsum.photos/seed/scaleway/100/100', imageHint: 'multi-cloud' },
+            { id: 'cloud-interoute', name: 'Interoute', url: 'https://www.interoute.com/', price: 1150, imageUrl: 'https://picsum.photos/seed/interoute/100/100', imageHint: 'global cloud' },
+            { id: 'cloud-rackspace-cloud', name: 'Rackspace', url: 'https://www.rackspace.com/cloud', price: 1200, imageUrl: 'https://picsum.photos/seed/rackspacecloud/100/100', imageHint: 'managed cloud' },
         ]
     },
     {
@@ -120,7 +134,10 @@ const highestRatedProviders = [
             { id: 'dia-gtt', name: 'GTT', url: 'https://www.gtt.net/us-en/services/internet/dedicated-internet-access', price: 610, imageUrl: 'https://picsum.photos/seed/gtt-dia/100/100', imageHint: 'cloud networking' },
             { id: 'dia-frontier', name: 'Frontier', url: 'https://business.frontier.com/products-services/internet-services/dedicated-internet', price: 575, imageUrl: 'https://picsum.photos/seed/frontier-dia/100/100', imageHint: 'dedicated fiber' },
             { id: 'dia-consolidated', name: 'Consolidated Communications', url: 'https://www.consolidated.com/business/internet/dedicated-internet-access', price: 588, imageUrl: 'https://picsum.photos/seed/consolidated/100/100', imageHint: 'business fiber' },
-            { id: 'dia-firstlight', name: 'FirstLight', url: 'https://www.firstlight.net/products/internet/dedicated-internet-access/', price: 605, imageUrl: 'https://picsum.photos/seed/firstlight/100/100', imageHint: 'northeast fiber' }
+            { id: 'dia-firstlight', name: 'FirstLight', url: 'https://www.firstlight.net/products/internet/dedicated-internet-access/', price: 605, imageUrl: 'https://picsum.photos/seed/firstlight/100/100', imageHint: 'northeast fiber' },
+            { id: 'dia-telia', name: 'Telia Carrier', url: 'https://www.teliacarrier.com/our-services/internet-services/dedicated-internet-access.html', price: 640, imageUrl: 'https://picsum.photos/seed/teliacarrier/100/100', imageHint: 'global backbone' },
+            { id: 'dia-seaborn', name: 'Seaborn Networks', url: 'https://seabornnetworks.com/services/ip-services/', price: 615, imageUrl: 'https://picsum.photos/seed/seaborn/100/100', imageHint: 'subsea cable' },
+            { id: 'dia-colt', name: 'Colt', url: 'https://www.colt.net/product/ip-access/', price: 625, imageUrl: 'https://picsum.photos/seed/colt/100/100', imageHint: 'high bandwidth' },
         ]
     },
     {
@@ -140,6 +157,9 @@ const highestRatedProviders = [
             { id: 'bband-optimum', name: 'Optimum Business', url: 'https://www.optimum.com/business/internet', price: 89, imageUrl: 'https://picsum.photos/seed/optimum-biz/100/100', imageHint: 'fiber business' },
             { id: 'bband-viasat', name: 'Viasat Business', url: 'https://www.viasat.com/business/', price: 175, imageUrl: 'https://picsum.photos/seed/viasat-biz/100/100', imageHint: 'satellite isp' },
             { id: 'fwa-metronet', name: 'Metronet Business', url: 'https://www.metronet.com/business-home', price: 99, imageUrl: 'https://picsum.photos/seed/metronet-biz/100/100', imageHint: '100% fiber' },
+            { id: 'fwa-rise', name: 'Rise Broadband', url: 'https://www.risebroadband.com/business/', price: 65, imageUrl: 'https://picsum.photos/seed/risebroadband/100/100', imageHint: 'rural internet' },
+            { id: 'fwa-hughesnet', name: 'HughesNet Business', url: 'https://business.hughesnet.com/', price: 150, imageUrl: 'https://picsum.photos/seed/hughesnet/100/100', imageHint: 'satellite solutions' },
+            { id: 'bband-wow', name: 'WOW! Business', url: 'https://www.wowforbusiness.com/internet', price: 75, imageUrl: 'https://picsum.photos/seed/wowbusiness/100/100', imageHint: 'wide open west' },
         ]
     },
     {
@@ -160,7 +180,10 @@ const highestRatedProviders = [
             { id: 'voip-sangoma', name: 'Sangoma', url: 'https://www.sangoma.com/business-phone-systems/', price: 22, imageUrl: 'https://picsum.photos/seed/sangoma-voip/100/100', imageHint: 'asterisk phone' },
             { id: 'voip-grasshopper', name: 'Grasshopper', url: 'https://grasshopper.com/', price: 28, imageUrl: 'https://picsum.photos/seed/grasshopper/100/100', imageHint: 'virtual phone' },
             { id: 'voip-aircall', name: 'Aircall', url: 'https://aircall.io/', price: 30, imageUrl: 'https://picsum.photos/seed/aircall/100/100', imageHint: 'cloud call' },
-            { id: 'voip-justcall', name: 'JustCall', url: 'https://justcall.io/', price: 29, imageUrl: 'https://picsum.photos/seed/justcall/100/100', imageHint: 'phone system' }
+            { id: 'voip-justcall', name: 'JustCall', url: 'https://justcall.io/', price: 29, imageUrl: 'https://picsum.photos/seed/justcall/100/100', imageHint: 'phone system' },
+            { id: 'voip-avaya', name: 'Avaya Cloud Office', url: 'https://www.avaya.com/en/products/ucaas/cloud-office/', price: 25, imageUrl: 'https://picsum.photos/seed/avaya/100/100', imageHint: 'contact center' },
+            { id: 'voip-u-contact', name: 'U-Contact', url: 'https://www.ucontact.com/', price: 18, imageUrl: 'https://picsum.photos/seed/ucontact/100/100', imageHint: 'call center' },
+            { id: 'voip-crexendo', name: 'Crexendo', url: 'https://www.crexendo.com/', price: 20, imageUrl: 'https://picsum.photos/seed/crexendo/100/100', imageHint: 'vip platform' },
         ]
     },
      {
@@ -180,7 +203,10 @@ const highestRatedProviders = [
             { id: 'cc-zendesk', name: 'Zendesk Suite', url: 'https://www.zendesk.com/service/', price: 92, imageUrl: 'https://picsum.photos/seed/zendesk-cc/100/100', imageHint: 'support suite' },
             { id: 'cc-liveagent', name: 'LiveAgent', url: 'https://www.liveagent.com/', price: 88, imageUrl: 'https://picsum.photos/seed/liveagent/100/100', imageHint: 'help desk' },
             { id: 'cc-freshdesk', name: 'Freshdesk', url: 'https://freshdesk.com/contact-center-software', price: 85, imageUrl: 'https://picsum.photos/seed/freshdesk/100/100', imageHint: 'customer support' },
-            { id: 'cc-sprinklr', name: 'Sprinklr Service', url: 'https://www.sprinklr.com/modern-care/', price: 120, imageUrl: 'https://picsum.photos/seed/sprinklr/100/100', imageHint: 'social media' }
+            { id: 'cc-sprinklr', name: 'Sprinklr Service', url: 'https://www.sprinklr.com/modern-care/', price: 120, imageUrl: 'https://picsum.photos/seed/sprinklr/100/100', imageHint: 'social media' },
+            { id: 'cc-verint', name: 'Verint', url: 'https://www.verint.com/engagement/solutions/contact-center/', price: 112, imageUrl: 'https://picsum.photos/seed/verint/100/100', imageHint: 'workforce management' },
+            { id: 'cc-content-guru', name: 'Content Guru', url: 'https://www.contentguru.com/', price: 108, imageUrl: 'https://picsum.photos/seed/contentguru/100/100', imageHint: 'storm platform' },
+            { id: 'cc-aspect', name: 'Aspect', url: 'https://www.aspect.com/solutions/contact-center', price: 106, imageUrl: 'https://picsum.photos/seed/aspect/100/100', imageHint: 'cx platform' },
         ]
     },
      {
@@ -200,7 +226,10 @@ const highestRatedProviders = [
             { id: 'cloudsec-broadcom', name: 'Broadcom (Symantec)', url: 'https://www.broadcom.com/products/cyber-security/network/security-service-edge', price: 56, imageUrl: 'https://picsum.photos/seed/symantec-sse/100/100', imageHint: 'endpoint security' },
             { id: 'cloudsec-lookout', name: 'Lookout', url: 'https://www.lookout.com/products/secure-service-edge', price: 50, imageUrl: 'https://picsum.photos/seed/lookout-sse/100/100', imageHint: 'mobile security' },
             { id: 'cloudsec-perimeter81', name: 'Perimeter 81', url: 'https://www.perimeter81.com/security-service-edge', price: 48, imageUrl: 'https://picsum.photos/seed/perimeter81/100/100', imageHint: 'secure network' },
-            { id: 'cloudsec-wandera', name: 'Wandera', url: 'https://www.wandera.com/', price: 52, imageUrl: 'https://picsum.photos/seed/wandera/100/100', imageHint: 'cloud security' }
+            { id: 'cloudsec-wandera', name: 'Wandera', url: 'https://www.wandera.com/', price: 52, imageUrl: 'https://picsum.photos/seed/wandera/100/100', imageHint: 'cloud security' },
+            { id: 'cloudsec-versa-sse', name: 'Versa SASE', url: 'https://versa-networks.com/products/sase/', price: 57, imageUrl: 'https://picsum.photos/seed/versasase/100/100', imageHint: 'converged sase' },
+            { id: 'cloudsec-cato', name: 'Cato Networks', url: 'https://www.catonetworks.com/sase/', price: 58, imageUrl: 'https://picsum.photos/seed/catonetworks/100/100', imageHint: 'sase platform' },
+            { id: 'cloudsec-menlo', name: 'Menlo Security', url: 'https://www.menlosecurity.com/', price: 53, imageUrl: 'https://picsum.photos/seed/menlo/100/100', imageHint: 'isolation security' },
         ]
     },
     {
@@ -220,7 +249,10 @@ const highestRatedProviders = [
             { id: 'mdr-dell', name: 'Dell Technologies', url: 'https://www.dell.com/en-us/dt/services/managed-detection-and-response.htm', price: 31, imageUrl: 'https://picsum.photos/seed/dell-mdr/100/100', imageHint: 'enterprise security' },
             { id: 'mdr-cybereason-mdr', name: 'Cybereason', url: 'https://www.cybereason.com/platform/mdr', price: 31, imageUrl: 'https://picsum.photos/seed/cybereason-mdr/100/100', imageHint: 'defense platform' },
             { id: 'mdr-fireeye', name: 'FireEye', url: 'https://www.fireeye.com/solutions/managed-defense.html', price: 36, imageUrl: 'https://picsum.photos/seed/fireeye-mdr/100/100', imageHint: 'mandiant' },
-            { id: 'mdr-carbonblack', name: 'VMware Carbon Black', url: 'https://www.vmware.com/products/managed-detection-and-response.html', price: 33, imageUrl: 'https://picsum.photos/seed/carbonblack/100/100', imageHint: 'cloud native' }
+            { id: 'mdr-carbonblack', name: 'VMware Carbon Black', url: 'https://www.vmware.com/products/managed-detection-and-response.html', price: 33, imageUrl: 'https://picsum.photos/seed/carbonblack/100/100', imageHint: 'cloud native' },
+            { id: 'mdr-deepwatch', name: 'Deepwatch', url: 'https://www.deepwatch.com/managed-detection-response/', price: 37, imageUrl: 'https://picsum.photos/seed/deepwatch/100/100', imageHint: 'security platform' },
+            { id: 'mdr-binary-defense', name: 'Binary Defense', url: 'https://www.binarydefense.com/services/managed-detection-and-response/', price: 28, imageUrl: 'https://picsum.photos/seed/binarydefense/100/100', imageHint: 'threat response' },
+            { id: 'mdr-bluevoyant', name: 'BlueVoyant', url: 'https://www.bluevoyant.com/solutions/managed-detection-and-response', price: 39, imageUrl: 'https://picsum.photos/seed/bluevoyant/100/100', imageHint: 'cyber defense' },
         ]
     },
     {
@@ -240,7 +272,10 @@ const highestRatedProviders = [
             { id: 'xdr-juniper', name: 'Juniper Connected Security', url: 'https://www.juniper.net/us/en/solutions/security/connected-security.html', price: 46, imageUrl: 'https://picsum.photos/seed/juniper-xdr/100/100', imageHint: 'threat intelligence' },
             { id: 'xdr-splunk', name: 'Splunk', url: 'https://www.splunk.com/en_us/products/splunk-enterprise-security.html', price: 49, imageUrl: 'https://picsum.photos/seed/splunk-xdr/100/100', imageHint: 'data platform' },
             { id: 'xdr-ibm-qradar', name: 'IBM QRadar XDR', url: 'https://www.ibm.com/products/qradar-xdr', price: 50, imageUrl: 'https://picsum.photos/seed/ibm-xdr/100/100', imageHint: 'security intelligence' },
-            { id: 'xdr-logrhythm', name: 'LogRhythm', url: 'https://logrhythm.com/products/logrhythm-axion/', price: 47, imageUrl: 'https://picsum.photos/seed/logrhythm-xdr/100/100', imageHint: 'siem platform' }
+            { id: 'xdr-logrhythm', name: 'LogRhythm', url: 'https://logrhythm.com/products/logrhythm-axion/', price: 47, imageUrl: 'https://picsum.photos/seed/logrhythm-xdr/100/100', imageHint: 'siem platform' },
+            { id: 'xdr-exabeam', name: 'Exabeam', url: 'https://www.exabeam.com/siem/xdr/', price: 51, imageUrl: 'https://picsum.photos/seed/exabeam/100/100', imageHint: 'threat detection' },
+            { id: 'xdr-devo', name: 'Devo', url: 'https://www.devo.com/platform/xdr/', price: 52, imageUrl: 'https://picsum.photos/seed/devo/100/100', imageHint: 'security data' },
+            { id: 'xdr-stellar-cyber', name: 'Stellar Cyber', url: 'https://stellarcyber.ai/', price: 49, imageUrl: 'https://picsum.photos/seed/stellarcyber/100/100', imageHint: 'open xdr' },
         ]
     },
 ];
@@ -252,6 +287,17 @@ function CommercePageContent() {
   const { toast } = useToast();
   const searchParams = useSearchParams();
   const router = useRouter();
+  const [toastInfo, setToastInfo] = useState<ToastInfo | null>(null);
+  
+  useEffect(() => {
+    if (toastInfo) {
+      toast({
+        title: toastInfo.title,
+        description: toastInfo.description,
+      });
+      setToastInfo(null);
+    }
+  }, [toastInfo, toast]);
 
   useEffect(() => {
     const addItem = searchParams.get('addItem');
@@ -273,23 +319,19 @@ function CommercePageContent() {
         };
 
         setCartItems(prevItems => {
-            // Check if item already exists
             if (prevItems.find(item => item.id === newItem.id)) {
-                // If you want to notify the user, you can toast here, but returning previous state is key
                 return prevItems;
             }
-            // If item does not exist, add it and show toast
-            toast({
+             setToastInfo({
                 title: "Service Added",
                 description: `${newItem.name} by ${newItem.provider} has been added to your cart.`,
             });
             return [...prevItems, newItem];
         });
-
-        // Clean up URL
+        
         router.replace('/commerce', {scroll: false});
     }
-  }, [searchParams, router, toast]);
+  }, [searchParams, router]);
 
 
   const calculateSubtotal = () => {
@@ -532,4 +574,5 @@ export default function CommerceSpacePage() {
     
 
     
+
 
