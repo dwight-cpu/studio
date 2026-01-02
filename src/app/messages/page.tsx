@@ -4,12 +4,13 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Send, Sparkles, User as UserIcon } from 'lucide-react';
+import { Send, Sparkles } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { getAiChatResponse } from './action';
 import { currentUser } from '@/lib/data';
 import { cn } from '@/lib/utils';
 import Markdown from 'react-markdown';
+import type { Part } from 'genkit';
 
 type Message = {
   id: string;
@@ -71,7 +72,8 @@ export default function MessagesPage() {
     const historyForApi = [...messages, userMessage].map(m => ({ role: m.role, content: m.text }));
     
     // Add an empty model message to start appending to
-    setMessages(prev => [...prev, { id: `model-${Date.now()}`, role: 'model', text: '' }]);
+    const modelMessageId = `model-${Date.now()}`;
+    setMessages(prev => [...prev, { id: modelMessageId, role: 'model', text: '' }]);
 
     try {
       const responseStream = await getAiChatResponse(historyForApi);
@@ -84,22 +86,30 @@ export default function MessagesPage() {
           break;
         }
         const chunk = decoder.decode(value, { stream: true });
-        setMessages(prev => {
-            const lastMessage = prev[prev.length - 1];
-            if (lastMessage.role === 'model') {
-                lastMessage.text += chunk;
-                return [...prev.slice(0, -1), lastMessage];
-            }
-            return prev;
-        });
+        
+        try {
+            const parts: Part[] = JSON.parse(chunk);
+            const textContent = parts.map(part => part.text || '').join('');
+            
+            setMessages(prev => {
+                const lastMessage = prev.find(m => m.id === modelMessageId);
+                if (lastMessage && lastMessage.role === 'model') {
+                    lastMessage.text += textContent;
+                    return [...prev.filter(m => m.id !== modelMessageId), lastMessage];
+                }
+                return prev;
+            });
+        } catch (e) {
+             // might not be a full JSON object yet
+        }
       }
     } catch (error) {
       console.error('Error getting AI response:', error);
        setMessages(prev => {
-            const lastMessage = prev[prev.length - 1];
-            if (lastMessage.role === 'model') {
+            const lastMessage = prev.find(m => m.id === modelMessageId);
+            if (lastMessage && lastMessage.role === 'model') {
                 lastMessage.text = 'Sorry, something went wrong. Please try again.';
-                return [...prev.slice(0, -1), lastMessage];
+                 return [...prev.filter(m => m.id !== modelMessageId), lastMessage];
             }
             return prev;
         });

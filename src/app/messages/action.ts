@@ -1,7 +1,6 @@
 'use server';
 
 import { chat } from '@/ai/flows/chat-agent';
-import { type AIStreamChunk } from 'genkit/ai';
 
 export async function getAiChatResponse(
   history: { role: 'user' | 'model'; content: string }[]
@@ -13,7 +12,8 @@ export async function getAiChatResponse(
     async start(controller) {
       for await (const chunk of stream) {
         if (chunk.content) {
-            controller.enqueue(chunk.content);
+            const encoded = new TextEncoder().encode(JSON.stringify(chunk.content));
+            controller.enqueue(encoded);
         }
       }
       controller.close();
