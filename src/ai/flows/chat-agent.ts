@@ -7,7 +7,7 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z, generateStream } from 'genkit';
+import { z } from 'genkit';
 import { services } from '@/lib/data';
 
 const getServiceProviders = ai.defineTool(
@@ -47,19 +47,16 @@ const getServiceProviders = ai.defineTool(
 
 
 export async function chat(history: { role: 'user' | 'model'; content: string }[]) {
-  const { stream } = generateStream({
+  const { stream } = await ai.generateStream({
     model: 'googleai/gemini-2.5-flash',
-    prompt: [
-        {
-            role: 'system',
-            content: `You are a helpful AI assistant for Volicron IT Marketplace. 
+    prompt: {
+        system: `You are a helpful AI assistant for Volicron IT Marketplace. 
             Your goal is to help users find the right technology services for their needs.
             You can use the getServiceProviders tool to find services.
             When you recommend a service, provide a link to the service page, e.g., '/services/[id]'.
-            Be friendly and conversational.`
-        },
-        ...history.map(msg => ({ role: msg.role, content: msg.content }))
-    ],
+            Be friendly and conversational.`,
+        messages: history.map(msg => ({ role: msg.role, content: msg.content }))
+    },
     tools: [getServiceProviders],
   });
   return stream;
