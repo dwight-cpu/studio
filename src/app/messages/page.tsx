@@ -25,6 +25,9 @@ const suggestedPrompts = [
     "Compare MDR and XDR",
     "What services does Cisco offer?",
     "I need a new VoIP solution",
+    "Show me data center services",
+    "What is the price for Microsoft Azure?",
+    "Find a provider for Dedicated Internet Access"
 ];
 
 const getInitials = (name?: string | null) => {
@@ -127,10 +130,13 @@ export default function MessagesPage() {
 
 
   return (
-    <div className="h-[calc(100vh-8rem)] flex flex-col">
-      <div className="flex items-center gap-4 mb-8">
+    <div className="h-[calc(100vh-8rem)] flex flex-col gap-8">
+      <div className="flex items-center gap-4">
         <Sparkles className="h-8 w-8 text-primary" />
-        <h1 className="text-3xl font-bold tracking-tight">AI Agent Chat</h1>
+        <div>
+            <h1 className="text-3xl font-bold tracking-tight">AI Agent Chat</h1>
+            <p className="text-muted-foreground mt-1">Your intelligent assistant for the Volicron IT Marketplace.</p>
+        </div>
       </div>
       <div className="flex-1 flex flex-col border rounded-lg bg-card overflow-hidden">
         <ScrollArea className="flex-1 p-4" ref={scrollAreaRef}>
