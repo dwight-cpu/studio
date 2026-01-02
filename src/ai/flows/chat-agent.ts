@@ -9,7 +9,6 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 import { services } from '@/lib/data';
-import { system } from 'genkit/ai';
 
 const getServiceProviders = ai.defineTool(
   {
