@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Star, Briefcase, DollarSign, MessageSquare } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { BackButton } from "@/components/back-button";
 
 const getInitials = (name: string) => {
     const parts = name.split(' ');
@@ -24,6 +25,7 @@ export default function ServiceDetailPage({ params }: { params: { id: string } }
 
   return (
     <div className="max-w-6xl mx-auto">
+      <BackButton />
       <div className="grid md:grid-cols-3 gap-8 lg:gap-12">
         <div className="md:col-span-2 space-y-6">
           <div className="relative w-full aspect-video rounded-lg overflow-hidden border">
