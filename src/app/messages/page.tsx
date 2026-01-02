@@ -10,7 +10,6 @@ import { getAiChatResponse } from './action';
 import { useUser } from '@/firebase';
 import { cn } from '@/lib/utils';
 import Markdown from 'react-markdown';
-import type { Part } from 'genkit';
 
 type Message = {
   id: string;
@@ -30,10 +29,7 @@ const getInitials = (name?: string | null) => {
     return name.substring(0, 1).toUpperCase();
 };
 
-const INITIAL_MESSAGE_ID = 'initial-1';
-
 export default function MessagesPage() {
-  // Start with an empty message array
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -89,21 +85,13 @@ export default function MessagesPage() {
           break;
         }
         const chunk = decoder.decode(value, { stream: true });
-        
-        try {
-            const parts: Part[] = JSON.parse(chunk);
-            const textContent = parts.map(part => part.text || '').join('');
-            fullResponse += textContent;
-            
-            setMessages(prev => {
-                const updatedMessages = prev.map(m => 
-                    m.id === modelMessageId ? { ...m, text: fullResponse } : m
-                );
-                return updatedMessages;
-            });
-        } catch (e) {
-             console.warn("Could not parse stream chunk:", chunk);
-        }
+        fullResponse += chunk;
+        setMessages(prev => {
+            const updatedMessages = prev.map(m => 
+                m.id === modelMessageId ? { ...m, text: fullResponse } : m
+            );
+            return updatedMessages;
+        });
       }
     } catch (error) {
       console.error('Error getting AI response:', error);
