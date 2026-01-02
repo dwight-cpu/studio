@@ -15,6 +15,7 @@ import { findMatchingServices, MatchServiceOutput } from '../action';
 import { Loader, Star, Link as LinkIcon } from 'lucide-react';
 import Link from 'next/link';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import Image from 'next/image';
 
 const formSchema = z.object({
   projectNeeds: z.string().min(20, "Please provide more details about your project needs."),
@@ -300,7 +301,15 @@ export function MatchForm() {
               });
               return (
               <Card key={provider.providerId}>
-                <CardContent className="p-4 flex justify-between items-center gap-4">
+                <CardContent className="p-4 flex items-center gap-4">
+                    <Image 
+                        src={`https://picsum.photos/seed/${provider.providerId}/80/80`} 
+                        alt={provider.providerName}
+                        width={80}
+                        height={80}
+                        className="rounded-md"
+                        data-ai-hint="company logo"
+                    />
                   <div className='flex-1'>
                     <div className="flex items-center gap-2">
                         <h3 className="font-semibold">{provider.providerName}</h3>
@@ -309,12 +318,12 @@ export function MatchForm() {
                         </Link>
                     </div>
                     <p className="text-sm text-muted-foreground">Match Score: {(provider.matchScore * 100).toFixed(0)}%</p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="flex items-center gap-1">
+                     <div className="flex items-center gap-1 mt-1">
                       <Star className="w-4 h-4 text-primary fill-primary" />
-                      <span className="font-bold">{provider.userRating.toFixed(1)}</span>
+                      <span className="font-bold text-sm">{provider.userRating.toFixed(1)}</span>
                     </div>
+                  </div>
+                  <div className="flex flex-col items-end gap-2">
                     <Button asChild variant="secondary" size="sm">
                       <Link href={`/commerce?${commerceUrl.toString()}`}>Select Solution</Link>
                     </Button>
