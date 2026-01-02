@@ -27,10 +27,12 @@ const getInitials = (name: string) => {
     return parts[0].substring(0, 2).toUpperCase();
 };
 
+const INITIAL_MESSAGE_ID = 'initial-1';
+
 export default function MessagesPage() {
   const [messages, setMessages] = useState<Message[]>([
     {
-        id: 'initial-1',
+        id: INITIAL_MESSAGE_ID,
         role: 'model',
         text: 'Hello! I am your AI assistant for the Volicron IT Marketplace. How can I help you find the perfect technology solution today?'
     }
@@ -65,11 +67,14 @@ export default function MessagesPage() {
       text: inputValue,
     };
     
-    setMessages(prev => [...prev, userMessage]);
+    const newMessages = [...messages, userMessage];
+    setMessages(newMessages);
     setInputValue('');
     setIsLoading(true);
 
-    const historyForApi = [...messages, userMessage].map(m => ({ role: m.role, content: m.text }));
+    const historyForApi = newMessages
+      .filter(m => m.id !== INITIAL_MESSAGE_ID) // CRITICAL FIX: Exclude the initial hardcoded message
+      .map(m => ({ role: m.role, content: m.text }));
     
     // Add an empty model message to start appending to
     const modelMessageId = `model-${Date.now()}`;
@@ -80,6 +85,7 @@ export default function MessagesPage() {
       const reader = responseStream.getReader();
       const decoder = new TextDecoder();
       
+      let fullResponse = '';
       while (true) {
         const { value, done } = await reader.read();
         if (done) {
@@ -90,28 +96,26 @@ export default function MessagesPage() {
         try {
             const parts: Part[] = JSON.parse(chunk);
             const textContent = parts.map(part => part.text || '').join('');
+            fullResponse += textContent;
             
             setMessages(prev => {
-                const lastMessage = prev.find(m => m.id === modelMessageId);
-                if (lastMessage && lastMessage.role === 'model') {
-                    lastMessage.text += textContent;
-                    return [...prev.filter(m => m.id !== modelMessageId), lastMessage];
-                }
-                return prev;
+                const updatedMessages = prev.map(m => 
+                    m.id === modelMessageId ? { ...m, text: fullResponse } : m
+                );
+                return updatedMessages;
             });
         } catch (e) {
-             // might not be a full JSON object yet
+             // In case of incomplete JSON chunks, just continue and wait for more data
+             console.warn("Could not parse stream chunk:", chunk);
         }
       }
     } catch (error) {
       console.error('Error getting AI response:', error);
        setMessages(prev => {
-            const lastMessage = prev.find(m => m.id === modelMessageId);
-            if (lastMessage && lastMessage.role === 'model') {
-                lastMessage.text = 'Sorry, something went wrong. Please try again.';
-                 return [...prev.filter(m => m.id !== modelMessageId), lastMessage];
-            }
-            return prev;
+            const updatedMessages = prev.map(m => 
+                m.id === modelMessageId ? { ...m, text: 'Sorry, something went wrong. Please try again.' } : m
+            );
+            return updatedMessages;
         });
     } finally {
       setIsLoading(false);
