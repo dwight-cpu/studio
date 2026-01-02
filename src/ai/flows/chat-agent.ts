@@ -55,7 +55,7 @@ export async function chat(history: { role: 'user' | 'model'; content: string }[
             Be friendly and conversational.`;
   
   const { stream } = await ai.generateStream({
-    model: 'googleai/gemini-1.5-flash',
+    model: 'googleai/gemini-pro',
     system: systemPrompt,
     messages: history.map(msg => ({ role: msg.role, content: [{text: msg.content}] })),
     tools: [getServiceProviders],
