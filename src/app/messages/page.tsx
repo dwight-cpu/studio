@@ -11,7 +11,7 @@ import { useUser } from '@/firebase';
 import { cn } from '@/lib/utils';
 import Markdown from 'react-markdown';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-
+import Image from 'next/image';
 
 type Message = {
   id: string;
@@ -86,6 +86,9 @@ export default function MessagesPage() {
 
     try {
       const responseStream = await getAiChatResponse(historyForApi);
+      if (!responseStream) {
+        throw new Error("No response stream from AI");
+      }
       const reader = responseStream.getReader();
       const decoder = new TextDecoder();
       
@@ -130,15 +133,30 @@ export default function MessagesPage() {
 
 
   return (
-    <div className="h-[calc(100vh-8rem)] flex flex-col gap-8">
-      <div className="flex items-center gap-4">
-        <Sparkles className="h-8 w-8 text-primary" />
-        <div>
-            <h1 className="text-3xl font-bold tracking-tight">AI Agent Chat</h1>
-            <p className="text-muted-foreground mt-1">Your intelligent assistant for the Volicron IT Marketplace.</p>
+    <div className="flex flex-col gap-8 h-full">
+      <div className="grid md:grid-cols-2 gap-8 items-center bg-card p-8 rounded-xl shadow-lg border">
+        <div className="space-y-2">
+            <div className="flex items-center gap-4">
+                <Sparkles className="h-8 w-8 text-primary" />
+                <div>
+                    <h1 className="text-3xl font-bold tracking-tight">AI Agent Chat</h1>
+                    <p className="text-muted-foreground mt-1">
+                        Your intelligent assistant for the Volicron IT Marketplace.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div className="relative h-64 md:h-full w-full rounded-lg overflow-hidden min-h-[200px]">
+            <Image 
+                src="https://picsum.photos/seed/ai-chat/800/600" 
+                alt="AI Chat" 
+                fill 
+                className="object-cover" 
+                data-ai-hint="robot chat"
+            />
         </div>
       </div>
-      <div className="flex-1 flex flex-col border rounded-lg bg-card overflow-hidden">
+      <div className="flex-1 flex flex-col border rounded-lg bg-card overflow-hidden min-h-0">
         <ScrollArea className="flex-1 p-4" ref={scrollAreaRef}>
           <div className="space-y-6">
             {messages.length === 0 && (
