@@ -51,6 +51,37 @@ const highestRatedProviders = [
         ]
     },
     {
+        categoryName: "Data Center Services",
+        providers: [
+            { id: 'dc-equinix', name: 'Equinix', url: 'https://www.equinix.com/services/data-centers', price: 5000, imageUrl: 'https://picsum.photos/seed/equinix/100/100', imageHint: 'server racks' },
+            { id: 'dc-digital-realty', name: 'Digital Realty', url: 'https://www.digitalrealty.com/data-centers', price: 4800, imageUrl: 'https://picsum.photos/seed/digitalrealty/100/100', imageHint: 'data center' },
+            { id: 'dc-ntt', name: 'NTT', url: 'https://services.global.ntt/en-us/services-and-products/data-center-services', price: 5200, imageUrl: 'https://picsum.photos/seed/ntt/100/100', imageHint: 'global network' },
+        ]
+    },
+    {
+        categoryName: "Cloud Hosting Services (IaaS & PaaS)",
+        providers: [
+            { id: 'cloud-aws', name: 'Amazon Web Services', url: 'https://aws.amazon.com/', price: 1000, imageUrl: 'https://picsum.photos/seed/aws/100/100', imageHint: 'cloud infrastructure' },
+            { id: 'cloud-azure', name: 'Microsoft Azure', url: 'https://azure.microsoft.com/', price: 1100, imageUrl: 'https://picsum.photos/seed/azure/100/100', imageHint: 'cloud platform' },
+            { id: 'cloud-gcp', name: 'Google Cloud', url: 'https://cloud.google.com/', price: 1050, imageUrl: 'https://picsum.photos/seed/gcp/100/100', imageHint: 'cloud services' },
+        ]
+    },
+    {
+        categoryName: "Dedicated Internet Access",
+        providers: [
+            { id: 'dia-att', name: 'AT&T', url: 'https://www.business.att.com/products/att-dedicated-internet.html', price: 600, imageUrl: 'https://picsum.photos/seed/att/100/100', imageHint: 'internet connection' },
+            { id: 'dia-verizon', name: 'Verizon', url: 'https://www.verizon.com/business/products/networks/internet/dedicated-internet/', price: 650, imageUrl: 'https://picsum.photos/seed/verizon/100/100', imageHint: 'fiber optic' },
+            { id: 'dia-lumen', name: 'Lumen', url: 'https://www.lumen.com/en-us/internet/dedicated-internet-access.html', price: 580, imageUrl: 'https://picsum.photos/seed/lumen/100/100', imageHint: 'business internet' },
+        ]
+    },
+    {
+        categoryName: "Broadband & Fixed Wireless Access",
+        providers: [
+            { id: 'bband-comcast', name: 'Comcast Business', url: 'https://business.comcast.com/learn/internet', price: 100, imageUrl: 'https://picsum.photos/seed/comcast/100/100', imageHint: 'broadband modem' },
+            { id: 'fwa-tmobile', name: 'T-Mobile Business', url: 'https://www.t-mobile.com/business/solutions/internet-services', price: 50, imageUrl: 'https://picsum.photos/seed/tmobile/100/100', imageHint: '5g tower' },
+        ]
+    },
+    {
         categoryName: "VoIP Solutions",
         providers: [
             { id: 'voip-ringcentral', name: 'RingCentral', url: 'https://www.ringcentral.com/', imageUrl: 'https://picsum.photos/seed/ringcentral/100/100', imageHint: 'office phone' },
@@ -68,11 +99,27 @@ const highestRatedProviders = [
         ]
     },
      {
-        categoryName: "Cloud Security Services",
+        categoryName: "Cloud Security Services (SSE)",
         providers: [
             { id: 'cloudsec-zscaler', name: 'Zscaler', url: 'https://www.zscaler.com/products/zscaler-internet-access', price: 50, imageUrl: 'https://picsum.photos/seed/zscaler/100/100', imageHint: 'cloud protection' },
-            { id: 'cloudsec-paloalto', name: 'Palo Alto Networks', url: 'https://www.paloaltonetworks.com/prisma/cloud', price: 55, imageUrl: 'https://picsum.photos/seed/paloaltocloud/100/100', imageHint: 'cloud firewall' },
+            { id: 'cloudsec-paloalto-sse', name: 'Palo Alto Networks', url: 'https://www.paloaltonetworks.com/prisma/cloud', price: 55, imageUrl: 'https://picsum.photos/seed/paloaltocloud/100/100', imageHint: 'cloud firewall' },
             { id: 'cloudsec-netskope', name: 'Netskope', url: 'https://www.netskope.com/platform/security-service-edge', price: 48, imageUrl: 'https://picsum.photos/seed/netskope/100/100', imageHint: 'network security' },
+        ]
+    },
+    {
+        categoryName: "Managed Detection and Response (MDR)",
+        providers: [
+            { id: 'mdr-crowdstrike', name: 'CrowdStrike', url: 'https://www.crowdstrike.com/services/managed-detection-response-mdr/', price: 25, imageUrl: 'https://picsum.photos/seed/crowdstrike/100/100', imageHint: 'threat detection' },
+            { id: 'mdr-redcanary', name: 'Red Canary', url: 'https://redcanary.com/products/managed-detection-and-response/', price: 30, imageUrl: 'https://picsum.photos/seed/redcanary/100/100', imageHint: 'security monitoring' },
+            { id: 'mdr-sentinelone', name: 'SentinelOne', url: 'https://www.sentinelone.com/services/vigilance-mdr/', price: 28, imageUrl: 'https://picsum.photos/seed/s1-mdr/100/100', imageHint: 'endpoint security' },
+        ]
+    },
+    {
+        categoryName: "Extended Detection and Response (XDR)",
+        providers: [
+            { id: 'xdr-paloalto', name: 'Palo Alto Networks', url: 'https://www.paloaltonetworks.com/cortex/cortex-xdr', price: 40, imageUrl: 'https://picsum.photos/seed/paloalto-xdr/100/100', imageHint: 'cyber defense' },
+            { id: 'xdr-crowdstrike', name: 'CrowdStrike', url: 'https://www.crowdstrike.com/falcon-platform/falcon-xdr-module/', price: 45, imageUrl: 'https://picsum.photos/seed/crowdstrike-xdr/100/100', imageHint: 'security platform' },
+            { id: 'xdr-trendmicro', name: 'Trend Micro', url: 'https://www.trendmicro.com/en_us/business/products/detection-response/xdr.html', price: 38, imageUrl: 'https://picsum.photos/seed/trendmicro/100/100', imageHint: 'network analysis' },
         ]
     },
 ];
