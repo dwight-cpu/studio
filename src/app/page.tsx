@@ -44,20 +44,27 @@ export default function HomePage() {
   return (
     <div className="flex flex-col gap-12 md:gap-16">
       {/* Hero Section */}
-      <section className="text-center bg-card p-8 md:p-16 rounded-xl shadow-lg border">
-        <h1 className="text-4xl md:text-5xl font-extrabold tracking-tighter text-foreground">
-          Find IT Solutions that meet your business needs
-        </h1>
-        <p className="max-w-2xl mx-auto mt-4 text-muted-foreground text-lg">
-          Your dedicated marketplace for sourcing and providing high-quality technology solutions.
-          Connect with experts and grow your business.
-        </p>
-        <div className="mt-8 flex justify-center gap-4">
-          <Button asChild size="lg">
-            <Link href="/services">
-              <Briefcase className="mr-2" /> Browse IT Solutions
-            </Link>
-          </Button>
+      <section className="bg-card p-8 rounded-xl shadow-lg border">
+        <div className="grid md:grid-cols-2 gap-8 items-center">
+            <div className="text-center md:text-left">
+                <h1 className="text-4xl md:text-5xl font-extrabold tracking-tighter text-foreground">
+                Find IT Solutions that meet your business needs
+                </h1>
+                <p className="max-w-2xl mx-auto md:mx-0 mt-4 text-muted-foreground text-lg">
+                Your dedicated marketplace for sourcing and providing high-quality technology solutions.
+                Connect with experts and grow your business.
+                </p>
+                <div className="mt-8 flex justify-center md:justify-start gap-4">
+                <Button asChild size="lg">
+                    <Link href="/services">
+                    <Briefcase className="mr-2" /> Browse IT Solutions
+                    </Link>
+                </Button>
+                </div>
+            </div>
+            <div className="relative h-64 md:h-full w-full rounded-lg overflow-hidden min-h-[250px]">
+                 <Image src="https://picsum.photos/seed/tech-marketplace/800/600" alt="Technology Marketplace" fill className="object-cover" data-ai-hint="business meeting" />
+            </div>
         </div>
       </section>
 
