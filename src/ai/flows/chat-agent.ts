@@ -73,5 +73,5 @@ export async function chat(history: { role: 'user' | 'model'; content: string }[
     }
   });
 
-  return stream;
+  return stream.text;
 }
