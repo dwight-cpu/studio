@@ -67,16 +67,16 @@ const chatFlow = ai.defineFlow(
     {
         name: 'chatFlow',
         inputSchema: z.array(z.object({ role: z.enum(['user', 'model']), content: z.array(z.object({ text: z.string() }))})),
-        outputSchema: z.string(),
+        outputSchema: z.any(),
     },
     async (messages) => {
-        const { stream } = await ai.run(chatPrompt, {
+        const { response } = await ai.run(chatPrompt, {
             stream: true,
             input: {
                 messages,
             }
         });
-        return stream.text;
+        return response;
     }
 );
 
@@ -88,9 +88,9 @@ export async function chat(history: { role: 'user' | 'model'; content: string }[
     content: [{ text: msg.content }],
   }));
 
-  const stream = await chatFlow(formattedHistory);
+  const response = await chatFlow(formattedHistory);
   
   return {
-    toTextStream: () => stream,
+    toTextStream: () => response,
   };
 }
