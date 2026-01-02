@@ -28,6 +28,9 @@ const getServiceProviders = ai.defineTool(
   },
   async (input) => {
     console.log(`Tool getServiceProviders called with query: ${input.query}`);
+    if (!input.query) {
+        return [];
+    }
     const lowerCaseQuery = input.query.toLowerCase();
     
     const matchingServices = services.filter(service => 
@@ -70,13 +73,14 @@ const chatFlow = ai.defineFlow(
         outputSchema: z.any(),
     },
     async (messages) => {
-        const { response } = await ai.run(chatPrompt, {
+        const { stream, response } = await ai.run(chatPrompt, {
             stream: true,
             input: {
                 messages,
             }
         });
-        return response;
+
+        return { stream, response };
     }
 );
 
@@ -90,7 +94,5 @@ export async function chat(history: { role: 'user' | 'model'; content: string }[
 
   const response = await chatFlow(formattedHistory);
   
-  return {
-    toTextStream: () => response,
-  };
+  return response;
 }

@@ -1,32 +1,29 @@
 'use server';
 
 import { chat } from '@/ai/flows/chat-agent';
-import type { AIStreamChunk } from 'genkit/ai';
 
 export async function getAiChatResponse(
   history: { role: 'user' | 'model'; content: string }[]
 ) {
   try {
-    const result = await chat(history);
-    const stream = (await result.toTextStream()).getReader();
-    
+    const { stream, response } = await chat(history);
+
     // Convert the AI stream to a ReadableStream for the client
     return new ReadableStream({
       async start(controller) {
-        const decoder = new TextDecoder();
+        const encoder = new TextEncoder();
         try {
-          while (true) {
-            const { value, done } = await stream.read();
-            if (done) {
-              break;
+          // Iterate over the stream to get chunks
+          for await (const chunk of stream) {
+            // We only care about the text part for the client UI
+            const text = chunk.text;
+            if (text) {
+              controller.enqueue(encoder.encode(text));
             }
-             // Instead of parsing, we just decode and send the text content
-            const decodedChunk = decoder.decode(value, { stream: true });
-            // The chunk may contain other data, we just want the text part.
-            // A more robust solution would parse the SSE format if needed,
-            // but for simple text streaming this is often sufficient.
-            controller.enqueue(decodedChunk);
           }
+          // The `response` promise resolves when the generation is complete.
+          // We can await it to ensure tools are finished before closing the stream.
+          await response;
         } catch (error) {
           console.error('Error while reading stream:', error);
           controller.error(error);
