@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -119,7 +120,7 @@ export function MatchForm() {
                   <FormItem>
                     <FormLabel>Keywords</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., AWS, Penetration Testing, React" {...field} />
+                      <Input placeholder="e.g., SD-WAN, MSSP, CCaaS, Cloud Migration" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -132,7 +133,7 @@ export function MatchForm() {
                   <FormItem>
                     <FormLabel>Required Expertise</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., Serverless Architecture, GDPR Compliance" {...field} />
+                      <Input placeholder="e.g., PCI Compliance, Azure Architecture, iOS Dev" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
