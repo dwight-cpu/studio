@@ -289,7 +289,16 @@ export function MatchForm() {
         {error && <p className="text-destructive">{error}</p>}
         {results && results.matchedProviders.length > 0 && (
           <div className="space-y-4">
-            {results.matchedProviders.map(provider => (
+            {results.matchedProviders.map(provider => {
+              const commerceUrl = new URLSearchParams({
+                addItem: 'true',
+                id: provider.providerId,
+                name: selectedCategory || "AI Recommended Service",
+                provider: provider.providerName,
+                price: '100', // Default price as AI doesn't provide it
+                quantity: '1',
+              });
+              return (
               <Card key={provider.providerId}>
                 <CardContent className="p-4 flex justify-between items-center gap-4">
                   <div className='flex-1'>
@@ -307,12 +316,12 @@ export function MatchForm() {
                       <span className="font-bold">{provider.userRating.toFixed(1)}</span>
                     </div>
                     <Button asChild variant="secondary" size="sm">
-                      <Link href="/commerce">Go to Commerce</Link>
+                      <Link href={`/commerce?${commerceUrl.toString()}`}>Select Solution</Link>
                     </Button>
                   </div>
                 </CardContent>
               </Card>
-            ))}
+            )})}
           </div>
         )}
         {results && results.matchedProviders.length === 0 && !isSubmitting && (
