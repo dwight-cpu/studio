@@ -73,17 +73,14 @@ const chatFlow = ai.defineFlow(
         outputSchema: z.any(),
     },
     async (messages) => {
-        const { stream, response } = await ai.run(chatPrompt, {
+        return await ai.run(chatPrompt, {
             stream: true,
             input: {
                 messages,
             }
         });
-
-        return { stream, response };
     }
 );
-
 
 export async function chat(history: { role: 'user' | 'model'; content: string }[]) {
   
@@ -92,7 +89,35 @@ export async function chat(history: { role: 'user' | 'model'; content: string }[
     content: [{ text: msg.content }],
   }));
 
-  const response = await chatFlow(formattedHistory);
-  
-  return response;
+  try {
+    const { stream, response } = await chatFlow(formattedHistory);
+    
+    const readableStream = new ReadableStream({
+      async start(controller) {
+        const encoder = new TextEncoder();
+        for await (const chunk of stream) {
+          const text = chunk.text;
+          if (text) {
+            controller.enqueue(encoder.encode(text));
+          }
+        }
+        controller.close();
+      },
+    });
+    
+    // Ensure the server-side part of the flow completes.
+    await response;
+
+    return readableStream;
+
+  } catch (error) {
+    console.error('Error in getAiChatResponse:', error);
+    return new ReadableStream({
+      start(controller) {
+        const encoder = new TextEncoder();
+        controller.enqueue(encoder.encode('Sorry, an unexpected error occurred on the server.'));
+        controller.close();
+      }
+    });
+  }
 }
