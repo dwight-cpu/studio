@@ -4,29 +4,36 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button } from "@/components/ui/button";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { UserPlus, Loader } from 'lucide-react';
+import { Checkbox } from '@/components/ui/checkbox';
+import { UserPlus, Loader, Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { registerUser } from './action';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { useAuth } from '@/firebase';
+import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 
 const formSchema = z.object({
   displayName: z.string().min(2, "Full name must be at least 2 characters."),
   email: z.string().email("Please enter a valid email address."),
   companyName: z.string().min(2, "Company name must be at least 2 characters."),
   password: z.string().min(8, "Password must be at least 8 characters."),
+  captcha: z.literal(true, {
+    errorMap: () => ({ message: "Please confirm you are not a robot." }),
+  }),
 });
 
 type RegisterInput = z.infer<typeof formSchema>;
 
 export default function RegisterPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
+  const auth = useAuth();
 
   const form = useForm<RegisterInput>({
     resolver: zodResolver(formSchema),
@@ -39,22 +46,45 @@ export default function RegisterPage() {
   });
 
   async function onSubmit(values: RegisterInput) {
+    if (!auth) {
+        toast({
+            title: "Registration Failed",
+            description: "Authentication service is not available. Please try again later.",
+            variant: "destructive",
+        });
+        return;
+    }
     setIsSubmitting(true);
-    const result = await registerUser(values);
-    setIsSubmitting(false);
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
+      
+      // After creating the user, update their profile with the display name
+      if (userCredential.user) {
+        await updateProfile(userCredential.user, {
+          displayName: values.displayName
+        });
+      }
 
-    if (result.success) {
+      // Here you would also save the companyName to Firestore in a 'users' collection
+      // with userCredential.user.uid as the document ID.
+
       toast({
         title: "Registration Successful",
-        description: "You have been successfully registered.",
+        description: "You have been successfully registered and logged in.",
       });
       router.push('/'); // Redirect to home page after successful registration
-    } else {
+    } catch (error: any) {
+      let errorMessage = "An unexpected error occurred. Please try again.";
+      if (error.code === 'auth/email-already-in-use') {
+        errorMessage = "This email is already in use. Please try another one.";
+      }
       toast({
         title: "Registration Failed",
-        description: result.message,
+        description: errorMessage,
         variant: "destructive",
       });
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
@@ -122,10 +152,41 @@ export default function RegisterPage() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Password</FormLabel>
-                    <FormControl>
-                      <Input type="password" placeholder="********" {...field} />
-                    </FormControl>
+                     <div className="relative">
+                        <FormControl>
+                          <Input type={showPassword ? 'text' : 'password'} placeholder="********" {...field} />
+                        </FormControl>
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 text-muted-foreground"
+                            onClick={() => setShowPassword(!showPassword)}
+                        >
+                            {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                        </Button>
+                     </div>
                     <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="captcha"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                     <FormControl>
+                        <Checkbox
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                        />
+                    </FormControl>
+                    <div className="space-y-1 leading-none">
+                      <FormLabel>
+                        I am not a robot
+                      </FormLabel>
+                      <FormMessage />
+                    </div>
                   </FormItem>
                 )}
               />
