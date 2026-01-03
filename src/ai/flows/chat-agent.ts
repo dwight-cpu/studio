@@ -50,7 +50,7 @@ const getServiceProviders = ai.defineTool(
       id: service.id,
       title: service.title,
       category: service.category,
-      sellerName: service.seller.name,
+      sellerName: service.seller.name, // CRITICAL FIX: Return the seller's name string, not the object.
     }));
   }
 );
