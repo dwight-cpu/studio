@@ -30,7 +30,7 @@ const getServiceProviders = ai.defineTool(
   },
   async (input) => {
     console.log(`Tool getServiceProviders called with query: ${input.query}`);
-    if (!input.query) {
+    if (!input.query || input.query.trim() === '') {
         return [];
     }
     const lowerCaseQuery = input.query.toLowerCase();
