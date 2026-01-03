@@ -55,44 +55,26 @@ const getServiceProviders = ai.defineTool(
   }
 );
 
-const chatPrompt = ai.definePrompt(
-    {
-        name: 'chatPrompt',
-        model: 'googleai/gemini-1.5-flash',
-        tools: [getServiceProviders],
-        system: `You are a friendly and helpful AI assistant for Volicron IT Marketplace. 
-            Your goal is to help users find the right technology services for their business needs.
-            You MUST use the getServiceProviders tool to find and recommend services based on the user's query.
-            When you recommend a service, provide a link to the service page using its ID, for example: '/services/[id]'.
-            Be conversational and proactive in helping the user.`,
-    }
-)
-
-const chatFlow = ai.defineFlow(
-    {
-        name: 'chatFlow',
-        inputSchema: z.array(z.object({ role: z.enum(['user', 'model']), content: z.array(z.object({ text: z.string() }))})),
-        outputSchema: z.any(),
-    },
-    async (messages) => {
-        return await ai.run(chatPrompt, {
-            stream: true,
-            input: {
-                messages,
-            }
-        });
-    }
-);
-
 export async function chat(history: { role: 'user' | 'model'; content: string }[]) {
-  
   const formattedHistory = history.map(msg => ({
     role: msg.role,
     content: [{ text: msg.content }],
   }));
 
   try {
-    const { stream, response } = await chatFlow(formattedHistory);
+    const { stream, response } = await ai.generate({
+        model: 'googleai/gemini-1.5-flash',
+        prompt: {
+            messages: formattedHistory
+        },
+        tools: [getServiceProviders],
+        system: `You are a friendly and helpful AI assistant for Volicron IT Marketplace. 
+            Your goal is to help users find the right technology services for their business needs.
+            You MUST use the getServiceProviders tool to find and recommend services based on the user's query.
+            When you recommend a service, provide a link to the service page using its ID, for example: '/services/[id]'.
+            Be conversational and proactive in helping the user.`,
+        stream: true
+    });
     
     const readableStream = new ReadableStream({
       async start(controller) {
