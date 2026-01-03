@@ -435,11 +435,11 @@ function CommercePageContent() {
         </div>
         <div className="relative h-64 md:h-full w-full rounded-lg overflow-hidden min-h-[200px]">
             <Image 
-                src="https://picsum.photos/seed/ecommerce/800/600" 
+                src="https://picsum.photos/seed/online-shopping/800/600" 
                 alt="Commerce" 
                 fill 
                 className="object-cover" 
-                data-ai-hint="ecommerce"
+                data-ai-hint="online shopping"
             />
         </div>
       </div>
@@ -621,5 +621,7 @@ export default function CommerceSpacePage() {
 
 
 
+
+    
 
     
