@@ -376,6 +376,13 @@ function CommercePageContent() {
     setQuantities(prev => ({...prev, [providerId]: quantity}));
   }
 
+  const handleCartQuantityChange = (itemId: string, newQuantity: number) => {
+    const quantity = Math.max(1, newQuantity);
+    setCartItems(cartItems.map(item => 
+        item.id === itemId ? { ...item, quantity } : item
+    ));
+  };
+
   const handleAddToCart = (category: any, provider: any) => {
     const quantity = quantities[provider.id] || 1;
     if (quantity <= 0) return;
@@ -513,7 +520,13 @@ function CommercePageContent() {
                         <p className="text-sm text-muted-foreground">Provider: {item.provider}</p>
                       </TableCell>
                       <TableCell>
-                        <Input type="number" value={item.quantity} className="w-24" readOnly />
+                        <Input 
+                            type="number" 
+                            min="1"
+                            value={item.quantity} 
+                            className="w-24" 
+                            onChange={(e) => handleCartQuantityChange(item.id, parseInt(e.target.value, 10))}
+                        />
                       </TableCell>
                       <TableCell className="text-right">${item.price.toFixed(2)}</TableCell>
                       <TableCell className="text-right">${(item.price * item.quantity).toFixed(2)}</TableCell>

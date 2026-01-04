@@ -1,11 +1,12 @@
-import {genkit} from 'genkit';
-import {googleAI} from '@genkit-ai/googleai';
-import {next} from '@genkit-ai/next';
+import {genkit, ai} from 'genkit';
+import {googleAI} from '@genkit-ai/google-genai';
 
-export const ai = genkit({
-  plugins: [
-    googleAI(),
-    next(),
-  ],
-  model: 'googleai/gemini-2.5-flash',
+genkit({
+  plugins: [googleAI()],
+  logLevel: 'debug',
+  enableTracingAndMetrics: true,
 });
+
+const gemini = ai.model('googleai/gemini-1.5-flash-latest');
+
+export {ai, gemini};
