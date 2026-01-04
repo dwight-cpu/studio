@@ -25,6 +25,7 @@ const getServiceProviders = ai.defineTool(
         title: z.string(),
         category: z.string(),
         sellerName: z.string(),
+        serviceUrl: z.string().describe("The URL to the service's details page."),
       })
     ),
   },
@@ -51,6 +52,7 @@ const getServiceProviders = ai.defineTool(
       title: service.title,
       category: service.category,
       sellerName: service.seller.name,
+      serviceUrl: `/services/${service.id}`,
     }));
   }
 );
