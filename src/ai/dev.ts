@@ -5,8 +5,7 @@ import {instrumentation} from 'genkit';
 import {next} from '@genkit-ai/next';
 
 instrumentation.use(next, {
-  port: 3000,
-  nextJsDir: '.',
+  port: 9002,
 });
 
 import '@/ai/flows/ai-service-matching.ts';
