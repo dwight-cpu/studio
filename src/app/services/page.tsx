@@ -3,7 +3,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { services } from "@/lib/data";
+import { allGeneratedServices } from "@/lib/providers";
 import type { Service } from "@/lib/types";
 import {
   Card,
@@ -17,7 +17,7 @@ import { Star, Search, ArrowRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 
 const getInitials = (name: string) => name.split(' ').map(n => n[0]).join('');
 
@@ -53,7 +53,7 @@ function ServiceCard({ service }: { service: Service }) {
         <div className="w-full flex justify-between items-center">
             <div className="flex items-center gap-1">
                 <Star className="w-5 h-5 text-primary fill-primary" />
-                <span className="font-bold">{service.rating}</span>
+                <span className="font-bold">{service.rating.toFixed(1)}</span>
                 <span className="text-sm text-muted-foreground">({service.reviews})</span>
             </div>
             <Link href={`/services/${service.id}`} className="w-fit" passHref>
@@ -71,8 +71,15 @@ export default function ServicesPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [sortOrder, setSortOrder] = useState('highest');
+  const [services, setServices] = useState<Service[]>([]);
 
-  const categories = [...new Set(services.map(s => s.category))];
+  useEffect(() => {
+    setServices(allGeneratedServices);
+  }, []);
+
+  const categories = useMemo(() => {
+    return [...new Set(allGeneratedServices.map(s => s.category))]
+  }, [services]);
 
   const filteredAndSortedServices = useMemo(() => {
     let filtered = services;
@@ -101,7 +108,7 @@ export default function ServicesPage() {
     });
 
     return sorted;
-  }, [selectedCategory, sortOrder, searchTerm]);
+  }, [selectedCategory, sortOrder, searchTerm, services]);
 
   return (
     <div className="flex flex-col gap-8">

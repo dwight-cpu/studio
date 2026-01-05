@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowRight, Briefcase, Sparkles, Zap } from 'lucide-react';
-import { services } from '@/lib/data';
+import { allGeneratedServices } from '@/lib/providers';
 import Image from 'next/image';
 import type { Service } from '@/lib/types';
 import { useUser } from '@/firebase';
@@ -40,6 +40,7 @@ function ServiceCard({ service }: { service: Service }) {
 
 export default function HomePage() {
   const { user, isUserLoading } = useUser();
+  const services = allGeneratedServices;
 
   return (
     <div className="flex flex-col gap-12 md:gap-16">

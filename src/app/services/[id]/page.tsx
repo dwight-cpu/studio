@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { services } from "@/lib/data";
+import { allGeneratedServices } from "@/lib/providers";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { BackButton } from "@/components/back-button";
 
 const getInitials = (name: string) => {
+    if (!name) return "";
     const parts = name.split(' ');
     if (parts.length > 1) {
         return parts.map(n => n[0]).join('');
@@ -17,6 +18,7 @@ const getInitials = (name: string) => {
 };
 
 export default function ServiceDetailPage({ params }: { params: { id: string } }) {
+  const services = allGeneratedServices;
   const service = services.find((s) => s.id === params.id);
 
   if (!service) {
@@ -43,7 +45,7 @@ export default function ServiceDetailPage({ params }: { params: { id: string } }
             <div className="flex items-center gap-2 mt-2 text-muted-foreground">
               <div className="flex items-center gap-1">
                 <Star className="w-4 h-4 text-primary fill-primary" />
-                <span className="font-bold text-foreground">{service.rating}</span>
+                <span className="font-bold text-foreground">{service.rating.toFixed(1)}</span>
                 <span>({service.reviews} reviews)</span>
               </div>
             </div>
