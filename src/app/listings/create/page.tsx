@@ -5,10 +5,12 @@ import Link from 'next/link';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Handshake, Zap, Target, BarChart } from 'lucide-react';
+import { BackButton } from '@/components/back-button';
 
 export default function BecomePartnerPage() {
   return (
     <div className="flex flex-col gap-8 max-w-4xl mx-auto">
+      <BackButton />
       <div className="flex items-center gap-4">
         <Handshake className="h-8 w-8 text-primary" />
         <div>

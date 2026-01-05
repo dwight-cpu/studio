@@ -17,6 +17,7 @@ import Link from 'next/link';
 import { useAuth } from '@/firebase';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import Image from 'next/image';
+import { BackButton } from '@/components/back-button';
 
 const formSchema = z.object({
   displayName: z.string().min(2, "Full name must be at least 2 characters."),
@@ -88,6 +89,7 @@ export default function RegisterPage() {
 
   return (
     <div className="flex flex-col gap-8 max-w-4xl mx-auto">
+      <BackButton />
       <div className="grid md:grid-cols-2 gap-8 items-center bg-card p-8 rounded-xl shadow-lg border">
         <div className="space-y-2">
             <div className="flex items-center gap-4">

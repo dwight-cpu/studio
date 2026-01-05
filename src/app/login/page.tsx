@@ -16,6 +16,7 @@ import { useAuth } from '@/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import Link from 'next/link';
 import Image from 'next/image';
+import { BackButton } from '@/components/back-button';
 
 const formSchema = z.object({
   email: z.string().email("Please enter a valid email address."),
@@ -73,6 +74,7 @@ export default function LoginPage() {
 
   return (
     <div className="flex flex-col gap-8 max-w-4xl mx-auto">
+      <BackButton />
       <div className="grid md:grid-cols-2 gap-8 items-center bg-card p-8 rounded-xl shadow-lg border">
         <div className="space-y-2">
             <div className="flex items-center gap-4">

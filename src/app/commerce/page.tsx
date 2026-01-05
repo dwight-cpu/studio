@@ -30,6 +30,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { ContractDialog } from "./components/contract-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { highestRatedProviders } from "@/lib/providers";
+import { BackButton } from "@/components/back-button";
 
 // Mock data for cart items
 const initialCartItems: CartItem[] = [];
@@ -166,6 +167,7 @@ function CommercePageContent() {
 
   return (
     <>
+    <BackButton />
     <div className="flex flex-col gap-8">
        <div className="grid md:grid-cols-2 gap-8 items-center bg-card p-8 rounded-xl shadow-lg border">
         <div className="space-y-2">
