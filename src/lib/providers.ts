@@ -1,5 +1,6 @@
 
 import type { Service } from './types';
+import { categoryDetails } from './category-data';
 
 export const highestRatedProviders = [
     {
@@ -147,6 +148,7 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
             reviews: reviews,
             imageUrl: provider.imageUrl,
             imageHint: provider.imageHint,
+            keywords: categoryDetails[category.categoryName]?.keywords || [],
         };
     })
 );

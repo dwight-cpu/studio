@@ -91,10 +91,12 @@ export default function ServicesPage() {
     
     // Filter by search term
     if (searchTerm) {
+        const lowercasedTerm = searchTerm.toLowerCase();
         filtered = filtered.filter(service => 
-            service.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            service.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            service.seller.name.toLowerCase().includes(searchTerm.toLowerCase())
+            service.title.toLowerCase().includes(lowercasedTerm) ||
+            service.description.toLowerCase().includes(lowercasedTerm) ||
+            service.seller.name.toLowerCase().includes(lowercasedTerm) ||
+            (service.keywords && service.keywords.some(k => k.toLowerCase().includes(lowercasedTerm)))
         );
     }
 
@@ -122,7 +124,7 @@ export default function ServicesPage() {
             <div className="relative flex-grow">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
             <Input 
-                placeholder="Search services, descriptions, or sellers..." 
+                placeholder="Search services, descriptions, sellers, or keywords..." 
                 className="pl-10 h-11 text-base"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}

@@ -33,6 +33,7 @@ export type Service = {
   reviews: number;
   imageUrl: string;
   imageHint: string;
+  keywords: string[];
 };
 
 export type Transaction = {
