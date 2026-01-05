@@ -122,6 +122,13 @@ function CommercePageContent() {
         item.id === itemId ? { ...item, quantity } : item
     ));
   };
+  
+  const handlePriceChange = (itemId: string, newPrice: number) => {
+    const price = Math.max(0, newPrice);
+    setCartItems(cartItems.map(item => 
+        item.id === itemId ? { ...item, price } : item
+    ));
+  };
 
   const handleAddToCart = (category: any, provider: any) => {
     const quantity = quantities[provider.id] || 1;
@@ -238,7 +245,7 @@ function CommercePageContent() {
                     <TableHead className="w-[100px]">Product</TableHead>
                     <TableHead>Details</TableHead>
                     <TableHead className="w-[120px]">Quantity</TableHead>
-                    <TableHead className="text-right">Unit Price</TableHead>
+                    <TableHead className="w-[120px] text-right">Unit Price</TableHead>
                     <TableHead className="text-right">Total</TableHead>
                     <TableHead className="w-[50px]"></TableHead>
                   </TableRow>
@@ -269,7 +276,15 @@ function CommercePageContent() {
                             onChange={(e) => handleCartQuantityChange(item.id, parseInt(e.target.value, 10))}
                         />
                       </TableCell>
-                      <TableCell className="text-right">${item.price.toFixed(2)}</TableCell>
+                      <TableCell className="text-right">
+                        <Input 
+                            type="number" 
+                            min="0"
+                            value={item.price} 
+                            className="w-24 text-right"
+                            onChange={(e) => handlePriceChange(item.id, parseFloat(e.target.value))}
+                        />
+                      </TableCell>
                       <TableCell className="text-right">${(item.price * item.quantity).toFixed(2)}</TableCell>
                       <TableCell>
                         <Button variant="ghost" size="icon" onClick={() => handleRemoveFromCart(item.id)}>
@@ -366,3 +381,5 @@ export default function CommerceSpacePage() {
         </React.Suspense>
     )
 }
+
+    
