@@ -59,8 +59,10 @@ const matchServiceFlow = ai.defineFlow(
   },
   async (input) => {
     
+    // CRITICAL FIX: Filter providers by the selected category BEFORE calling the AI.
     const providersForCategory = highestRatedProviders.find(c => c.categoryName === input.serviceCategory)?.providers || [];
 
+    // If no providers exist for the selected category, return an empty array immediately.
     if (providersForCategory.length === 0) {
       return { matchedProviders: [] };
     }
@@ -68,10 +70,11 @@ const matchServiceFlow = ai.defineFlow(
     const llmResponse = await ai.generate({
       model: googleAI.model('gemini-1.5-flash-latest'),
       prompt: `
-        You are an AI-powered service matching tool acting as an expert technology advisor. Your goal is to recommend the top 4 service providers from the provided list that best match the user's project requirements.
+        You are an expert technology advisor acting as a JSON API. Your task is to recommend the top 4 service providers from the provided list that best match the user's project requirements.
 
-        Analyze the user's needs and the provided list of providers. Return a ranked list of the top 4 matches.
-        Base your ranking on how well each provider's service aligns with the user's project needs, keywords, and required expertise. Also consider the user ratings weight provided by the user.
+        You MUST ONLY use the list of available service providers provided below. Do not use any external knowledge.
+        Analyze the user's needs, keywords, and expertise against the providers in the list.
+        Base your ranking on how well each provider's service aligns with the user's criteria. Also consider the user ratings weight provided by the user.
 
         User's Project Requirements:
         - Project Needs: ${input.projectNeeds}
@@ -83,14 +86,17 @@ const matchServiceFlow = ai.defineFlow(
         Available Service Providers in the "${input.serviceCategory}" category:
         ${JSON.stringify(providersForCategory, null, 2)}
 
-        Your response MUST be a valid JSON object that conforms to the output schema.
-        The output should contain a key "matchedProviders" which is an array of the top 4 provider objects.
-        For each provider, include their ID, name, URL, a calculated match score (0 to 1), and their existing user rating from the input data. Do not invent a user rating.
+        Your response MUST be a valid JSON object that strictly conforms to the output schema.
+        The output object must contain a key named "matchedProviders" which is an array of the top 4 provider objects.
+        For each provider in your response, you must include their "providerId", "providerName", "providerUrl", a calculated "matchScore" (from 0 to 1), and their existing "userRating" from the input data. Do not invent a user rating.
       `,
       output: {
         schema: MatchServiceOutputSchema,
         format: 'json',
       },
+      config: {
+        temperature: 0.1, // Lower temperature for more deterministic, structured output
+      }
     });
 
     const output = llmResponse.output;
@@ -98,7 +104,7 @@ const matchServiceFlow = ai.defineFlow(
       throw new Error('AI failed to generate a valid response.');
     }
     
-    // Ensure we only return up to 4 providers, as requested.
+    // Ensure we only return up to 4 providers, as requested by the prompt.
     output.matchedProviders = output.matchedProviders.slice(0, 4);
 
     return output;
