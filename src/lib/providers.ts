@@ -64,6 +64,8 @@ export const highestRatedProviders = [
             { id: 'voip-8x8', name: '8x8', url: 'https://www.8x8.com/', price: 28, imageUrl: 'https://picsum.photos/seed/8x8-voip/600/400', imageHint: 'cloud communication' },
             { id: 'voip-vonage', name: 'Vonage', url: 'https://www.vonage.com/business/', price: 20, imageUrl: 'https://picsum.photos/seed/vonage-voip/600/400', imageHint: 'voip system' },
             { id: 'voip-dialpad', name: 'Dialpad', url: 'https://www.dialpad.com/', price: 18, imageUrl: 'https://picsum.photos/seed/dialpad-voip/600/400', imageHint: 'ai phone' },
+            { id: 'voip-zoom', name: 'Zoom Phone', url: 'https://zoom.us/phon-us', price: 17, imageUrl: 'https://picsum.photos/seed/zoom-voip/600/400', imageHint: 'video call' },
+            { id: 'voip-goto', name: 'GoTo Connect', url: 'https://www.goto.com/connect', price: 24, imageUrl: 'https://picsum.photos/seed/goto-voip/600/400', imageHint: 'unified communications' }
         ]
     },
      {
@@ -74,6 +76,9 @@ export const highestRatedProviders = [
             { id: 'cc-five9', name: 'Five9', url: 'https://www.five9.com/', price: 110, imageUrl: 'https://picsum.photos/seed/five9-cc/600/400', imageHint: 'cloud contact' },
             { id: 'cc-talkdesk', name: 'Talkdesk', url: 'https://www.talkdesk.com/', price: 105, imageUrl: 'https://picsum.photos/seed/talkdesk-cc/600/400', imageHint: 'ai contact' },
             { id: 'cc-aws-connect', name: 'Amazon Connect', url: 'https://aws.amazon.com/connect/', price: 80, imageUrl: 'https://picsum.photos/seed/aws-connect-cc/600/400', imageHint: 'cloud callcenter' },
+            { id: 'cc-ringcentral', name: 'RingCentral', url: 'https://www.ringcentral.com/contact-center/overview.html', price: 120, imageUrl: 'https://picsum.photos/seed/ringcentral-cc/600/400', imageHint: 'omnichannel support' },
+            { id: 'cc-twilio', name: 'Twilio Flex', url: 'https://www.twilio.com/flex', price: 150, imageUrl: 'https://picsum.photos/seed/twilio-cc/600/400', imageHint: 'api communication' },
+            { id: 'cc-cisco-cc', name: 'Webex Contact Center', url: 'https://www.webex.com/contact-center.html', price: 130, imageUrl: 'https://picsum.photos/seed/cisco-cc/600/400', imageHint: 'collaborative contact' }
         ]
     },
      {
