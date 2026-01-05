@@ -9,7 +9,8 @@
  * - MatchServiceOutput - The return type for the matchService function.
  */
 
-import {ai, gemini} from '@/ai/genkit';
+import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/google-genai';
 import {z} from 'genkit';
 import { highestRatedProviders } from '@/lib/providers';
 
@@ -65,10 +66,9 @@ const matchServiceFlow = ai.defineFlow(
     }
     
     const llmResponse = await ai.generate({
-      model: gemini,
+      model: googleAI.model('gemini-1.5-flash-latest'),
       prompt: `
-        You are an AI-powered service matching tool. Your task is to act as an expert technology advisor.
-        Your goal is to recommend the top 4 service providers from the provided list that best match the user's project requirements.
+        You are an AI-powered service matching tool acting as an expert technology advisor. Your goal is to recommend the top 4 service providers from the provided list that best match the user's project requirements.
 
         Analyze the user's needs and the provided list of providers. Return a ranked list of the top 4 matches.
         Base your ranking on how well each provider's service aligns with the user's project needs, keywords, and required expertise. Also consider the user ratings weight provided by the user.
@@ -85,7 +85,7 @@ const matchServiceFlow = ai.defineFlow(
 
         Your response MUST be a valid JSON object that conforms to the output schema.
         The output should contain a key "matchedProviders" which is an array of the top 4 provider objects.
-        For each provider, include their ID, name, URL, a calculated match score (0 to 1), and a user rating (you can generate a realistic user rating between 4.0 and 5.0).
+        For each provider, include their ID, name, URL, a calculated match score (0 to 1), and their existing user rating from the input data. Do not invent a user rating.
       `,
       output: {
         schema: MatchServiceOutputSchema,
