@@ -1,0 +1,63 @@
+
+export const categoryDetails: Record<string, { keywords: string[]; expertise: string[] }> = {
+    "SD-WAN": {
+        keywords: ["Network Optimization", "MPLS Replacement", "Cloud Access", "Application Performance", "SASE"],
+        expertise: ["Network Architecture", "Security Policy", "Vendor Evaluation", "Circuit Provisioning", "Performance Monitoring"]
+    },
+    "Data Center Services": {
+        keywords: ["Colocation", "Hybrid Cloud", "Disaster Recovery", "Interconnection", "Managed Hosting"],
+        expertise: ["Data Center Migration", "Capacity Planning", "Network Security", "Compliance Auditing", "Cloud Connectivity"]
+    },
+    "Cloud Hosting Services (IaaS & PaaS)": {
+        keywords: ["AWS", "Azure", "GCP", "Kubernetes", "Serverless", "VM Migration"],
+        expertise: ["Cloud Architecture", "DevOps", "Cost Optimization", "Security & Compliance", "Cloud Native Development"]
+    },
+    "Dedicated Internet Access": {
+        keywords: ["Fiber Internet", "SLA", "BGP", "Low Latency", "High Bandwidth"],
+        expertise: ["Network Provisioning", "BGP Configuration", "DDoS Mitigation", "Peering Strategy", "Network Monitoring"]
+    },
+    "Broadband & Fixed Wireless Access": {
+        keywords: ["5G Business Internet", "LTE Failover", "Branch Connectivity", "Cable Internet", "Rural Broadband"],
+        expertise: ["Wireless Site Survey", "Signal Optimization", "SD-WAN Integration", "Device Management", "Cost Management"]
+    },
+    "VoIP Solutions": {
+        keywords: ["UCaaS", "Microsoft Teams Calling", "Cloud PBX", "SIP Trunking", "Business Phones"],
+        expertise: ["System Integration", "Number Porting", "Call Flow Design", "Device Provisioning", "Quality of Service (QoS)"]
+    },
+    "Contact Center": {
+        keywords: ["CCaaS", "Omnichannel", "IVR", "Workforce Optimization", "AI Chatbots"],
+        expertise: ["CRM Integration", "IVR Scripting", "Agent Training", "Reporting & Analytics", "Compliance (PCI/HIPAA)"]
+    },
+    "Cloud Security Services (SSE)": {
+        keywords: ["SASE", "Zero Trust (ZTNA)", "CASB", "SWG", "Firewall as a Service"],
+        expertise: ["Security Architecture", "Policy Enforcement", "Data Loss Prevention (DLP)", "Threat Intelligence", "Identity and Access Management"]
+    },
+    "Managed Detection and Response (MDR)": {
+        keywords: ["24/7 SOC", "Threat Hunting", "Incident Response", "Endpoint Detection (EDR)", "SIEM"],
+        expertise: ["Threat Analysis", "Forensics", "Playbook Development", "Compliance Reporting", "Security Tool Integration"]
+    },
+    "Extended Detection and Response (XDR)": {
+        keywords: ["Endpoint Security", "Network Security", "Cloud Security", "Threat Correlation", "Automated Response"],
+        expertise: ["Security Operations", "Threat Modeling", "Data Analysis", "API Integration", "Security Automation"]
+    },
+    "Security Professional Services": {
+        keywords: ["Penetration Testing", "Compliance Audits", "Security Architecture", "Incident Response Planning", "vCISO"],
+        expertise: ["Ethical Hacking", "PCI/HIPAA/SOC2", "Cloud Security Design", "Forensic Investigation", "Security Strategy"]
+    },
+    "Cloud Solutions": {
+        keywords: ["Cloud Migration", "SaaS Integration", "Cloud Backup", "Disaster Recovery", "DevOps"],
+        expertise: ["Solution Architecture", "Application Modernization", "Data Migration", "Security & Compliance", "Cost Optimization"]
+    },
+    "Data Analytics": {
+        keywords: ["Business Intelligence", "Data Warehousing", "Machine Learning", "Big Data", "Data Visualization"],
+        expertise: ["Data Engineering", "Data Science", "BI Tooling (Tableau, PowerBI)", "ETL Development", "Predictive Modeling"]
+    },
+    "IT Support": {
+        keywords: ["Managed IT", "Helpdesk", "On-site Support", "Device Management", "Network Monitoring"],
+        expertise: ["Helpdesk Management", "Windows/Mac Support", "Mobile Device Management (MDM)", "Network Troubleshooting", "Vendor Management"]
+    },
+    "Mobile Development": {
+        keywords: ["iOS", "Android", "React Native", "Flutter", "Cross-Platform"],
+        expertise: ["Native App Development", "UI/UX Design", "API Integration", "App Store Submission", "Mobile Security"]
+    }
+};
