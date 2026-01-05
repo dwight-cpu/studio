@@ -11,11 +11,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/ui/slider";
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { findMatchingServices, MatchServiceOutput } from '../action';
-import { Loader, Star, Link as LinkIcon } from 'lucide-react';
+import { Loader, Star, Link as LinkIcon, AlertTriangle } from 'lucide-react';
 import Link from 'next/link';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import Image from 'next/image';
 import { categoryDetails } from '@/lib/category-data';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const formSchema = z.object({
   projectNeeds: z.string().min(20, "Please provide more details about your project needs."),
@@ -49,10 +50,8 @@ export function MatchForm() {
 
   useEffect(() => {
     // Reset keywords and expertise when category changes
-    if (selectedCategory) {
-      form.resetField("keywords", { defaultValue: undefined });
-      form.resetField("expertise", { defaultValue: undefined });
-    }
+    form.setValue("keywords", "");
+    form.setValue("expertise", "");
   }, [selectedCategory, form]);
 
   const keywordsOptions = selectedCategory ? categoryDetails[selectedCategory]?.keywords || [] : [];
@@ -90,7 +89,7 @@ export function MatchForm() {
                   <FormItem>
                     <FormLabel>Project Needs</FormLabel>
                     <FormControl>
-                      <Textarea placeholder="Describe your project in detail..." rows={5} {...field} />
+                      <Textarea placeholder="Describe your project in detail... for example, 'I need a new phone system for 500 employees with international calling capabilities and CRM integration.'" rows={5} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -196,11 +195,20 @@ export function MatchForm() {
       <div className="space-y-4">
         <h2 className="text-2xl font-bold">Matching Providers</h2>
         {isSubmitting && (
-            <div className="flex justify-center items-center h-64">
+            <div className="flex flex-col justify-center items-center h-64 border rounded-md">
                 <Loader className="h-8 w-8 animate-spin text-primary"/>
+                <p className="text-muted-foreground mt-4">AI is analyzing your request...</p>
             </div>
         )}
-        {error && <p className="text-destructive">{error}</p>}
+        {error && (
+            <Alert variant="destructive">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertTitle>Matching Failed</AlertTitle>
+              <AlertDescription>
+                {error} Please try refining your search or try again later.
+              </AlertDescription>
+            </Alert>
+        )}
         {results && results.matchedProviders.length > 0 && (
           <div className="space-y-4">
             {results.matchedProviders.map(provider => {
@@ -247,10 +255,15 @@ export function MatchForm() {
           </div>
         )}
         {results && results.matchedProviders.length === 0 && !isSubmitting && (
-            <p className="text-muted-foreground">No providers found matching your criteria.</p>
+            <div className="flex flex-col justify-center items-center h-64 border rounded-md">
+                <p className="text-muted-foreground">No providers found matching your criteria.</p>
+                <p className="text-sm text-muted-foreground mt-2">Try adjusting your project needs or filters.</p>
+            </div>
         )}
         {!results && !isSubmitting && !error && (
-            <p className="text-muted-foreground">Results will be displayed here.</p>
+             <div className="flex flex-col justify-center items-center h-64 border rounded-md">
+                <p className="text-muted-foreground">Results will be displayed here.</p>
+             </div>
         )}
       </div>
     </div>
