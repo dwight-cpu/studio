@@ -7,5 +7,3 @@ import {next} from '@genkit-ai/next';
 instrumentation.use(next, {
   port: 9002,
 });
-
-import '@/ai/flows/ai-service-matching.ts';
