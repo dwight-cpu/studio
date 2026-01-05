@@ -8,7 +8,7 @@
  * - MatchServiceOutput - The return type for the matchService function.
  */
 
-import {ai} from '@/ai/genkit';
+import {ai, gemini} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const MatchServiceInputSchema = z.object({
@@ -50,6 +50,7 @@ const prompt = ai.definePrompt({
   name: 'matchServicePrompt',
   input: {schema: MatchServiceInputSchema},
   output: {schema: MatchServiceOutputSchema},
+  model: gemini,
   prompt: `You are an AI-powered service matching tool designed to connect buyers with the most suitable service providers, acting as an expert technology advisor familiar with the Gartner Magic Quadrant.
 
   Analyze the following project needs and match the buyer with top-tier service providers based on their expertise, user ratings, and service category. For the provider's website URL, provide a real, valid URL.
