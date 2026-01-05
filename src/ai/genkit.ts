@@ -1,7 +1,7 @@
-import {genkit, ai} from 'genkit';
-import {googleAI} from '@genkit-ai/google-genai';
+import {genkit} from 'genkit';
+import {googleAI} from '@genkit-ai/googleai';
 
-genkit({
+const ai = genkit({
   plugins: [googleAI()],
   logLevel: 'debug',
   enableTracingAndMetrics: true,
