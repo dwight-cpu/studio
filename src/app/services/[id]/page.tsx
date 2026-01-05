@@ -1,4 +1,6 @@
+
 import Image from "next/image";
+import Link from "next/link";
 import { allGeneratedServices } from "@/lib/providers";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -24,6 +26,15 @@ export default function ServiceDetailPage({ params }: { params: { id: string } }
   if (!service) {
     notFound();
   }
+
+  const commerceUrl = new URLSearchParams({
+    addItem: 'true',
+    id: service.id,
+    name: service.title,
+    provider: service.seller.name,
+    price: service.price.toString(),
+    quantity: '1',
+  });
 
   return (
     <div className="max-w-6xl mx-auto">
@@ -92,8 +103,10 @@ export default function ServiceDetailPage({ params }: { params: { id: string } }
                   <li className="flex items-center"><Briefcase className="w-4 h-4 mr-2 text-primary"/>Standard package</li>
                   <li className="flex items-center"><DollarSign className="w-4 h-4 mr-2 text-primary"/>One-time payment</li>
               </ul>
-              <Button size="lg" className="w-full">
-                Initiate Service Request
+              <Button size="lg" className="w-full" asChild>
+                <Link href={`/commerce?${commerceUrl.toString()}`}>
+                    Initiate Service Request
+                </Link>
               </Button>
             </CardContent>
           </Card>
