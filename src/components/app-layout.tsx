@@ -4,7 +4,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Briefcase, Sparkles, ListPlus, LogOut, User, ShoppingCart, UserPlus, LogIn } from 'lucide-react';
+import { LayoutDashboard, Briefcase, Sparkles, ListPlus, LogOut, User, ShoppingCart, UserPlus, LogIn, Home } from 'lucide-react';
 import {
   SidebarProvider,
   Sidebar,
@@ -47,12 +47,12 @@ const navItems = [
   { href: '/services', label: 'Browse Technology Services', icon: Briefcase },
   { href: '/match', label: 'AI Technology Providers', icon: Sparkles },
   { href: '/commerce', label: 'Commerce Space', icon: ShoppingCart },
-  { href: '/listings/create', label: 'Become a Partner', icon: ListPlus },
 ];
 
 const publicNavItems = [
-    { href: '/register', label: 'Register', icon: UserPlus },
     { href: '/login', label: 'Login', icon: LogIn },
+    { href: '/register', label: 'Register', icon: UserPlus },
+    { href: '/listings/create', label: 'Become a Partner', icon: ListPlus },
 ];
 
 function Header() {
@@ -118,6 +118,9 @@ function Header() {
             </DropdownMenu>
         ) : (
             <div className="flex items-center gap-2">
+                 <Button asChild variant={'link'}>
+                    <Link href="/"><Home className="mr-2 h-4 w-4" /> Home</Link>
+                </Button>
                  <Button asChild variant={'ghost'}>
                     <Link href="/login">Login</Link>
                 </Button>
@@ -142,6 +145,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     }
   }
 
+  const currentNavItems = user ? navItems : [navItems[0], ...navItems.slice(1)];
+
   return (
     <SidebarProvider>
       <Sidebar>
@@ -152,7 +157,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
-            {navItems.map((item) => (
+            {currentNavItems.map((item) => (
               <SidebarMenuItem key={item.href}>
                 <SidebarMenuButton
                   asChild

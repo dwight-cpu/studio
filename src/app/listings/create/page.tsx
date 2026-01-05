@@ -39,7 +39,7 @@ export default function BecomePartnerPage() {
                     <div className="bg-primary/10 p-3 rounded-full mb-2">
                         <Zap className="h-6 w-6 text-primary" />
                     </div>
-                    <CardTitle className="text-lg">AI-Powered Matchmaking</CardTitle>
+                    <CardTitle className="text-lg text-center">AI-Powered Matchmaking</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <p className="text-sm text-muted-foreground text-center">Our intelligent platform connects your services with clients whose needs perfectly match your expertise, reducing your sales cycle and increasing your win rate.</p>
