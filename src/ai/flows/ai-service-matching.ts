@@ -125,8 +125,9 @@ const matchServiceFlow = ai.defineFlow(
       const originalProvider = providersForCategory.find(p => p.id === aiProvider.providerId);
       
       // Generate a rating if it doesn't exist, otherwise use the original.
-      const hash = simpleHash(aiProvider.providerId);
-      const rating = originalProvider ? (4.0 + (Math.abs(hash % 10) / 10)) : 4.0;
+      // This is more robust than the previous implementation.
+      const hash = simpleHash(aiProvider.providerId || 'default-id');
+      const rating = originalProvider ? (4.0 + (Math.abs(simpleHash(originalProvider.id) % 10) / 10)) : (4.0 + (Math.abs(hash % 10) / 10));
 
       return {
         ...aiProvider,
