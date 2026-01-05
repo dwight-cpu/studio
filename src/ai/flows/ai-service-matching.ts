@@ -8,8 +8,9 @@
  * - MatchServiceOutput - The return type for the matchService function.
  */
 
-import {ai, gemini} from '@/ai/genkit';
+import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import {googleAI} from '@genkit-ai/google-genai';
 
 const MatchServiceInputSchema = z.object({
   projectNeeds: z.string().describe('Detailed description of the project needs.'),
@@ -46,35 +47,42 @@ export async function matchService(input: MatchServiceInput): Promise<MatchServi
   return matchServiceFlow(input);
 }
 
-const prompt = ai.definePrompt({
-  name: 'matchServicePrompt',
-  input: {schema: MatchServiceInputSchema},
-  output: {schema: MatchServiceOutputSchema},
-  model: gemini,
-  prompt: `You are an AI-powered service matching tool designed to connect buyers with the most suitable service providers, acting as an expert technology advisor familiar with the Gartner Magic Quadrant.
-
-  Analyze the following project needs and match the buyer with top-tier service providers based on their expertise, user ratings, and service category. For the provider's website URL, provide a real, valid URL.
-
-  Project Needs: {{{projectNeeds}}}
-  Keywords: {{{keywords}}}
-  Service Category: {{{serviceCategory}}}
-  Expertise: {{{expertise}}}
-  User Ratings Weight: {{{userRatingsWeight}}}
-
-  Provide a list of matched service providers with a match score between 0 and 1, indicating how well they fit the project needs.
-  Include the provider's ID, name, official website URL, and user rating.
-  The user rating is a number.
-  `,
-});
-
 const matchServiceFlow = ai.defineFlow(
   {
     name: 'matchServiceFlow',
     inputSchema: MatchServiceInputSchema,
     outputSchema: MatchServiceOutputSchema,
   },
-  async input => {
-    const {output} = await prompt(input);
-    return output!;
+  async (input) => {
+    const prompt = `
+      You are an AI-powered service matching tool designed to connect buyers with the most suitable service providers.
+      You act as an expert technology advisor, familiar with the Gartner Magic Quadrant.
+      Your response must be a valid JSON object that conforms to the provided schema. Do not include any other text or formatting.
+      Analyze the following project needs and match the buyer with top-tier service providers.
+
+      Project Needs: ${input.projectNeeds}
+      Keywords: ${input.keywords}
+      Service Category: ${input.serviceCategory}
+      Expertise: ${input.expertise}
+      User Ratings Weight: ${input.userRatingsWeight}
+
+      Provide a list of matched service providers with a match score between 0 and 1.
+      For each provider, include a unique ID, name, a real and valid official website URL, and their user rating.
+    `;
+
+    const llmResponse = await ai.generate({
+      model: googleAI.model('gemini-1.5-flash-latest'),
+      prompt: prompt,
+      output: {
+        schema: MatchServiceOutputSchema,
+        format: 'json',
+      },
+    });
+
+    const output = llmResponse.output();
+    if (!output) {
+      throw new Error('AI failed to generate a valid response.');
+    }
+    return output;
   }
 );

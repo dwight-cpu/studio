@@ -39,7 +39,7 @@
     "embla-carousel-react": "^8.6.0",
     "firebase": "^11.9.1",
     "genkit": "latest",
-    "@genkit-ai/googleai": "latest",
+    "@genkit-ai/google-genai": "latest",
     "lucide-react": "^0.475.0",
     "next": "15.0.7",
     "patch-package": "^8.0.0",
