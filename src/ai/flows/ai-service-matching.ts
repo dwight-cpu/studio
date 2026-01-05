@@ -1,16 +1,17 @@
+
 'use server';
 
 /**
- * @fileOverview An AI-powered service matching tool.
+ * @fileOverview An AI-powered service matching tool that recommends providers from a predefined list.
  *
  * - matchService - A function that matches buyers with suitable service providers.
  * - MatchServiceInput - The input type for the matchService function.
  * - MatchServiceOutput - The return type for the matchService function.
  */
 
-import {ai} from '@/ai/genkit';
+import {ai, gemini} from '@/ai/genkit';
 import {z} from 'genkit';
-import {googleAI} from '@genkit-ai/google-genai';
+import { highestRatedProviders } from '@/lib/providers';
 
 const MatchServiceInputSchema = z.object({
   projectNeeds: z.string().describe('Detailed description of the project needs.'),
@@ -18,7 +19,7 @@ const MatchServiceInputSchema = z.object({
     .number()
     .min(0)
     .max(1)
-    .default(0.5) // Default weight for user ratings
+    .default(0.5)
     .describe('Weight given to user ratings in the matching process (0 to 1).'),
   keywords: z.string().describe('Keywords related to the project.'),
   serviceCategory: z.string().describe('Category of the service required.'),
@@ -39,13 +40,15 @@ const MatchServiceOutputSchema = z.object({
         .describe('A score indicating how well the provider matches the project needs (0 to 1).'),
       userRating: z.number().describe('The user rating of the service provider'),
     })
-  ).describe('List of service providers matched to the project needs, with match scores.'),
+  ).describe('List of the top 4 service providers matched to the project needs, with match scores.'),
 });
 export type MatchServiceOutput = z.infer<typeof MatchServiceOutputSchema>;
+
 
 export async function matchService(input: MatchServiceInput): Promise<MatchServiceOutput> {
   return matchServiceFlow(input);
 }
+
 
 const matchServiceFlow = ai.defineFlow(
   {
@@ -54,35 +57,50 @@ const matchServiceFlow = ai.defineFlow(
     outputSchema: MatchServiceOutputSchema,
   },
   async (input) => {
-    const prompt = `
-      You are an AI-powered service matching tool designed to connect buyers with the most suitable service providers.
-      You act as an expert technology advisor, familiar with the Gartner Magic Quadrant.
-      Your response must be a valid JSON object that conforms to the provided schema. Do not include any other text or formatting.
-      Analyze the following project needs and match the buyer with top-tier service providers.
+    
+    const providersForCategory = highestRatedProviders.find(c => c.categoryName === input.serviceCategory)?.providers || [];
 
-      Project Needs: ${input.projectNeeds}
-      Keywords: ${input.keywords}
-      Service Category: ${input.serviceCategory}
-      Expertise: ${input.expertise}
-      User Ratings Weight: ${input.userRatingsWeight}
-
-      Provide a list of matched service providers with a match score between 0 and 1.
-      For each provider, include a unique ID, name, a real and valid official website URL, and their user rating.
-    `;
-
+    if (providersForCategory.length === 0) {
+      return { matchedProviders: [] };
+    }
+    
     const llmResponse = await ai.generate({
-      model: googleAI.model('gemini-1.5-flash-latest'),
-      prompt: prompt,
+      model: gemini,
+      prompt: `
+        You are an AI-powered service matching tool. Your task is to act as an expert technology advisor.
+        Your goal is to recommend the top 4 service providers from the provided list that best match the user's project requirements.
+
+        Analyze the user's needs and the provided list of providers. Return a ranked list of the top 4 matches.
+        Base your ranking on how well each provider's service aligns with the user's project needs, keywords, and required expertise. Also consider the user ratings weight provided by the user.
+
+        User's Project Requirements:
+        - Project Needs: ${input.projectNeeds}
+        - Service Category: ${input.serviceCategory}
+        - Keywords: ${input.keywords}
+        - Expertise: ${input.expertise}
+        - User Ratings Weight (0=less important, 1=very important): ${input.userRatingsWeight}
+
+        Available Service Providers in the "${input.serviceCategory}" category:
+        ${JSON.stringify(providersForCategory, null, 2)}
+
+        Your response MUST be a valid JSON object that conforms to the output schema.
+        The output should contain a key "matchedProviders" which is an array of the top 4 provider objects.
+        For each provider, include their ID, name, URL, a calculated match score (0 to 1), and a user rating (you can generate a realistic user rating between 4.0 and 5.0).
+      `,
       output: {
         schema: MatchServiceOutputSchema,
         format: 'json',
       },
     });
 
-    const output = llmResponse.output();
+    const output = llmResponse.output;
     if (!output) {
       throw new Error('AI failed to generate a valid response.');
     }
+    
+    // Ensure we only return up to 4 providers, as requested.
+    output.matchedProviders = output.matchedProviders.slice(0, 4);
+
     return output;
   }
 );
