@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -23,62 +23,27 @@ const formSchema = z.object({
   keywords: z.string().min(1, "Please provide some keywords."),
   expertise: z.string().min(1, "Required expertise is needed."),
   userRatingsWeight: z.number().min(0).max(1),
-  otherKeywords: z.string().optional(),
-  otherExpertise: z.string().optional(),
-}).refine(data => {
-    if (data.keywords === 'other') {
-        return !!data.otherKeywords && data.otherKeywords.length > 0;
-    }
-    return true;
-}, {
-    message: "Please specify your keywords.",
-    path: ["otherKeywords"],
-}).refine(data => {
-    if (data.expertise === 'other') {
-        return !!data.otherExpertise && data.otherExpertise.length > 0;
-    }
-    return true;
-}, {
-    message: "Please specify your expertise.",
-    path: ["otherExpertise"],
 });
 
 type FormValues = z.infer<typeof formSchema>;
 
-const categoryOptions = {
-    "Connectivity": {
-        keywords: ["DIA", "Broadband", "5G", "Fiber", "P2P"],
-        expertise: ["Network Design", "Circuit Provisioning", "Redundancy Planning", "Last-Mile Connectivity", "Network Monitoring"]
-    },
-    "Security Services": {
-        keywords: ["MDR", "XDR", "SOC", "Pen Testing", "Compliance"],
-        expertise: ["Threat Hunting", "Incident Response", "Vulnerability Management", "NIST", "CMMC"]
-    },
-    "Unified Communications": {
-        keywords: ["VoIP", "UCaaS", "CCaaS", "MS Teams", "Webex"],
-        expertise: ["Voice Migration", "Contact Center Setup", "Collaboration Tools", "SIP Trunking", "API Integration"]
-    },
-    "POTS Replacement": {
-        keywords: ["POTS", "Copper Lines", "Analog", "VoIP Gateway", "Legacy"],
-        expertise: ["POTS Transformation", "Analog to IP", "Hardware Installation", "Line Porting", "Service Transition"]
-    },
-    "Cloud Solutions": {
-        keywords: ["IaaS", "PaaS", "AWS", "Azure", "GCP"],
-        expertise: ["Cloud Migration", "Serverless Architecture", "VPC Configuration", "Multi-cloud Strategy", "Cost Optimization"]
-    },
-    "Data Analytics": {
-        keywords: ["BI", "Big Data", "Machine Learning", "Tableau", "PowerBI"],
-        expertise: ["Data Warehousing", "ETL Pipelines", "Predictive Modeling", "Dashboard Design", "Statistical Analysis"]
-    },
-    "IT Support": {
-        keywords: ["Helpdesk", "24/7 Support", "Remote Support", "On-site", "SLA"],
-        expertise: ["Desktop Support", "Network Troubleshooting", "Hardware Repair", "Software Installation", "User Onboarding"]
-    },
-    "Mobile Development": {
-        keywords: ["iOS", "Android", "React Native", "Swift", "Kotlin"],
-        expertise: ["Native App Development", "Cross-Platform", "UI/UX Design", "API Integration", "App Store Submission"]
-    }
-};
+const categoryOptions = [
+    "SD-WAN",
+    "Data Center Services",
+    "Cloud Hosting Services (IaaS & PaaS)",
+    "Dedicated Internet Access",
+    "Broadband & Fixed Wireless Access",
+    "VoIP Solutions",
+    "Contact Center",
+    "Cloud Security Services (SSE)",
+    "Managed Detection and Response (MDR)",
+    "Extended Detection and Response (XDR)",
+    "Security Professional Services",
+    "Cloud Solutions",
+    "Data Analytics",
+    "IT Support",
+    "Mobile Development"
+];
 
 export function MatchForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -90,30 +55,20 @@ export function MatchForm() {
     defaultValues: {
       projectNeeds: "",
       serviceCategory: undefined,
-      keywords: undefined,
-      expertise: undefined,
+      keywords: "",
+      expertise: "",
       userRatingsWeight: 0.5,
-      otherKeywords: "",
-      otherExpertise: "",
     },
   });
   
   const selectedCategory = form.watch("serviceCategory");
-  const selectedKeyword = form.watch("keywords");
-  const selectedExpertise = form.watch("expertise");
 
   async function onSubmit(values: FormValues) {
     setIsSubmitting(true);
     setError(null);
     setResults(null);
     
-    const submissionData = {
-        ...values,
-        keywords: values.keywords === 'other' ? values.otherKeywords! : values.keywords,
-        expertise: values.expertise === 'other' ? values.otherExpertise! : values.expertise,
-    };
-    
-    const response = await findMatchingServices(submissionData);
+    const response = await findMatchingServices(values);
     
     if (response.success && response.data) {
       setResults(response.data);
@@ -152,18 +107,14 @@ export function MatchForm() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Service Category</FormLabel>
-                     <Select onValueChange={(value) => {
-                         field.onChange(value);
-                         form.resetField("keywords");
-                         form.resetField("expertise");
-                     }} defaultValue={field.value}>
+                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Select a service category" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {Object.keys(categoryOptions).map(category => (
+                          {categoryOptions.map(category => (
                             <SelectItem key={category} value={category}>{category}</SelectItem>
                           ))}
                         </SelectContent>
@@ -172,86 +123,35 @@ export function MatchForm() {
                   </FormItem>
                 )}
               />
-              {selectedCategory && (
-                  <>
-                    <FormField
-                        control={form.control}
-                        name="keywords"
-                        render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Keywords</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                <FormControl>
-                                <SelectTrigger>
-                                    <SelectValue placeholder="Select a keyword" />
-                                </SelectTrigger>
-                                </FormControl>
-                                <SelectContent>
-                                    {categoryOptions[selectedCategory as keyof typeof categoryOptions]?.keywords.map(keyword => (
-                                        <SelectItem key={keyword} value={keyword}>{keyword}</SelectItem>
-                                    ))}
-                                    <SelectItem value="other">Other</SelectItem>
-                                </SelectContent>
-                            </Select>
-                            <FormMessage />
-                        </FormItem>
-                        )}
-                    />
-                    {selectedKeyword === 'other' && (
-                        <FormField
-                            control={form.control}
-                            name="otherKeywords"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Other Keywords</FormLabel>
-                                    <FormControl>
-                                        <Input placeholder="Please specify your keywords" {...field} />
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                    )}
-                    <FormField
-                        control={form.control}
-                        name="expertise"
-                        render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Required Expertise</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                <FormControl>
-                                <SelectTrigger>
-                                    <SelectValue placeholder="Select required expertise" />
-                                </SelectTrigger>
-                                </FormControl>
-                                <SelectContent>
-                                    {categoryOptions[selectedCategory as keyof typeof categoryOptions]?.expertise.map(expertise => (
-                                        <SelectItem key={expertise} value={expertise}>{expertise}</SelectItem>
-                                    ))}
-                                     <SelectItem value="other">Other</SelectItem>
-                                </SelectContent>
-                            </Select>
-                            <FormMessage />
-                        </FormItem>
-                        )}
-                    />
-                    {selectedExpertise === 'other' && (
-                        <FormField
-                            control={form.control}
-                            name="otherExpertise"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Other Expertise</FormLabel>
-                                    <FormControl>
-                                        <Input placeholder="Please specify required expertise" {...field} />
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                    )}
-                  </>
-              )}
+              
+              <FormField
+                  control={form.control}
+                  name="keywords"
+                  render={({ field }) => (
+                      <FormItem>
+                          <FormLabel>Keywords</FormLabel>
+                          <FormControl>
+                              <Input placeholder="e.g., VoIP, UCaaS, Cloud Migration, 5G" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                      </FormItem>
+                  )}
+              />
+
+              <FormField
+                  control={form.control}
+                  name="expertise"
+                  render={({ field }) => (
+                      <FormItem>
+                          <FormLabel>Required Expertise</FormLabel>
+                          <FormControl>
+                              <Input placeholder="e.g., Network Design, Threat Hunting, API Integration" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                      </FormItem>
+                  )}
+              />
+              
               <FormField
                 control={form.control}
                 name="userRatingsWeight"
@@ -343,5 +243,3 @@ export function MatchForm() {
     </div>
   );
 }
-
-    
