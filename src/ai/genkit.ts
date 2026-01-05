@@ -7,6 +7,6 @@ const ai = genkit({
   enableTracingAndMetrics: true,
 });
 
-const gemini = ai.model('googleai/gemini-1.5-flash-latest');
+const gemini = googleAI.model('gemini-1.5-flash-latest');
 
 export {ai, gemini};
