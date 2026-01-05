@@ -39,7 +39,7 @@ type CartItem = {
     id: string;
     name: string;
     provider: string;
-    price: number;
+    price: number | string;
     quantity: number;
     imageUrl: string;
     imageHint: string;
@@ -105,7 +105,7 @@ function CommercePageContent() {
 
 
   const calculateSubtotal = () => {
-    return cartItems.reduce((total, item) => total + item.price * item.quantity, 0);
+    return cartItems.reduce((total, item) => total + (Number(item.price) || 0) * item.quantity, 0);
   };
 
   const subtotal = calculateSubtotal();
@@ -123,10 +123,17 @@ function CommercePageContent() {
     ));
   };
   
-  const handlePriceChange = (itemId: string, newPrice: number) => {
-    const price = Math.max(0, newPrice);
+  const handlePriceChange = (itemId: string, newPrice: string) => {
     setCartItems(cartItems.map(item => 
-        item.id === itemId ? { ...item, price } : item
+        item.id === itemId ? { ...item, price: newPrice } : item
+    ));
+  };
+  
+  const handlePriceBlur = (itemId: string, currentPrice: string | number) => {
+    const numericPrice = parseFloat(String(currentPrice));
+    const price = isNaN(numericPrice) || numericPrice < 0 ? 0 : numericPrice;
+    setCartItems(cartItems.map(item =>
+      item.id === itemId ? { ...item, price: price } : item
     ));
   };
 
@@ -170,6 +177,16 @@ function CommercePageContent() {
         title: "Request Sent",
         description: "Your contract request has been sent to the provider(s).",
     })
+  }
+  
+  const getContractCartItems = () => {
+    return cartItems.map(item => ({
+        id: item.id,
+        name: item.name,
+        provider: item.provider,
+        price: Number(item.price) || 0,
+        quantity: item.quantity,
+    }));
   }
 
   return (
@@ -277,15 +294,16 @@ function CommercePageContent() {
                         />
                       </TableCell>
                       <TableCell className="text-right">
-                        <Input 
-                            type="number" 
-                            min="0"
-                            value={item.price} 
-                            className="w-24 text-right"
-                            onChange={(e) => handlePriceChange(item.id, parseFloat(e.target.value))}
+                        <Input
+                          type="text"
+                          value={item.price}
+                          className="w-24 text-right"
+                          onChange={(e) => handlePriceChange(item.id, e.target.value)}
+                          onBlur={(e) => handlePriceBlur(item.id, e.target.value)}
+                          placeholder="0.00"
                         />
                       </TableCell>
-                      <TableCell className="text-right">${(item.price * item.quantity).toFixed(2)}</TableCell>
+                      <TableCell className="text-right">${((Number(item.price) || 0) * item.quantity).toFixed(2)}</TableCell>
                       <TableCell>
                         <Button variant="ghost" size="icon" onClick={() => handleRemoveFromCart(item.id)}>
                           <Trash2 className="h-4 w-4" />
@@ -329,7 +347,7 @@ function CommercePageContent() {
     <ContractDialog 
         isOpen={isContractDialogOpen}
         onClose={() => setIsContractDialogOpen(false)}
-        cartItems={cartItems.map(ci => ({...ci}))}
+        cartItems={getContractCartItems()}
         total={total}
         onSendRequest={handleRequestSent}
     />
@@ -381,5 +399,7 @@ export default function CommerceSpacePage() {
         </React.Suspense>
     )
 }
+
+    
 
     
