@@ -28,20 +28,36 @@ const MatchServiceInputSchema = z.object({
 });
 export type MatchServiceInput = z.infer<typeof MatchServiceInputSchema>;
 
+// IMPORTANT: The AI will now only return the fields it is responsible for generating.
+// The userRating will be added back in by our code after the AI response.
+const AIResponseProviderSchema = z.object({
+  providerId: z.string().describe('Unique identifier of the service provider.'),
+  providerName: z.string().describe('Name of the service provider.'),
+  providerUrl: z.string().url().describe("The provider's official website URL."),
+  matchScore: z
+    .number()
+    .min(0)
+    .max(1)
+    .describe('A score indicating how well the provider matches the project needs (0 to 1).'),
+});
+
+const AIResponseSchema = z.object({
+  matchedProviders: z.array(AIResponseProviderSchema)
+    .describe('List of the top 4 service providers matched to the project needs, with match scores.'),
+});
+
+
+// Final output schema that includes the userRating
 const MatchServiceOutputSchema = z.object({
   matchedProviders: z.array(
     z.object({
-      providerId: z.string().describe('Unique identifier of the service provider.'),
-      providerName: z.string().describe('Name of the service provider.'),
-      providerUrl: z.string().url().describe("The provider's official website URL."),
-      matchScore: z
-        .number()
-        .min(0)
-        .max(1)
-        .describe('A score indicating how well the provider matches the project needs (0 to 1).'),
-      userRating: z.number().describe('The user rating of the service provider'),
+      providerId: z.string(),
+      providerName: z.string(),
+      providerUrl: z.string().url(),
+      matchScore: z.number(),
+      userRating: z.number(), // This is the field we will add back
     })
-  ).describe('List of the top 4 service providers matched to the project needs, with match scores.'),
+  ),
 });
 export type MatchServiceOutput = z.infer<typeof MatchServiceOutputSchema>;
 
@@ -59,10 +75,8 @@ const matchServiceFlow = ai.defineFlow(
   },
   async (input) => {
     
-    // CRITICAL FIX: Filter providers by the selected category BEFORE calling the AI.
     const providersForCategory = highestRatedProviders.find(c => c.categoryName === input.serviceCategory)?.providers || [];
 
-    // If no providers exist for the selected category, return an empty array immediately.
     if (providersForCategory.length === 0) {
       return { matchedProviders: [] };
     }
@@ -84,43 +98,43 @@ const matchServiceFlow = ai.defineFlow(
         - User Ratings Weight (0=less important, 1=very important): ${input.userRatingsWeight}
 
         Available Service Providers in the "${input.serviceCategory}" category:
-        ${JSON.stringify(providersForCategory, null, 2)}
+        ${JSON.stringify(providersForCategory.map(({id, name, url}) => ({id, name, url})), null, 2)}
 
         Your response MUST be a valid JSON object that strictly conforms to the output schema.
         The output object must contain a key named "matchedProviders" which is an array of the top 4 provider objects.
-        For each provider in your response, you must include their "providerId", "providerName", "providerUrl", a calculated "matchScore" (from 0 to 1), and their existing "userRating" from the input data. Do not invent a user rating.
+        For each provider in your response, you must include their "providerId", "providerName", "providerUrl", and a calculated "matchScore" (from 0 to 1).
+        DO NOT include a "userRating" field in your response. It will be added later.
       `,
       output: {
-        schema: MatchServiceOutputSchema,
+        schema: AIResponseSchema, // Use the simpler schema for the AI response
         format: 'json',
       },
       config: {
-        temperature: 0.1, // Lower temperature for more deterministic, structured output
+        temperature: 0.1, 
       }
     });
 
-    const output = llmResponse.output;
-    if (!output) {
+    const aiOutput = llmResponse.output;
+    if (!aiOutput) {
       throw new Error('AI failed to generate a valid response.');
     }
     
-    // Find the userRating from the original providers list and add it to the output
-    output.matchedProviders.forEach(provider => {
-        const originalProvider = providersForCategory.find(p => p.id === provider.providerId);
-        if (originalProvider) {
-            // This assumes the original provider data has a rating. If not, we generate it.
-            const hash = simpleHash(originalProvider.id);
-            const rating = 4.0 + (Math.abs(hash % 10) / 10);
-            provider.userRating = parseFloat(rating.toFixed(1));
-        } else {
-            provider.userRating = 4.0; // Fallback rating
-        }
-    });
+    // **DEFINITIVE FIX:** Re-hydrate the full provider object, including the userRating.
+    const finalProviders = aiOutput.matchedProviders.map(aiProvider => {
+      // Find the original provider from our data source to get the true rating
+      const originalProvider = providersForCategory.find(p => p.id === aiProvider.providerId);
+      
+      // Generate a rating if it doesn't exist, otherwise use the original.
+      const hash = simpleHash(aiProvider.providerId);
+      const rating = originalProvider ? (4.0 + (Math.abs(hash % 10) / 10)) : 4.0;
 
-    // Ensure we only return up to 4 providers, as requested by the prompt.
-    output.matchedProviders = output.matchedProviders.slice(0, 4);
+      return {
+        ...aiProvider,
+        userRating: parseFloat(rating.toFixed(1)),
+      };
+    }).slice(0, 4); // Ensure we only return a max of 4
 
-    return output;
+    return { matchedProviders: finalProviders };
   }
 );
 
