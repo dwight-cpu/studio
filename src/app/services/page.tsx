@@ -1,4 +1,6 @@
 
+'use client';
+
 import Image from "next/image";
 import Link from "next/link";
 import { services } from "@/lib/data";
@@ -15,6 +17,7 @@ import { Star, Search, ArrowRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import React, { useState, useMemo } from 'react';
 
 const getInitials = (name: string) => name.split(' ').map(n => n[0]).join('');
 
@@ -65,7 +68,40 @@ function ServiceCard({ service }: { service: Service }) {
 }
 
 export default function ServicesPage() {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [sortOrder, setSortOrder] = useState('highest');
+
   const categories = [...new Set(services.map(s => s.category))];
+
+  const filteredAndSortedServices = useMemo(() => {
+    let filtered = services;
+
+    // Filter by category
+    if (selectedCategory !== 'all') {
+      filtered = filtered.filter(service => service.category === selectedCategory);
+    }
+    
+    // Filter by search term
+    if (searchTerm) {
+        filtered = filtered.filter(service => 
+            service.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            service.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            service.seller.name.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+    }
+
+    // Sort
+    const sorted = [...filtered].sort((a, b) => {
+      if (sortOrder === 'highest') {
+        return b.rating - a.rating;
+      } else {
+        return a.rating - b.rating;
+      }
+    });
+
+    return sorted;
+  }, [selectedCategory, sortOrder, searchTerm]);
 
   return (
     <div className="flex flex-col gap-8">
@@ -78,20 +114,25 @@ export default function ServicesPage() {
         <div className="flex flex-col md:flex-row gap-4">
             <div className="relative flex-grow">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-            <Input placeholder="Search services..." className="pl-10 h-11 text-base" />
+            <Input 
+                placeholder="Search services, descriptions, or sellers..." 
+                className="pl-10 h-11 text-base"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+            />
             </div>
-            <Select>
+            <Select value={selectedCategory} onValueChange={setSelectedCategory}>
             <SelectTrigger className="w-full md:w-[200px] h-11 text-base">
                 <SelectValue placeholder="All Categories" />
             </SelectTrigger>
             <SelectContent>
                 <SelectItem value="all">All Categories</SelectItem>
                 {categories.map(category => (
-                <SelectItem key={category} value={category.toLowerCase().replace(/ /g, '-')}>{category}</SelectItem>
+                <SelectItem key={category} value={category}>{category}</SelectItem>
                 ))}
             </SelectContent>
             </Select>
-            <Select>
+            <Select value={sortOrder} onValueChange={setSortOrder}>
             <SelectTrigger className="w-full md:w-[180px] h-11 text-base">
                 <SelectValue placeholder="Sort by rating" />
             </SelectTrigger>
@@ -104,7 +145,7 @@ export default function ServicesPage() {
       </Card>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {services.map((service) => (
+        {filteredAndSortedServices.map((service) => (
           <ServiceCard key={service.id} service={service} />
         ))}
       </div>
