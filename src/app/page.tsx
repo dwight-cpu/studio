@@ -58,7 +58,7 @@ export default function HomePage() {
                 <div className="mt-8 flex justify-center md:justify-start gap-4">
                 <Button asChild size="lg">
                     <Link href="/services">
-                    <Briefcase className="mr-2" /> Browse IT Solutions
+                    <Briefcase className="mr-2" /> Browse Technology Services
                     </Link>
                 </Button>
                 </div>
