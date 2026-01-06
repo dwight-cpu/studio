@@ -115,6 +115,20 @@ export default function ServicesPage() {
     return sorted;
   }, [selectedCategory, sortOrder, searchTerm, services]);
 
+  const groupedServices = useMemo(() => {
+    if (selectedCategory !== 'all') {
+      return null;
+    }
+    return filteredAndSortedServices.reduce((acc, service) => {
+      const category = service.category;
+      if (!acc[category]) {
+        acc[category] = [];
+      }
+      acc[category].push(service);
+      return acc;
+    }, {} as Record<string, Service[]>);
+  }, [filteredAndSortedServices, selectedCategory]);
+
   return (
     <div className="flex flex-col gap-8">
       <div>
@@ -149,19 +163,34 @@ export default function ServicesPage() {
                 <SelectValue placeholder="Sort by rating" />
             </SelectTrigger>
             <SelectContent>
+                <SelectItem value="alphabetical">Alphabetical (A-Z)</SelectItem>
                 <SelectItem value="highest">Highest Rating</SelectItem>
                 <SelectItem value="lowest">Lowest Rating</SelectItem>
-                <SelectItem value="alphabetical">Alphabetical (A-Z)</SelectItem>
             </SelectContent>
             </Select>
         </div>
       </Card>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {filteredAndSortedServices.map((service) => (
-          <ServiceCard key={service.id} service={service} />
-        ))}
-      </div>
+      {groupedServices ? (
+        <div className="space-y-12">
+          {Object.entries(groupedServices).map(([category, services]) => (
+            <div key={category}>
+              <h2 className="text-3xl font-bold mb-6 pb-2 border-b-2 border-primary">{category}</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {services.map((service) => (
+                  <ServiceCard key={service.id} service={service} />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {filteredAndSortedServices.map((service) => (
+            <ServiceCard key={service.id} service={service} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
