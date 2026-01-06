@@ -173,11 +173,11 @@ export default function ServicesPage() {
 
       {groupedServices ? (
         <div className="space-y-12">
-          {Object.entries(groupedServices).map(([category, services]) => (
+          {Object.keys(groupedServices).sort((a, b) => a.localeCompare(b)).map((category) => (
             <div key={category}>
               <h2 className="text-3xl font-bold mb-6 pb-2 border-b-2 border-primary">{category}</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {services.map((service) => (
+                {groupedServices[category].map((service) => (
                   <ServiceCard key={service.id} service={service} />
                 ))}
               </div>
