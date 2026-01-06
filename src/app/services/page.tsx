@@ -79,7 +79,7 @@ export default function ServicesPage() {
 
   const categories = useMemo(() => {
     return [...new Set(allGeneratedServices.map(s => s.category))]
-  }, [services]);
+  }, []);
 
   const filteredAndSortedServices = useMemo(() => {
     let filtered = services;
@@ -104,9 +104,12 @@ export default function ServicesPage() {
     const sorted = [...filtered].sort((a, b) => {
       if (sortOrder === 'highest') {
         return b.rating - a.rating;
-      } else {
+      } else if (sortOrder === 'lowest') {
         return a.rating - b.rating;
+      } else if (sortOrder === 'alphabetical') {
+        return a.title.localeCompare(b.title);
       }
+      return 0;
     });
 
     return sorted;
@@ -148,6 +151,7 @@ export default function ServicesPage() {
             <SelectContent>
                 <SelectItem value="highest">Highest Rating</SelectItem>
                 <SelectItem value="lowest">Lowest Rating</SelectItem>
+                <SelectItem value="alphabetical">Alphabetical (A-Z)</SelectItem>
             </SelectContent>
             </Select>
         </div>
