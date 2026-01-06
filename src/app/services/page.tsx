@@ -78,7 +78,7 @@ export default function ServicesPage() {
   }, []);
 
   const categories = useMemo(() => {
-    return [...new Set(allGeneratedServices.map(s => s.category))]
+    return [...new Set(allGeneratedServices.map(s => s.category))].sort((a, b) => a.localeCompare(b));
   }, []);
 
   const filteredAndSortedServices = useMemo(() => {
