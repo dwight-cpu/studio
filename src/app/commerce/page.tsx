@@ -25,7 +25,7 @@ import { Separator } from '@/components/ui/separator';
 import { ShoppingCart, Trash2, PlusCircle, Link as LinkIcon } from 'lucide-react';
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { ContractDialog } from "./components/contract-dialog";
 import { useToast } from "@/hooks/use-toast";
@@ -45,64 +45,12 @@ type CartItem = {
     imageHint: string;
 }
 
-type ToastInfo = {
-    title: string;
-    description: string;
-};
-
 function CommercePageContent() {
   const [cartItems, setCartItems] = useState<CartItem[]>(initialCartItems);
   const [quantities, setQuantities] = useState<{[key: string]: number}>({});
   const [isContractDialogOpen, setIsContractDialogOpen] = useState(false);
   const { toast } = useToast();
-  const searchParams = useSearchParams();
   const router = useRouter();
-  const [toastInfo, setToastInfo] = useState<ToastInfo | null>(null);
-  
-  useEffect(() => {
-    if (toastInfo) {
-      toast({
-        title: toastInfo.title,
-        description: toastInfo.description,
-      });
-      setToastInfo(null);
-    }
-  }, [toastInfo, toast]);
-
-  useEffect(() => {
-    const addItem = searchParams.get('addItem');
-    const id = searchParams.get('id');
-    const name = searchParams.get('name');
-    const provider = searchParams.get('provider');
-    const price = searchParams.get('price');
-    const quantity = searchParams.get('quantity');
-
-    if (addItem === 'true' && id && name && provider && price && quantity) {
-        const newItem: CartItem = {
-            id,
-            name,
-            provider,
-            price: parseFloat(price),
-            quantity: parseInt(quantity, 10),
-            imageUrl: `https://picsum.photos/seed/${id}/100/100`,
-            imageHint: 'custom service'
-        };
-
-        setCartItems(prevItems => {
-            if (prevItems.find(item => item.id === newItem.id)) {
-                return prevItems;
-            }
-             setToastInfo({
-                title: "Service Added",
-                description: `${newItem.name} by ${newItem.provider} has been added to your cart.`,
-            });
-            return [...prevItems, newItem];
-        });
-        
-        router.replace('/commerce', {scroll: false});
-    }
-  }, [searchParams, router]);
-
 
   const calculateSubtotal = () => {
     return cartItems.reduce((total, item) => total + (Number(item.price) || 0) * item.quantity, 0);
@@ -399,7 +347,3 @@ export default function CommerceSpacePage() {
         </React.Suspense>
     )
 }
-
-    
-
-    

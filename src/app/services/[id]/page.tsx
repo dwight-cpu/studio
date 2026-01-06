@@ -27,8 +27,7 @@ export default function ServiceDetailPage({ params }: { params: { id: string } }
     notFound();
   }
 
-  const commerceUrl = new URLSearchParams({
-    addItem: 'true',
+  const contractUrl = new URLSearchParams({
     id: service.id,
     name: service.title,
     provider: service.seller.name,
@@ -104,7 +103,7 @@ export default function ServiceDetailPage({ params }: { params: { id: string } }
                   <li className="flex items-center"><DollarSign className="w-4 h-4 mr-2 text-primary"/>One-time payment</li>
               </ul>
               <Button size="lg" className="w-full" asChild>
-                <Link href={`/commerce?${commerceUrl.toString()}`}>
+                <Link href={`/contract?${contractUrl.toString()}`}>
                     Initiate Service Request
                 </Link>
               </Button>

@@ -212,8 +212,7 @@ export function MatchForm() {
         {results && results.matchedProviders.length > 0 && (
           <div className="space-y-4">
             {results.matchedProviders.map(provider => {
-              const commerceUrl = new URLSearchParams({
-                addItem: 'true',
+              const contractUrl = new URLSearchParams({
                 id: provider.providerId,
                 name: selectedCategory || "AI Recommended Service",
                 provider: provider.providerName,
@@ -246,7 +245,7 @@ export function MatchForm() {
                   </div>
                   <div className="flex flex-col items-end gap-2">
                     <Button asChild variant="secondary" size="sm">
-                      <Link href={`/commerce?${commerceUrl.toString()}`}>Select Solution</Link>
+                      <Link href={`/contract?${contractUrl.toString()}`}>Select Solution</Link>
                     </Button>
                   </div>
                 </CardContent>
