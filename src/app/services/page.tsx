@@ -70,7 +70,7 @@ function ServiceCard({ service }: { service: Service }) {
 export default function ServicesPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
-  const [sortOrder, setSortOrder] = useState('highest');
+  const [sortOrder, setSortOrder] = useState('alphabetical');
   const [services, setServices] = useState<Service[]>([]);
 
   useEffect(() => {
@@ -122,7 +122,7 @@ export default function ServicesPage() {
         <p className="text-muted-foreground mt-2 text-lg">Find the perfect IT service for your business needs.</p>
       </div>
 
-      <Card className="p-4 sticky top-16 md:top-20 z-10 shadow-md bg-card">
+      <Card className="p-4 sticky top-16 md:top-20 z-10 shadow-md bg-blue-50">
         <div className="flex flex-col md:flex-row gap-4">
             <div className="relative flex-grow">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
