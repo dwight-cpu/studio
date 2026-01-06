@@ -114,6 +114,14 @@ export const highestRatedProviders = [
     },
 ];
 
+// Sort categories alphabetically by categoryName
+highestRatedProviders.sort((a, b) => a.categoryName.localeCompare(b.categoryName));
+
+// Sort providers within each category alphabetically by name
+highestRatedProviders.forEach(category => {
+    category.providers.sort((a, b) => a.name.localeCompare(b.name));
+});
+
 
 // Helper function to create a consistent hash from a string
 const simpleHash = (str: string) => {
@@ -151,7 +159,7 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
             keywords: categoryDetails[category.categoryName]?.keywords || [],
         };
     })
-);
+).sort((a, b) => a.title.localeCompare(b.title));
 
 if (typeof window !== 'undefined') {
     (window as any).allGeneratedServices = allGeneratedServices;
