@@ -80,6 +80,7 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply text-foreground;
+    background: linear-gradient(to bottom, hsl(215, 30%, 12%), hsl(220, 25%, 8%));
   }
 }
