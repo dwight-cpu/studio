@@ -118,7 +118,7 @@ function Header() {
             </DropdownMenu>
         ) : (
             <div className="flex items-center gap-2">
-                 <Button asChild variant={'link'}>
+                 <Button asChild variant={'link'} className="text-black">
                     <Link href="/"><Home className="mr-2 h-4 w-4" /> Home</Link>
                 </Button>
                  <Button asChild variant={'ghost'}>
@@ -209,7 +209,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       </Sidebar>
       <SidebarInset>
         <Header />
-        <main className="p-4 md:p-6 lg:p-8 flex-1 bg-background">
+        <main className="p-4 md:p-6 lg:p-8 flex-1">
           {children}
         </main>
       </SidebarInset>
