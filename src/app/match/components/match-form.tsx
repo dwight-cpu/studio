@@ -28,7 +28,7 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
-const categoryOptions = Object.keys(categoryDetails);
+const categoryOptions = Object.keys(categoryDetails).sort((a, b) => a.localeCompare(b));
 
 export function MatchForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);

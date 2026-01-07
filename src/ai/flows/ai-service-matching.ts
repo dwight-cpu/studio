@@ -80,7 +80,7 @@ const matchServiceFlow = ai.defineFlow(
     let promptCategoryInfo = `in the "${input.serviceCategory}" category`;
     
     // **FIX:** If no providers are found for the specific category, use all providers as a fallback.
-    if (providersForCategory.length === 0) {
+    if (providerListForPrompt.length === 0) {
       providerListForPrompt = highestRatedProviders.flatMap(c => c.providers);
       promptCategoryInfo = "across all available categories, but try to prioritize the user's preferred category if possible";
     }
