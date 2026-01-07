@@ -23,7 +23,7 @@ const serviceMatchPrompt = ai.definePrompt({
     - Project Description: {{{projectDescription}}}
     - Service Category: {{{serviceCategory}}}
     - Required Expertise: {{{expertise}}}
-    - Keywords: {{{keywords}}}
+    - Primary Keyword: {{{keywords}}}
 
     From the following list of available providers, identify the TOP 4 that are the best fit for the user's needs.
 

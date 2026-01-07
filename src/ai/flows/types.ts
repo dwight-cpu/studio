@@ -13,10 +13,10 @@ const ProviderSchema = z.object({
 
 // Define the input schema for the AI flow.
 export const ServiceMatchRequestSchema = z.object({
-  projectDescription: z.string().describe("The user's detailed project needs."),
+  projectDescription: z.string().optional().describe("The user's detailed project needs."),
   serviceCategory: z.string().describe('The general category of service the user is looking for.'),
   expertise: z.string().describe('The specific expertise required for the project.'),
-  keywords: z.string().describe('Comma-separated keywords or technologies relevant to the project.'),
+  keywords: z.string().describe('A single keyword or technology relevant to the project.'),
   providers: z.array(ProviderSchema).describe('The full list of available service providers to choose from.'),
 });
 export type ServiceMatchRequest = z.infer<typeof ServiceMatchRequestSchema>;

@@ -20,7 +20,7 @@ import { findMatchingProviders, type RecommendedService } from '../action';
 import { Progress } from '@/components/ui/progress';
 
 const formSchema = z.object({
-  projectDescription: z.string(),
+  projectDescription: z.string().optional(),
   serviceCategory: z.string({ required_error: 'Please select a service category.' }),
   expertise: z.string({ required_error: 'Please select a required expertise.' }),
   keywords: z.string({ required_error: 'Please select a keyword.' }),
@@ -59,13 +59,14 @@ export function MatchForm() {
     
     const response = await findMatchingProviders(payload);
 
-    // Harden the component by checking for a valid response object.
     if (!response) {
-        setError('A system error occurred. Please try again later.');
+        setError('A system error occurred. The server did not respond. Please try again later.');
     } else if (response.error) {
       setError(response.error);
     } else if (response.recommendations) {
       setResults(response.recommendations);
+    } else {
+       setError('An unknown error occurred. Please try again.');
     }
     
     setIsLoading(false);
@@ -154,7 +155,7 @@ export function MatchForm() {
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder={selectedCategory ? "Select a keyword" : "Choose a category first"} />
-                          </SelectTrigger>
+                          </Trigger>
                         </FormControl>
                         <SelectContent>
                           {keywordOptions.map((keyword) => (
