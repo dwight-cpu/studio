@@ -221,9 +221,9 @@
           "type": "string",
           "description": "Company name of the user (if applicable)."
         },
-        "companyName2": {
+        "phoneNumber": {
           "type": "string",
-          "description": "Secondary company name of the user (if applicable)."
+          "description": "The user's phone number."
         },
         "location": {
           "type": "string",
