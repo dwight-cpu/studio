@@ -9,42 +9,10 @@
 
 import { ai, gemini } from '@/ai/genkit';
 import { allGeneratedServices } from '@/lib/providers';
-import { z } from 'zod';
 import { googleAI } from '@genkit-ai/google-genai';
+import { AssistantFlowInputSchema, AssistantFlowOutputSchema, type AssistantFlowInput, type AssistantFlowOutput } from './assistant-types';
+import { z } from 'zod';
 
-// Define the schema for a single message in the chat history
-export const AssistantMessageSchema = z.object({
-  role: z.enum(['user', 'model']),
-  content: z.array(
-    z.object({
-      text: z.string().optional(),
-      toolRequest: z
-        .object({
-          name: z.string(),
-          input: z.any(),
-        })
-        .optional(),
-      toolResponse: z
-        .object({
-          name: z.string(),
-          output: z.any(),
-        })
-        .optional(),
-    })
-  ),
-});
-export type AssistantMessage = z.infer<typeof AssistantMessageSchema>;
-
-// Define the input schema for the main flow
-const AssistantFlowInputSchema = z.object({
-  history: z.array(AssistantMessageSchema),
-  prompt: z.string(),
-});
-export type AssistantFlowInput = z.infer<typeof AssistantFlowInputSchema>;
-
-// Define the output schema for the main flow (the AI's response)
-const AssistantFlowOutputSchema = AssistantMessageSchema;
-export type AssistantFlowOutput = z.infer<typeof AssistantFlowOutputSchema>;
 
 // Wrapper function to be called from the client
 export async function runAssistant(
@@ -139,7 +107,7 @@ const initiateContract = ai.defineTool(
 // AI FLOW
 // //////////////////////////////////////////////////////////////////
 
-export const assistantFlow = ai.defineFlow(
+const assistantFlow = ai.defineFlow(
   {
     name: 'assistantFlow',
     inputSchema: AssistantFlowInputSchema,
