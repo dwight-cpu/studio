@@ -10,7 +10,6 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {googleAI} from '@genkit-ai/google-genai';
 import {z} from 'genkit';
 import { highestRatedProviders } from '@/lib/providers';
 
@@ -91,7 +90,7 @@ const matchServiceFlow = ai.defineFlow(
     }
     
     const llmResponse = await ai.generate({
-      model: googleAI.model('gemini-pro'),
+      model: 'gemini-pro',
       prompt: `
         You are an expert technology consultant. Your task is to analyze a user's project requirements and recommend the top 4 service providers from the complete list of available providers supplied to you.
 
