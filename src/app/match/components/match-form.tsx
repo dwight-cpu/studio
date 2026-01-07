@@ -155,7 +155,7 @@ export function MatchForm() {
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder={selectedCategory ? "Select a keyword" : "Choose a category first"} />
-                          </Trigger>
+                          </SelectTrigger>
                         </FormControl>
                         <SelectContent>
                           {keywordOptions.map((keyword) => (
