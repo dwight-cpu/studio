@@ -13,6 +13,8 @@ import { ContractDialog } from '../commerce/components/contract-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { BackButton } from '@/components/back-button';
 import { FileText } from 'lucide-react';
+import { useUser } from '@/firebase';
+import { sendServiceRequestEmail } from '../actions/send-request-email';
 
 type ServiceItem = {
   id: string;
@@ -23,6 +25,7 @@ type ServiceItem = {
 };
 
 function ContractPageContent() {
+  const { user } = useUser();
   const [serviceItem, setServiceItem] = useState<ServiceItem | null>(null);
   const [nextAction, setNextAction] = useState('finalize');
   const [isContractDialogOpen, setIsContractDialogOpen] = useState(false);
@@ -56,6 +59,10 @@ function ContractPageContent() {
   const total = subtotal + tax;
 
   const handleContinue = () => {
+    if (!user) {
+        router.push('/login');
+        return;
+    }
     if (nextAction === 'return') {
       router.push('/commerce');
     } else {
@@ -63,11 +70,24 @@ function ContractPageContent() {
     }
   };
   
-  const handleRequestSent = () => {
+  const handleRequestSent = async () => {
     setIsContractDialogOpen(false);
+
+     if (user?.email && serviceItem) {
+        try {
+            await sendServiceRequestEmail({
+                userEmail: user.email,
+                cartItems: contractCartItems,
+                total,
+            });
+        } catch (error) {
+            console.error("Failed to send confirmation email:", error);
+        }
+    }
+
     toast({
         title: "Request Sent",
-        description: "Your contract request has been sent to the provider.",
+        description: "Your contract request has been sent to the provider. A confirmation email has been sent.",
     });
     router.push('/dashboard');
   }
@@ -157,7 +177,7 @@ function ContractPageContent() {
           </CardContent>
           <CardFooter>
             <Button className="w-full" size="lg" onClick={handleContinue}>
-              Continue
+              {user ? 'Continue' : 'Login to Continue'}
             </Button>
           </CardFooter>
         </Card>

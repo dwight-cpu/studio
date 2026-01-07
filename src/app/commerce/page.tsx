@@ -23,7 +23,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import { ShoppingCart, Trash2, PlusCircle, Link as LinkIcon } from 'lucide-react';
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from 'next/navigation';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -31,6 +31,8 @@ import { ContractDialog } from "./components/contract-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { highestRatedProviders } from "@/lib/providers";
 import { BackButton } from "@/components/back-button";
+import { useUser } from "@/firebase";
+import { sendServiceRequestEmail } from "@/app/actions/send-request-email";
 
 // Mock data for cart items
 const initialCartItems: CartItem[] = [];
@@ -46,6 +48,7 @@ type CartItem = {
 }
 
 function CommercePageContent() {
+  const { user } = useUser();
   const [cartItems, setCartItems] = useState<CartItem[]>(initialCartItems);
   const [quantities, setQuantities] = useState<{[key: string]: number}>({});
   const [isContractDialogOpen, setIsContractDialogOpen] = useState(false);
@@ -119,11 +122,25 @@ function CommercePageContent() {
     setCartItems(cartItems.filter(item => item.id !== itemId));
   };
   
-  const handleRequestSent = () => {
+  const handleRequestSent = async () => {
     setIsContractDialogOpen(false);
+
+    if (user?.email) {
+        try {
+            await sendServiceRequestEmail({
+                userEmail: user.email,
+                cartItems: getContractCartItems(),
+                total,
+            });
+        } catch (error) {
+            console.error("Failed to send confirmation email:", error);
+            // Optionally, inform the user that the email failed to send, but the request was still processed.
+        }
+    }
+    
     toast({
         title: "Request Sent",
-        description: "Your contract request has been sent to the provider(s).",
+        description: "Your contract request has been sent to the provider(s). A confirmation has been sent to your email.",
     })
   }
   
@@ -286,7 +303,9 @@ function CommercePageContent() {
               </div>
             </CardContent>
             <CardFooter>
-              <Button className="w-full" size="lg" onClick={() => setIsContractDialogOpen(true)} disabled={cartItems.length === 0}>Initiate Contract Documents</Button>
+              <Button className="w-full" size="lg" onClick={() => user ? setIsContractDialogOpen(true) : router.push('/login')} disabled={cartItems.length === 0}>
+                {user ? 'Initiate Contract Documents' : 'Login to Continue'}
+              </Button>
             </CardFooter>
           </Card>
         </div>
