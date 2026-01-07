@@ -1,15 +1,10 @@
+
 'use server';
 
 import { findMatchingServices } from '@/ai/flows/ai-service-matching';
+import type { ServiceMatchRequest } from '@/ai/flows/types';
 import { allGeneratedServices } from '@/lib/providers';
 import type { Service } from '@/lib/types';
-
-interface FormInput {
-  projectDescription: string;
-  serviceCategory: string;
-  expertise: string;
-  keywords: string;
-}
 
 export type RecommendedService = Service & {
   reason: string;
@@ -17,7 +12,7 @@ export type RecommendedService = Service & {
 };
 
 export async function findMatchingProviders(
-  formData: FormInput
+  formData: Omit<ServiceMatchRequest, 'providers'>
 ): Promise<{ recommendations?: RecommendedService[]; error?: string }> {
   try {
     // Call the AI flow with the form data and the complete list of services.
@@ -49,9 +44,9 @@ export async function findMatchingProviders(
       .filter((rec): rec is RecommendedService => rec !== null); // Filter out any nulls.
 
     if (enrichedRecommendations.length === 0) {
-        return { error: 'Could not retrieve details for the recommended providers.' };
+      return { error: 'Could not retrieve details for the recommended providers.' };
     }
-    
+
     // Sort recommendations by matchScore in descending order.
     enrichedRecommendations.sort((a, b) => b.matchScore - a.matchScore);
 
