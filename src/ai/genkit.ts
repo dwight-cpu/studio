@@ -4,8 +4,6 @@ import {googleAI} from '@genkit-ai/google-genai';
 
 const ai = genkit({
   plugins: [googleAI()],
-  logLevel: 'debug',
-  enableTracingAndMetrics: true,
 });
 
 const gemini = 'gemini-1.5-flash-latest';
