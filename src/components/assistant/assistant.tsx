@@ -118,24 +118,24 @@ export function Assistant() {
             transition={{ duration: 0.2 }}
             className={cn(
               "fixed bottom-24 right-6 z-50 transition-all duration-300",
-              isExpanded ? "w-[90vw] max-w-[600px] h-[70vh]" : "w-[350px] h-[500px]"
+              isExpanded ? "w-[90vw] max-w-[800px] h-[80vh]" : "w-[400px] h-[600px]"
             )}
           >
             <Card className="w-full h-full flex flex-col shadow-2xl">
               <CardHeader className="flex-row items-center justify-between">
-                <div className="flex items-center gap-2">
-                    <Bot className="h-6 w-6 text-primary" />
+                <div className="flex items-center gap-3">
+                    <Bot className="h-8 w-8 text-primary" />
                     <div>
                       <CardTitle>Volicron Assistant</CardTitle>
-                      <CardDescription className="text-xs">Your AI-powered guide</CardDescription>
+                      <CardDescription className="text-sm">Your guide to the IT Marketplace</CardDescription>
                     </div>
                 </div>
                  <div className="flex items-center gap-2">
-                    <Button variant="ghost" size="icon" onClick={handleToggleExpand} className="h-6 w-6">
-                        {isExpanded ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
+                    <Button variant="ghost" size="icon" onClick={handleToggleExpand} className="h-8 w-8">
+                        {isExpanded ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}
                     </Button>
-                    <Button variant="ghost" size="icon" onClick={handleToggle} className="h-6 w-6">
-                        <X className="h-4 w-4" />
+                    <Button variant="ghost" size="icon" onClick={handleToggle} className="h-8 w-8">
+                        <X className="h-5 w-5" />
                     </Button>
                  </div>
               </CardHeader>
@@ -143,9 +143,12 @@ export function Assistant() {
                 <ScrollArea className="h-full" ref={scrollAreaRef}>
                   <div className="p-4 space-y-4">
                     {messages.map((msg, index) => (
-                      <div key={index} className={`flex gap-2 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                      <div key={index} className={cn('flex items-start gap-3', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
                         {msg.role === 'model' && <AvatarIcon><Bot className="h-5 w-5" /></AvatarIcon>}
-                        <div className={`rounded-lg px-3 py-2 max-w-[80%] ${msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
+                        <div className={cn(
+                          'rounded-lg px-3 py-2 max-w-[85%] break-words',
+                          msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'
+                        )}>
                           {msg.content.map((part, partIndex) => (
                             <div key={partIndex}>
                               {part.text && <ReactMarkdown className="prose prose-sm break-words">{part.text}</ReactMarkdown>}
@@ -160,7 +163,7 @@ export function Assistant() {
                       </div>
                     ))}
                     {isPending && (
-                        <div className="flex gap-2 justify-start">
+                        <div className="flex gap-3 justify-start">
                              <AvatarIcon><Bot className="h-5 w-5" /></AvatarIcon>
                              <div className="rounded-lg px-3 py-2 bg-muted flex items-center">
                                 <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
@@ -178,6 +181,7 @@ export function Assistant() {
                     onChange={(e) => setInput(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleSend()}
                     disabled={isPending}
+                    className="h-11"
                   />
                   <Button
                     size="icon"
@@ -198,7 +202,7 @@ export function Assistant() {
 }
 
 const AvatarIcon = ({ children }: { children: React.ReactNode }) => (
-    <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center shrink-0">
+    <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center shrink-0 border">
         {children}
     </div>
 )
