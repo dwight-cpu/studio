@@ -54,8 +54,8 @@ const serviceMatchingFlow = ai.defineFlow(
   async (request) => {
     // This is the corrected call, specifying the model at the point of execution.
     const { output } = await serviceMatchPrompt({
-        model: 'gemini-1.5-flash-latest',
-        ...request
+      ...request,
+      model: 'gemini-1.5-flash-latest',
     });
 
     // If the AI returns a null or undefined response, return an empty array.
