@@ -10,7 +10,7 @@
 import { ai, gemini } from '@/ai/genkit';
 import { allGeneratedServices } from '@/lib/providers';
 import { z } from 'zod';
-import { search } from 'genkit/tools';
+import { googleAI } from '@genkit-ai/google-genai';
 
 // Define the schema for a single message in the chat history
 export const AssistantMessageSchema = z.object({
@@ -152,7 +152,7 @@ export const assistantFlow = ai.defineFlow(
 - When you find a relevant service, ask the user if they'd like to see more details and use the 'requestNavigation' tool to create a button for them.
 - If a user wants to buy or purchase a service, use the 'initiateContract' tool.
 - Keep your answers concise and helpful. Format responses with markdown for readability.`,
-    tools: [search, searchInternalServices, requestNavigation, initiateContract],
+    tools: [googleAI.search, searchInternalServices, requestNavigation, initiateContract],
   },
   async (input) => {
     const { history, prompt } = input;
