@@ -52,6 +52,7 @@ const serviceMatchingFlow = ai.defineFlow(
     outputSchema: ServiceMatchResponseSchema,
   },
   async (request) => {
+    // Correctly pass the model as the second argument in the options object.
     const { output } = await serviceMatchPrompt(request, { model: gemini });
     
     // If the AI returns a null or undefined response, return an empty array.
