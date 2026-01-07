@@ -30,6 +30,24 @@ type FormValues = z.infer<typeof formSchema>;
 
 const serviceCategories = Object.keys(categoryDetails).sort();
 
+function ResultSkeleton() {
+  return (
+      <Card className="flex flex-col">
+          <CardHeader>
+              <Skeleton className="h-40 w-full rounded-md" />
+          </CardHeader>
+          <CardContent className="space-y-2">
+              <Skeleton className="h-6 w-3/4" />
+              <Skeleton className="h-4 w-1/2" />
+              <Skeleton className="h-12 w-full" />
+          </CardContent>
+          <CardFooter>
+               <Skeleton className="h-10 w-full" />
+          </CardFooter>
+      </Card>
+  );
+}
+
 export function MatchForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -70,24 +88,6 @@ export function MatchForm() {
     setIsLoading(false);
   }
 
-  function ResultSkeleton() {
-    return (
-        <Card className="flex flex-col">
-            <CardHeader>
-                <Skeleton className="h-40 w-full rounded-md" />
-            </CardHeader>
-            <CardContent className="space-y-2">
-                <Skeleton className="h-6 w-3/4" />
-                <Skeleton className="h-4 w-1/2" />
-                <Skeleton className="h-12 w-full" />
-            </CardContent>
-            <CardFooter>
-                 <Skeleton className="h-10 w-full" />
-            </CardFooter>
-        </Card>
-    );
-  }
-
   return (
     <div className="grid md:grid-cols-3 gap-8">
       <div className="md:col-span-1">
@@ -123,28 +123,6 @@ export function MatchForm() {
                 />
                 <FormField
                   control={form.control}
-                  name="expertise"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Expertise Required</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value} disabled={!selectedCategory}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder={selectedCategory ? "Select expertise" : "Choose a category first"} />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {expertiseOptions.map((expertise) => (
-                            <SelectItem key={expertise} value={expertise}>{expertise}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
                   name="keywords"
                   render={({ field }) => (
                     <FormItem>
@@ -158,6 +136,28 @@ export function MatchForm() {
                         <SelectContent>
                           {keywordOptions.map((keyword) => (
                             <SelectItem key={keyword} value={keyword}>{keyword}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="expertise"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Expertise Required</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value} disabled={!selectedCategory}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder={selectedCategory ? "Select expertise" : "Choose a category first"} />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {expertiseOptions.map((expertise) => (
+                            <SelectItem key={expertise} value={expertise}>{expertise}</SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
