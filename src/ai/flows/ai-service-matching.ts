@@ -52,6 +52,7 @@ const serviceMatchingFlow = ai.defineFlow(
     outputSchema: ServiceMatchResponseSchema,
   },
   async (request) => {
+    // This is the corrected call, specifying the model at the point of execution.
     const { output } = await serviceMatchPrompt({
         model: 'gemini-1.5-flash-latest',
         ...request
