@@ -52,7 +52,12 @@ export function MatchForm() {
     setError(null);
     setResults([]);
 
-    const response = await findMatchingProviders(values);
+    const payload = {
+        ...values,
+        projectDescription: values.projectDescription || undefined,
+    };
+    
+    const response = await findMatchingProviders(payload);
 
     // Harden the component by checking for a valid response object.
     if (!response) {
