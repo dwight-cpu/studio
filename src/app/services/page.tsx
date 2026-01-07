@@ -132,23 +132,23 @@ export default function ServicesPage() {
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <h1 className="text-4xl font-extrabold tracking-tight">Browse Technology Services</h1>
-        <p className="text-muted-foreground mt-2 text-lg">Find the perfect IT service for your business needs.</p>
+        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">Browse Technology Services</h1>
+        <p className="text-muted-foreground mt-2 text-base sm:text-lg">Find the perfect IT service for your business needs.</p>
       </div>
 
-      <Card className="p-4 sticky top-16 md:top-20 z-10 shadow-md bg-blue-50">
-        <div className="flex flex-col md:flex-row gap-4">
+      <Card className="p-4 sticky top-[65px] md:top-[80px] z-10 shadow-md bg-background/80 backdrop-blur-sm">
+        <div className="flex flex-col sm:flex-row gap-4">
             <div className="relative flex-grow">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
             <Input 
-                placeholder="Search services, descriptions, sellers, or keywords..." 
+                placeholder="Search services, keywords..." 
                 className="pl-10 h-11 text-base"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
             />
             </div>
             <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-            <SelectTrigger className="w-full md:w-[200px] h-11 text-base">
+            <SelectTrigger className="w-full sm:w-[200px] h-11 text-base">
                 <SelectValue placeholder="All Categories" />
             </SelectTrigger>
             <SelectContent>
@@ -159,7 +159,7 @@ export default function ServicesPage() {
             </SelectContent>
             </Select>
             <Select value={sortOrder} onValueChange={setSortOrder}>
-            <SelectTrigger className="w-full md:w-[180px] h-11 text-base">
+            <SelectTrigger className="w-full sm:w-[180px] h-11 text-base">
                 <SelectValue placeholder="Sort by rating" />
             </SelectTrigger>
             <SelectContent>
@@ -175,7 +175,7 @@ export default function ServicesPage() {
         <div className="space-y-12">
           {Object.keys(groupedServices).sort((a, b) => a.localeCompare(b)).map((category) => (
             <div key={category}>
-              <h2 className="text-3xl font-bold mb-6 pb-2 border-b-2 border-primary">{category}</h2>
+              <h2 className="text-2xl sm:text-3xl font-bold mb-6 pb-2 border-b-2 border-primary">{category}</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 {groupedServices[category].map((service) => (
                   <ServiceCard key={service.id} service={service} />

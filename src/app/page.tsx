@@ -45,7 +45,7 @@ export default function HomePage() {
   return (
     <div className="flex flex-col gap-12 md:gap-16">
       {/* Hero Section */}
-      <section className="bg-card p-8 rounded-xl shadow-lg border">
+      <section className="bg-card p-4 sm:p-8 rounded-xl shadow-lg border">
         <div className="grid md:grid-cols-2 gap-8 items-center">
             <div className="text-center md:text-left">
                 <h1 className="text-4xl md:text-5xl font-extrabold tracking-tighter text-foreground">
@@ -55,8 +55,8 @@ export default function HomePage() {
                 Your dedicated marketplace for sourcing and providing high-quality technology solutions.
                 Connect with experts and grow your business.
                 </p>
-                <div className="mt-8 flex justify-center md:justify-start gap-4">
-                <Button asChild size="lg">
+                <div className="mt-8 flex flex-col sm:flex-row justify-center md:justify-start gap-4">
+                <Button asChild size="lg" className="w-full sm:w-auto">
                     <Link href="/services">
                     <Briefcase className="mr-2" /> Browse Technology Services
                     </Link>

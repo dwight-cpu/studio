@@ -158,7 +158,7 @@ function CommercePageContent() {
     <>
     <BackButton />
     <div className="flex flex-col gap-8">
-       <div className="grid md:grid-cols-2 gap-8 items-center bg-card p-8 rounded-xl shadow-lg border">
+       <div className="grid md:grid-cols-2 gap-8 items-center bg-card p-4 sm:p-8 rounded-xl shadow-lg border">
         <div className="space-y-2">
             <div className="flex items-center gap-4">
                 <ShoppingCart className="h-8 w-8 text-primary" />
@@ -170,7 +170,7 @@ function CommercePageContent() {
                 </div>
             </div>
         </div>
-        <div className="relative h-64 md:h-full w-full rounded-lg overflow-hidden min-h-[200px]">
+        <div className="relative h-48 md:h-full w-full rounded-lg overflow-hidden min-h-[200px]">
             <Image 
                 src="https://picsum.photos/seed/online-shopping/800/600" 
                 alt="Commerce" 
@@ -221,69 +221,71 @@ function CommercePageContent() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-[100px]">Product</TableHead>
-                    <TableHead>Details</TableHead>
-                    <TableHead className="w-[120px]">Quantity</TableHead>
-                    <TableHead className="w-[120px] text-right">Unit Price</TableHead>
-                    <TableHead className="text-right">Total</TableHead>
-                    <TableHead className="w-[50px]"></TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {cartItems.map((item) => (
-                    <TableRow key={item.id}>
-                      <TableCell>
-                        <Image
-                          src={item.imageUrl}
-                          alt={item.name}
-                          width={64}
-                          height={64}
-                          className="rounded-md object-cover"
-                          data-ai-hint={item.imageHint}
-                        />
-                      </TableCell>
-                      <TableCell>
-                        <p className="font-medium">{item.name}</p>
-                        <p className="text-sm text-muted-foreground">Provider: {item.provider}</p>
-                      </TableCell>
-                      <TableCell>
-                        <Input 
-                            type="number" 
-                            min="1"
-                            value={item.quantity} 
-                            className="w-24" 
-                            onChange={(e) => handleCartQuantityChange(item.id, parseInt(e.target.value, 10))}
-                        />
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <Input
-                          type="text"
-                          value={item.price}
-                          className="w-24 text-right"
-                          onChange={(e) => handlePriceChange(item.id, e.target.value)}
-                          onBlur={(e) => handlePriceBlur(item.id, e.target.value)}
-                          placeholder="0.00"
-                        />
-                      </TableCell>
-                      <TableCell className="text-right">${((Number(item.price) || 0) * item.quantity).toFixed(2)}</TableCell>
-                      <TableCell>
-                        <Button variant="ghost" size="icon" onClick={() => handleRemoveFromCart(item.id)}>
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </TableCell>
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="w-[100px]">Product</TableHead>
+                      <TableHead>Details</TableHead>
+                      <TableHead className="w-[120px]">Quantity</TableHead>
+                      <TableHead className="w-[120px] text-right">Unit Price</TableHead>
+                      <TableHead className="text-right">Total</TableHead>
+                      <TableHead className="w-[50px]"></TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {cartItems.map((item) => (
+                      <TableRow key={item.id}>
+                        <TableCell>
+                          <Image
+                            src={item.imageUrl}
+                            alt={item.name}
+                            width={64}
+                            height={64}
+                            className="rounded-md object-cover"
+                            data-ai-hint={item.imageHint}
+                          />
+                        </TableCell>
+                        <TableCell>
+                          <p className="font-medium">{item.name}</p>
+                          <p className="text-sm text-muted-foreground">Provider: {item.provider}</p>
+                        </TableCell>
+                        <TableCell>
+                          <Input 
+                              type="number" 
+                              min="1"
+                              value={item.quantity} 
+                              className="w-24" 
+                              onChange={(e) => handleCartQuantityChange(item.id, parseInt(e.target.value, 10))}
+                          />
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <Input
+                            type="text"
+                            value={item.price}
+                            className="w-24 text-right"
+                            onChange={(e) => handlePriceChange(item.id, e.target.value)}
+                            onBlur={(e) => handlePriceBlur(item.id, e.target.value)}
+                            placeholder="0.00"
+                          />
+                        </TableCell>
+                        <TableCell className="text-right">${((Number(item.price) || 0) * item.quantity).toFixed(2)}</TableCell>
+                        <TableCell>
+                          <Button variant="ghost" size="icon" onClick={() => handleRemoveFromCart(item.id)}>
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
             </CardContent>
           </Card>
         </div>
         
         <div>
-          <Card>
+          <Card className="sticky top-24">
             <CardHeader>
               <CardTitle>Order Summary</CardTitle>
             </CardHeader>
@@ -324,7 +326,7 @@ function CommercePageContent() {
 
 function ProviderCard({ provider, category, onAddToCart, quantity, onQuantityChange }: { provider: any, category: any, onAddToCart: Function, quantity: number, onQuantityChange: (id: string, q: number) => void }) {
     return (
-        <Card className="flex items-center p-4 gap-4">
+        <Card className="flex flex-col sm:flex-row items-center p-4 gap-4">
              <Image
                 src={provider.imageUrl}
                 alt={provider.name}
@@ -333,8 +335,8 @@ function ProviderCard({ provider, category, onAddToCart, quantity, onQuantityCha
                 className="rounded-md"
                 data-ai-hint={provider.imageHint}
               />
-            <div className="flex-1">
-                <div className="flex items-center gap-2">
+            <div className="flex-1 text-center sm:text-left">
+                <div className="flex items-center justify-center sm:justify-start gap-2">
                     <h4 className="font-semibold">{provider.name}</h4>
                     <Link href={provider.url} target="_blank" rel="noopener noreferrer">
                         <LinkIcon className="h-4 w-4 text-primary hover:underline"/>

@@ -3,16 +3,17 @@
 
 import React, { useState, useRef, useEffect, useTransition } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { MessageSquare, X, Send, Bot, User, ArrowRight, Loader2 } from 'lucide-react';
+import { MessageSquare, X, Send, Bot, User, ArrowRight, Loader2, Maximize, Minimize } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { runAssistant } from '@/app/actions/assistant-action';
 import type { AssistantMessage } from '@/lib/types';
 import ReactMarkdown from 'react-markdown';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@/firebase';
+import { cn } from '@/lib/utils';
 
 function ToolButton({ toolRequest, onAction }: { toolRequest: any; onAction: (url: string) => void }) {
   if (toolRequest.name === 'requestNavigation') {
@@ -47,6 +48,7 @@ function ToolButton({ toolRequest, onAction }: { toolRequest: any; onAction: (ur
 
 export function Assistant() {
   const [isOpen, setIsOpen] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
   const [messages, setMessages] = useState<AssistantMessage[]>([]);
   const [input, setInput] = useState('');
   const [isPending, startTransition] = useTransition();
@@ -55,6 +57,7 @@ export function Assistant() {
   const { user } = useUser();
 
   const handleToggle = () => setIsOpen(!isOpen);
+  const handleToggleExpand = () => setIsExpanded(!isExpanded);
 
   const handleAction = (url: string) => {
     if (!user && (url.startsWith('/contract') || url.startsWith('/commerce'))) {
@@ -113,17 +116,28 @@ export function Assistant() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
             transition={{ duration: 0.2 }}
-            className="fixed bottom-24 right-6 z-50"
+            className={cn(
+              "fixed bottom-24 right-6 z-50 transition-all duration-300",
+              isExpanded ? "w-[90vw] max-w-[600px] h-[70vh]" : "w-[350px] h-[500px]"
+            )}
           >
-            <Card className="w-[350px] h-[500px] flex flex-col shadow-2xl">
+            <Card className="w-full h-full flex flex-col shadow-2xl">
               <CardHeader className="flex-row items-center justify-between">
                 <div className="flex items-center gap-2">
                     <Bot className="h-6 w-6 text-primary" />
-                    <CardTitle>Volicron Assistant</CardTitle>
+                    <div>
+                      <CardTitle>Volicron Assistant</CardTitle>
+                      <CardDescription className="text-xs">Your AI-powered guide</CardDescription>
+                    </div>
                 </div>
-                <Button variant="ghost" size="icon" onClick={handleToggle} className="h-6 w-6">
-                    <X className="h-4 w-4" />
-                </Button>
+                 <div className="flex items-center gap-2">
+                    <Button variant="ghost" size="icon" onClick={handleToggleExpand} className="h-6 w-6">
+                        {isExpanded ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
+                    </Button>
+                    <Button variant="ghost" size="icon" onClick={handleToggle} className="h-6 w-6">
+                        <X className="h-4 w-4" />
+                    </Button>
+                 </div>
               </CardHeader>
               <CardContent className="flex-1 overflow-hidden p-0">
                 <ScrollArea className="h-full" ref={scrollAreaRef}>
