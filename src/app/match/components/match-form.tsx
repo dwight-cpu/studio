@@ -46,7 +46,7 @@ export function MatchForm() {
 
   const selectedCategory = form.watch('serviceCategory');
   const expertiseOptions = selectedCategory ? categoryDetails[selectedCategory]?.expertise.sort() : [];
-  const keywordPlaceholder = selectedCategory ? `e.g., ${categoryDetails[selectedCategory]?.keywords.slice(0, 3).join(', ')}` : "e.g., Azure, SASE, DevOps";
+  const keywordOptions = selectedCategory ? categoryDetails[selectedCategory]?.keywords.sort() : [];
   
   async function onSubmit(values: FormValues) {
     setIsLoading(true);
@@ -143,9 +143,18 @@ export function MatchForm() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Keywords / Technologies</FormLabel>
-                      <FormControl>
-                        <Input placeholder={keywordPlaceholder} {...field} />
-                      </FormControl>
+                       <Select onValueChange={field.onChange} defaultValue={field.value} disabled={!selectedCategory}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder={selectedCategory ? "Select a keyword" : "Choose a category first"} />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {keywordOptions.map((keyword) => (
+                            <SelectItem key={keyword} value={keyword}>{keyword}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                       <FormMessage />
                     </FormItem>
                   )}
