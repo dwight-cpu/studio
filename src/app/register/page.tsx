@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button } from "@/components/ui/button";
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -14,15 +14,18 @@ import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { useAuth } from '@/firebase';
-import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { useAuth, useFirestore } from '@/firebase';
+import { createUserWithEmailAndPassword, updateProfile, sendEmailVerification } from 'firebase/auth';
+import { doc, setDoc } from 'firebase/firestore';
 import Image from 'next/image';
 import { BackButton } from '@/components/back-button';
 
 const formSchema = z.object({
   displayName: z.string().min(2, "Full name must be at least 2 characters."),
+  title: z.string().min(1, "Title is required."),
   email: z.string().email("Please enter a valid email address."),
   companyName: z.string().min(2, "Company name must be at least 2 characters."),
+  phoneNumber: z.string().min(1, "Phone number is required."),
   password: z.string().min(8, "Password must be at least 8 characters."),
   captcha: z.literal(true, {
     errorMap: () => ({ message: "Please confirm you are not a robot." }),
@@ -37,19 +40,22 @@ export default function RegisterPage() {
   const { toast } = useToast();
   const router = useRouter();
   const auth = useAuth();
+  const firestore = useFirestore();
 
   const form = useForm<RegisterInput>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       displayName: "",
+      title: "",
       email: "",
       companyName: "",
+      phoneNumber: "",
       password: "",
     },
   });
 
   async function onSubmit(values: RegisterInput) {
-    if (!auth) {
+    if (!auth || !firestore) {
         toast({
             title: "Registration Failed",
             description: "Authentication service is not available. Please try again later.",
@@ -62,16 +68,30 @@ export default function RegisterPage() {
       const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
       
       if (userCredential.user) {
-        await updateProfile(userCredential.user, {
+        const user = userCredential.user;
+        await updateProfile(user, {
           displayName: values.displayName
+        });
+
+        await sendEmailVerification(user);
+
+        const userDocRef = doc(firestore, "users", user.uid);
+        await setDoc(userDocRef, {
+            id: user.uid,
+            displayName: values.displayName,
+            email: values.email,
+            title: values.title,
+            companyName: values.companyName,
+            phoneNumber: values.phoneNumber,
+            userType: "Buyer", // Default to Buyer, can be changed later
         });
       }
 
       toast({
         title: "Registration Successful",
-        description: "You have been successfully registered and logged in.",
+        description: "Please check your email to verify your account.",
       });
-      router.push('/');
+      router.push('/login');
     } catch (error: any) {
       let errorMessage = "An unexpected error occurred. Please try again.";
       if (error.code === 'auth/email-already-in-use') {
@@ -134,6 +154,19 @@ export default function RegisterPage() {
                     </FormItem>
                   )}
                 />
+                 <FormField
+                  control={form.control}
+                  name="title"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Title</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g. CEO, Manager" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
                 <FormField
                   control={form.control}
                   name="email"
@@ -155,6 +188,19 @@ export default function RegisterPage() {
                       <FormLabel>Company Name</FormLabel>
                       <FormControl>
                         <Input placeholder="Your Company Inc." {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="phoneNumber"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Phone Number</FormLabel>
+                      <FormControl>
+                        <Input placeholder="(123) 456-7890" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

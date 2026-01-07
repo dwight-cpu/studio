@@ -212,6 +212,10 @@
           "description": "Email address of the user.",
           "format": "email"
         },
+        "title": {
+          "type": "string",
+          "description": "Job title of the user."
+        },
         "phoneNumber": {
           "type": "string",
           "description": "Phone number of the user."
