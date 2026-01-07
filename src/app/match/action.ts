@@ -53,9 +53,10 @@ export async function findMatchingProviders(
     enrichedRecommendations.sort((a, b) => b.matchScore - a.matchScore);
 
     return { recommendations: enrichedRecommendations };
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error in findMatchingProviders action:', error);
-    // Return a generic error message to the client for any unexpected errors.
-    return { error: 'An unexpected error occurred while matching providers. Please try again later.' };
+    // Return a specific error message to the client for debugging.
+    const errorMessage = error.message || 'An unknown error occurred on the server.';
+    return { error: `Server Action Failed: ${errorMessage}` };
   }
 }

@@ -59,14 +59,12 @@ export function MatchForm() {
     
     const response = await findMatchingProviders(payload);
 
-    if (!response) {
-        setError('A system error occurred. The server did not respond. Please try again later.');
-    } else if (response.error) {
+    if (response.error) {
       setError(response.error);
     } else if (response.recommendations) {
       setResults(response.recommendations);
     } else {
-       setError('An unknown error occurred. Please try again.');
+       setError('An unknown error occurred. The server returned an empty response.');
     }
     
     setIsLoading(false);
