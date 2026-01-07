@@ -21,6 +21,7 @@ export async function findMatchingProviders(
       providers: allGeneratedServices,
     });
 
+    // Explicitly check if the AI returned no recommendations.
     if (!aiResponse || !aiResponse.recommendations || aiResponse.recommendations.length === 0) {
       return { error: 'The AI could not find any matching providers. Please try refining your search.' };
     }
@@ -33,6 +34,7 @@ export async function findMatchingProviders(
       .map((rec) => {
         const service = servicesMap.get(rec.providerId);
         if (!service) {
+          console.warn(`AI recommended a provider with ID '${rec.providerId}' that was not found.`);
           return null; // Provider ID from AI was not found in our list.
         }
         return {
@@ -53,7 +55,7 @@ export async function findMatchingProviders(
     return { recommendations: enrichedRecommendations };
   } catch (error) {
     console.error('Error in findMatchingProviders action:', error);
-    // Return a generic error message to the client.
+    // Return a generic error message to the client for any unexpected errors.
     return { error: 'An unexpected error occurred while matching providers. Please try again later.' };
   }
 }

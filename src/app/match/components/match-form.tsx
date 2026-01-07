@@ -10,7 +10,6 @@ import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -55,7 +54,10 @@ export function MatchForm() {
 
     const response = await findMatchingProviders(values);
 
-    if (response.error) {
+    // Harden the component by checking for a valid response object.
+    if (!response) {
+        setError('A system error occurred. Please try again later.');
+    } else if (response.error) {
       setError(response.error);
     } else if (response.recommendations) {
       setResults(response.recommendations);
