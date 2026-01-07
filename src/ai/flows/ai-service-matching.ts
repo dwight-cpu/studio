@@ -22,8 +22,8 @@ const serviceMatchPrompt = ai.definePrompt({
     Analyze the user's needs based on the following:
     - Project Description: {{{projectDescription}}}
     - Service Category: {{{serviceCategory}}}
-    - Required Expertise: {{{expertise}}}
     - Primary Keyword: {{{keywords}}}
+    - Required Expertise: {{{expertise}}}
 
     From the following list of available providers, identify the TOP 4 that are the best fit for the user's needs.
 
