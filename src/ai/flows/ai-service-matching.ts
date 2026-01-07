@@ -6,7 +6,7 @@
  * - findMatchingServices - A function that takes user requirements and a list of providers to find the best matches.
  */
 
-import { ai } from '@/ai/genkit';
+import { ai, gemini } from '@/ai/genkit';
 import type { Service } from '@/lib/types';
 import { ServiceMatchRequestSchema, ServiceMatchResponseSchema, type ServiceMatchRequest } from './types';
 
@@ -52,12 +52,8 @@ const serviceMatchingFlow = ai.defineFlow(
     outputSchema: ServiceMatchResponseSchema,
   },
   async (request) => {
-    // This is the corrected call, specifying the model at the point of execution.
-    const { output } = await serviceMatchPrompt({
-      ...request,
-      model: 'gemini-1.5-flash-latest',
-    });
-
+    const { output } = await serviceMatchPrompt(request, { model: gemini });
+    
     // If the AI returns a null or undefined response, return an empty array.
     if (!output) {
       return { recommendations: [] };

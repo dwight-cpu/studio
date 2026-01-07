@@ -23,7 +23,7 @@ export async function findMatchingProviders(
 
     // Explicitly check if the AI returned no recommendations.
     if (!aiResponse || !aiResponse.recommendations || aiResponse.recommendations.length === 0) {
-      return { error: 'The AI could not find any matching providers. Please try refining your search.' };
+      return { error: 'The AI could not find any matching providers for your criteria. Please try broadening your search.' };
     }
 
     // Create a map for quick lookup of services by their ID.
