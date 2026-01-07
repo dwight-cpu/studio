@@ -196,9 +196,10 @@ export function MatchForm() {
       <div className="space-y-4">
         <h2 className="text-2xl font-bold">Matching Providers</h2>
         {isSubmitting && (
-            <div className="flex flex-col justify-center items-center h-64 border rounded-md">
+            <div className="flex flex-col justify-center items-center h-full border rounded-md p-8">
                 <Loader className="h-8 w-8 animate-spin text-primary"/>
                 <p className="text-muted-foreground mt-4">AI is analyzing your request...</p>
+                <p className="text-sm text-muted-foreground mt-1 text-center">This may take a moment. Please wait.</p>
             </div>
         )}
         {error && (
@@ -239,11 +240,14 @@ export function MatchForm() {
                         </Link>
                     </div>
                     <div className="flex items-center gap-4 mt-1">
-                        <p className="text-sm text-muted-foreground">Match: {(provider.matchScore * 100).toFixed(0)}%</p>
-                        <div className="flex items-center gap-1">
-                            <Star className="w-4 h-4 text-primary fill-primary" />
-                            <span className="font-bold text-sm">{provider.userRating.toFixed(1)}</span>
-                        </div>
+                      <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                          <p>Match:</p>
+                          <p className="font-bold text-foreground">{(provider.matchScore * 100).toFixed(0)}%</p>
+                      </div>
+                      <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                          <Star className="w-4 h-4 text-primary fill-primary" />
+                          <span className="font-bold text-foreground">{provider.userRating.toFixed(1)}</span>
+                      </div>
                     </div>
                   </div>
                   <div className="flex flex-col items-end gap-2">
@@ -257,14 +261,14 @@ export function MatchForm() {
           </div>
         )}
         {results && results.matchedProviders.length === 0 && !isSubmitting && (
-            <div className="flex flex-col justify-center items-center h-64 border rounded-md">
-                <p className="text-muted-foreground">No providers found matching your criteria.</p>
-                <p className="text-sm text-muted-foreground mt-2">Try adjusting your project needs or filters.</p>
+            <div className="flex flex-col justify-center items-center h-full border rounded-md p-8">
+                <p className="text-muted-foreground font-semibold">No Providers Found</p>
+                <p className="text-sm text-muted-foreground mt-2 text-center">Try adjusting your project needs or filters for a better match.</p>
             </div>
         )}
         {!results && !isSubmitting && !error && (
-             <div className="flex flex-col justify-center items-center h-64 border rounded-md">
-                <p className="text-muted-foreground">Results will be displayed here.</p>
+             <div className="flex flex-col justify-center items-center h-full border rounded-md p-8">
+                <p className="text-muted-foreground">Your matching providers will appear here.</p>
              </div>
         )}
       </div>

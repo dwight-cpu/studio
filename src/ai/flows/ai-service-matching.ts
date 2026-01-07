@@ -75,43 +75,49 @@ const matchServiceFlow = ai.defineFlow(
   },
   async (input) => {
     
-    let providersForCategory = highestRatedProviders.find(c => c.categoryName === input.serviceCategory)?.providers || [];
-    let providerListForPrompt = providersForCategory;
-    let promptCategoryInfo = `in the "${input.serviceCategory}" category`;
+    // Always use all providers to prevent "no results" and allow for smarter, cross-category matching.
+    const allProvidersForPrompt = highestRatedProviders.flatMap(c => 
+      c.providers.map(p => ({
+        id: p.id,
+        name: p.name,
+        url: p.url,
+        category: c.categoryName // Add category for better context
+      }))
+    );
     
-    // **FIX:** If no providers are found for the specific category, use all providers as a fallback.
-    if (providerListForPrompt.length === 0) {
-      providerListForPrompt = highestRatedProviders.flatMap(c => c.providers);
-      promptCategoryInfo = "across all available categories, but try to prioritize the user's preferred category if possible";
-    }
-
-    if (providerListForPrompt.length === 0) {
+    if (allProvidersForPrompt.length === 0) {
+      // This case should be rare, but it's good practice to handle it.
       return { matchedProviders: [] };
     }
     
     const llmResponse = await ai.generate({
       model: googleAI.model('gemini-1.5-flash-latest'),
       prompt: `
-        You are an expert technology advisor acting as a JSON API. Your task is to recommend the top 4 service providers from the provided list that best match the user's project requirements.
+        You are an expert technology consultant and your primary role is to act as a smart JSON API. 
+        Your task is to analyze a user's project requirements and recommend the top 4 service providers from the complete list of available providers supplied to you.
 
         You MUST ONLY use the list of available service providers provided below. Do not use any external knowledge.
-        Analyze the user's needs, keywords, and expertise against the providers in the list.
-        Base your ranking on how well each provider's service aligns with the user's criteria. Also consider the user ratings weight provided by the user.
+        
+        Carefully analyze the user's project needs, their preferred service category, keywords, and required expertise. 
+        Your recommendations should be based on a holistic analysis of how well each provider aligns with the user's criteria. While you should prioritize the user's selected category, you are encouraged to recommend providers from other categories if they are a strong fit for the project's description and keywords.
+
+        Calculate a 'matchScore' (from 0 to 1) for each recommended provider based on your analysis.
+        Also, consider the 'userRatingsWeight' provided by the user when determining the best matches. A higher weight means user ratings should more heavily influence your recommendations.
 
         User's Project Requirements:
         - Project Needs: ${input.projectNeeds}
-        - Service Category: ${input.serviceCategory}
+        - Preferred Service Category: ${input.serviceCategory}
         - Keywords: ${input.keywords}
-        - Expertise: ${input.expertise}
+        - Required Expertise: ${input.expertise}
         - User Ratings Weight (0=less important, 1=very important): ${input.userRatingsWeight}
 
-        Available Service Providers ${promptCategoryInfo}:
-        ${JSON.stringify(providerListForPrompt.map(({id, name, url}) => ({id, name, url})), null, 2)}
+        Complete List of Available Service Providers:
+        ${JSON.stringify(allProvidersForPrompt, null, 2)}
 
         Your response MUST be a valid JSON object that strictly conforms to the output schema.
         The output object must contain a key named "matchedProviders" which is an array of the top 4 provider objects.
-        For each provider in your response, you must include their "providerId", "providerName", "providerUrl", and a calculated "matchScore" (from 0 to 1).
-        DO NOT include a "userRating" field in your response. It will be added later.
+        For each provider in your response, you must include their "providerId", "providerName", "providerUrl", and a calculated "matchScore".
+        DO NOT include a "userRating" or "category" field in your response. These will be handled separately.
       `,
       output: {
         schema: AIResponseSchema, // Use the simpler schema for the AI response
