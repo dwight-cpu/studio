@@ -221,6 +221,10 @@
           "type": "string",
           "description": "Company name of the user (if applicable)."
         },
+        "companyName2": {
+          "type": "string",
+          "description": "Secondary company name of the user (if applicable)."
+        },
         "location": {
           "type": "string",
           "description": "Location of the user."
