@@ -77,7 +77,7 @@ export async function findMatchingServices(
     description: p.description,
     category: p.category,
     keywords: p.keywords,
-    rating: p.rating,
+    rating: p.rating, // CRITICAL FIX: Ensure the rating is passed to the AI.
   }));
 
   return await serviceMatchingFlow({
