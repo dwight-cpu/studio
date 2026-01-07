@@ -23,7 +23,7 @@ const formSchema = z.object({
   projectDescription: z.string().min(20, 'Please provide a more detailed project description (at least 20 characters).'),
   serviceCategory: z.string({ required_error: 'Please select a service category.' }),
   expertise: z.string({ required_error: 'Please select a required expertise.' }),
-  keywords: z.string().optional(),
+  keywords: z.string({ required_error: 'Please select a keyword.' }),
 });
 
 type FormValues = z.infer<typeof formSchema>;
