@@ -235,7 +235,8 @@
         "userType",
         "firstName",
         "lastName",
-        "email"
+        "email",
+        "title"
       ]
     },
     "Seller": {
