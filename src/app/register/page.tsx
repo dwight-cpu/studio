@@ -200,7 +200,7 @@ export default function RegisterPage() {
                     <FormItem>
                       <FormLabel>Company Name 2 (Optional)</FormLabel>
                       <FormControl>
-                        <Input placeholder="Your Other Company" {...field} />
+                        <Input type="text" placeholder="Your Other Company" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
