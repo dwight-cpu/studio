@@ -20,7 +20,7 @@ import { findMatchingProviders, type RecommendedService } from '../action';
 import { Progress } from '@/components/ui/progress';
 
 const formSchema = z.object({
-  projectDescription: z.string().min(20, 'Please provide a more detailed project description (at least 20 characters).'),
+  projectDescription: z.string(),
   serviceCategory: z.string({ required_error: 'Please select a service category.' }),
   expertise: z.string({ required_error: 'Please select a required expertise.' }),
   keywords: z.string({ required_error: 'Please select a keyword.' }),
@@ -166,7 +166,7 @@ export function MatchForm() {
                   name="projectDescription"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Project Description</FormLabel>
+                      <FormLabel>Project Description (Optional)</FormLabel>
                       <FormControl>
                         <Textarea placeholder="e.g., 'We need to migrate our on-premise servers to a hybrid cloud environment...'" {...field} rows={5} />
                       </FormControl>
