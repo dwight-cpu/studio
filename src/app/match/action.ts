@@ -1,62 +1,65 @@
 
 'use server';
 
-import { findMatchingServices } from '@/ai/flows/ai-service-matching';
-import type { ServiceMatchRequest } from '@/ai/flows/types';
 import { allGeneratedServices } from '@/lib/providers';
 import type { Service } from '@/lib/types';
+import { categoryDetails } from '@/lib/category-data';
 
 export type RecommendedService = Service & {
   reason: string;
   matchScore: number;
 };
 
+interface MatchFormData {
+  projectDescription?: string;
+  serviceCategory: string;
+  expertise: string;
+  keywords: string;
+}
+
 export async function findMatchingProviders(
-  formData: Omit<ServiceMatchRequest, 'providers'>
+  formData: MatchFormData
 ): Promise<{ recommendations?: RecommendedService[]; error?: string }> {
   try {
-    // Call the AI flow with the form data and the complete list of services.
-    const aiResponse = await findMatchingServices({
-      ...formData,
-      providers: allGeneratedServices,
+    const { serviceCategory, expertise, keywords } = formData;
+
+    const filteredServices = allGeneratedServices.filter((service) => {
+      // Rule 1: Must match the selected category
+      const categoryMatch = service.category === serviceCategory;
+      if (!categoryMatch) return false;
+      
+      // Rule 2: Must include the selected keyword in its keyword list
+      const keywordMatch = service.keywords.includes(keywords);
+      if (!keywordMatch) return false;
+
+      // Rule 3: The selected expertise must be valid for the service's category
+      const categoryExpertise = categoryDetails[service.category]?.expertise || [];
+      const expertiseMatch = categoryExpertise.includes(expertise);
+      if (!expertiseMatch) return false;
+
+      return true;
     });
 
-    // Explicitly check if the AI returned no recommendations.
-    if (!aiResponse || !aiResponse.recommendations || aiResponse.recommendations.length === 0) {
-      return { error: 'The AI could not find any matching providers for your criteria. Please try broadening your search.' };
+    if (filteredServices.length === 0) {
+      return { error: 'No providers found matching your specific criteria. Try broadening your search.' };
     }
 
-    // Create a map for quick lookup of services by their ID.
-    const servicesMap = new Map(allGeneratedServices.map((service) => [service.id, service]));
+    // Transform the filtered services into the format the UI expects
+    const recommendations: RecommendedService[] = filteredServices.map((service) => ({
+      ...service,
+      reason: `A strong match based on the selected category, expertise, and keyword requirements.`,
+      matchScore: 1.0, // Score is 100% for a direct match
+    }));
 
-    // Enrich the AI recommendations with the full service details.
-    const enrichedRecommendations: RecommendedService[] = aiResponse.recommendations
-      .map((rec) => {
-        const service = servicesMap.get(rec.providerId);
-        if (!service) {
-          console.warn(`AI recommended a provider with ID '${rec.providerId}' that was not found.`);
-          return null; // Provider ID from AI was not found in our list.
-        }
-        return {
-          ...service,
-          reason: rec.reason,
-          matchScore: rec.matchScore,
-        };
-      })
-      .filter((rec): rec is RecommendedService => rec !== null); // Filter out any nulls.
+    // Sort by rating as a secondary factor and take the top 4
+    const sortedRecommendations = recommendations
+        .sort((a, b) => b.rating - a.rating)
+        .slice(0, 4);
 
-    if (enrichedRecommendations.length === 0) {
-      return { error: 'Could not retrieve details for the recommended providers.' };
-    }
-
-    // Sort recommendations by matchScore in descending order.
-    enrichedRecommendations.sort((a, b) => b.matchScore - a.matchScore);
-
-    return { recommendations: enrichedRecommendations };
+    return { recommendations: sortedRecommendations };
+    
   } catch (error: any) {
     console.error('Error in findMatchingProviders action:', error);
-    // Return a specific error message to the client for debugging.
-    const errorMessage = error.message || 'An unknown error occurred on the server.';
-    return { error: `Server Action Failed: ${errorMessage}` };
+    return { error: `An unexpected error occurred while filtering providers: ${error.message}` };
   }
 }
