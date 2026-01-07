@@ -8,8 +8,8 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { MessageSquare, X, Send, Bot, User, ArrowRight, Loader2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { runAssistant } from '@/ai/flows/assistant-flow';
-import type { AssistantMessage } from '@/ai/flows/assistant-types';
+import { runAssistant } from '@/app/actions/assistant-action';
+import type { AssistantMessage } from '@/lib/types';
 import ReactMarkdown from 'react-markdown';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@/firebase';
@@ -28,14 +28,14 @@ function ToolButton({ toolRequest, onAction }: { toolRequest: any; onAction: (ur
     );
   }
    if (toolRequest.name === 'initiateContract') {
-    const service = toolRequest.output.match(/redirect to: (.*)/)?.[1];
-    if (service) {
+    const serviceUrl = toolRequest.output.match(/redirect to: (.*)/)?.[1];
+    if (serviceUrl) {
       return (
         <Button
           variant="default"
           size="sm"
           className="mt-2"
-          onClick={() => onAction(service)}
+          onClick={() => onAction(serviceUrl)}
         >
           Proceed to Service Request <ArrowRight className="ml-2 h-4 w-4" />
         </Button>
@@ -57,7 +57,7 @@ export function Assistant() {
   const handleToggle = () => setIsOpen(!isOpen);
 
   const handleAction = (url: string) => {
-    if (!user) {
+    if (!user && (url.startsWith('/contract') || url.startsWith('/commerce'))) {
       router.push('/login');
     } else {
       router.push(url);
@@ -117,8 +117,13 @@ export function Assistant() {
           >
             <Card className="w-[350px] h-[500px] flex flex-col shadow-2xl">
               <CardHeader className="flex-row items-center justify-between">
-                <CardTitle>Volicron Assistant</CardTitle>
-                <Bot className="h-6 w-6 text-primary" />
+                <div className="flex items-center gap-2">
+                    <Bot className="h-6 w-6 text-primary" />
+                    <CardTitle>Volicron Assistant</CardTitle>
+                </div>
+                <Button variant="ghost" size="icon" onClick={handleToggle} className="h-6 w-6">
+                    <X className="h-4 w-4" />
+                </Button>
               </CardHeader>
               <CardContent className="flex-1 overflow-hidden p-0">
                 <ScrollArea className="h-full" ref={scrollAreaRef}>

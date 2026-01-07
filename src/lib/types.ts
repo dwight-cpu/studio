@@ -57,3 +57,19 @@ export type Conversation = {
     participant: User;
     messages: Message[];
 };
+
+// Type for the new local assistant
+export interface AssistantMessage {
+  role: 'user' | 'model';
+  content: Array<{
+    text?: string;
+    toolRequest?: {
+      name: string;
+      input: any;
+    };
+    toolResponse?: {
+      name: string;
+      output: any;
+    };
+  }>;
+}
