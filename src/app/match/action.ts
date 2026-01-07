@@ -32,7 +32,8 @@ export async function findMatchingServices(input: MatchServiceInput): Promise<{ 
     const result = await matchService(input);
     return { success: true, data: result };
   } catch (error) {
-    console.error(error);
-    return { success: false, error: 'Failed to find matching services.' };
+    console.error("Error in findMatchingServices:", error);
+    const errorMessage = error instanceof Error ? error.message : 'Failed to find matching services.';
+    return { success: false, error: errorMessage };
   }
 }
