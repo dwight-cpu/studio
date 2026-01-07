@@ -1,0 +1,184 @@
+
+'use client';
+
+import React, { useState, useRef, useEffect, useTransition } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { MessageSquare, X, Send, Bot, User, ArrowRight, Loader2 } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { runAssistant, type AssistantMessage } from '@/ai/flows/assistant-flow';
+import ReactMarkdown from 'react-markdown';
+import { useRouter } from 'next/navigation';
+import { useUser } from '@/firebase';
+
+function ToolButton({ toolRequest, onAction }: { toolRequest: any; onAction: (url: string) => void }) {
+  if (toolRequest.name === 'requestNavigation') {
+    return (
+      <Button
+        variant="outline"
+        size="sm"
+        className="mt-2"
+        onClick={() => onAction(toolRequest.input.url)}
+      >
+        {toolRequest.input.description} <ArrowRight className="ml-2 h-4 w-4" />
+      </Button>
+    );
+  }
+   if (toolRequest.name === 'initiateContract') {
+    const service = toolRequest.output.match(/redirect to: (.*)/)?.[1];
+    if (service) {
+      return (
+        <Button
+          variant="default"
+          size="sm"
+          className="mt-2"
+          onClick={() => onAction(service)}
+        >
+          Proceed to Service Request <ArrowRight className="ml-2 h-4 w-4" />
+        </Button>
+      );
+    }
+  }
+  return null;
+}
+
+export function Assistant() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [messages, setMessages] = useState<AssistantMessage[]>([]);
+  const [input, setInput] = useState('');
+  const [isPending, startTransition] = useTransition();
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  const { user } = useUser();
+
+  const handleToggle = () => setIsOpen(!isOpen);
+
+  const handleAction = (url: string) => {
+    if (!user) {
+      router.push('/login');
+    } else {
+      router.push(url);
+    }
+    setIsOpen(false);
+  };
+  
+  const handleSend = () => {
+    if (!input.trim()) return;
+
+    const userMessage: AssistantMessage = {
+      role: 'user',
+      content: [{ text: input }],
+    };
+    const newMessages = [...messages, userMessage];
+    setMessages(newMessages);
+    setInput('');
+
+    startTransition(async () => {
+      const response = await runAssistant({
+        history: newMessages,
+        prompt: input,
+      });
+      setMessages((prev) => [...prev, response]);
+    });
+  };
+
+  useEffect(() => {
+    if (scrollAreaRef.current) {
+      scrollAreaRef.current.scrollTo({
+        top: scrollAreaRef.current.scrollHeight,
+        behavior: 'smooth',
+      });
+    }
+  }, [messages]);
+
+  return (
+    <>
+      <div className="fixed bottom-6 right-6 z-50">
+        <Button
+          size="icon"
+          className="rounded-full w-14 h-14 shadow-lg"
+          onClick={handleToggle}
+        >
+          {isOpen ? <X className="h-6 w-6" /> : <MessageSquare className="h-6 w-6" />}
+        </Button>
+      </div>
+
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            transition={{ duration: 0.2 }}
+            className="fixed bottom-24 right-6 z-50"
+          >
+            <Card className="w-[350px] h-[500px] flex flex-col shadow-2xl">
+              <CardHeader className="flex-row items-center justify-between">
+                <CardTitle>Volicron Assistant</CardTitle>
+                <Bot className="h-6 w-6 text-primary" />
+              </CardHeader>
+              <CardContent className="flex-1 overflow-hidden p-0">
+                <ScrollArea className="h-full" ref={scrollAreaRef}>
+                  <div className="p-4 space-y-4">
+                    {messages.map((msg, index) => (
+                      <div key={index} className={`flex gap-2 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                        {msg.role === 'model' && <AvatarIcon><Bot className="h-5 w-5" /></AvatarIcon>}
+                        <div className={`rounded-lg px-3 py-2 max-w-[80%] ${msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
+                          {msg.content.map((part, partIndex) => (
+                            <div key={partIndex}>
+                              {part.text && <ReactMarkdown className="prose prose-sm break-words">{part.text}</ReactMarkdown>}
+                              {part.toolRequest && <ToolButton toolRequest={part.toolRequest} onAction={handleAction} />}
+                              {part.toolResponse && part.toolResponse.name === 'initiateContract' && (
+                                <ToolButton toolRequest={part.toolResponse} onAction={handleAction} />
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                        {msg.role === 'user' && <AvatarIcon><User className="h-5 w-5" /></AvatarIcon>}
+                      </div>
+                    ))}
+                    {isPending && (
+                        <div className="flex gap-2 justify-start">
+                             <AvatarIcon><Bot className="h-5 w-5" /></AvatarIcon>
+                             <div className="rounded-lg px-3 py-2 bg-muted flex items-center">
+                                <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                             </div>
+                        </div>
+                    )}
+                  </div>
+                </ScrollArea>
+              </CardContent>
+              <CardFooter>
+                <div className="relative w-full">
+                  <Input
+                    placeholder="Ask about a service..."
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+                    disabled={isPending}
+                  />
+                  <Button
+                    size="icon"
+                    className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8"
+                    onClick={handleSend}
+                    disabled={isPending || !input.trim()}
+                  >
+                    <Send className="h-4 w-4" />
+                  </Button>
+                </div>
+              </CardFooter>
+            </Card>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}
+
+const AvatarIcon = ({ children }: { children: React.ReactNode }) => (
+    <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center shrink-0">
+        {children}
+    </div>
+)

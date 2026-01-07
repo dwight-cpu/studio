@@ -1,8 +1,10 @@
+
 import type { Metadata } from 'next';
 import './globals.css';
 import { AppLayout } from '@/components/app-layout';
 import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase';
+import { Assistant } from '@/components/assistant/assistant';
 
 export const metadata: Metadata = {
   title: 'Volicron IT Marketplace',
@@ -28,6 +30,7 @@ export default function RootLayout({
       <body className="font-body antialiased" suppressHydrationWarning>
         <FirebaseClientProvider>
           <AppLayout>{children}</AppLayout>
+          <Assistant />
         </FirebaseClientProvider>
         <Toaster />
       </body>
