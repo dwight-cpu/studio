@@ -43,7 +43,7 @@ const AIResponseProviderSchema = z.object({
 
 const AIResponseSchema = z.object({
   matchedProviders: z.array(AIResponseProviderSchema)
-    .describe('List of the top 4 service providers matched to the project needs, with match scores.'),
+    .describe('List of the top 4 service providers matched to the project needs.'),
 });
 
 
@@ -93,23 +93,19 @@ const matchServiceFlow = ai.defineFlow(
     const llmResponse = await ai.generate({
       model: googleAI.model('gemini-1.5-flash-latest'),
       prompt: `
-        You are an expert technology consultant and your primary role is to act as a smart JSON API. 
-        Your task is to analyze a user's project requirements and recommend the top 4 service providers from the complete list of available providers supplied to you.
+        You are an expert technology consultant. Your task is to analyze a user's project requirements and recommend the top 4 service providers from the complete list of available providers supplied to you.
 
         You MUST ONLY use the list of available service providers provided below. Do not use any external knowledge.
         
-        Carefully analyze the user's project needs, their preferred service category, keywords, and required expertise. 
-        Your recommendations should be based on a holistic analysis of how well each provider aligns with the user's criteria. While you should prioritize the user's selected category, you are encouraged to recommend providers from other categories if they are a strong fit for the project's description and keywords.
+        Analyze the user's project needs, their preferred service category, keywords, and required expertise. Recommend the providers that are the best fit. While you should prioritize the user's selected category, you are encouraged to recommend providers from other categories if they are a strong fit.
 
-        Calculate a 'matchScore' (from 0 to 1) for each recommended provider based on your analysis.
-        Also, consider the 'userRatingsWeight' provided by the user when determining the best matches. A higher weight means user ratings should more heavily influence your recommendations.
+        For each recommendation, provide a 'matchScore' from 0 to 1, where 1 is a perfect match.
 
         User's Project Requirements:
         - Project Needs: ${input.projectNeeds}
         - Preferred Service Category: ${input.serviceCategory}
         - Keywords: ${input.keywords}
         - Required Expertise: ${input.expertise}
-        - User Ratings Weight (0=less important, 1=very important): ${input.userRatingsWeight}
 
         Complete List of Available Service Providers:
         ${JSON.stringify(allProvidersForPrompt, null, 2)}
@@ -117,7 +113,7 @@ const matchServiceFlow = ai.defineFlow(
         Your response MUST be a valid JSON object that strictly conforms to the output schema.
         The output object must contain a key named "matchedProviders" which is an array of the top 4 provider objects.
         For each provider in your response, you must include their "providerId", "providerName", "providerUrl", and a calculated "matchScore".
-        DO NOT include a "userRating" or "category" field in your response. These will be handled separately.
+        DO NOT include a "userRating" or "category" field in your response.
       `,
       output: {
         schema: AIResponseSchema, // Use the simpler schema for the AI response
