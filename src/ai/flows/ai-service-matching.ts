@@ -42,9 +42,6 @@ const serviceMatchPrompt = ai.definePrompt({
     2.  A 'reason' explaining in detail why this provider is an excellent match, referencing both the user's needs and the provider's details.
     3.  A 'matchScore' (a number between 0 and 1) representing your confidence in the recommendation.
   `,
-  config: {
-      model: 'gemini-1.5-flash-latest',
-  }
 });
 
 // Define the Genkit flow that uses the prompt.
@@ -55,7 +52,10 @@ const serviceMatchingFlow = ai.defineFlow(
     outputSchema: ServiceMatchResponseSchema,
   },
   async (request) => {
-    const { output } = await serviceMatchPrompt(request);
+    const { output } = await serviceMatchPrompt({
+        model: 'gemini-1.5-flash-latest',
+        ...request
+    });
 
     // If the AI returns a null or undefined response, return an empty array.
     if (!output) {
