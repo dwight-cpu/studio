@@ -45,6 +45,7 @@ export function MatchForm() {
 
   const selectedCategory = form.watch('serviceCategory');
   const expertiseOptions = selectedCategory ? categoryDetails[selectedCategory]?.expertise.sort() : [];
+  const keywordPlaceholder = selectedCategory ? `e.g., ${categoryDetails[selectedCategory]?.keywords.slice(0, 3).join(', ')}` : "e.g., Azure, SASE, DevOps";
   
   async function onSubmit(values: FormValues) {
     setIsLoading(true);
@@ -91,19 +92,6 @@ export function MatchForm() {
           <CardContent>
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                <FormField
-                  control={form.control}
-                  name="projectDescription"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Project Description</FormLabel>
-                      <FormControl>
-                        <Textarea placeholder="e.g., 'We need to migrate our on-premise servers to a hybrid cloud environment...'" {...field} rows={5} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
                 <FormField
                   control={form.control}
                   name="serviceCategory"
@@ -155,7 +143,20 @@ export function MatchForm() {
                     <FormItem>
                       <FormLabel>Keywords / Technologies</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g., Azure, SASE, DevOps" {...field} />
+                        <Input placeholder={keywordPlaceholder} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="projectDescription"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Project Description</FormLabel>
+                      <FormControl>
+                        <Textarea placeholder="e.g., 'We need to migrate our on-premise servers to a hybrid cloud environment...'" {...field} rows={5} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
