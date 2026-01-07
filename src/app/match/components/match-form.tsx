@@ -84,19 +84,6 @@ export function MatchForm() {
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               <FormField
                 control={form.control}
-                name="projectNeeds"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Project Needs</FormLabel>
-                    <FormControl>
-                      <Textarea placeholder="Describe your project in detail... for example, 'I need a new phone system for 500 employees with international calling capabilities and CRM integration.'" rows={5} {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
                 name="serviceCategory"
                 render={({ field }) => (
                   <FormItem>
@@ -162,6 +149,20 @@ export function MatchForm() {
                           <FormMessage />
                       </FormItem>
                   )}
+              />
+
+               <FormField
+                control={form.control}
+                name="projectNeeds"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Project Needs</FormLabel>
+                    <FormControl>
+                      <Textarea placeholder="Describe your project in detail... for example, 'I need a new phone system for 500 employees with international calling capabilities and CRM integration.'" rows={5} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
               
               <FormField
@@ -237,10 +238,12 @@ export function MatchForm() {
                             <LinkIcon className="h-4 w-4" />
                         </Link>
                     </div>
-                    <p className="text-sm text-muted-foreground">Match Score: {(provider.matchScore * 100).toFixed(0)}%</p>
-                     <div className="flex items-center gap-1 mt-1">
-                      <Star className="w-4 h-4 text-primary fill-primary" />
-                      <span className="font-bold text-sm">{provider.userRating.toFixed(1)}</span>
+                    <div className="flex items-center gap-4 mt-1">
+                        <p className="text-sm text-muted-foreground">Match: {(provider.matchScore * 100).toFixed(0)}%</p>
+                        <div className="flex items-center gap-1">
+                            <Star className="w-4 h-4 text-primary fill-primary" />
+                            <span className="font-bold text-sm">{provider.userRating.toFixed(1)}</span>
+                        </div>
                     </div>
                   </div>
                   <div className="flex flex-col items-end gap-2">

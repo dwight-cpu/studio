@@ -75,9 +75,17 @@ const matchServiceFlow = ai.defineFlow(
   },
   async (input) => {
     
-    const providersForCategory = highestRatedProviders.find(c => c.categoryName === input.serviceCategory)?.providers || [];
-
+    let providersForCategory = highestRatedProviders.find(c => c.categoryName === input.serviceCategory)?.providers || [];
+    let providerListForPrompt = providersForCategory;
+    let promptCategoryInfo = `in the "${input.serviceCategory}" category`;
+    
+    // **FIX:** If no providers are found for the specific category, use all providers as a fallback.
     if (providersForCategory.length === 0) {
+      providerListForPrompt = highestRatedProviders.flatMap(c => c.providers);
+      promptCategoryInfo = "across all available categories, but try to prioritize the user's preferred category if possible";
+    }
+
+    if (providerListForPrompt.length === 0) {
       return { matchedProviders: [] };
     }
     
@@ -97,8 +105,8 @@ const matchServiceFlow = ai.defineFlow(
         - Expertise: ${input.expertise}
         - User Ratings Weight (0=less important, 1=very important): ${input.userRatingsWeight}
 
-        Available Service Providers in the "${input.serviceCategory}" category:
-        ${JSON.stringify(providersForCategory.map(({id, name, url}) => ({id, name, url})), null, 2)}
+        Available Service Providers ${promptCategoryInfo}:
+        ${JSON.stringify(providerListForPrompt.map(({id, name, url}) => ({id, name, url})), null, 2)}
 
         Your response MUST be a valid JSON object that strictly conforms to the output schema.
         The output object must contain a key named "matchedProviders" which is an array of the top 4 provider objects.
@@ -119,13 +127,12 @@ const matchServiceFlow = ai.defineFlow(
       throw new Error('AI failed to generate a valid response.');
     }
     
-    // **DEFINITIVE FIX:** Re-hydrate the full provider object, including the userRating.
+    // Re-hydrate the full provider object, including the userRating.
+    const allProviders = highestRatedProviders.flatMap(c => c.providers);
     const finalProviders = aiOutput.matchedProviders.map(aiProvider => {
-      // Find the original provider from our data source to get the true rating
-      const originalProvider = providersForCategory.find(p => p.id === aiProvider.providerId);
+      // Find the original provider from our complete data source to get the true rating
+      const originalProvider = allProviders.find(p => p.id === aiProvider.providerId);
       
-      // Generate a rating if it doesn't exist, otherwise use the original.
-      // This is more robust than the previous implementation.
       const hash = simpleHash(aiProvider.providerId || 'default-id');
       const rating = originalProvider ? (4.0 + (Math.abs(simpleHash(originalProvider.id) % 10) / 10)) : (4.0 + (Math.abs(hash % 10) / 10));
 
