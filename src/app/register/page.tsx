@@ -200,7 +200,7 @@ export default function RegisterPage() {
                     <FormItem>
                       <FormLabel>Phone Number</FormLabel>
                       <FormControl>
-                        <Input placeholder="(123) 456-7890" {...field} />
+                        <Input type="text" placeholder="(123) 456-7890" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
