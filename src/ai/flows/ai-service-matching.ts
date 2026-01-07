@@ -91,7 +91,7 @@ const matchServiceFlow = ai.defineFlow(
     }
     
     const llmResponse = await ai.generate({
-      model: 'googleai/gemini-pro',
+      model: googleAI.model('gemini-pro'),
       prompt: `
         You are an expert technology consultant. Your task is to analyze a user's project requirements and recommend the top 4 service providers from the complete list of available providers supplied to you.
 
@@ -117,7 +117,6 @@ const matchServiceFlow = ai.defineFlow(
       `,
       output: {
         schema: AIResponseSchema, // Use the simpler schema for the AI response
-        format: 'json',
       },
       config: {
         temperature: 0.1, 

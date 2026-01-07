@@ -19,7 +19,7 @@ import { categoryDetails } from '@/lib/category-data';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const formSchema = z.object({
-  projectNeeds: z.string().min(20, "Please provide more details about your project needs."),
+  projectNeeds: z.string().min(10, "Please provide more details about your project needs."),
   serviceCategory: z.string().min(1, "Service category is required."),
   keywords: z.string().min(1, "Please select a keyword."),
   expertise: z.string().min(1, "Please select a required expertise."),
@@ -207,7 +207,7 @@ export function MatchForm() {
               <AlertTriangle className="h-4 w-4" />
               <AlertTitle>Matching Failed</AlertTitle>
               <AlertDescription>
-                {error} Please try refining your search or try again later.
+                {`UNKNOWN: ${error}`} Please try refining your search or try again later.
               </AlertDescription>
             </Alert>
         )}
