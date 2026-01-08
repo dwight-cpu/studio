@@ -48,7 +48,7 @@ function ToolButton({ toolRequest, onAction }: { toolRequest: any; onAction: (ur
 }
 
 
-function AssistantChatWindow() {
+export function AssistantChatWindow() {
   const { isOpen, setOpen } = useAssistant();
   const [isExpanded, setIsExpanded] = useState(false);
   const [messages, setMessages] = useState<AssistantMessage[]>([]);
@@ -60,9 +60,6 @@ function AssistantChatWindow() {
 
   const handleClose = () => {
     setOpen(false);
-    if (!sessionStorage.getItem('assistantClosedOnce')) {
-      sessionStorage.setItem('assistantClosedOnce', 'true');
-    }
   };
   
   const handleToggleExpand = () => setIsExpanded(!isExpanded);
@@ -210,24 +207,12 @@ const AvatarIcon = ({ children }: { children: React.ReactNode }) => (
     </div>
 );
 
-function FloatingWidgetButton() {
+export function FloatingWidgetButton() {
     const { setOpen } = useAssistant();
-    const [isVisible, setIsVisible] = useState(false);
-
-    useEffect(() => {
-        // Only show the widget if the user hasn't closed it in this session
-        if (!sessionStorage.getItem('assistantClosedOnce')) {
-            setIsVisible(true);
-        }
-    }, []);
 
     const handleClick = () => {
         setOpen(true);
     };
-
-    if (!isVisible) {
-        return null;
-    }
 
     return (
         <motion.div
@@ -246,18 +231,3 @@ function FloatingWidgetButton() {
         </motion.div>
     );
 }
-
-export function Assistant() {
-    const { isOpen } = useAssistant();
-
-    // The FloatingWidgetButton controls its own visibility.
-    // We only show it if the main chat window is NOT open.
-    return (
-        <>
-            {!isOpen && <FloatingWidgetButton />}
-            <AssistantChatWindow />
-        </>
-    );
-}
-
-    

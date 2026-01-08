@@ -30,7 +30,7 @@ import {
 import Logo from './logo';
 import { useAuth, useUser } from '@/firebase';
 import { useAssistant } from './assistant/assistant-context';
-import { Assistant } from './assistant/assistant';
+import { AssistantChatWindow, FloatingWidgetButton } from './assistant/assistant';
 
 const getInitials = (name: string) => {
     if (!name) return 'V';
@@ -142,7 +142,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { user } = useUser();
   const auth = useAuth();
-  const { setOpen } = useAssistant();
+  const { setOpen, isOpen, showWidget } = useAssistant();
 
   const handleLogout = () => {
     if (auth) {
@@ -226,7 +226,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <main className="p-4 md:p-6 lg:p-8 flex-1">
           {children}
         </main>
-        <Assistant />
+        {showWidget && !isOpen && <FloatingWidgetButton />}
+        <AssistantChatWindow />
       </SidebarInset>
     </SidebarProvider>
   );
