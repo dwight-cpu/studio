@@ -30,6 +30,7 @@ import {
 import Logo from './logo';
 import { useAuth, useUser } from '@/firebase';
 import { useAssistant } from './assistant/assistant-context';
+import { Assistant } from './assistant/assistant';
 
 const getInitials = (name: string) => {
     if (!name) return 'V';
@@ -225,6 +226,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <main className="p-4 md:p-6 lg:p-8 flex-1">
           {children}
         </main>
+        <Assistant />
       </SidebarInset>
     </SidebarProvider>
   );

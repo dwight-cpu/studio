@@ -29,7 +29,7 @@ function ToolButton({ toolRequest, onAction }: { toolRequest: any; onAction: (ur
       </Button>
     );
   }
-   if (toolRequest.name === 'initiateContract') {
+   if (toolRequest.name === 'initiateContract' || toolRequest.name === 'initiateServiceRequest') {
     const serviceUrl = toolRequest.output.match(/redirect to: (.*)/)?.[1];
     if (serviceUrl) {
       return (
@@ -57,10 +57,22 @@ export function Assistant() {
   const router = useRouter();
   const { user } = useUser();
 
-  const handleClose = () => setOpen(false);
-  const handleToggleExpand = () => setIsExpanded(!isExpanded);
-  const handleOpen = () => setOpen(true);
+  useEffect(() => {
+    const assistantClosed = sessionStorage.getItem('assistantClosedOnce');
+    if (!assistantClosed) {
+      setOpen(true);
+    }
+  }, [setOpen]);
 
+  const handleClose = () => {
+    setOpen(false);
+    if (!sessionStorage.getItem('assistantClosedOnce')) {
+      sessionStorage.setItem('assistantClosedOnce', 'true');
+    }
+  };
+  
+  const handleToggleExpand = () => setIsExpanded(!isExpanded);
+  
   const handleAction = (url: string) => {
     if (!user && (url.startsWith('/contract') || url.startsWith('/commerce'))) {
       router.push('/login');
@@ -100,117 +112,95 @@ export function Assistant() {
   }, [messages]);
   
   return (
-    <>
-      <AnimatePresence>
-        {!isOpen && (
-           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
-            transition={{ duration: 0.2 }}
-            className="fixed bottom-6 right-6 z-50"
-           >
-            <Button
-                size="icon"
-                className="w-14 h-14 rounded-full shadow-2xl"
-                onClick={handleOpen}
-                aria-label="Open AI Assistant"
-            >
-                <Bot className="h-7 w-7" />
-            </Button>
-           </motion.div>
-        )}
-      </AnimatePresence>
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
-            transition={{ duration: 0.2 }}
-            className={cn(
-              "fixed bottom-6 right-6 z-50 transition-all duration-300",
-              isExpanded ? "w-[90vw] max-w-[800px] h-[80vh]" : "w-full max-w-md h-[70vh] max-h-[600px]"
-            )}
-          >
-            <Card className="w-full h-full flex flex-col shadow-2xl">
-              <CardHeader className="flex-row items-center justify-between">
-                <div className="flex items-center gap-3">
-                    <Bot className="h-8 w-8 text-primary" />
-                    <div>
-                      <CardTitle>Volicron Assistant</CardTitle>
-                      <CardDescription className="text-sm">Your AI guide to the IT Marketplace</CardDescription>
-                    </div>
-                </div>
-                 <div className="flex items-center gap-2">
-                    <Button variant="ghost" size="icon" onClick={handleToggleExpand} className="h-8 w-8">
-                        {isExpanded ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}
-                    </Button>
-                    <Button variant="ghost" size="icon" onClick={handleClose} className="h-8 w-8">
-                        <X className="h-5 w-5" />
-                    </Button>
-                 </div>
-              </CardHeader>
-              <CardContent className="flex-1 overflow-hidden p-0">
-                <ScrollArea className="h-full" ref={scrollAreaRef}>
-                  <div className="p-4 space-y-4">
-                    {messages.map((msg, index) => (
-                      <div key={index} className={cn('flex items-start gap-3', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
-                        {msg.role === 'model' && <AvatarIcon><Bot className="h-5 w-5" /></AvatarIcon>}
-                        <div className={cn(
-                          'rounded-lg px-3 py-2 max-w-[85%] break-words',
-                          'prose prose-sm max-w-full',
-                          msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'
-                        )}>
-                          {msg.content.map((part, partIndex) => (
-                            <div key={partIndex}>
-                              {part.text && <ReactMarkdown>{part.text}</ReactMarkdown>}
-                              {part.toolRequest && <ToolButton toolRequest={part.toolRequest} onAction={handleAction} />}
-                              {part.toolResponse && part.toolResponse.name === 'initiateContract' && (
-                                <ToolButton toolRequest={part.toolResponse} onAction={handleAction} />
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                        {msg.role === 'user' && <AvatarIcon><User className="h-5 w-5" /></AvatarIcon>}
-                      </div>
-                    ))}
-                    {isPending && (
-                        <div className="flex gap-3 justify-start">
-                             <AvatarIcon><Bot className="h-5 w-5" /></AvatarIcon>
-                             <div className="rounded-lg px-3 py-2 bg-muted flex items-center">
-                                <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-                             </div>
-                        </div>
-                    )}
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 20 }}
+          transition={{ duration: 0.2 }}
+          className={cn(
+            "fixed bottom-6 right-6 z-50 transition-all duration-300",
+            isExpanded ? "w-[90vw] max-w-[800px] h-[80vh]" : "w-full max-w-md h-[70vh] max-h-[600px]"
+          )}
+        >
+          <Card className="w-full h-full flex flex-col shadow-2xl">
+            <CardHeader className="flex-row items-center justify-between">
+              <div className="flex items-center gap-3">
+                  <Bot className="h-8 w-8 text-primary" />
+                  <div>
+                    <CardTitle>Volicron Assistant</CardTitle>
+                    <CardDescription className="text-sm">Your AI guide to the IT Marketplace</CardDescription>
                   </div>
-                </ScrollArea>
-              </CardContent>
-              <CardFooter>
-                <div className="relative w-full">
-                  <Input
-                    placeholder="Ask about a service..."
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-                    disabled={isPending}
-                    className="h-11"
-                  />
-                  <Button
-                    size="icon"
-                    className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8"
-                    onClick={handleSend}
-                    disabled={isPending || !input.trim()}
-                  >
-                    <Send className="h-4 w-4" />
+              </div>
+               <div className="flex items-center gap-2">
+                  <Button variant="ghost" size="icon" onClick={handleToggleExpand} className="h-8 w-8">
+                      {isExpanded ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}
                   </Button>
+                  <Button variant="ghost" size="icon" onClick={handleClose} className="h-8 w-8">
+                      <X className="h-5 w-5" />
+                  </Button>
+               </div>
+            </CardHeader>
+            <CardContent className="flex-1 overflow-hidden p-0">
+              <ScrollArea className="h-full" ref={scrollAreaRef}>
+                <div className="p-4 space-y-4">
+                  {messages.map((msg, index) => (
+                    <div key={index} className={cn('flex items-start gap-3', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
+                      {msg.role === 'model' && <AvatarIcon><Bot className="h-5 w-5" /></AvatarIcon>}
+                      <div className={cn(
+                        'rounded-lg px-3 py-2 max-w-[85%]',
+                        'prose prose-sm max-w-full break-words',
+                        msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'
+                      )}>
+                        {msg.content.map((part, partIndex) => (
+                          <div key={partIndex}>
+                            {part.text && <ReactMarkdown>{part.text}</ReactMarkdown>}
+                            {part.toolRequest && <ToolButton toolRequest={part.toolRequest} onAction={handleAction} />}
+                            {(part.toolResponse && (part.toolResponse.name === 'initiateContract' || part.toolResponse.name === 'initiateServiceRequest')) && (
+                              <ToolButton toolRequest={part.toolResponse} onAction={handleAction} />
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                      {msg.role === 'user' && <AvatarIcon><User className="h-5 w-5" /></AvatarIcon>}
+                    </div>
+                  ))}
+                  {isPending && (
+                      <div className="flex gap-3 justify-start">
+                           <AvatarIcon><Bot className="h-5 w-5" /></AvatarIcon>
+                           <div className="rounded-lg px-3 py-2 bg-muted flex items-center">
+                              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                           </div>
+                      </div>
+                  )}
                 </div>
-              </CardFooter>
-            </Card>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+              </ScrollArea>
+            </CardContent>
+            <CardFooter>
+              <div className="relative w-full">
+                <Input
+                  placeholder="Ask about a service or to compare categories..."
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+                  disabled={isPending}
+                  className="h-11"
+                />
+                <Button
+                  size="icon"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8"
+                  onClick={handleSend}
+                  disabled={isPending || !input.trim()}
+                >
+                  <Send className="h-4 w-4" />
+                </Button>
+              </div>
+            </CardFooter>
+          </Card>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 

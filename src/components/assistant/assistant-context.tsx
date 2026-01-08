@@ -2,7 +2,6 @@
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode } from 'react';
-import { Assistant } from './assistant';
 
 interface AssistantContextType {
   isOpen: boolean;
@@ -13,13 +12,11 @@ const AssistantContext = createContext<AssistantContextType | undefined>(undefin
 
 export function AssistantProvider({ children }: { children: ReactNode }) {
   const [isOpen, setOpen] = useState(false);
-  
   const value = { isOpen, setOpen };
 
   return (
     <AssistantContext.Provider value={value}>
       {children}
-      <Assistant />
     </AssistantContext.Provider>
   );
 }

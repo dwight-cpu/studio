@@ -2,7 +2,8 @@
 'use server';
 
 import { allGeneratedServices } from '@/lib/providers';
-import type { AssistantMessage } from '@/lib/types';
+import type { AssistantMessage, Service } from '@/lib/types';
+import { categoryDetails } from '@/lib/category-data';
 
 interface AssistantFlowInput {
   history: AssistantMessage[];
@@ -60,6 +61,24 @@ function searchInternalServices(query: string) {
   return results.map(({ id, title, category, description, price }) => ({ id, title, category, description, price }));
 }
 
+
+function getTopRatedServiceForCategory(category: string): Service | undefined {
+    const servicesForCategory = allGeneratedServices.filter(
+        service => service.category.toLowerCase() === category.toLowerCase()
+    );
+
+    if (servicesForCategory.length === 0) return undefined;
+
+    // Sort by rating (desc) and then by reviews (desc) as a tie-breaker
+    return servicesForCategory.sort((a, b) => {
+        if (a.rating !== b.rating) {
+            return b.rating - a.rating;
+        }
+        return b.reviews - a.reviews;
+    })[0];
+}
+
+
 function createNavigationTool(url: string, description: string) {
     return {
         toolRequest: {
@@ -74,9 +93,10 @@ export async function runAssistant(
   input: AssistantFlowInput
 ): Promise<AssistantMessage> {
     const { prompt } = input;
+    const lowercasedPrompt = prompt.toLowerCase();
 
     // Is the user asking to buy something?
-    if (prompt.toLowerCase().includes('buy') || prompt.toLowerCase().includes('purchase')) {
+    if (lowercasedPrompt.includes('buy') || lowercasedPrompt.includes('purchase')) {
         const services = searchInternalServices(prompt);
         if (services.length > 0) {
             const service = services[0];
@@ -93,6 +113,31 @@ export async function runAssistant(
                     }
                 ]
             };
+        }
+    }
+    
+    // Does the user want to compare services?
+    const comparisonKeywords = ['compare', 'vs', 'versus', 'or'];
+    const isComparison = comparisonKeywords.some(kw => lowercasedPrompt.includes(kw));
+
+    if (isComparison) {
+        const mentionedCategories = Object.keys(categoryDetails).filter(cat => 
+            lowercasedPrompt.includes(cat.toLowerCase())
+        );
+
+        if (mentionedCategories.length >= 2) {
+            const topServices = mentionedCategories
+                .map(getTopRatedServiceForCategory)
+                .filter((s): s is Service => s !== undefined);
+            
+            if (topServices.length > 0) {
+                 let content: any[] = [{ text: `Here's a comparison of top-rated services for the categories you mentioned:` }];
+                 topServices.forEach(service => {
+                    content.push({ text: `**${service.category}: ${service.title}**\n*Provider: ${service.seller.name}*\n*Rating: ${service.rating}/5.0*` });
+                    content.push(createNavigationTool(`/services/${service.id}`, `View ${service.title}`));
+                });
+                return { role: 'model', content };
+            }
         }
     }
 
