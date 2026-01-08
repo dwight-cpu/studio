@@ -14,18 +14,19 @@ const AssistantContext = createContext<AssistantContextType | undefined>(undefin
 
 export function AssistantProvider({ children }: { children: ReactNode }) {
   const [isOpen, setOpen] = useState(false);
-  const [showWidget, setShowWidget] = useState(false);
+  // Initialize state directly from sessionStorage on the client
+  const [showWidget, setShowWidget] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return sessionStorage.getItem('assistantClosedOnce') !== 'true';
+    }
+    return false; // Default to false on the server
+  });
 
   useEffect(() => {
-    // This effect runs only on the client after hydration
-    // It checks if the user has previously closed the widget in this session.
-    if (sessionStorage.getItem('assistantClosedOnce') === 'true') {
-      setShowWidget(false);
-    } else {
-      setShowWidget(true);
-    }
+    // This effect ensures we have the correct state if it changes for any reason after mount.
+    // It primarily handles the initial server->client transition.
+    setShowWidget(sessionStorage.getItem('assistantClosedOnce') !== 'true');
   }, []);
-
 
   const handleSetOpen = (newIsOpen: boolean) => {
     setOpen(newIsOpen);
@@ -37,7 +38,6 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       }
     }
   };
-
 
   const value = { isOpen, setOpen: handleSetOpen, showWidget, setShowWidget };
 
