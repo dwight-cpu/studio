@@ -77,14 +77,9 @@ export default function AboutPage() {
                     </div>
                 </CardHeader>
                 <CardContent>
-                    <p className="text-lg text-muted-foreground mb-6">
-                        We identify and deliver the right solutions using proven and emerging technologies. Our expertise spans a wide range of critical IT domains to provide comprehensive, future-proof results.
+                    <p className="text-lg text-muted-foreground">
+                        We identify and deliver the right solutions using proven and emerging technologies, including Dedicated Internet, PIP, SD-WAN, Ethernet, fiber, UC&C, security, cloud, colocation, and 5G. Our consultative approach bridges the gap between business goals, IT strategy, and technology, clearly demonstrating ROI.
                     </p>
-                    <div className="flex flex-wrap gap-3">
-                        {['Dedicated Internet', 'PIP', 'SD-WAN', 'Ethernet', 'Fiber', 'UC&C', 'Security', 'Cloud', 'Colocation', '5G'].map(tech => (
-                            <div key={tech} className="bg-secondary text-secondary-foreground text-sm font-medium px-3 py-1 rounded-full">{tech}</div>
-                        ))}
-                    </div>
                 </CardContent>
             </Card>
         </section>
@@ -96,7 +91,7 @@ export default function AboutPage() {
                     <CardTitle>Trusted Advisor</CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <p className="text-muted-foreground">Our clients value our ability to listen, lead, and execute. We design tailored solutions backed by strong communication, deep technical knowledge, and long-term partnership.</p>
+                    <p className="text-muted-foreground">Our clients value our ability to listen, lead, and execute. We design tailored solutions that address real-world challenges, backed by strong communication, deep technical knowledge, and long-term partnership.</p>
                 </CardContent>
             </Card>
              <Card>
