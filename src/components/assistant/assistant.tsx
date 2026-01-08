@@ -47,7 +47,8 @@ function ToolButton({ toolRequest, onAction }: { toolRequest: any; onAction: (ur
   return null;
 }
 
-export function Assistant() {
+
+function AssistantChatWindow() {
   const { isOpen, setOpen } = useAssistant();
   const [isExpanded, setIsExpanded] = useState(false);
   const [messages, setMessages] = useState<AssistantMessage[]>([]);
@@ -103,7 +104,7 @@ export function Assistant() {
       });
     }
   }, [messages]);
-  
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -138,6 +139,12 @@ export function Assistant() {
             <CardContent className="flex-1 overflow-hidden p-0">
               <ScrollArea className="h-full" ref={scrollAreaRef}>
                 <div className="p-4 space-y-4">
+                   <div className={cn('flex items-start gap-3', 'justify-start')}>
+                     <AvatarIcon><Bot className="h-5 w-5" /></AvatarIcon>
+                     <div className={cn('rounded-lg px-3 py-2 max-w-[85%]', 'prose prose-sm max-w-full break-words', 'bg-muted')}>
+                        <ReactMarkdown>Welcome to the Volicron IT Marketplace! How can I help you find or compare services today?</ReactMarkdown>
+                     </div>
+                   </div>
                   {messages.map((msg, index) => (
                     <div key={index} className={cn('flex items-start gap-3', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
                       {msg.role === 'model' && <AvatarIcon><Bot className="h-5 w-5" /></AvatarIcon>}
@@ -202,3 +209,55 @@ const AvatarIcon = ({ children }: { children: React.ReactNode }) => (
         {children}
     </div>
 );
+
+function FloatingWidgetButton() {
+    const { setOpen } = useAssistant();
+    const [isVisible, setIsVisible] = useState(false);
+
+    useEffect(() => {
+        // Only show the widget if the user hasn't closed it in this session
+        if (!sessionStorage.getItem('assistantClosedOnce')) {
+            setIsVisible(true);
+        }
+    }, []);
+
+    const handleClick = () => {
+        setOpen(true);
+    };
+
+    if (!isVisible) {
+        return null;
+    }
+
+    return (
+        <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.3 }}
+            className="fixed bottom-6 right-6 z-40"
+        >
+            <Button
+                size="icon"
+                className="rounded-full w-14 h-14 shadow-lg"
+                onClick={handleClick}
+            >
+                <Bot className="h-7 w-7" />
+            </Button>
+        </motion.div>
+    );
+}
+
+export function Assistant() {
+    const { isOpen } = useAssistant();
+
+    // The FloatingWidgetButton controls its own visibility.
+    // We only show it if the main chat window is NOT open.
+    return (
+        <>
+            {!isOpen && <FloatingWidgetButton />}
+            <AssistantChatWindow />
+        </>
+    );
+}
+
+    
