@@ -4,7 +4,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Briefcase, Sparkles, ListPlus, LogOut, User, ShoppingCart, UserPlus, LogIn, Home, Bot, Mail } from 'lucide-react';
+import { LayoutDashboard, Briefcase, Sparkles, ListPlus, LogOut, User, ShoppingCart, UserPlus, LogIn, Home, Bot, Mail, Users as UsersIcon } from 'lucide-react';
 import {
   SidebarProvider,
   Sidebar,
@@ -46,6 +46,7 @@ const getInitials = (name: string) => {
 
 const navItems = [
   { href: '/', label: 'Home', icon: LayoutDashboard },
+  { href: '/about', label: 'About Us', icon: UsersIcon },
   { href: '/services', label: 'Browse Technology Services', icon: Briefcase },
   { href: '/match', label: 'Find Technology Providers', icon: Sparkles },
   { href: '/commerce', label: 'Commerce Space', icon: ShoppingCart },
