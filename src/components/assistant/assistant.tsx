@@ -57,13 +57,6 @@ export function Assistant() {
   const router = useRouter();
   const { user } = useUser();
 
-  useEffect(() => {
-    const assistantClosed = sessionStorage.getItem('assistantClosedOnce');
-    if (!assistantClosed) {
-      setOpen(true);
-    }
-  }, [setOpen]);
-
   const handleClose = () => {
     setOpen(false);
     if (!sessionStorage.getItem('assistantClosedOnce')) {
