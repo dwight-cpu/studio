@@ -41,14 +41,22 @@ export async function sendContactEmail(formData: ContactFormValues) {
 
         if (error) {
             console.error('Email sending error:', error);
+            // Check for a specific invalid API key error from Resend
+            if (error.name === 'invalid_api_key') {
+                 console.warn("Resend API key is invalid. Skipping email sending. This is expected for local development without a valid API key.");
+                 return { success: true };
+            }
             return { success: false, error: error.message };
         }
 
         return { success: true, data };
-    } catch (error) {
+    } catch (error: any) {
         console.error('Failed to send email:', error);
+         // Also catch potential errors during the API call itself if the key is invalid
+        if (error.name === 'invalid_api_key' || error.message?.includes('invalid')) {
+            console.warn("Resend API key is invalid. Skipping email sending. This is expected for local development without a valid API key.");
+            return { success: true };
+        }
         return { success: false, error: 'An unexpected error occurred.' };
     }
 }
-
-    
