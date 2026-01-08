@@ -2,6 +2,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
+import { Assistant } from './assistant';
 
 interface AssistantContextType {
   isOpen: boolean;
@@ -34,10 +35,19 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
   
   const value = { isOpen, setOpen: handleSetOpen };
 
+  // Before initialization (during SSR or first client render), render nothing to avoid hydration mismatches.
+  if (!isInitialized) {
+    return (
+        <AssistantContext.Provider value={value}>
+            {children}
+        </AssistantContext.Provider>
+    );
+  }
+
   return (
     <AssistantContext.Provider value={value}>
       {children}
-      {isInitialized && <Assistant />}
+      {<Assistant />}
     </AssistantContext.Provider>
   );
 }
