@@ -59,6 +59,7 @@ export function Assistant() {
 
   const handleClose = () => setOpen(false);
   const handleToggleExpand = () => setIsExpanded(!isExpanded);
+  const handleOpen = () => setOpen(true);
 
   const handleAction = (url: string) => {
     if (!user && (url.startsWith('/contract') || url.startsWith('/commerce'))) {
@@ -98,13 +99,28 @@ export function Assistant() {
     }
   }, [messages]);
   
-  // Render nothing if the context is not open.
-  if (!isOpen) {
-    return null;
-  }
-
   return (
     <>
+      <AnimatePresence>
+        {!isOpen && (
+           <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            transition={{ duration: 0.2 }}
+            className="fixed bottom-6 right-6 z-50"
+           >
+            <Button
+                size="icon"
+                className="w-14 h-14 rounded-full shadow-2xl"
+                onClick={handleOpen}
+                aria-label="Open AI Assistant"
+            >
+                <Bot className="h-7 w-7" />
+            </Button>
+           </motion.div>
+        )}
+      </AnimatePresence>
       <AnimatePresence>
         {isOpen && (
           <motion.div

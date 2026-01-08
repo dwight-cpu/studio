@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
+import React, { createContext, useContext, useState, ReactNode } from 'react';
 import { Assistant } from './assistant';
 
 interface AssistantContextType {
@@ -13,41 +13,13 @@ const AssistantContext = createContext<AssistantContextType | undefined>(undefin
 
 export function AssistantProvider({ children }: { children: ReactNode }) {
   const [isOpen, setOpen] = useState(false);
-  const [isInitialized, setIsInitialized] = useState(false);
-
-  useEffect(() => {
-    // This effect runs only on the client, after hydration
-    const hasBeenClosed = sessionStorage.getItem('assistantClosedOnce');
-    if (!hasBeenClosed) {
-      // If it has never been closed in this session, open it by default.
-      setOpen(true);
-    }
-    setIsInitialized(true);
-  }, []);
-
-  const handleSetOpen = (newIsOpen: boolean) => {
-    setOpen(newIsOpen);
-    if (!newIsOpen) {
-      // If the user is closing the widget, set the flag in sessionStorage.
-      sessionStorage.setItem('assistantClosedOnce', 'true');
-    }
-  };
   
-  const value = { isOpen, setOpen: handleSetOpen };
-
-  // Before initialization (during SSR or first client render), render nothing to avoid hydration mismatches.
-  if (!isInitialized) {
-    return (
-        <AssistantContext.Provider value={value}>
-            {children}
-        </AssistantContext.Provider>
-    );
-  }
+  const value = { isOpen, setOpen };
 
   return (
     <AssistantContext.Provider value={value}>
       {children}
-      {<Assistant />}
+      <Assistant />
     </AssistantContext.Provider>
   );
 }
