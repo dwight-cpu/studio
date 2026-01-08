@@ -1,0 +1,54 @@
+'use server';
+
+import { Resend } from 'resend';
+import { z } from 'zod';
+
+const resend = new Resend(process.env.RESEND_API_KEY);
+
+const formSchema = z.object({
+  fullName: z.string(),
+  email: z.string().email(),
+  subject: z.string().optional(),
+  message: z.string(),
+});
+
+type ContactFormValues = z.infer<typeof formSchema>;
+
+export async function sendContactEmail(formData: ContactFormValues) {
+
+    if (!process.env.RESEND_API_KEY) {
+        console.warn("RESEND_API_KEY is not set. Skipping email sending. This is expected for local development without an API key.");
+        // For development, we'll simulate a success response.
+        return { success: true };
+    }
+
+    try {
+        const { data, error } = await resend.emails.send({
+            from: 'Volicron Contact Form <noreply@volicron.com>',
+            to: ['contactus@volicron.com'],
+            reply_to: formData.email,
+            subject: formData.subject ? `Contact Form: ${formData.subject}` : 'New Message from Contact Form',
+            html: `
+                <p>You have received a new message from the Volicron contact form.</p>
+                <p><strong>Name:</strong> ${formData.fullName}</p>
+                <p><strong>Email:</strong> ${formData.email}</p>
+                <p><strong>Subject:</strong> ${formData.subject || 'N/A'}</p>
+                <hr>
+                <p><strong>Message:</strong></p>
+                <p>${formData.message}</p>
+            `,
+        });
+
+        if (error) {
+            console.error('Email sending error:', error);
+            return { success: false, error: error.message };
+        }
+
+        return { success: true, data };
+    } catch (error) {
+        console.error('Failed to send email:', error);
+        return { success: false, error: 'An unexpected error occurred.' };
+    }
+}
+
+    

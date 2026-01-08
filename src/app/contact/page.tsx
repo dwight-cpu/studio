@@ -8,10 +8,11 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Mail, Phone, MapPin, Loader2, Linkedin, Facebook, Instagram, Twitter } from 'lucide-react';
+import { Mail, Phone, MapPin, Loader2, Linkedin, Facebook, Instagram, Twitter, Link as LinkIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
+import { sendContactEmail } from './action';
 
 const formSchema = z.object({
   fullName: z.string().min(2, "Full name must be at least 2 characters."),
@@ -38,17 +39,24 @@ export default function ContactPage() {
 
   async function onSubmit(values: ContactFormValues) {
     setIsSubmitting(true);
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
     
-    console.log("Form Submitted:", values);
+    const result = await sendContactEmail(values);
+
+    if (result.success) {
+        toast({
+            title: "Message Sent!",
+            description: "Thank you for contacting us. We will get back to you shortly.",
+        });
+        form.reset();
+    } else {
+        toast({
+            title: "Submission Failed",
+            description: result.error || "There was a problem sending your message. Please try again.",
+            variant: "destructive",
+        });
+    }
     
     setIsSubmitting(false);
-    form.reset();
-    toast({
-      title: "Message Sent!",
-      description: "Thank you for contacting us. We will get back to you shortly.",
-    });
   }
 
   return (
@@ -139,7 +147,7 @@ export default function ContactPage() {
                     <CardContent className="space-y-4 text-sm">
                         <div className="flex items-center gap-4">
                             <MapPin className="h-5 w-5 text-primary"/>
-                            <span className="text-muted-foreground">123 Tech Avenue, Silicon Valley, CA 94025</span>
+                            <span className="text-muted-foreground">5003 SW 168 Avenue, Miramar, FL 33027</span>
                         </div>
                         <div className="flex items-center gap-4">
                             <Phone className="h-5 w-5 text-primary"/>
@@ -153,6 +161,10 @@ export default function ContactPage() {
                             <Mail className="h-5 w-5 text-primary"/>
                             <a href="mailto:contactus@volicron.com" className="text-muted-foreground hover:text-primary">contactus@volicron.com</a>
                         </div>
+                        <div className="flex items-center gap-4">
+                            <LinkIcon className="h-5 w-5 text-primary"/>
+                            <a href="https://www.volicron.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary">www.volicron.com</a>
+                        </div>
                     </CardContent>
                 </Card>
 
@@ -163,7 +175,7 @@ export default function ContactPage() {
                     </CardHeader>
                     <CardContent className="flex gap-4">
                         <Button asChild variant="outline" size="icon">
-                            <Link href="#" target="_blank" aria-label="LinkedIn"><Linkedin className="h-5 w-5" /></Link>
+                            <Link href="https://www.linkedin.com/company/volicron/?viewAsMember=true" target="_blank" aria-label="LinkedIn"><Linkedin className="h-5 w-5" /></Link>
                         </Button>
                          <Button asChild variant="outline" size="icon">
                             <Link href="#" target="_blank" aria-label="Facebook"><Facebook className="h-5 w-5" /></Link>
@@ -181,3 +193,5 @@ export default function ContactPage() {
     </div>
   );
 }
+
+    
