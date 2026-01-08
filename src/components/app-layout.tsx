@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { LayoutDashboard, Briefcase, Sparkles, ListPlus, LogOut, User, ShoppingCart, UserPlus, LogIn, Home, Bot } from 'lucide-react';
@@ -142,7 +142,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { user } = useUser();
   const auth = useAuth();
-  const { setOpen, isOpen, showWidget } = useAssistant();
+  const { setOpen, isOpen } = useAssistant();
 
   const handleLogout = () => {
     if (auth) {
@@ -226,7 +226,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <main className="p-4 md:p-6 lg:p-8 flex-1">
           {children}
         </main>
-        {showWidget && !isOpen && <FloatingWidgetButton />}
+        {!isOpen && <FloatingWidgetButton />}
         <AssistantChatWindow />
       </SidebarInset>
     </SidebarProvider>

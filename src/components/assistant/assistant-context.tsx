@@ -1,41 +1,33 @@
 
 'use client';
 
-import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
+import React, { createContext, useContext, useState, ReactNode } from 'react';
 
 interface AssistantContextType {
   isOpen: boolean;
   setOpen: (isOpen: boolean) => void;
-  showWidget: boolean;
-  setShowWidget: (show: boolean) => void;
 }
 
 const AssistantContext = createContext<AssistantContextType | undefined>(undefined);
 
 export function AssistantProvider({ children }: { children: ReactNode }) {
-  const [isOpen, setOpen] = useState(false);
-  // Default to false on server and initial client render to prevent hydration mismatch.
-  const [showWidget, setShowWidget] = useState(false);
-
-  // This effect runs only on the client, after the component has mounted.
-  useEffect(() => {
-    // Check sessionStorage and update the state.
-    const hasBeenClosed = sessionStorage.getItem('assistantClosedOnce') === 'true';
-    setShowWidget(!hasBeenClosed);
-  }, []); // Empty dependency array ensures this runs once on mount.
+  const [isOpen, setIsOpen] = useState(false);
 
   const handleSetOpen = (newIsOpen: boolean) => {
-    setOpen(newIsOpen);
-    // If the user explicitly closes the chat, hide the widget button for the session.
+    setIsOpen(newIsOpen);
+    // If the user explicitly closes the chat, set a flag in sessionStorage.
     if (!newIsOpen) {
-      if (sessionStorage.getItem('assistantClosedOnce') !== 'true') {
+      if (typeof window !== 'undefined' && sessionStorage.getItem('assistantClosedOnce') !== 'true') {
         sessionStorage.setItem('assistantClosedOnce', 'true');
-        setShowWidget(false);
+        // We need to force a re-render on the component that shows the widget
+        // This is a bit of a hack, but it works. A better solution might involve
+        // a more global state management that the button can subscribe to.
+        window.dispatchEvent(new Event('storage'));
       }
     }
   };
 
-  const value = { isOpen, setOpen: handleSetOpen, showWidget, setShowWidget };
+  const value = { isOpen, setOpen: handleSetOpen };
 
   return (
     <AssistantContext.Provider value={value}>

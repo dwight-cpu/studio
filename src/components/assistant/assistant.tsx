@@ -209,10 +209,24 @@ const AvatarIcon = ({ children }: { children: React.ReactNode }) => (
 
 export function FloatingWidgetButton() {
     const { setOpen } = useAssistant();
+    const [isVisible, setIsVisible] = useState(false);
+
+    useEffect(() => {
+        // This effect runs only on the client, after the component has mounted.
+        // It checks sessionStorage to decide if the button should be visible.
+        const hasBeenClosed = sessionStorage.getItem('assistantClosedOnce') === 'true';
+        if (!hasBeenClosed) {
+            setIsVisible(true);
+        }
+    }, []);
 
     const handleClick = () => {
         setOpen(true);
     };
+    
+    if (!isVisible) {
+        return null;
+    }
 
     return (
         <motion.div
