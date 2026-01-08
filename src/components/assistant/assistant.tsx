@@ -57,7 +57,7 @@ export function Assistant() {
   const router = useRouter();
   const { user } = useUser();
 
-  const handleToggle = () => setOpen(!isOpen);
+  const handleClose = () => setOpen(false);
   const handleToggleExpand = () => setIsExpanded(!isExpanded);
 
   const handleAction = (url: string) => {
@@ -97,6 +97,11 @@ export function Assistant() {
       });
     }
   }, [messages]);
+  
+  // Render nothing if the context is not open.
+  if (!isOpen) {
+    return null;
+  }
 
   return (
     <>
@@ -125,7 +130,7 @@ export function Assistant() {
                     <Button variant="ghost" size="icon" onClick={handleToggleExpand} className="h-8 w-8">
                         {isExpanded ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}
                     </Button>
-                    <Button variant="ghost" size="icon" onClick={handleToggle} className="h-8 w-8">
+                    <Button variant="ghost" size="icon" onClick={handleClose} className="h-8 w-8">
                         <X className="h-5 w-5" />
                     </Button>
                  </div>
@@ -138,10 +143,11 @@ export function Assistant() {
                         {msg.role === 'model' && <AvatarIcon><Bot className="h-5 w-5" /></AvatarIcon>}
                         <div className={cn(
                           'rounded-lg px-3 py-2 max-w-[85%] break-words',
+                          'prose prose-sm max-w-full',
                           msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'
                         )}>
                           {msg.content.map((part, partIndex) => (
-                            <div key={partIndex} className="prose prose-sm max-w-full">
+                            <div key={partIndex}>
                               {part.text && <ReactMarkdown>{part.text}</ReactMarkdown>}
                               {part.toolRequest && <ToolButton toolRequest={part.toolRequest} onAction={handleAction} />}
                               {part.toolResponse && part.toolResponse.name === 'initiateContract' && (
@@ -197,5 +203,3 @@ const AvatarIcon = ({ children }: { children: React.ReactNode }) => (
         {children}
     </div>
 );
-
-export * from './assistant-context';
