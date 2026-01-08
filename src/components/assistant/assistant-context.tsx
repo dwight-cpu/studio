@@ -14,19 +14,15 @@ const AssistantContext = createContext<AssistantContextType | undefined>(undefin
 
 export function AssistantProvider({ children }: { children: ReactNode }) {
   const [isOpen, setOpen] = useState(false);
-  // Initialize state directly from sessionStorage on the client
-  const [showWidget, setShowWidget] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return sessionStorage.getItem('assistantClosedOnce') !== 'true';
-    }
-    return false; // Default to false on the server
-  });
+  // Default to false on server and initial client render to prevent hydration mismatch.
+  const [showWidget, setShowWidget] = useState(false);
 
+  // This effect runs only on the client, after the component has mounted.
   useEffect(() => {
-    // This effect ensures we have the correct state if it changes for any reason after mount.
-    // It primarily handles the initial server->client transition.
-    setShowWidget(sessionStorage.getItem('assistantClosedOnce') !== 'true');
-  }, []);
+    // Check sessionStorage and update the state.
+    const hasBeenClosed = sessionStorage.getItem('assistantClosedOnce') === 'true';
+    setShowWidget(!hasBeenClosed);
+  }, []); // Empty dependency array ensures this runs once on mount.
 
   const handleSetOpen = (newIsOpen: boolean) => {
     setOpen(newIsOpen);
