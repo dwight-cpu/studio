@@ -1,10 +1,10 @@
 
 "use client";
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Briefcase, Sparkles, ListPlus, LogOut, User, ShoppingCart, UserPlus, LogIn, Home } from 'lucide-react';
+import { LayoutDashboard, Briefcase, Sparkles, ListPlus, LogOut, User, ShoppingCart, UserPlus, LogIn, Home, Bot } from 'lucide-react';
 import {
   SidebarProvider,
   Sidebar,
@@ -29,6 +29,7 @@ import {
 } from './ui/dropdown-menu';
 import Logo from './logo';
 import { useAuth, useUser } from '@/firebase';
+import { useAssistant } from './assistant/assistant-context';
 
 const getInitials = (name: string) => {
     if (!name) return 'V';
@@ -60,7 +61,9 @@ function Header() {
     const auth = useAuth();
 
     const handleLogout = () => {
-        auth.signOut();
+        if (auth) {
+          auth.signOut();
+        }
     }
 
     if (isUserLoading) {
@@ -138,6 +141,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { user } = useUser();
   const auth = useAuth();
+  const { setOpen } = useAssistant();
 
   const handleLogout = () => {
     if (auth) {
@@ -171,6 +175,15 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 </SidebarMenuButton>
               </SidebarMenuItem>
             ))}
+            <div className="px-2 my-2">
+                <div className="h-px w-full bg-sidebar-border" />
+            </div>
+            <SidebarMenuItem>
+                <SidebarMenuButton onClick={() => setOpen(true)} tooltip="AI Assistant">
+                    <Bot />
+                    <span>AI Assistant</span>
+                </SidebarMenuButton>
+            </SidebarMenuItem>
              {!user && (
                 <>
                 <div className="px-2 my-2">

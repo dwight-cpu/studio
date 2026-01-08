@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { MessageSquare, X, Send, Bot, User, ArrowRight, Loader2, Maximize, Minimize } from 'lucide-react';
+import { X, Send, Bot, User, ArrowRight, Loader2, Maximize, Minimize } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { runAssistant } from '@/app/actions/assistant-action';
 import type { AssistantMessage } from '@/lib/types';
@@ -14,6 +14,7 @@ import ReactMarkdown from 'react-markdown';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@/firebase';
 import { cn } from '@/lib/utils';
+import { useAssistant } from './assistant-context';
 
 function ToolButton({ toolRequest, onAction }: { toolRequest: any; onAction: (url: string) => void }) {
   if (toolRequest.name === 'requestNavigation') {
@@ -47,7 +48,7 @@ function ToolButton({ toolRequest, onAction }: { toolRequest: any; onAction: (ur
 }
 
 export function Assistant() {
-  const [isOpen, setIsOpen] = useState(false);
+  const { isOpen, setOpen } = useAssistant();
   const [isExpanded, setIsExpanded] = useState(false);
   const [messages, setMessages] = useState<AssistantMessage[]>([]);
   const [input, setInput] = useState('');
@@ -56,7 +57,7 @@ export function Assistant() {
   const router = useRouter();
   const { user } = useUser();
 
-  const handleToggle = () => setIsOpen(!isOpen);
+  const handleToggle = () => setOpen(!isOpen);
   const handleToggleExpand = () => setIsExpanded(!isExpanded);
 
   const handleAction = (url: string) => {
@@ -65,7 +66,7 @@ export function Assistant() {
     } else {
       router.push(url);
     }
-    setIsOpen(false);
+    setOpen(false);
   };
   
   const handleSend = () => {
@@ -99,16 +100,6 @@ export function Assistant() {
 
   return (
     <>
-      <div className="fixed bottom-6 right-6 z-50">
-        <Button
-          size="icon"
-          className="rounded-full w-14 h-14 shadow-lg"
-          onClick={handleToggle}
-        >
-          {isOpen ? <X className="h-6 w-6" /> : <MessageSquare className="h-6 w-6" />}
-        </Button>
-      </div>
-
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -117,8 +108,8 @@ export function Assistant() {
             exit={{ opacity: 0, y: 20 }}
             transition={{ duration: 0.2 }}
             className={cn(
-              "fixed bottom-24 right-6 z-50 transition-all duration-300",
-              isExpanded ? "w-[90vw] max-w-[800px] h-[80vh]" : "w-[400px] h-[600px]"
+              "fixed bottom-6 right-6 z-50 transition-all duration-300",
+              isExpanded ? "w-[90vw] max-w-[800px] h-[80vh]" : "w-full max-w-md h-[70vh] max-h-[600px]"
             )}
           >
             <Card className="w-full h-full flex flex-col shadow-2xl">
@@ -127,7 +118,7 @@ export function Assistant() {
                     <Bot className="h-8 w-8 text-primary" />
                     <div>
                       <CardTitle>Volicron Assistant</CardTitle>
-                      <CardDescription className="text-sm">Your guide to the IT Marketplace</CardDescription>
+                      <CardDescription className="text-sm">Your AI guide to the IT Marketplace</CardDescription>
                     </div>
                 </div>
                  <div className="flex items-center gap-2">
@@ -150,8 +141,8 @@ export function Assistant() {
                           msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'
                         )}>
                           {msg.content.map((part, partIndex) => (
-                            <div key={partIndex}>
-                              {part.text && <ReactMarkdown className="prose prose-sm break-words">{part.text}</ReactMarkdown>}
+                            <div key={partIndex} className="prose prose-sm max-w-full">
+                              {part.text && <ReactMarkdown>{part.text}</ReactMarkdown>}
                               {part.toolRequest && <ToolButton toolRequest={part.toolRequest} onAction={handleAction} />}
                               {part.toolResponse && part.toolResponse.name === 'initiateContract' && (
                                 <ToolButton toolRequest={part.toolResponse} onAction={handleAction} />
@@ -205,4 +196,6 @@ const AvatarIcon = ({ children }: { children: React.ReactNode }) => (
     <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center shrink-0 border">
         {children}
     </div>
-)
+);
+
+export * from './assistant-context';
