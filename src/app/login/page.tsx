@@ -143,6 +143,11 @@ export default function LoginPage() {
                     </FormItem>
                   )}
                 />
+                 <div className="flex items-center justify-end">
+                    <Link href="/forgot-password" className="text-sm text-muted-foreground hover:text-primary underline-offset-4 hover:underline">
+                        Forgot password?
+                    </Link>
+                </div>
                 <Button type="submit" className="w-full" disabled={isSubmitting}>
                   {isSubmitting && <Loader className="mr-2 h-4 w-4 animate-spin" />}
                   Login
