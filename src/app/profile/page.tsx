@@ -35,6 +35,11 @@ export default function ProfilePage() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  const userDocRef = useMemoFirebase(() => {
+    if (!firestore || !user?.uid) return null;
+    return doc(firestore, 'users', user.uid);
+  }, [firestore, user?.uid]);
+
   useEffect(() => {
     // Wait until the initial user loading is complete
     if (isUserLoading) {
@@ -49,24 +54,25 @@ export default function ProfilePage() {
 
     // Now that we have a user, fetch the profile
     async function fetchProfile() {
-      if (!firestore) return;
-      const userDocRef = doc(firestore, 'users', user.uid);
+      if (!userDocRef) return;
       try {
         const docSnap = await getDoc(userDocRef);
         if (docSnap.exists()) {
           setProfile(docSnap.data() as UserProfile);
         } else {
           console.log("No such document!");
+          setProfile(null); // Explicitly set to null if not found
         }
       } catch (error) {
         console.error("Error fetching user profile:", error);
+        setProfile(null);
       } finally {
         setIsLoading(false);
       }
     }
 
     fetchProfile();
-  }, [user, isUserLoading, router, firestore]);
+  }, [user, isUserLoading, router, userDocRef]);
   
   if (isLoading || isUserLoading) {
     return (
