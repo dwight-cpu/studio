@@ -26,7 +26,8 @@ export type ServiceCategory =
   | 'CPE'
   | 'Mobile Device Management'
   | 'Mobile Services'
-  | 'Neo Cloud Providers';
+  | 'Neo Cloud Providers'
+  | 'IT Outsourcing';
 
 export type Service = {
   id: string;

@@ -203,6 +203,19 @@ export const highestRatedProviders = [
             { id: 'neoc-coreweave', name: 'CoreWeave', url: 'https://www.coreweave.com/', price: 9, imageUrl: 'https://picsum.photos/seed/coreweave/600/400', imageHint: 'accelerated cloud' },
             { id: 'neoc-flexential', name: 'Flexential', url: 'https://www.flexential.com/', price: 7, imageUrl: 'https://picsum.photos/seed/flexential/600/400', imageHint: 'hybrid it' },
         ]
+    },
+    {
+        categoryName: "IT Outsourcing",
+        providers: [
+            { id: 'ito-ibm', name: 'IBM', url: 'https://www.ibm.com/services/it-outsourcing', price: 10000, imageUrl: 'https://picsum.photos/seed/ibm-ito/600/400', imageHint: 'global business' },
+            { id: 'ito-tata', name: 'Tata Consultancy Services', url: 'https://www.tcs.com/', price: 8000, imageUrl: 'https://picsum.photos/seed/tata-ito/600/400', imageHint: 'it consulting' },
+            { id: 'ito-wipro', name: 'Wipro', url: 'https://www.wipro.com/', price: 7500, imageUrl: 'https://picsum.photos/seed/wipro-ito/600/400', imageHint: 'technology services' },
+            { id: 'ito-accenture', name: 'Accenture', url: 'https://www.accenture.com/us-en/services/technology/it-outsourcing', price: 12000, imageUrl: 'https://picsum.photos/seed/accenture-ito/600/400', imageHint: 'business consulting' },
+            { id: 'ito-capgemini', name: 'Capgemini', url: 'https://www.capgemini.com/services/it-outsourcing/', price: 9000, imageUrl: 'https://picsum.photos/seed/capgemini-ito/600/400', imageHint: 'digital transformation' },
+            { id: 'ito-infosys', name: 'Infosys', url: 'https://www.infosys.com/services/it-outsourcing.html', price: 8500, imageUrl: 'https://picsum.photos/seed/infosys-ito/600/400', imageHint: 'next-generation digital' },
+            { id: 'ito-hcl', name: 'HCLTech', url: 'https://www.hcltech.com/it-outsourcing', price: 7000, imageUrl: 'https://picsum.photos/seed/hcl-ito/600/400', imageHint: 'engineering services' },
+            { id: 'ito-cognizant', name: 'Cognizant', url: 'https://www.cognizant.com/us/en/services/it-outsourcing', price: 9500, imageUrl: 'https://picsum.photos/seed/cognizant-ito/600/400', imageHint: 'modern business' },
+        ]
     }
 ];
 

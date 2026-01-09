@@ -79,5 +79,9 @@ export const categoryDetails: Record<string, { keywords: string[]; expertise: st
     "Neo Cloud Providers": {
         keywords: ["IaaS", "PaaS", "Simple Cloud", "Developer Cloud", "Object Storage"],
         expertise: ["Cloud Architecture", "Cost Optimization", "API Integration", "Kubernetes", "Storage Solutions"]
+    },
+    "IT Outsourcing": {
+        keywords: ["Managed Services", "Global Delivery", "Application Management", "Infrastructure Support", "Business Process Outsourcing"],
+        expertise: ["Vendor Management", "SLA Management", "Offshore/Onshore Models", "Digital Transformation", "Cost Reduction"]
     }
 };
