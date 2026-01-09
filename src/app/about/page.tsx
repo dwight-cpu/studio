@@ -13,35 +13,35 @@ const leadershipTeam = [
         title: "President and CEO",
         bio: "Dwight is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $125M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
         imageUrl: "https://picsum.photos/seed/dwight-nelson/400/400",
-        imageHint: "black man"
+        imageHint: "professional black man"
     },
     {
         name: "Tammy Ballowe",
         title: "EVP Operations",
         bio: "Tammy is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $10M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
         imageUrl: "https://picsum.photos/seed/tammy-ballowe/400/400",
-        imageHint: "woman professional"
+        imageHint: "professional woman portrait"
     },
     {
         name: "Ernie Lee",
         title: "Chief Financial Officer",
         bio: "Ernie is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $20M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
         imageUrl: "https://picsum.photos/seed/ernie-lee/400/400",
-        imageHint: "asian man"
+        imageHint: "professional asian man"
     },
     {
         name: "Cheryl Davis",
         title: "EVP Business Development",
         bio: "Cheryl is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $15M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
         imageUrl: "https://picsum.photos/seed/cheryl-davis/400/400",
-        imageHint: "professional woman"
+        imageHint: "professional woman smiling"
     },
     {
         name: "Rob Guastucci",
         title: "EVP Customer Experience",
         bio: "Rob is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $5M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
         imageUrl: "https://picsum.photos/seed/rob-guastucci/400/400",
-        imageHint: "man professional"
+        imageHint: "professional man portrait"
     }
 ];
 
@@ -209,3 +209,5 @@ export default function AboutPage() {
     </div>
   );
 }
+
+    
