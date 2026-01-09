@@ -12,35 +12,35 @@ const leadershipTeam = [
         name: "Dwight Nelson",
         title: "President and CEO",
         bio: "Dwight is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $125M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
-        imageUrl: "https://picsum.photos/seed/ceo-portrait/128/128",
+        imageUrl: "https://images.unsplash.com/photo-1568602471122-7832951cc4c5?q=80&w=800&auto=format&fit=crop",
         imageHint: "CEO portrait"
     },
     {
         name: "Cheryl Davis",
         title: "EVP Business Development",
         bio: "Cheryl is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $15M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
-        imageUrl: "https://picsum.photos/seed/person2/128/128",
+        imageUrl: "https://images.unsplash.com/photo-1542596594-649ed6e66c36?q=80&w=800&auto=format&fit=crop",
         imageHint: "professional black woman"
     },
     {
         name: "Ernie Lee",
         title: "Chief Financial Officer",
         bio: "Ernie is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $20M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
-        imageUrl: "https://picsum.photos/seed/person3/128/128",
+        imageUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=800&auto=format&fit=crop",
         imageHint: "professional asian man"
     },
     {
         name: "Rob Guastucci",
         title: "EVP Customer Experience",
         bio: "Rob is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $5M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
-        imageUrl: "https://picsum.photos/seed/person4/128/128",
+        imageUrl: "https://images.unsplash.com/photo-1557862921-37829c790f19?q=80&w=800&auto=format&fit=crop",
         imageHint: "professional man portrait"
     },
     {
         name: "Tammy Ballowe",
         title: "EVP Operations",
         bio: "Tammy is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $10M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
-        imageUrl: "https://picsum.photos/seed/person5/128/128",
+        imageUrl: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=800&auto=format&fit=crop",
         imageHint: "professional woman portrait"
     }
 ];
@@ -58,7 +58,7 @@ export default function AboutPage() {
                     </h1>
                 </div>
                 <div className="relative h-64 md:h-full w-full rounded-lg overflow-hidden min-h-[250px]">
-                     <Image src="https://picsum.photos/seed/about-us-hero/800/600" alt="Team Collaboration" fill className="object-cover" data-ai-hint="team meeting" />
+                     <Image src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=800&auto=format&fit=crop" alt="Team Collaboration" fill className="object-cover" data-ai-hint="team meeting" />
                 </div>
             </div>
         </section>
@@ -220,3 +220,5 @@ export default function AboutPage() {
     </div>
   );
 }
+
+    
