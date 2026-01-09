@@ -28,11 +28,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
-import Logo from './logo';
+import CompanyLogo from './company-logo';
 import { useAuth, useUser } from '@/firebase';
 import { useAssistant } from './assistant/assistant-context';
 import { AssistantChatWindow, FloatingWidgetButton } from './assistant/assistant';
-import CompanyLogo from './company-logo';
 
 const getInitials = (name: string) => {
     if (!name) return 'V';
@@ -77,7 +76,7 @@ function Header() {
                  <div className="flex items-center gap-4">
                     <SidebarTrigger className="md:hidden" />
                     <div className="md:hidden">
-                        <Logo />
+                        <CompanyLogo />
                     </div>
                  </div>
             </header>
@@ -89,7 +88,7 @@ function Header() {
       <div className="flex items-center gap-4">
         <SidebarTrigger className="md:hidden" />
         <div className="md:hidden">
-            <Logo />
+            <CompanyLogo />
         </div>
       </div>
       <div className="flex w-full items-center justify-end gap-4">
@@ -161,7 +160,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <Sidebar>
         <SidebarHeader>
           <div className="p-4 hidden md:flex justify-center">
-            <Logo />
+            <CompanyLogo />
           </div>
         </SidebarHeader>
         <SidebarContent>
@@ -223,8 +222,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               </SidebarMenuItem>
             </SidebarMenu>
           )}
-          <SidebarSeparator />
-          <CompanyLogo />
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
