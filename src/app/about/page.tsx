@@ -162,17 +162,17 @@ export default function AboutPage() {
                     <CardTitle>The Volicron Value</CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <ul className="space-y-2">
+                    <ul className="flex flex-wrap gap-x-4 gap-y-2 justify-center">
                         <li className="flex items-center text-muted-foreground">
-                            <span className="h-2 w-2 rounded-full bg-primary mr-3"></span>
+                            <span className="h-2 w-2 rounded-full bg-primary mr-2"></span>
                             Competitive market pricing
                         </li>
                         <li className="flex items-center text-muted-foreground">
-                            <span className="h-2 w-2 rounded-full bg-primary mr-3"></span>
+                            <span className="h-2 w-2 rounded-full bg-primary mr-2"></span>
                             Enterprise-grade expertise
                         </li>
                         <li className="flex items-center text-muted-foreground">
-                            <span className="h-2 w-2 rounded-full bg-primary mr-3"></span>
+                            <span className="h-2 w-2 rounded-full bg-primary mr-2"></span>
                             Scalable, secure solutions
                         </li>
                     </ul>
