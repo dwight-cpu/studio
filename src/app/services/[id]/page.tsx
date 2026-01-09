@@ -1,14 +1,18 @@
 
+'use client';
+
+import { useState, useEffect } from 'react';
 import Image from "next/image";
 import Link from "next/link";
 import { allGeneratedServices } from "@/lib/providers";
-import { notFound } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Star, Briefcase, DollarSign, MessageSquare } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { BackButton } from "@/components/back-button";
+import type { Service } from '@/lib/types';
 
 const getInitials = (name: string) => {
     if (!name) return "";
@@ -19,12 +23,29 @@ const getInitials = (name: string) => {
     return name.substring(0, 1).toUpperCase();
 };
 
-export default function ServiceDetailPage({ params }: { params: { id: string } }) {
-  const services = allGeneratedServices;
-  const service = services.find((s) => s.id === params.id);
+export default function ServiceDetailPage() {
+  const params = useParams();
+  const [service, setService] = useState<Service | null>(null);
+  const [isClient, setIsClient] = useState(false);
 
-  if (!service) {
-    notFound();
+  useEffect(() => {
+    setIsClient(true);
+    const services = allGeneratedServices;
+    const foundService = services.find((s) => s.id === params.id);
+
+    if (foundService) {
+      setService(foundService);
+    } else {
+      // Defer notFound call to client-side to avoid issues
+      if (typeof window !== 'undefined') {
+        notFound();
+      }
+    }
+  }, [params.id]);
+
+  if (!isClient || !service) {
+    // Render a skeleton or loading state on the server and initial client render
+    return <div className="max-w-6xl mx-auto">Loading...</div>;
   }
 
   const contractUrl = new URLSearchParams({

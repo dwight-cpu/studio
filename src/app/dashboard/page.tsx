@@ -43,8 +43,10 @@ const getInitials = (name: string) => {
 export default function DashboardPage() {
   const { user } = useUser();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
+    setIsClient(true);
     // This logic runs only on the client-side, preventing hydration errors.
     const services = allGeneratedServices || [];
     const userAlex = users.find(u => u.id === 'user-11');
@@ -62,6 +64,10 @@ export default function DashboardPage() {
     setTransactions(hydratedTransactions);
   }, []);
   
+  if (!isClient) {
+    return null; // Render nothing on the server
+  }
+
   if (!user) {
     return (
       <div className="flex flex-col gap-8">

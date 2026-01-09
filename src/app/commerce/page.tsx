@@ -23,7 +23,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import { ShoppingCart, Trash2, PlusCircle, Link as LinkIcon } from 'lucide-react';
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from 'next/navigation';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -54,6 +54,11 @@ function CommercePageContent() {
   const [isContractDialogOpen, setIsContractDialogOpen] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const calculateSubtotal = () => {
     return cartItems.reduce((total, item) => total + (Number(item.price) || 0) * item.quantity, 0);
@@ -152,6 +157,10 @@ function CommercePageContent() {
         price: Number(item.price) || 0,
         quantity: item.quantity,
     }));
+  }
+
+  if (!isClient) {
+    return null; // Render nothing on the server
   }
 
   return (
