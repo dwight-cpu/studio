@@ -27,15 +27,7 @@ export const users: User[] = [
 
 export const allServices: Service[] = allGeneratedServices;
 
-export const transactions: Transaction[] = [
-    { id: 'tran-1', service: allServices.find(s => s.id === 'mdr-crowdstrike')!, buyer: users[10], status: 'Completed', date: '2023-10-15', amount: 1500 },
-    { id: 'tran-2', service: allServices.find(s => s.id === 'voip-ringcentral')!, buyer: users[11], status: 'In Progress', date: '2023-11-01', amount: 12000 },
-    { id: 'tran-3', service: allServices.find(s => s.id === 'mdr-redcanary')!, buyer: currentUser, status: 'In Progress', date: '2023-11-05', amount: 3200 },
-    { id: 'tran-4', service: allServices.find(s => s.id === 'cc-nice')!, buyer: users[10], status: 'Completed', date: '2023-09-20', amount: 3500 },
-    { id: 'tran-5', service: allServices.find(s => s.id === 'cc-genesys')!, buyer: currentUser, status: 'Completed', date: '2023-10-28', amount: 500 },
-    { id: 'tran-6', service: allServices.find(s => s.id === 'voip-ringcentral')!, buyer: users[11], status: 'Initiated', date: '2023-11-10', amount: 12000 },
-    { id: 'tran-7', service: allServices.find(s => s.id === 'cloudsec-zscaler')!, buyer: currentUser, status: 'Cancelled', date: '2023-08-12', amount: 1500 },
-].filter(t => t.service);
+export const transactions: Transaction[] = [];
 
 
 export const conversations: Conversation[] = [

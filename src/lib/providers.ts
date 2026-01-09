@@ -160,9 +160,3 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
         };
     })
 ).sort((a, b) => a.title.localeCompare(b.title));
-
-if (typeof window !== 'undefined') {
-    (window as any).allGeneratedServices = allGeneratedServices;
-}
-
-    
