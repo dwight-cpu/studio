@@ -197,6 +197,11 @@ export const highestRatedProviders = [
             { id: 'neoc-digitalocean', name: 'DigitalOcean', url: 'https://www.digitalocean.com/', price: 6, imageUrl: 'https://picsum.photos/seed/digitalocean-neoc/600/400', imageHint: 'developer cloud' },
             { id: 'neoc-linode', name: 'Linode (Akamai)', url: 'https://www.linode.com/', price: 5, imageUrl: 'https://picsum.photos/seed/linode-neoc/600/400', imageHint: 'linux servers' },
             { id: 'neoc-wasabi', name: 'Wasabi', url: 'https://wasabi.com/', price: 6, imageUrl: 'https://picsum.photos/seed/wasabi-neoc/600/400', imageHint: 'cloud storage' },
+            { id: 'neoc-applied-digital', name: 'Applied Digital', url: 'https://applieddigital.com/', price: 7, imageUrl: 'https://picsum.photos/seed/app-digi/600/400', imageHint: 'digital infrastructure' },
+            { id: 'neoc-nebius', name: 'Nebius', url: 'https://nebius.com/', price: 6, imageUrl: 'https://picsum.photos/seed/nebius/600/400', imageHint: 'ai cloud' },
+            { id: 'neoc-lambda', name: 'Lambda', url: 'https://lambdalabs.com/', price: 8, imageUrl: 'https://picsum.photos/seed/lambda/600/400', imageHint: 'gpu cloud' },
+            { id: 'neoc-coreweave', name: 'CoreWeave', url: 'https://www.coreweave.com/', price: 9, imageUrl: 'https://picsum.photos/seed/coreweave/600/400', imageHint: 'accelerated cloud' },
+            { id: 'neoc-flexential', name: 'Flexential', url: 'https://www.flexential.com/', price: 7, imageUrl: 'https://picsum.photos/seed/flexential/600/400', imageHint: 'hybrid it' },
         ]
     }
 ];
@@ -226,6 +231,8 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
         const hash = simpleHash(provider.id);
         const rating = 4.0 + (Math.abs(hash % 10) / 10); // Rating between 4.0 and 4.9
         const reviews = 50 + Math.abs(hash % 450); // Reviews between 50 and 499
+        
+        const title = category.categoryName === 'Neo Cloud Providers' ? provider.name : `${provider.name} ${category.categoryName}`;
 
         return {
             id: provider.id,
@@ -235,7 +242,7 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
                 avatarUrl: provider.imageUrl.replace('/600/400', '/100/100'),
                 isSeller: true,
             },
-            title: `${provider.name} ${category.categoryName}`,
+            title: title,
             description: `Leading ${category.categoryName} solution from ${provider.name}, offering robust features and enterprise-grade performance. This service is designed to meet the dynamic needs of modern businesses, ensuring reliability and scalability.`,
             category: category.categoryName as Service['category'],
             price: provider.price,
