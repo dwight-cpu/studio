@@ -21,7 +21,9 @@ export type ServiceCategory =
   | 'Cloud Solutions'
   | 'Data Analytics'
   | 'IT Support'
-  | 'Mobile Development';
+  | 'Mobile Development'
+  | 'Mobile Device'
+  | 'CPE';
 
 export type Service = {
   id: string;

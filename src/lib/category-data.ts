@@ -59,5 +59,13 @@ export const categoryDetails: Record<string, { keywords: string[]; expertise: st
     "Mobile Development": {
         keywords: ["iOS", "Android", "React Native", "Flutter", "Cross-Platform"],
         expertise: ["Native App Development", "UI/UX Design", "API Integration", "App Store Submission", "Mobile Security"]
+    },
+    "Mobile Device": {
+        keywords: ["Smartphones", "Tablets", "5G Devices", "Device as a Service", "Mobile Security"],
+        expertise: ["Device Procurement", "Mobile Device Management (MDM)", "Carrier Plan Negotiation", "Lifecycle Management", "Security Policy"]
+    },
+    "CPE": {
+        keywords: ["Routers", "Switches", "Firewalls", "Access Points", "Hardware Procurement"],
+        expertise: ["Network Design", "Hardware Configuration", "Firmware Management", "Vendor Management", "Leasing vs. Buying Analysis"]
     }
 };

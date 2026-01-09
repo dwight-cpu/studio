@@ -149,6 +149,22 @@ export const highestRatedProviders = [
             { id: 'mob-bluefountain', name: 'Blue Fountain Media', url: 'https://www.bluefountainmedia.com/', price: 30000, imageUrl: 'https://picsum.photos/seed/bluefountain-mob/600/400', imageHint: 'digital agency' },
         ]
     },
+    {
+        categoryName: "Mobile Device",
+        providers: [
+            { id: 'md-apple', name: 'Apple', url: 'https://www.apple.com/business/', price: 999, imageUrl: 'https://picsum.photos/seed/apple-md/600/400', imageHint: 'iphone business' },
+            { id: 'md-samsung', name: 'Samsung', url: 'https://www.samsung.com/us/business/', price: 899, imageUrl: 'https://picsum.photos/seed/samsung-md/600/400', imageHint: 'galaxy phone' },
+            { id: 'md-google', name: 'Google Pixel', url: 'https://pixel.google.com/business/', price: 799, imageUrl: 'https://picsum.photos/seed/pixel-md/600/400', imageHint: 'pixel phone' }
+        ]
+    },
+    {
+        categoryName: "CPE",
+        providers: [
+            { id: 'cpe-cisco', name: 'Cisco', url: 'https://www.cisco.com/c/en/us/products/routers/index.html', price: 500, imageUrl: 'https://picsum.photos/seed/cisco-cpe/600/400', imageHint: 'network switch' },
+            { id: 'cpe-juniper', name: 'Juniper Networks', url: 'https://www.juniper.net/us/en/products.html', price: 450, imageUrl: 'https://picsum.photos/seed/juniper-cpe/600/400', imageHint: 'enterprise router' },
+            { id: 'cpe-arista', name: 'Arista', url: 'https://www.arista.com/en/products', price: 600, imageUrl: 'https://picsum.photos/seed/arista-cpe/600/400', imageHint: 'data switch' }
+        ]
+    }
 ];
 
 // Sort categories alphabetically by categoryName
