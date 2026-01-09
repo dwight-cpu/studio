@@ -12,35 +12,35 @@ const leadershipTeam = [
         name: "Dwight Nelson",
         title: "President and CEO",
         bio: "Dwight is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $125M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
-        imageUrl: "https://picsum.photos/seed/DwightNelson/128/128",
+        imageUrl: "https://avatar.iran.liara.run/public/boy?username=DwightNelson",
         imageHint: "professional black man"
     },
     {
         name: "Tammy Ballowe",
         title: "EVP Operations",
         bio: "Tammy is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $10M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
-        imageUrl: "https://picsum.photos/seed/TammyBallowe/128/128",
+        imageUrl: "https://avatar.iran.liara.run/public/girl?username=TammyBallowe",
         imageHint: "professional woman portrait"
     },
     {
         name: "Ernie Lee",
         title: "Chief Financial Officer",
         bio: "Ernie is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $20M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
-        imageUrl: "https://picsum.photos/seed/ErnieLee/128/128",
+        imageUrl: "https://avatar.iran.liara.run/public/boy?username=ErnieLee",
         imageHint: "professional asian man"
     },
     {
         name: "Cheryl Davis",
         title: "EVP Business Development",
         bio: "Cheryl is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $15M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
-        imageUrl: "https://picsum.photos/seed/CherylDavis/128/128",
+        imageUrl: "https://avatar.iran.liara.run/public/girl?username=CherylDavis",
         imageHint: "professional black woman"
     },
     {
         name: "Rob Guastucci",
         title: "EVP Customer Experience",
         bio: "Rob is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $5M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
-        imageUrl: "https://picsum.photos/seed/RobGuastucci/128/128",
+        imageUrl: "https://avatar.iran.liara.run/public/boy?username=RobGuastucci",
         imageHint: "professional man portrait"
     }
 ];
