@@ -181,6 +181,23 @@ export const highestRatedProviders = [
             { id: 'mdm-soti', name: 'SOTI', url: 'https://soti.net/products/soti-mobicontrol/', price: 5, imageUrl: 'https://picsum.photos/seed/soti-mdm/600/400', imageHint: 'mobile control' },
             { id: 'mdm-ibm-maas360', name: 'IBM Security MaaS360', url: 'https://www.ibm.com/products/maas360', price: 9, imageUrl: 'https://picsum.photos/seed/maas360-mdm/600/400', imageHint: 'unified endpoint' }
         ]
+    },
+    {
+        categoryName: "Mobile Services",
+        providers: [
+            { id: 'mobs-verizon', name: 'Verizon Wireless', url: 'https://www.verizon.com/business/products/mobility/', price: 45, imageUrl: 'https://picsum.photos/seed/verizon-mobs/600/400', imageHint: 'wireless network' },
+            { id: 'mobs-att', name: 'AT&T Business', url: 'https://www.business.att.com/products/wireless.html', price: 40, imageUrl: 'https://picsum.photos/seed/att-mobs/600/400', imageHint: 'mobile connection' },
+            { id: 'mobs-tmobile', name: 'T-Mobile for Business', url: 'https://www.t-mobile.com/business', price: 35, imageUrl: 'https://picsum.photos/seed/tmobile-mobs/600/400', imageHint: '5g service' },
+        ]
+    },
+    {
+        categoryName: "Neo Cloud Providers",
+        providers: [
+            { id: 'neoc-vultr', name: 'Vultr', url: 'https://www.vultr.com/', price: 5, imageUrl: 'https://picsum.photos/seed/vultr-neoc/600/400', imageHint: 'cloud hosting' },
+            { id: 'neoc-digitalocean', name: 'DigitalOcean', url: 'https://www.digitalocean.com/', price: 6, imageUrl: 'https://picsum.photos/seed/digitalocean-neoc/600/400', imageHint: 'developer cloud' },
+            { id: 'neoc-linode', name: 'Linode (Akamai)', url: 'https://www.linode.com/', price: 5, imageUrl: 'https://picsum.photos/seed/linode-neoc/600/400', imageHint: 'linux servers' },
+            { id: 'neoc-wasabi', name: 'Wasabi', url: 'https://wasabi.com/', price: 6, imageUrl: 'https://picsum.photos/seed/wasabi-neoc/600/400', imageHint: 'cloud storage' },
+        ]
     }
 ];
 

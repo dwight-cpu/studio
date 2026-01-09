@@ -71,5 +71,13 @@ export const categoryDetails: Record<string, { keywords: string[]; expertise: st
     "Mobile Device Management": {
         keywords: ["MDM", "EMM", "UEM", "Device Provisioning", "Security Policy", "Application Management"],
         expertise: ["Policy Configuration", "Compliance Reporting", "Device Enrollment", "Security Auditing", "Integration Services"]
+    },
+    "Mobile Services": {
+        keywords: ["5G", "4G LTE", "Business Plans", "IoT Connectivity", "Wireless"],
+        expertise: ["Carrier Negotiation", "Plan Optimization", "Device Management", "Network Coverage Analysis", "Billing Management"]
+    },
+    "Neo Cloud Providers": {
+        keywords: ["IaaS", "PaaS", "Simple Cloud", "Developer Cloud", "Object Storage"],
+        expertise: ["Cloud Architecture", "Cost Optimization", "API Integration", "Kubernetes", "Storage Solutions"]
     }
 };
