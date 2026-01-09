@@ -161,10 +161,21 @@ export default function AboutPage() {
                     <ShieldCheck className="h-7 w-7 text-primary mb-2"/>
                     <CardTitle>The Volicron Value</CardTitle>
                 </CardHeader>
-                <CardContent className="flex flex-col lg:flex-row lg:flex-wrap items-start lg:items-center justify-center gap-x-4 gap-y-2">
-                   <p className="flex items-center text-muted-foreground whitespace-nowrap"><ArrowRight className="h-4 w-4 mr-2 text-primary"/>Competitive market pricing</p>
-                   <p className="flex items-center text-muted-foreground whitespace-nowrap"><ArrowRight className="h-4 w-4 mr-2 text-primary"/>Enterprise-grade expertise</p>
-                   <p className="flex items-center text-muted-foreground whitespace-nowrap"><ArrowRight className="h-4 w-4 mr-2 text-primary"/>Scalable, secure solutions</p>
+                <CardContent>
+                    <ul className="space-y-2">
+                        <li className="flex items-center text-muted-foreground">
+                            <span className="h-2 w-2 rounded-full bg-primary mr-3"></span>
+                            Competitive market pricing
+                        </li>
+                        <li className="flex items-center text-muted-foreground">
+                            <span className="h-2 w-2 rounded-full bg-primary mr-3"></span>
+                            Enterprise-grade expertise
+                        </li>
+                        <li className="flex items-center text-muted-foreground">
+                            <span className="h-2 w-2 rounded-full bg-primary mr-3"></span>
+                            Scalable, secure solutions
+                        </li>
+                    </ul>
                 </CardContent>
             </Card>
              <Card className="bg-primary/10 border-primary">
