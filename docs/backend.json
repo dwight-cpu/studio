@@ -200,6 +200,10 @@
           "type": "string",
           "description": "Type of user (e.g., Buyer, Seller)."
         },
+        "displayName": {
+          "type": "string",
+          "description": "The user's full name."
+        },
         "firstName": {
           "type": "string",
           "description": "First name of the user."
@@ -233,8 +237,7 @@
       "required": [
         "id",
         "userType",
-        "firstName",
-        "lastName",
+        "displayName",
         "email",
         "title"
       ]
