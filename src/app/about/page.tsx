@@ -12,21 +12,21 @@ const leadershipTeam = [
         name: "Dwight Nelson",
         title: "President and CEO",
         bio: "Dwight is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $125M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
-        imageUrl: "https://images.unsplash.com/photo-1615109398623-88346a601842?q=80&w=800&auto=format&fit=crop",
-        imageHint: "black professional male"
+        imageUrl: "https://source.unsplash.com/800x800/?black,professional,man,portrait",
+        imageHint: "CEO portrait"
     },
     {
         name: "Cheryl Davis",
         title: "EVP Business Development",
         bio: "Cheryl is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $15M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
-        imageUrl: "https://images.unsplash.com/photo-1542596594-649ed6e66c36?q=80&w=800&auto=format&fit=crop",
+        imageUrl: "https://source.unsplash.com/800x800/?professional,black,woman",
         imageHint: "professional black woman"
     },
     {
         name: "Ernie Lee",
         title: "Chief Financial Officer",
         bio: "Ernie is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $20M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
-        imageUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=800&auto=format&fit=crop",
+        imageUrl: "https://source.unsplash.com/800x800/?professional,asian,man",
         imageHint: "professional asian man"
     },
     {
@@ -220,5 +220,3 @@ export default function AboutPage() {
     </div>
   );
 }
-
-    
