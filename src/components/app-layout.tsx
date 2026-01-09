@@ -47,7 +47,7 @@ const getInitials = (name: string) => {
 
 const navItems = [
   { href: '/', label: 'Home', icon: LayoutDashboard },
-  { href: '/about', label: 'About Us', icon: UsersIcon },
+  { href: '/about', label: 'about U', icon: UsersIcon },
   { href: '/services', label: 'Browse Technology Services', icon: Briefcase },
   { href: '/match', label: 'Find Technology Providers', icon: Sparkles },
   { href: '/commerce', label: 'Commerce Space', icon: ShoppingCart },
