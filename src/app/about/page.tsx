@@ -116,9 +116,9 @@ export default function AboutPage() {
                     </div>
                 </CardHeader>
                 <CardContent>
-                    <p className="text-lg text-muted-foreground">
+                    <div className="text-lg text-muted-foreground">
                         We identify and deliver the right solutions using proven and emerging technologies. Our consultative approach bridges the gap between business goals, IT strategy, and technology, clearly demonstrating ROI.
-                    </p>
+                    </div>
                 </CardContent>
             </Card>
         </section>
