@@ -232,7 +232,7 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
         const rating = 4.0 + (Math.abs(hash % 10) / 10); // Rating between 4.0 and 4.9
         const reviews = 50 + Math.abs(hash % 450); // Reviews between 50 and 499
         
-        const title = category.categoryName === 'Neo Cloud Providers' ? provider.name : `${provider.name} ${category.categoryName}`;
+        const title = provider.name;
 
         return {
             id: provider.id,
