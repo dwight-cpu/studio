@@ -112,6 +112,16 @@ export const highestRatedProviders = [
             { id: 'xdr-sentinelone', name: 'SentinelOne', url: 'https://www.sentinelone.com/platform/singularity-xdr/', price: 44, imageUrl: 'https://picsum.photos/seed/sentinelone-xdr/600/400', imageHint: 'ai cybersecurity' },
         ]
     },
+    {
+        categoryName: "IT Support",
+        providers: [
+            { id: 'its-geeksquad', name: 'Geek Squad Business', url: 'https://www.bestbuy.com/site/business/geek-squad/pcmcat1523308293354.c', price: 50, imageUrl: 'https://picsum.photos/seed/geeksquad-its/600/400', imageHint: 'tech support' },
+            { id: 'its-compucom', name: 'CompuCom', url: 'https://www.compucom.com/', price: 75, imageUrl: 'https://picsum.photos/seed/compucom-its/600/400', imageHint: 'managed it' },
+            { id: 'its-rightsize', name: 'Rightsize Technology', url: 'https://www.rightsit.com/', price: 80, imageUrl: 'https://picsum.photos/seed/rightsize-its/600/400', imageHint: 'it solutions' },
+            { id: 'its-fidelus', name: 'Fidelus', url: 'https://www.fidelus.com/', price: 90, imageUrl: 'https://picsum.photos/seed/fidelus-its/600/400', imageHint: 'business technology' },
+            { id: 'its-itcubed', name: 'ITCubed', url: 'https://www.itcubed.com/', price: 65, imageUrl: 'https://picsum.photos/seed/itcubed-its/600/400', imageHint: 'it services' },
+        ]
+    },
 ];
 
 // Sort categories alphabetically by categoryName
