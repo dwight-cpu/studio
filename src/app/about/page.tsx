@@ -11,35 +11,35 @@ const leadershipTeam = [
     {
         name: "Dwight Nelson",
         title: "President and CEO",
-        bio: "Dwight is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $125M in revenue growth at leading companies, including IBM, MCI, and Verizon, earning multiple President's Club honors. A Boston University graduate with a BS in International Relations, he excels in aligning business strategies with client success.",
+        bio: "Dwight is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $125M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
         imageUrl: "https://picsum.photos/seed/dwight-nelson/400/400",
         imageHint: "man portrait"
     },
     {
         name: "Tammy Ballowe",
         title: "EVP Operations",
-        bio: "Tammy is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $10M in revenue growth at leading companies, including IBM, MCI, and Verizon, earning multiple President's Club honors. A Boston University graduate with a BS in International Relations, he excels in aligning business strategies with client success.",
+        bio: "Tammy is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $10M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
         imageUrl: "https://picsum.photos/seed/tammy-ballowe/400/400",
         imageHint: "woman cartoon"
     },
     {
         name: "Ernie Lee",
         title: "Chief Financial Officer",
-        bio: "Ernie is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $20M in revenue growth at leading companies, including IBM, MCI, and Verizon, earning multiple President's Club honors. A Boston University graduate with a BS in International Relations, he excels in aligning business strategies with client success.",
+        bio: "Ernie is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $20M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
         imageUrl: "https://picsum.photos/seed/ernie-lee/400/400",
         imageHint: "man asian"
     },
     {
         name: "Cheryl Davis",
         title: "EVP Business Development",
-        bio: "Cheryl is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $15M in revenue growth at leading companies, including IBM, MCI, and Verizon, earning multiple President's Club honors. A Boston University graduate with a BS in International Relations, he excels in aligning business strategies with client success.",
+        bio: "Cheryl is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $15M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
         imageUrl: "https://picsum.photos/seed/cheryl-davis/400/400",
         imageHint: "woman cartoon"
     },
     {
         name: "Rob Guastucci",
         title: "EVP Customer Experience",
-        bio: "Rob is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $5M in revenue growth at leading companies, including IBM, MCI, and Verizon, earning multiple President's Club honors. A Boston University graduate with a BS in International Relations, he excels in aligning business strategies with client success.",
+        bio: "Rob is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $5M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
         imageUrl: "https://picsum.photos/seed/rob-guastucci/400/400",
         imageHint: "man professional"
     }
