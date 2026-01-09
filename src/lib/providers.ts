@@ -162,7 +162,23 @@ export const highestRatedProviders = [
         providers: [
             { id: 'cpe-cisco', name: 'Cisco', url: 'https://www.cisco.com/c/en/us/products/routers/index.html', price: 500, imageUrl: 'https://picsum.photos/seed/cisco-cpe/600/400', imageHint: 'network switch' },
             { id: 'cpe-juniper', name: 'Juniper Networks', url: 'https://www.juniper.net/us/en/products.html', price: 450, imageUrl: 'https://picsum.photos/seed/juniper-cpe/600/400', imageHint: 'enterprise router' },
-            { id: 'cpe-arista', name: 'Arista', url: 'https://www.arista.com/en/products', price: 600, imageUrl: 'https://picsum.photos/seed/arista-cpe/600/400', imageHint: 'data switch' }
+            { id: 'cpe-arista', name: 'Arista', url: 'https://www.arista.com/en/products', price: 600, imageUrl: 'https://picsum.photos/seed/arista-cpe/600/400', imageHint: 'data switch' },
+            { id: 'cpe-fortinet', name: 'Fortinet', url: 'https://www.fortinet.com/products/network-firewalls', price: 480, imageUrl: 'https://picsum.photos/seed/fortinet-cpe/600/400', imageHint: 'security firewall' },
+            { id: 'cpe-adtran', name: 'Adtran', url: 'https://www.adtran.com/en/products-and-services/categories/access-and-aggregation/gateways-and-routers', price: 420, imageUrl: 'https://picsum.photos/seed/adtran-cpe/600/400', imageHint: 'network gateway' },
+            { id: 'cpe-hp', name: 'HP (Aruba)', url: 'https://www.arubanetworks.com/products/switches/', price: 460, imageUrl: 'https://picsum.photos/seed/hp-cpe/600/400', imageHint: 'aruba switch' },
+            { id: 'cpe-ibm', name: 'IBM', url: 'https://www.ibm.com/products/storage-networking-switches', price: 650, imageUrl: 'https://picsum.photos/seed/ibm-cpe/600/400', imageHint: 'storage network' },
+            { id: 'cpe-cradlepoint', name: 'CradlePoint', url: 'https://cradlepoint.com/products/endpoints/', price: 550, imageUrl: 'https://picsum.photos/seed/cradlepoint-cpe/600/400', imageHint: 'wireless router' },
+            { id: 'cpe-aruba', name: 'Aruba', url: 'https://www.arubanetworks.com/', price: 470, imageUrl: 'https://picsum.photos/seed/aruba-cpe/600/400', imageHint: 'networking solutions' },
+        ]
+    },
+    {
+        categoryName: "Mobile Device Management",
+        providers: [
+            { id: 'mdm-vmware-ws1', name: 'VMware Workspace ONE', url: 'https://www.vmware.com/products/workspace-one.html', price: 8, imageUrl: 'https://picsum.photos/seed/ws1-mdm/600/400', imageHint: 'digital workspace' },
+            { id: 'mdm-ms-intune', name: 'Microsoft Intune', url: 'https://www.microsoft.com/en-us/security/business/microsoft-intune', price: 6, imageUrl: 'https://picsum.photos/seed/intune-mdm/600/400', imageHint: 'endpoint management' },
+            { id: 'mdm-jamf', name: 'Jamf', url: 'https://www.jamf.com/', price: 7, imageUrl: 'https://picsum.photos/seed/jamf-mdm/600/400', imageHint: 'apple management' },
+            { id: 'mdm-soti', name: 'SOTI', url: 'https://soti.net/products/soti-mobicontrol/', price: 5, imageUrl: 'https://picsum.photos/seed/soti-mdm/600/400', imageHint: 'mobile control' },
+            { id: 'mdm-ibm-maas360', name: 'IBM Security MaaS360', url: 'https://www.ibm.com/products/maas360', price: 9, imageUrl: 'https://picsum.photos/seed/maas360-mdm/600/400', imageHint: 'unified endpoint' }
         ]
     }
 ];

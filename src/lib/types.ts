@@ -23,7 +23,8 @@ export type ServiceCategory =
   | 'IT Support'
   | 'Mobile Development'
   | 'Mobile Device'
-  | 'CPE';
+  | 'CPE'
+  | 'Mobile Device Management';
 
 export type Service = {
   id: string;

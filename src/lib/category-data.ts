@@ -67,5 +67,9 @@ export const categoryDetails: Record<string, { keywords: string[]; expertise: st
     "CPE": {
         keywords: ["Routers", "Switches", "Firewalls", "Access Points", "Hardware Procurement"],
         expertise: ["Network Design", "Hardware Configuration", "Firmware Management", "Vendor Management", "Leasing vs. Buying Analysis"]
+    },
+    "Mobile Device Management": {
+        keywords: ["MDM", "EMM", "UEM", "Device Provisioning", "Security Policy", "Application Management"],
+        expertise: ["Policy Configuration", "Compliance Reporting", "Device Enrollment", "Security Auditing", "Integration Services"]
     }
 };
