@@ -16,11 +16,11 @@ const leadershipTeam = [
         imageHint: "professional black man"
     },
     {
-        name: "Tammy Ballowe",
-        title: "EVP Operations",
-        bio: "Tammy is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $10M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
-        imageUrl: "https://picsum.photos/seed/tammy-ballowe-avatar/128/128",
-        imageHint: "professional woman portrait"
+        name: "Cheryl Davis",
+        title: "EVP Business Development",
+        bio: "Cheryl is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $15M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
+        imageUrl: "https://picsum.photos/seed/cheryl-davis-avatar/128/128",
+        imageHint: "professional black woman"
     },
     {
         name: "Ernie Lee",
@@ -30,18 +30,18 @@ const leadershipTeam = [
         imageHint: "professional asian man"
     },
     {
-        name: "Cheryl Davis",
-        title: "EVP Business Development",
-        bio: "Cheryl is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $15M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
-        imageUrl: "https://picsum.photos/seed/cheryl-davis-avatar/128/128",
-        imageHint: "professional black woman"
-    },
-    {
         name: "Rob Guastucci",
         title: "EVP Customer Experience",
         bio: "Rob is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $5M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
         imageUrl: "https://picsum.photos/seed/rob-guastucci-avatar/128/128",
         imageHint: "professional man portrait"
+    },
+    {
+        name: "Tammy Ballowe",
+        title: "EVP Operations",
+        bio: "Tammy is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $10M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
+        imageUrl: "https://picsum.photos/seed/tammy-ballowe-avatar/128/128",
+        imageHint: "professional woman portrait"
     }
 ];
 
