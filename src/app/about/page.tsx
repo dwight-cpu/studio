@@ -34,7 +34,7 @@ const leadershipTeam = [
         title: "EVP Business Development",
         bio: "Cheryl is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $15M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
         imageUrl: "https://picsum.photos/seed/cheryl-davis/400/400",
-        imageHint: "professional woman smiling"
+        imageHint: "professional black woman"
     },
     {
         name: "Rob Guastucci",
@@ -209,5 +209,3 @@ export default function AboutPage() {
     </div>
   );
 }
-
-    
