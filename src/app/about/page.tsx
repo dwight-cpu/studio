@@ -12,35 +12,35 @@ const leadershipTeam = [
         name: "Dwight Nelson",
         title: "President and CEO",
         bio: "Dwight is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $125M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
-        imageUrl: "https://picsum.photos/seed/human-1/128/128",
+        imageUrl: "https://picsum.photos/seed/person1/128/128",
         imageHint: "professional black man"
     },
     {
         name: "Cheryl Davis",
         title: "EVP Business Development",
         bio: "Cheryl is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $15M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
-        imageUrl: "https://picsum.photos/seed/human-2/128/128",
+        imageUrl: "https://picsum.photos/seed/person2/128/128",
         imageHint: "professional black woman"
     },
     {
         name: "Ernie Lee",
         title: "Chief Financial Officer",
         bio: "Ernie is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $20M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
-        imageUrl: "https://picsum.photos/seed/human-3/128/128",
+        imageUrl: "https://picsum.photos/seed/person3/128/128",
         imageHint: "professional asian man"
     },
     {
         name: "Rob Guastucci",
         title: "EVP Customer Experience",
         bio: "Rob is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $5M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
-        imageUrl: "https://picsum.photos/seed/human-4/128/128",
+        imageUrl: "https://picsum.photos/seed/person4/128/128",
         imageHint: "professional man portrait"
     },
     {
         name: "Tammy Ballowe",
         title: "EVP Operations",
         bio: "Tammy is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $10M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
-        imageUrl: "https://picsum.photos/seed/human-5/128/128",
+        imageUrl: "https://picsum.photos/seed/person5/128/128",
         imageHint: "professional woman portrait"
     }
 ];
@@ -220,9 +220,3 @@ export default function AboutPage() {
     </div>
   );
 }
-
-    
-
-    
-
-    
