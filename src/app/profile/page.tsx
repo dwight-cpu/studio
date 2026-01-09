@@ -6,7 +6,7 @@ import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
 import { doc, getDoc } from 'firebase/firestore';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { User as UserIcon, Building, Mail, Phone, Briefcase, Loader2 } from 'lucide-react';
+import { Mail, Phone, Briefcase, Loader2, Building } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
 import { useRouter } from 'next/navigation';
 
@@ -35,33 +35,26 @@ export default function ProfilePage() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  const userDocRef = useMemoFirebase(() => {
-    if (!firestore || !user?.uid) return null;
-    return doc(firestore, 'users', user.uid);
-  }, [firestore, user?.uid]);
-
   useEffect(() => {
-    // Wait until the initial user loading is complete
     if (isUserLoading) {
       return; 
     }
-    
-    // If loading is done and there's no user, redirect to login
     if (!user) {
       router.push('/login');
       return;
     }
 
-    // Now that we have a user, fetch the profile
     async function fetchProfile() {
-      if (!userDocRef) return;
+      if (!firestore) return;
+      
+      const userDocRef = doc(firestore, 'users', user.uid);
       try {
         const docSnap = await getDoc(userDocRef);
         if (docSnap.exists()) {
           setProfile(docSnap.data() as UserProfile);
         } else {
           console.log("No such document!");
-          setProfile(null); // Explicitly set to null if not found
+          setProfile(null);
         }
       } catch (error) {
         console.error("Error fetching user profile:", error);
@@ -72,7 +65,7 @@ export default function ProfilePage() {
     }
 
     fetchProfile();
-  }, [user, isUserLoading, router, userDocRef]);
+  }, [user, isUserLoading, router, firestore]);
   
   if (isLoading || isUserLoading) {
     return (
