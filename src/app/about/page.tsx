@@ -12,35 +12,35 @@ const leadershipTeam = [
         name: "Dwight Nelson",
         title: "President and CEO",
         bio: "Dwight is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $125M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
-        imageUrl: "https://picsum.photos/seed/dwight-nelson-avatar/128/128",
+        imageUrl: "https://placehold.co/128x128/EBF4FF/1D83E5?text=DN&font=inter",
         imageHint: "professional black man"
     },
     {
         name: "Cheryl Davis",
         title: "EVP Business Development",
         bio: "Cheryl is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $15M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
-        imageUrl: "https://picsum.photos/seed/cheryl-davis-avatar/128/128",
+        imageUrl: "https://placehold.co/128x128/EBF4FF/1D83E5?text=CD&font=inter",
         imageHint: "professional black woman"
     },
     {
         name: "Ernie Lee",
         title: "Chief Financial Officer",
         bio: "Ernie is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $20M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
-        imageUrl: "https://picsum.photos/seed/ernie-lee-avatar/128/128",
+        imageUrl: "https://placehold.co/128x128/EBF4FF/1D83E5?text=EL&font=inter",
         imageHint: "professional asian man"
     },
     {
         name: "Rob Guastucci",
         title: "EVP Customer Experience",
         bio: "Rob is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $5M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
-        imageUrl: "https://picsum.photos/seed/rob-guastucci-avatar/128/128",
+        imageUrl: "https://placehold.co/128x128/EBF4FF/1D83E5?text=RG&font=inter",
         imageHint: "professional man portrait"
     },
     {
         name: "Tammy Ballowe",
         title: "EVP Operations",
         bio: "Tammy is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $10M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
-        imageUrl: "https://picsum.photos/seed/tammy-ballowe-avatar/128/128",
+        imageUrl: "https://placehold.co/128x128/EBF4FF/1D83E5?text=TB&font=inter",
         imageHint: "professional woman portrait"
     }
 ];
@@ -161,10 +161,10 @@ export default function AboutPage() {
                     <ShieldCheck className="h-7 w-7 text-primary mb-2"/>
                     <CardTitle>The Volicron Value</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-2">
-                   <p className="flex items-center text-muted-foreground"><ArrowRight className="h-4 w-4 mr-2 text-primary"/>Competitive market pricing</p>
-                   <p className="flex items-center text-muted-foreground"><ArrowRight className="h-4 w-4 mr-2 text-primary"/>Enterprise-grade expertise</p>
-                   <p className="flex items-center text-muted-foreground"><ArrowRight className="h-4 w-4 mr-2 text-primary"/>Scalable, secure solutions</p>
+                <CardContent className="flex flex-col lg:flex-row lg:flex-wrap items-start lg:items-center justify-center gap-x-4 gap-y-2">
+                   <p className="flex items-center text-muted-foreground whitespace-nowrap"><ArrowRight className="h-4 w-4 mr-2 text-primary"/>Competitive market pricing</p>
+                   <p className="flex items-center text-muted-foreground whitespace-nowrap"><ArrowRight className="h-4 w-4 mr-2 text-primary"/>Enterprise-grade expertise</p>
+                   <p className="flex items-center text-muted-foreground whitespace-nowrap"><ArrowRight className="h-4 w-4 mr-2 text-primary"/>Scalable, secure solutions</p>
                 </CardContent>
             </Card>
              <Card className="bg-primary/10 border-primary">
