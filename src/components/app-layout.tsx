@@ -16,6 +16,7 @@ import {
   SidebarMenuButton,
   SidebarInset,
   SidebarTrigger,
+  SidebarSeparator,
 } from '@/components/ui/sidebar';
 import { Button } from './ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
@@ -31,6 +32,7 @@ import Logo from './logo';
 import { useAuth, useUser } from '@/firebase';
 import { useAssistant } from './assistant/assistant-context';
 import { AssistantChatWindow, FloatingWidgetButton } from './assistant/assistant';
+import CompanyLogo from './company-logo';
 
 const getInitials = (name: string) => {
     if (!name) return 'V';
@@ -210,18 +212,20 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
              )}
           </SidebarMenu>
         </SidebarContent>
-        {user && (
-            <SidebarFooter>
+       <SidebarFooter>
+          {user && (
             <SidebarMenu>
-                <SidebarMenuItem>
+              <SidebarMenuItem>
                 <SidebarMenuButton onClick={handleLogout}>
-                    <LogOut />
-                    <span>Log Out</span>
+                  <LogOut />
+                  <span>Log Out</span>
                 </SidebarMenuButton>
-                </SidebarMenuItem>
+              </SidebarMenuItem>
             </SidebarMenu>
-            </SidebarFooter>
-        )}
+          )}
+          <SidebarSeparator />
+          <CompanyLogo />
+        </SidebarFooter>
       </Sidebar>
       <SidebarInset>
         <Header />
