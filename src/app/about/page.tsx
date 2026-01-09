@@ -12,8 +12,8 @@ const leadershipTeam = [
         name: "Dwight Nelson",
         title: "President and CEO",
         bio: "Dwight is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $125M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
-        imageUrl: "https://images.unsplash.com/photo-1568602471122-7832951cc4c5?q=80&w=800&auto=format&fit=crop",
-        imageHint: "CEO portrait"
+        imageUrl: "https://images.unsplash.com/photo-1615109398623-88346a601842?q=80&w=800&auto=format&fit=crop",
+        imageHint: "black professional male"
     },
     {
         name: "Cheryl Davis",
