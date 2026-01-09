@@ -154,7 +154,8 @@ export const highestRatedProviders = [
         providers: [
             { id: 'md-apple', name: 'Apple', url: 'https://www.apple.com/business/', price: 999, imageUrl: 'https://picsum.photos/seed/apple-md/600/400', imageHint: 'iphone business' },
             { id: 'md-samsung', name: 'Samsung', url: 'https://www.samsung.com/us/business/', price: 899, imageUrl: 'https://picsum.photos/seed/samsung-md/600/400', imageHint: 'galaxy phone' },
-            { id: 'md-google', name: 'Google Pixel', url: 'https://pixel.google.com/business/', price: 799, imageUrl: 'https://picsum.photos/seed/pixel-md/600/400', imageHint: 'pixel phone' }
+            { id: 'md-google', name: 'Google Pixel', url: 'https://pixel.google.com/business/', price: 799, imageUrl: 'https://picsum.photos/seed/pixel-md/600/400', imageHint: 'pixel phone' },
+            { id: 'md-motorola', name: 'Motorola', url: 'https://www.motorola.com/us/business', price: 750, imageUrl: 'https://picsum.photos/seed/motorola-md/600/400', imageHint: 'motorola phone' }
         ]
     },
     {
