@@ -1,5 +1,6 @@
 
 'use client';
+import { useState, useEffect } from 'react';
 import {
   Card,
   CardContent,
@@ -16,10 +17,11 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { transactions, currentUser } from '@/lib/data';
+import { transactions as initialTransactions, currentUser } from '@/lib/data';
 import type { Transaction } from '@/lib/types';
 import { ShoppingCart, Activity, Users, Sparkles } from 'lucide-react';
 import { useUser } from '@/firebase';
+import { allGeneratedServices } from '@/lib/providers';
 
 const statusVariant: { [key: string]: 'default' | 'secondary' | 'destructive' } = {
   'In Progress': 'secondary',
@@ -40,6 +42,23 @@ const getInitials = (name: string) => {
 
 export default function DashboardPage() {
   const { user } = useUser();
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+
+  useEffect(() => {
+    // This logic was moved from data.ts to prevent hydration errors.
+    // It runs only on the client-side.
+    const services = allGeneratedServices || [];
+    const hydratedTransactions = [
+        { id: 'tran-1', service: services.find(s => s.id === 'mdr-crowdstrike')!, buyer: { id: 'user-11', name: 'Alex Ray', avatarUrl: 'https://picsum.photos/seed/103/100/100', isSeller: false }, status: 'Completed', date: '2023-10-15', amount: 1500 },
+        { id: 'tran-2', service: services.find(s => s.id === 'voip-ringcentral')!, buyer: { id: 'user-12', name: 'Mike Chan', avatarUrl: 'https://picsum.photos/seed/105/100/100', isSeller: false }, status: 'In Progress', date: '2023-11-01', amount: 12000 },
+        { id: 'tran-3', service: services.find(s => s.id === 'mdr-redcanary')!, buyer: currentUser, status: 'In Progress', date: '2023-11-05', amount: 3200 },
+        { id: 'tran-4', service: services.find(s => s.id === 'cc-nice')!, buyer: { id: 'user-11', name: 'Alex Ray', avatarUrl: 'https://picsum.photos/seed/103/100/100', isSeller: false }, status: 'Completed', date: '2023-09-20', amount: 3500 },
+        { id: 'tran-5', service: services.find(s => s.id === 'cc-genesys')!, buyer: currentUser, status: 'Completed', date: '2023-10-28', amount: 500 },
+        { id: 'tran-6', service: services.find(s => s.id === 'voip-ringcentral')!, buyer: { id: 'user-12', name: 'Mike Chan', avatarUrl: 'https://picsum.photos/seed/105/100/100', isSeller: false }, status: 'Initiated', date: '2023-11-10', amount: 12000 },
+        { id: 'tran-7', service: services.find(s => s.id === 'cloudsec-zscaler')!, buyer: currentUser, status: 'Cancelled', date: '2023-08-12', amount: 1500 },
+    ].filter(t => t.service);
+    setTransactions(hydratedTransactions);
+  }, []);
   
   if (!user) {
     return (
