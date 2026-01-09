@@ -122,6 +122,33 @@ export const highestRatedProviders = [
             { id: 'its-itcubed', name: 'ITCubed', url: 'https://www.itcubed.com/', price: 65, imageUrl: 'https://picsum.photos/seed/itcubed-its/600/400', imageHint: 'it services' },
         ]
     },
+    {
+        categoryName: "Security Professional Services",
+        providers: [
+            { id: 'secpro-bishopfox', name: 'Bishop Fox', url: 'https://bishopfox.com/', price: 300, imageUrl: 'https://picsum.photos/seed/bishopfox-secpro/600/400', imageHint: 'security consulting' },
+            { id: 'secpro-kudelski', name: 'Kudelski Security', url: 'https://www.kudelskisecurity.com/', price: 250, imageUrl: 'https://picsum.photos/seed/kudelski-secpro/600/400', imageHint: 'cybersecurity services' },
+            { id: 'secpro-optiv', name: 'Optiv', url: 'https://www.optiv.com/', price: 275, imageUrl: 'https://picsum.photos/seed/optiv-secpro/600/400', imageHint: 'security solutions' },
+            { id: 'secpro-guidepoint', name: 'GuidePoint Security', url: 'https://www.guidepointsecurity.com/', price: 280, imageUrl: 'https://picsum.photos/seed/guidepoint-secpro/600/400', imageHint: 'threat intelligence' },
+        ]
+    },
+    {
+        categoryName: "Data Analytics",
+        providers: [
+            { id: 'da-tableau', name: 'Tableau', url: 'https://www.tableau.com/', price: 70, imageUrl: 'https://picsum.photos/seed/tableau-da/600/400', imageHint: 'data visualization' },
+            { id: 'da-powerbi', name: 'Microsoft Power BI', url: 'https://powerbi.microsoft.com/en-us/', price: 10, imageUrl: 'https://picsum.photos/seed/powerbi-da/600/400', imageHint: 'business analytics' },
+            { id: 'da-qlik', name: 'Qlik', url: 'https://www.qlik.com/us/', price: 30, imageUrl: 'https://picsum.photos/seed/qlik-da/600/400', imageHint: 'data analytics' },
+            { id: 'da-looker', name: 'Looker (Google)', url: 'https://looker.google.com/', price: 5000, imageUrl: 'https://picsum.photos/seed/looker-da/600/400', imageHint: 'business intelligence' },
+        ]
+    },
+    {
+        categoryName: "Mobile Development",
+        providers: [
+            { id: 'mob-fueled', name: 'Fueled', url: 'https://fueled.com/', price: 25000, imageUrl: 'https://picsum.photos/seed/fueled-mob/600/400', imageHint: 'app development' },
+            { id: 'mob-utility', name: 'Utility', url: 'https://www.utility.com/', price: 20000, imageUrl: 'https://picsum.photos/seed/utility-mob/600/400', imageHint: 'mobile apps' },
+            { id: 'mob-toptal', name: 'Toptal', url: 'https://www.toptal.com/', price: 80, imageUrl: 'https://picsum.photos/seed/toptal-mob/600/400', imageHint: 'freelance developer' },
+            { id: 'mob-bluefountain', name: 'Blue Fountain Media', url: 'https://www.bluefountainmedia.com/', price: 30000, imageUrl: 'https://picsum.photos/seed/bluefountain-mob/600/400', imageHint: 'digital agency' },
+        ]
+    },
 ];
 
 // Sort categories alphabetically by categoryName
