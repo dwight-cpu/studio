@@ -7,6 +7,45 @@ import { Award, Target, GitCommit, Handshake, Users, ShieldCheck, Cpu, ArrowRigh
 import Link from 'next/link';
 import Image from 'next/image';
 
+const leadershipTeam = [
+    {
+        name: "Dwight Nelson",
+        title: "President and CEO",
+        bio: "Dwight is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $125M in revenue growth at leading companies, including IBM, MCI, and Verizon, earning multiple President's Club honors. A Boston University graduate with a BS in International Relations, he excels in aligning business strategies with client success.",
+        imageUrl: "https://picsum.photos/seed/dwight-nelson/400/400",
+        imageHint: "man portrait"
+    },
+    {
+        name: "Tammy Ballowe",
+        title: "EVP Operations",
+        bio: "Tammy is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $10M in revenue growth at leading companies, including IBM, MCI, and Verizon, earning multiple President's Club honors. A Boston University graduate with a BS in International Relations, he excels in aligning business strategies with client success.",
+        imageUrl: "https://picsum.photos/seed/tammy-ballowe/400/400",
+        imageHint: "woman cartoon"
+    },
+    {
+        name: "Ernie Lee",
+        title: "Chief Financial Officer",
+        bio: "Ernie is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $20M in revenue growth at leading companies, including IBM, MCI, and Verizon, earning multiple President's Club honors. A Boston University graduate with a BS in International Relations, he excels in aligning business strategies with client success.",
+        imageUrl: "https://picsum.photos/seed/ernie-lee/400/400",
+        imageHint: "man asian"
+    },
+    {
+        name: "Cheryl Davis",
+        title: "EVP Business Development",
+        bio: "Cheryl is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $15M in revenue growth at leading companies, including IBM, MCI, and Verizon, earning multiple President's Club honors. A Boston University graduate with a BS in International Relations, he excels in aligning business strategies with client success.",
+        imageUrl: "https://picsum.photos/seed/cheryl-davis/400/400",
+        imageHint: "woman cartoon"
+    },
+    {
+        name: "Rob Guastucci",
+        title: "EVP Customer Experience",
+        bio: "Rob is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $5M in revenue growth at leading companies, including IBM, MCI, and Verizon, earning multiple President's Club honors. A Boston University graduate with a BS in International Relations, he excels in aligning business strategies with client success.",
+        imageUrl: "https://picsum.photos/seed/rob-guastucci/400/400",
+        imageHint: "man professional"
+    }
+];
+
+
 export default function AboutPage() {
   return (
     <div className="flex flex-col gap-12 max-w-6xl mx-auto">
@@ -78,11 +117,34 @@ export default function AboutPage() {
                 </CardHeader>
                 <CardContent>
                     <p className="text-lg text-muted-foreground">
-                        We identify and deliver the right solutions using proven and emerging technologies, including Dedicated Internet, PIP, SD-WAN, Ethernet, fiber, UC&C, security, cloud, colocation, and 5G. Our consultative approach bridges the gap between business goals, IT strategy, and technology, clearly demonstrating ROI.
+                        We identify and deliver the right solutions using proven and emerging technologies. Our consultative approach bridges the gap between business goals, IT strategy, and technology, clearly demonstrating ROI.
                     </p>
                 </CardContent>
             </Card>
         </section>
+
+        <section>
+            <h2 className="text-3xl font-bold text-center mb-8">Executive Team</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                {leadershipTeam.map((member) => (
+                    <Card key={member.name} className="flex flex-col text-center items-center">
+                        <CardHeader>
+                            <div className="relative h-32 w-32 rounded-full overflow-hidden border-4 border-primary/20">
+                                <Image src={member.imageUrl} alt={member.name} fill className="object-cover" data-ai-hint={member.imageHint} />
+                            </div>
+                        </CardHeader>
+                        <CardContent className="flex-grow">
+                            <CardTitle className="text-xl">{member.name}</CardTitle>
+                            <CardDescription className="font-medium text-primary mt-1">{member.title}</CardDescription>
+                            <p className="text-sm text-muted-foreground mt-3 text-left">{member.bio}</p>
+                        </CardContent>
+                    </Card>
+                ))}
+                 {/* This empty div is a trick to make the last item center on the last row if it's not full */}
+                <div className="hidden lg:block"></div>
+            </div>
+        </section>
+
 
         <section className="grid md:grid-cols-3 gap-8">
              <Card>
