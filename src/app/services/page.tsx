@@ -14,7 +14,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Star, Search, ArrowRight, ChevronDown, CheckSquare, Square } from "lucide-react";
+import { Star, Search, ArrowRight, ChevronDown } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -172,7 +172,7 @@ function ComparisonToolbar({ selectedServices, onCompare, onClear }: {
                         <div className="flex items-center -space-x-2">
                             {selectedServices.map(service => (
                                 <Avatar key={service.id} className="h-8 w-8 border-2 border-background">
-                                    <AvatarImage src={`https://logo.clearbit.com/${new URL(service.seller.avatarUrl).hostname}`} alt={service.seller.name} />
+                                    <AvatarImage src={service.seller.avatarUrl} alt={service.seller.name} />
                                     <AvatarFallback>{getInitials(service.seller.name)}</AvatarFallback>
                                 </Avatar>
                             ))}

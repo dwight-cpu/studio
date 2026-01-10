@@ -14,15 +14,14 @@ import { BackButton } from '@/components/back-button';
 import { Separator } from '@/components/ui/separator';
 
 function ComparisonCard({ service }: { service: Service }) {
-  const contractUrl = `/contract?id=${service.id}&name=${encodeURIComponent(service.title)}&provider=${encodeURIComponent(service.seller.name)}&price=${service.price}&quantity=1`;
-  const clearbitUrl = `https://logo.clearbit.com/${new URL(service.seller.avatarUrl).hostname}`;
-
+  const contractUrl = `/commerce?id=${service.id}&name=${encodeURIComponent(service.title)}&provider=${encodeURIComponent(service.seller.name)}&price=${service.price}&quantity=1`;
+  
   return (
     <Card className="flex flex-col">
       <CardHeader className="text-center">
         <div className="flex justify-center mb-4">
           <div className="relative h-16 w-32">
-             <Image src={clearbitUrl} alt={`${service.seller.name} logo`} fill style={{ objectFit: 'contain' }} />
+             <Image src={service.seller.avatarUrl} alt={`${service.seller.name} logo`} fill style={{ objectFit: 'contain' }} />
           </div>
         </div>
         <CardTitle className="text-xl h-12 line-clamp-2">{service.title}</CardTitle>
@@ -59,7 +58,7 @@ function ComparisonCard({ service }: { service: Service }) {
         </div>
         <Button asChild className="w-full mt-2">
           <Link href={contractUrl}>
-            <ShoppingCart className="mr-2 h-4 w-4" /> Initiate Request
+            <ShoppingCart className="mr-2 h-4 w-4" /> Add to Cart
           </Link>
         </Button>
       </CardFooter>
