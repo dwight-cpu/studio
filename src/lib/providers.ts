@@ -784,7 +784,7 @@ export const highestRatedProviders = [
                   { id: 'mdm-soti-mobicontrol', name: 'MobiControl', price: 4 },
               ]}
             },
-            { id: 'mdm-mobileiron', name: 'MobileIron (Ivanti)', url: 'https://www.ivanti.com/products/ivanti-neurons-for-mdm', imageUrl: 'https://picsum.photos/seed/mobileiron-mdm/600/400', imageHint: 'unified endpoint management',
+            { id: 'mdm-mobileiron', name: 'Ivanti', url: 'https://www.ivanti.com/products/ivanti-neurons-for-mdm', imageUrl: 'https://picsum.photos/seed/mobileiron-mdm/600/400', imageHint: 'unified endpoint management',
               pricing: { model: 'quote-based', tiers: [{ id: 'mdm-mobileiron-quote', name: 'Custom Quote', description: 'Contact for pricing.' }] }
             },
             { id: 'mdm-ibm-maas360', name: 'IBM MaaS360', url: 'https://www.ibm.com/products/maas360', imageUrl: 'https://picsum.photos/seed/maas360-mdm/600/400', imageHint: 'ai endpoint management',
@@ -927,6 +927,133 @@ export const highestRatedProviders = [
             },
             { id: 'fw-sonicwall', name: 'SonicWall', url: 'https://www.sonicwall.com/products/firewalls/', imageUrl: 'https://picsum.photos/seed/sonicwall-fw/600/400', imageHint: 'network security appliance',
               pricing: { model: 'quote-based', tiers: [{ id: 'fw-sonicwall-quote', name: 'TZ/NSa/NSp Series', description: 'Contact for hardware and subscription pricing.' }] }
+            },
+        ]
+    },
+    {
+        categoryName: "CRM",
+        providers: [
+            {
+                id: 'crm-salesforce',
+                name: 'Salesforce',
+                url: 'https://www.salesforce.com/',
+                imageUrl: 'https://picsum.photos/seed/salesforce-crm/600/400',
+                imageHint: 'cloud crm',
+                pricing: { model: 'per-user', tiers: [
+                    { id: 'crm-sf-essentials', name: 'Sales Essentials', price: 25 },
+                    { id: 'crm-sf-professional', name: 'Professional', price: 75 },
+                    { id: 'crm-sf-enterprise', name: 'Enterprise', price: 150 },
+                ]}
+            },
+            {
+                id: 'crm-hubspot',
+                name: 'HubSpot',
+                url: 'https://www.hubspot.com/',
+                imageUrl: 'https://picsum.photos/seed/hubspot-crm/600/400',
+                imageHint: 'marketing crm',
+                pricing: { model: 'per-user', tiers: [
+                    { id: 'crm-hubspot-starter', name: 'Starter', price: 45 },
+                    { id: 'crm-hubspot-pro', name: 'Professional', price: 800, description: 'for 5 users' },
+                ]}
+            },
+            {
+                id: 'crm-zoho',
+                name: 'Zoho CRM',
+                url: 'https://www.zoho.com/crm/',
+                imageUrl: 'https://picsum.photos/seed/zoho-crm/600/400',
+                imageHint: 'business apps',
+                pricing: { model: 'per-user', tiers: [
+                    { id: 'crm-zoho-standard', name: 'Standard', price: 14 },
+                    { id: 'crm-zoho-pro', name: 'Professional', price: 23 },
+                    { id: 'crm-zoho-enterprise', name: 'Enterprise', price: 40 },
+                ]}
+            },
+            {
+                id: 'crm-msdynamics',
+                name: 'Microsoft Dynamics 365',
+                url: 'https://dynamics.microsoft.com/en-us/',
+                imageUrl: 'https://picsum.photos/seed/msdynamics-crm/600/400',
+                imageHint: 'business crm',
+                pricing: { model: 'per-user', tiers: [
+                    { id: 'crm-ms-sales-pro', name: 'Sales Professional', price: 65 },
+                    { id: 'crm-ms-sales-ent', name: 'Sales Enterprise', price: 95 },
+                ]}
+            },
+            {
+                id: 'crm-freshworks',
+                name: 'Freshworks',
+                url: 'https://www.freshworks.com/crm/',
+                imageUrl: 'https://picsum.photos/seed/freshworks-crm/600/400',
+                imageHint: 'customer relationship',
+                pricing: { model: 'per-user', tiers: [
+                    { id: 'crm-fresh-growth', name: 'Growth', price: 29 },
+                    { id: 'crm-fresh-pro', name: 'Pro', price: 69 },
+                    { id: 'crm-fresh-ent', name: 'Enterprise', price: 125 },
+                ]}
+            },
+            {
+                id: 'crm-oracle-netsuite',
+                name: 'Oracle NetSuite CRM',
+                url: 'https://www.netsuite.com/portal/products/crm.shtml',
+                imageUrl: 'https://picsum.photos/seed/netsuite-crm/600/400',
+                imageHint: 'integrated crm',
+                pricing: { model: 'quote-based', tiers: [{ id: 'crm-netsuite-quote', name: 'NetSuite CRM', description: 'Contact for custom pricing.' }] }
+            },
+        ]
+    },
+    {
+        categoryName: "ERP",
+        providers: [
+            {
+                id: 'erp-netsuite',
+                name: 'Oracle NetSuite',
+                url: 'https://www.netsuite.com/portal/home.shtml',
+                imageUrl: 'https://picsum.photos/seed/netsuite-erp/600/400',
+                imageHint: 'cloud erp',
+                pricing: { model: 'quote-based', tiers: [{ id: 'erp-netsuite-quote', name: 'NetSuite ERP', description: 'Contact for custom pricing.' }] }
+            },
+            {
+                id: 'erp-sap-s4hana',
+                name: 'SAP S/4HANA Cloud',
+                url: 'https://www.sap.com/products/erp/s4hana.html',
+                imageUrl: 'https://picsum.photos/seed/sap-erp/600/400',
+                imageHint: 'enterprise erp',
+                pricing: { model: 'quote-based', tiers: [{ id: 'erp-sap-quote', name: 'S/4HANA Cloud', description: 'Contact for custom pricing.' }] }
+            },
+            {
+                id: 'erp-ms-business-central',
+                name: 'Microsoft Dynamics 365 Business Central',
+                url: 'https://dynamics.microsoft.com/en-us/business-central/overview/',
+                imageUrl: 'https://picsum.photos/seed/ms-erp/600/400',
+                imageHint: 'business central erp',
+                pricing: { model: 'per-user', tiers: [
+                    { id: 'erp-ms-essentials', name: 'Essentials', price: 70 },
+                    { id: 'erp-ms-premium', name: 'Premium', price: 100 },
+                ]}
+            },
+            {
+                id: 'erp-infor',
+                name: 'Infor CloudSuite',
+                url: 'https://www.infor.com/',
+                imageUrl: 'https://picsum.photos/seed/infor-erp/600/400',
+                imageHint: 'industry erp',
+                pricing: { model: 'quote-based', tiers: [{ id: 'erp-infor-quote', name: 'Infor CloudSuite', description: 'Contact for industry-specific pricing.' }] }
+            },
+            {
+                id: 'erp-acumatica',
+                name: 'Acumatica',
+                url: 'https://www.acumatica.com/',
+                imageUrl: 'https://picsum.photos/seed/acumatica-erp/600/400',
+                imageHint: 'cloud erp solution',
+                pricing: { model: 'quote-based', tiers: [{ id: 'erp-acumatica-quote', name: 'Acumatica Cloud ERP', description: 'Contact for consumption-based pricing.' }] }
+            },
+            {
+                id: 'erp-epicor',
+                name: 'Epicor',
+                url: 'https://www.epicor.com/en-us/',
+                imageUrl: 'https://picsum.photos/seed/epicor-erp/600/400',
+                imageHint: 'manufacturing erp',
+                pricing: { model: 'quote-based', tiers: [{ id: 'erp-epicor-quote', name: 'Kinetic ERP', description: 'Contact for custom pricing.' }] }
             },
         ]
     }

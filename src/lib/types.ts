@@ -29,7 +29,9 @@ export type ServiceCategory =
   | 'Neo Cloud Providers'
   | 'IT Outsourcing'
   | 'Server Hardware'
-  | 'Firewall';
+  | 'Firewall'
+  | 'CRM'
+  | 'ERP';
 
 export type Service = {
   id: string;

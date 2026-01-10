@@ -91,5 +91,13 @@ export const categoryDetails: Record<string, { keywords: string[]; expertise: st
     "Firewall": {
         keywords: ["Next-Gen Firewall", "UTM", "Network Security", "VPN", "Intrusion Prevention"],
         expertise: ["Firewall Policy", "Security Rule Auditing", "VPN Configuration", "Threat Management", "Network Segmentation"]
+    },
+    "CRM": {
+        keywords: ["Sales Automation", "Customer Service", "Marketing Automation", "Lead Management", "Customer Data Platform"],
+        expertise: ["Salesforce Admin", "HubSpot Integration", "Data Migration", "Custom Reporting", "Workflow Automation"]
+    },
+    "ERP": {
+        keywords: ["Financial Management", "Supply Chain", "Manufacturing", "HR Management", "Inventory Control"],
+        expertise: ["NetSuite Implementation", "SAP Consulting", "Process Re-engineering", "Custom Module Development", "Data Integration"]
     }
 };
