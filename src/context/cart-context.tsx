@@ -1,0 +1,102 @@
+
+'use client';
+
+import React, { createContext, useContext, useState, ReactNode, useCallback, useMemo } from 'react';
+import { useToast } from '@/hooks/use-toast';
+
+export type CartItem = {
+    id: string;
+    name: string;
+    provider: string;
+    price: number | string;
+    quantity: number;
+    imageUrl: string;
+    imageHint: string;
+}
+
+interface CartContextType {
+  cartItems: CartItem[];
+  addToCart: (item: CartItem) => void;
+  removeFromCart: (itemId: string) => void;
+  updateQuantity: (itemId: string, quantity: number) => void;
+  updatePrice: (itemId: string, price: number | string) => void;
+  clearCart: () => void;
+  total: number;
+}
+
+const CartContext = createContext<CartContextType | undefined>(undefined);
+
+export function CartProvider({ children }: { children: ReactNode }) {
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const { toast } = useToast();
+
+  const addToCart = useCallback((item: CartItem) => {
+    setCartItems((prevItems) => {
+      const existingItem = prevItems.find((i) => i.id === item.id);
+      if (existingItem) {
+        toast({
+          variant: 'destructive',
+          title: 'Item already in cart',
+          description: `${item.name} is already in your cart.`,
+        });
+        return prevItems;
+      }
+      toast({
+        title: 'Service Added',
+        description: `${item.name} has been added to your cart.`,
+      });
+      return [...prevItems, { ...item, quantity: item.quantity || 1 }];
+    });
+  }, [toast]);
+
+  const removeFromCart = useCallback((itemId: string) => {
+    setCartItems((prevItems) => prevItems.filter((item) => item.id !== itemId));
+  }, []);
+
+  const updateQuantity = useCallback((itemId: string, quantity: number) => {
+    const newQuantity = Math.max(1, quantity);
+    setCartItems((prevItems) =>
+      prevItems.map((item) =>
+        item.id === itemId ? { ...item, quantity: newQuantity } : item
+      )
+    );
+  }, []);
+  
+  const updatePrice = useCallback((itemId: string, price: number | string) => {
+    setCartItems((prevItems) =>
+      prevItems.map((item) => (item.id === itemId ? { ...item, price: price } : item))
+    );
+  }, []);
+
+  const clearCart = useCallback(() => {
+    setCartItems([]);
+  }, []);
+
+  const total = useMemo(() => {
+    return cartItems.reduce((acc, item) => acc + (Number(item.price) || 0) * item.quantity, 0);
+  }, [cartItems]);
+
+  const value = {
+    cartItems,
+    addToCart,
+    removeFromCart,
+    updateQuantity,
+    updatePrice,
+    clearCart,
+    total,
+  };
+
+  return (
+    <CartContext.Provider value={value}>
+      {children}
+    </CartContext.Provider>
+  );
+}
+
+export function useCart() {
+  const context = useContext(CartContext);
+  if (context === undefined) {
+    throw new Error('useCart must be used within a CartProvider');
+  }
+  return context;
+}

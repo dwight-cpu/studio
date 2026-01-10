@@ -27,27 +27,13 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from 'next/navigation';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { ContractDialog } from "./components/contract-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { highestRatedProviders } from "@/lib/providers";
 import { BackButton } from "@/components/back-button";
 import { useUser } from "@/firebase";
-import { sendServiceRequestEmail } from "@/app/actions/send-request-email";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { cn } from "@/lib/utils";
-
-// Mock data for cart items
-const initialCartItems: CartItem[] = [];
-
-type CartItem = {
-    id: string;
-    name: string;
-    provider: string;
-    price: number | string;
-    quantity: number;
-    imageUrl: string;
-    imageHint: string;
-}
+import { useCart, type CartItem } from "@/context/cart-context";
 
 const iconMap: { [key: string]: React.ElementType } = {
     Globe,
@@ -75,8 +61,7 @@ const iconMap: { [key: string]: React.ElementType } = {
 
 function CommercePageContent() {
   const { user } = useUser();
-  const [cartItems, setCartItems] = useState<CartItem[]>(initialCartItems);
-  const [isContractDialogOpen, setIsContractDialogOpen] = useState(false);
+  const { cartItems, addToCart, removeFromCart, updatePrice, updateQuantity, total } = useCart();
   const { toast } = useToast();
   const router = useRouter();
   const [isClient, setIsClient] = useState(false);
@@ -85,93 +70,18 @@ function CommercePageContent() {
     setIsClient(true);
   }, []);
 
-  const calculateSubtotal = () => {
-    return cartItems.reduce((total, item) => total + (Number(item.price) || 0) * item.quantity, 0);
-  };
-
-  const subtotal = calculateSubtotal();
-  const tax = subtotal * 0.08; // 8% tax
-  const total = subtotal + tax;
-
-  const handleCartQuantityChange = (itemId: string, newQuantity: number) => {
-    const quantity = Math.max(1, newQuantity);
-    setCartItems(cartItems.map(item => 
-        item.id === itemId ? { ...item, quantity } : item
-    ));
-  };
-  
-  const handlePriceChange = (itemId: string, newPrice: string) => {
-    setCartItems(cartItems.map(item => 
-        item.id === itemId ? { ...item, price: newPrice } : item
-    ));
-  };
-  
   const handlePriceBlur = (itemId: string, currentPrice: string | number) => {
     const numericPrice = parseFloat(String(currentPrice));
     const price = isNaN(numericPrice) || numericPrice < 0 ? 0 : numericPrice;
-    setCartItems(cartItems.map(item =>
-      item.id === itemId ? { ...item, price: price } : item
-    ));
+    updatePrice(itemId, price);
   };
 
-  const handleAddToCart = (item: {id: string, name: string, provider: string, price: number, imageUrl: string, imageHint: string}, quantity: number = 1) => {
-    if (quantity <= 0) return;
-
-    const newItem = {
-        ...item,
-        quantity: quantity,
-    };
-    
-    if (cartItems.find(cartItem => cartItem.id === newItem.id)) {
-      toast({
-        variant: "destructive",
-        title: "Item already in cart",
-        description: `${newItem.name} by ${newItem.provider} is already in your cart.`,
-      })
-      return;
-    }
-    
-    setCartItems([...cartItems, newItem]);
-     toast({
-        title: "Service Added",
-        description: `${newItem.name} by ${newItem.provider} has been added to your cart.`,
-    })
-  }
-
-  const handleRemoveFromCart = (itemId: string) => {
-    setCartItems(cartItems.filter(item => item.id !== itemId));
+  const handleAddToCart = (item: CartItem, quantity: number = 1) => {
+    addToCart(item);
   };
   
-  const handleRequestSent = async () => {
-    setIsContractDialogOpen(false);
-
-    if (user?.email) {
-        try {
-            await sendServiceRequestEmail({
-                userEmail: user.email,
-                cartItems: getContractCartItems(),
-                total,
-            });
-        } catch (error) {
-            console.error("Failed to send confirmation email:", error);
-        }
-    }
-    
-    toast({
-        title: "Request Sent",
-        description: "Your contract request has been sent to the provider(s). A confirmation has been sent to your email.",
-    })
-  }
-  
-  const getContractCartItems = () => {
-    return cartItems.map(item => ({
-        id: item.id,
-        name: item.name,
-        provider: item.provider,
-        price: Number(item.price) || 0,
-        quantity: item.quantity,
-    }));
-  }
+  const tax = total * 0.08;
+  const finalTotal = total + tax;
 
   if (!isClient) {
     return null; // Render nothing on the server
@@ -284,7 +194,7 @@ function CommercePageContent() {
                               min="1"
                               value={item.quantity} 
                               className="w-24" 
-                              onChange={(e) => handleCartQuantityChange(item.id, parseInt(e.target.value, 10))}
+                              onChange={(e) => updateQuantity(item.id, parseInt(e.target.value, 10))}
                           />
                         </TableCell>
                         <TableCell className="text-right">
@@ -292,14 +202,14 @@ function CommercePageContent() {
                             type="text"
                             value={item.price}
                             className="w-24 text-right"
-                            onChange={(e) => handlePriceChange(item.id, e.target.value)}
+                            onChange={(e) => updatePrice(item.id, e.target.value)}
                             onBlur={(e) => handlePriceBlur(item.id, e.target.value)}
                             placeholder="0.00"
                           />
                         </TableCell>
                         <TableCell className="text-right">${((Number(item.price) || 0) * item.quantity).toFixed(2)}</TableCell>
                         <TableCell>
-                          <Button variant="ghost" size="icon" onClick={() => handleRemoveFromCart(item.id)}>
+                          <Button variant="ghost" size="icon" onClick={() => removeFromCart(item.id)}>
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </TableCell>
@@ -320,7 +230,7 @@ function CommercePageContent() {
             <CardContent className="space-y-4">
               <div className="flex justify-between">
                 <span>Subtotal</span>
-                <span>${subtotal.toFixed(2)}</span>
+                <span>${total.toFixed(2)}</span>
               </div>
               <div className="flex justify-between">
                 <span>Taxes</span>
@@ -329,30 +239,23 @@ function CommercePageContent() {
               <Separator />
               <div className="flex justify-between font-bold text-lg">
                 <span>Total</span>
-                <span>${total.toFixed(2)}</span>
+                <span>${finalTotal.toFixed(2)}</span>
               </div>
             </CardContent>
             <CardFooter>
-              <Button className="w-full" size="lg" onClick={() => user ? setIsContractDialogOpen(true) : router.push('/login')} disabled={cartItems.length === 0}>
-                {user ? 'Initiate Contract Documents' : 'Login to Continue'}
+              <Button className="w-full" size="lg" onClick={() => user ? router.push('/commerce/summary') : router.push('/login')} disabled={cartItems.length === 0}>
+                {user ? 'Proceed to Summary' : 'Login to Continue'}
               </Button>
             </CardFooter>
           </Card>
         </div>
       </div>
     </div>
-    <ContractDialog 
-        isOpen={isContractDialogOpen}
-        onClose={() => setIsContractDialogOpen(false)}
-        cartItems={getContractCartItems()}
-        total={total}
-        onSendRequest={handleRequestSent}
-    />
     </>
   );
 }
 
-function ProviderCard({ provider, onAddToCart }: { provider: any; onAddToCart: Function }) {
+function ProviderCard({ provider, onAddToCart }: { provider: any; onAddToCart: (item: CartItem) => void }) {
     const [isOpen, setIsOpen] = useState(false);
     const { pricing } = provider;
 
@@ -378,7 +281,8 @@ function ProviderCard({ provider, onAddToCart }: { provider: any; onAddToCart: F
             price: tier.price,
             imageUrl: provider.imageUrl,
             imageHint: provider.imageHint,
-        }, 1);
+            quantity: 1,
+        });
     }
     
     return (

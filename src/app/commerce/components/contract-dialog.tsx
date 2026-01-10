@@ -14,14 +14,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Separator } from '@/components/ui/separator';
 import { FileText } from 'lucide-react';
-
-export type CartItem = {
-    id: string;
-    name: string;
-    provider: string;
-    price: number;
-    quantity: number;
-}
+import type { CartItem } from '@/context/cart-context';
 
 interface ContractDialogProps {
   isOpen: boolean;
@@ -76,8 +69,8 @@ export function ContractDialog({ isOpen, onClose, cartItems, total, onSendReques
                             <TableCell>{item.name}</TableCell>
                             <TableCell>{item.provider}</TableCell>
                             <TableCell>{item.quantity}</TableCell>
-                            <TableCell className="text-right">${item.price.toFixed(2)}</TableCell>
-                            <TableCell className="text-right">${(item.price * item.quantity).toFixed(2)}</TableCell>
+                            <TableCell className="text-right">${Number(item.price).toFixed(2)}</TableCell>
+                            <TableCell className="text-right">${(Number(item.price) * item.quantity).toFixed(2)}</TableCell>
                         </TableRow>
                         ))}
                     </TableBody>
@@ -119,6 +112,3 @@ export function ContractDialog({ isOpen, onClose, cartItems, total, onSendReques
     </Dialog>
   );
 }
-
-
-    

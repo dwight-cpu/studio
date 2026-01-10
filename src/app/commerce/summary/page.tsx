@@ -1,0 +1,174 @@
+
+'use client';
+
+import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Image from 'next/image';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Label } from '@/components/ui/label';
+import { useToast } from '@/hooks/use-toast';
+import { BackButton } from '@/components/back-button';
+import { FileText, ShoppingCart } from 'lucide-react';
+import { useUser } from '@/firebase';
+import { sendServiceRequestEmail } from '@/app/actions/send-request-email';
+import { useCart } from '@/context/cart-context';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+
+function SummaryPageContent() {
+  const { user } = useUser();
+  const { cartItems, total, clearCart } = useCart();
+  const [nextAction, setNextAction] = useState('finalize');
+  const { toast } = useToast();
+  const router = useRouter();
+
+  const tax = total * 0.08;
+  const finalTotal = total + tax;
+
+  const handleContinue = async () => {
+    if (!user) {
+        router.push('/login');
+        return;
+    }
+    if (nextAction === 'return') {
+      router.push('/commerce');
+    } else {
+      // Finalize logic
+      if (user?.email) {
+          try {
+              await sendServiceRequestEmail({
+                  userEmail: user.email,
+                  cartItems: cartItems.map(item => ({...item, price: Number(item.price)})),
+                  total: finalTotal,
+              });
+          } catch (error) {
+              console.error("Failed to send confirmation email:", error);
+          }
+      }
+
+      toast({
+          title: "Request Sent",
+          description: "Your contract request has been sent to the provider(s). A confirmation has been sent to your email.",
+      });
+      clearCart();
+      router.push('/dashboard');
+    }
+  };
+  
+  if (cartItems.length === 0) {
+    return (
+        <div className="flex flex-col gap-8 max-w-2xl mx-auto text-center">
+            <h1 className="text-3xl font-bold tracking-tight">Your Cart is Empty</h1>
+            <p className="text-muted-foreground">
+                Looks like you haven't added any services yet.
+            </p>
+            <Button onClick={() => router.push('/commerce')}>
+                <ShoppingCart className="mr-2 h-4 w-4" />
+                Return to Shopping
+            </Button>
+        </div>
+    )
+  }
+
+  return (
+    <>
+      <div className="flex flex-col gap-8 max-w-4xl mx-auto">
+        <BackButton />
+        <div className="flex items-center gap-4">
+            <FileText className="h-8 w-8 text-primary" />
+            <div>
+                <h1 className="text-3xl font-bold tracking-tight">Service Request Summary</h1>
+                <p className="text-muted-foreground mt-1">
+                    Review your selected services and choose your next step.
+                </p>
+            </div>
+        </div>
+
+        <Card>
+            <CardHeader>
+                <CardTitle>Selected Services</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Service</TableHead>
+                            <TableHead>Provider</TableHead>
+                            <TableHead className="text-center">Quantity</TableHead>
+                            <TableHead className="text-right">Total</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {cartItems.map((item) => (
+                        <TableRow key={item.id}>
+                            <TableCell className="font-medium">{item.name}</TableCell>
+                            <TableCell className="text-muted-foreground">{item.provider}</TableCell>
+                            <TableCell className="text-center">{item.quantity}</TableCell>
+                            <TableCell className="text-right">${(Number(item.price) * item.quantity).toFixed(2)}</TableCell>
+                        </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </CardContent>
+        </Card>
+
+        <div className="grid md:grid-cols-2 gap-8">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Order Summary</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <div className="flex justify-between">
+                        <span>Subtotal</span>
+                        <span>${total.toFixed(2)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                        <span>Taxes (8%)</span>
+                        <span>${tax.toFixed(2)}</span>
+                    </div>
+                    <Separator />
+                    <div className="flex justify-between font-bold text-xl">
+                        <span>Total</span>
+                        <span>${finalTotal.toFixed(2)}</span>
+                    </div>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Next Steps</CardTitle>
+                    <CardDescription>What would you like to do next?</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <RadioGroup value={nextAction} onValueChange={setNextAction}>
+                    <div className="flex items-center space-x-2 border p-4 rounded-md">
+                        <RadioGroupItem value="finalize" id="finalize" />
+                        <Label htmlFor="finalize" className="flex-1 cursor-pointer">Finalize Service Request</Label>
+                    </div>
+                    <div className="flex items-center space-x-2 border p-4 rounded-md mt-2">
+                        <RadioGroupItem value="return" id="return" />
+                        <Label htmlFor="return" className="flex-1 cursor-pointer">Return to Shopping</Label>
+                    </div>
+                    </RadioGroup>
+                </CardContent>
+                <CardFooter>
+                    <Button className="w-full" size="lg" onClick={handleContinue}>
+                    {user ? 'Continue' : 'Login to Continue'}
+                    </Button>
+                </CardFooter>
+            </Card>
+        </div>
+      </div>
+    </>
+  );
+}
+
+export default function SummaryPage() {
+    return (
+        <React.Suspense fallback={<div>Loading...</div>}>
+            <SummaryPageContent />
+        </React.Suspense>
+    )
+}

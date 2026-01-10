@@ -3,7 +3,7 @@
 
 import { Resend } from 'resend';
 import { ServiceRequestEmail } from '@/components/emails/service-request-email';
-import type { CartItem } from '@/app/commerce/components/contract-dialog';
+import type { CartItem } from '@/context/cart-context';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
