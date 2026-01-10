@@ -249,13 +249,13 @@ export function MatchForm() {
                     <p className="text-sm text-muted-foreground mt-1">&quot;{service.reason}&quot;</p>
                   </div>
                 </CardContent>
-                <CardFooter className="flex-col items-start gap-3">
+                <CardFooter className="flex-col items-start gap-4">
                   <div className="flex items-center gap-1 text-sm">
                     <Star className="w-4 h-4 text-primary fill-primary" />
                     <span className="font-bold">{service.rating.toFixed(1)}</span>
                     <span className="text-muted-foreground">({service.reviews} reviews)</span>
                   </div>
-                   <div className="w-full grid grid-cols-2 gap-2">
+                   <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <CartControls item={serviceAsCartItem} size="sm"/>
                       <Button asChild size="sm">
                         <Link href={`/services/${service.id}`}>
