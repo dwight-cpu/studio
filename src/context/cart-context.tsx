@@ -21,6 +21,8 @@ interface CartContextType {
   updateQuantity: (itemId: string, quantity: number) => void;
   updatePrice: (itemId: string, price: number | string) => void;
   clearCart: () => void;
+  isItemInCart: (itemId: string) => boolean;
+  getItemQuantity: (itemId: string) => number;
   total: number;
 }
 
@@ -30,15 +32,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const { toast } = useToast();
 
+  const isItemInCart = useCallback((itemId: string) => {
+    return cartItems.some(i => i.id === itemId);
+  }, [cartItems]);
+  
+  const getItemQuantity = useCallback((itemId: string) => {
+    return cartItems.find(i => i.id === itemId)?.quantity || 0;
+  }, [cartItems]);
+
   const addToCart = useCallback((item: CartItem) => {
     setCartItems((prevItems) => {
       const existingItem = prevItems.find((i) => i.id === item.id);
       if (existingItem) {
-        toast({
-          variant: 'destructive',
-          title: 'Item already in cart',
-          description: `${item.name} is already in your cart.`,
-        });
+        // As per the prompt, do not show a toast if the item is already there.
         return prevItems;
       }
       toast({
@@ -50,21 +56,29 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [toast]);
 
   const removeFromCart = useCallback((itemId: string) => {
-    setCartItems((prevItems) => prevItems.filter((item) => item.id !== itemId));
-    toast({
-        title: 'Item Removed',
-        description: `An item has been removed from your cart.`,
+    setCartItems((prevItems) => {
+      const itemToRemove = prevItems.find(item => item.id === itemId);
+      if (itemToRemove) {
+          toast({
+              title: 'Item Removed',
+              description: `${itemToRemove.name} has been removed from your cart.`,
+          });
+      }
+      return prevItems.filter((item) => item.id !== itemId);
     });
   }, [toast]);
 
   const updateQuantity = useCallback((itemId: string, quantity: number) => {
-    const newQuantity = Math.max(1, quantity);
+    if (quantity <= 0) {
+      removeFromCart(itemId);
+      return;
+    }
     setCartItems((prevItems) =>
       prevItems.map((item) =>
-        item.id === itemId ? { ...item, quantity: newQuantity } : item
+        item.id === itemId ? { ...item, quantity: quantity } : item
       )
     );
-  }, []);
+  }, [removeFromCart]);
   
   const updatePrice = useCallback((itemId: string, price: number | string) => {
     setCartItems((prevItems) =>
@@ -87,6 +101,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
     updateQuantity,
     updatePrice,
     clearCart,
+    isItemInCart,
+    getItemQuantity,
     total,
   };
 
@@ -104,3 +120,5 @@ export function useCart() {
   }
   return context;
 }
+
+    

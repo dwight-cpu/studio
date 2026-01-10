@@ -18,6 +18,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { categoryDetails } from '@/lib/category-data';
 import { findMatchingProviders, type RecommendedService } from '../action';
 import { Progress } from '@/components/ui/progress';
+import { CartControls } from '@/components/cart-controls';
+import type { CartItem } from '@/context/cart-context';
 
 const formSchema = z.object({
   projectDescription: z.string().optional(),
@@ -216,7 +218,17 @@ export function MatchForm() {
         )}
         {results.length > 0 && (
           <div className="grid sm:grid-cols-2 gap-6">
-            {results.map((service) => (
+            {results.map((service) => {
+              const serviceAsCartItem: CartItem = {
+                  id: service.id,
+                  name: service.title,
+                  provider: service.seller.name,
+                  price: service.price,
+                  quantity: 1,
+                  imageUrl: service.imageUrl,
+                  imageHint: service.imageHint,
+              };
+              return (
               <Card key={service.id} className="flex flex-col">
                 <CardHeader>
                   <div className="relative h-40 w-full">
@@ -243,17 +255,22 @@ export function MatchForm() {
                     <span className="font-bold">{service.rating.toFixed(1)}</span>
                     <span className="text-muted-foreground">({service.reviews} reviews)</span>
                   </div>
-                  <Button asChild className="w-full">
-                    <Link href={`/services/${service.id}`}>
-                      View Provider <ArrowRight className="ml-2 h-4 w-4" />
-                    </Link>
-                  </Button>
+                   <div className="w-full flex items-center justify-between gap-2">
+                      <CartControls item={serviceAsCartItem} />
+                      <Button asChild>
+                        <Link href={`/services/${service.id}`}>
+                          View <ArrowRight className="ml-2 h-4 w-4" />
+                        </Link>
+                      </Button>
+                    </div>
                 </CardFooter>
               </Card>
-            ))}
+            )})}
           </div>
         )}
       </div>
     </div>
   );
 }
+
+    

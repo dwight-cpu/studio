@@ -14,7 +14,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Star, Search, ArrowRight, ChevronDown } from "lucide-react";
+import { Star, Search, ArrowRight, ChevronDown, PlusCircle, MinusCircle, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -26,6 +26,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { useDebounce } from "use-debounce";
+import { useCart, type CartItem } from "@/context/cart-context";
+import { CartControls } from "@/components/cart-controls";
 
 
 const getInitials = (name: string) => {
@@ -44,42 +46,56 @@ function ServiceCard({
     isSelected: boolean,
     selectionDisabled: boolean
 }) {
+  const { addToCart } = useCart();
+  const serviceAsCartItem: CartItem = {
+      id: service.id,
+      name: service.title,
+      provider: service.seller.name,
+      price: service.price,
+      quantity: 1,
+      imageUrl: service.imageUrl,
+      imageHint: service.imageHint,
+  };
+
   return (
     <Card className={cn(
         "flex flex-col overflow-hidden transition-all duration-300 ease-in-out hover:shadow-lg w-full bg-background",
         isSelected && "ring-2 ring-primary",
         selectionDisabled && !isSelected && "opacity-50"
     )}>
-        <div className="flex flex-col p-4 w-full">
+        <div className="flex flex-col p-4 w-full h-full">
             <p className="text-sm text-primary font-semibold">{service.category}</p>
             <CardTitle className="mt-1 text-lg font-bold line-clamp-2">{service.title}</CardTitle>
             <p className="mt-2 text-sm text-muted-foreground line-clamp-2 flex-grow">{service.description}</p>
-            <div className="w-full flex justify-between items-center mt-4">
+            <div className="mt-auto pt-4 space-y-3">
                 <div className="flex items-center gap-1">
                     <Star className="w-5 h-5 text-primary fill-primary" />
                     <span className="font-bold">{service.rating.toFixed(1)}</span>
                     <span className="text-sm text-muted-foreground">({service.reviews})</span>
                 </div>
-                <div className="flex items-center gap-2">
-                    <div className="flex items-center space-x-2">
-                        <Checkbox 
-                            id={`compare-${service.id}`} 
-                            onCheckedChange={() => onSelect(service)}
-                            checked={isSelected}
-                            disabled={selectionDisabled && !isSelected}
-                        />
-                        <label
-                            htmlFor={`compare-${service.id}`}
-                            className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                        >
-                            Compare
-                        </label>
+                 <div className="flex items-center justify-between gap-2">
+                    <CartControls item={serviceAsCartItem} />
+                    <div className="flex items-center gap-2">
+                        <div className="flex items-center space-x-2">
+                            <Checkbox 
+                                id={`compare-${service.id}`} 
+                                onCheckedChange={() => onSelect(service)}
+                                checked={isSelected}
+                                disabled={selectionDisabled && !isSelected}
+                            />
+                            <label
+                                htmlFor={`compare-${service.id}`}
+                                className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                            >
+                                Compare
+                            </label>
+                        </div>
+                        <Link href={`/services/${service.id}`} className="w-fit" passHref>
+                            <Button variant="secondary">
+                                View <ArrowRight className="ml-2 h-4 w-4" />
+                            </Button>
+                        </Link>
                     </div>
-                    <Link href={`/services/${service.id}`} className="w-fit" passHref>
-                        <Button variant="secondary">
-                            View <ArrowRight className="ml-2 h-4 w-4" />
-                        </Button>
-                    </Link>
                 </div>
             </div>
         </div>
@@ -339,7 +355,7 @@ export default function ServicesPage() {
         {providers.length > 0 ? (
           providers.map(({ provider, services }) => (
             <ProviderServiceCard 
-                key={provider.id} 
+                key={`${provider.id}-${services[0]?.category || ''}`} 
                 provider={provider} 
                 services={services}
                 selectedServices={selectedServices}
@@ -363,3 +379,5 @@ export default function ServicesPage() {
     </div>
   );
 }
+
+    
