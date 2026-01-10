@@ -22,7 +22,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
-import { ShoppingCart, Trash2, PlusCircle, Link as LinkIcon, ChevronDown, Users, Database, Star, Contact } from 'lucide-react';
+import { ShoppingCart, Trash2, PlusCircle, Link as LinkIcon, ChevronDown, Users, Database, Star, Contact, Globe, Router, Smartphone, TabletSmartphone, Phone, Headset, Shield, Server, Wrench, BarChart, Settings, Signal, Flame, Users2, Building } from 'lucide-react';
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from 'next/navigation';
@@ -48,6 +48,25 @@ type CartItem = {
     imageUrl: string;
     imageHint: string;
 }
+
+const iconMap: { [key: string]: React.ElementType } = {
+    Globe,
+    Router,
+    Smartphone,
+    TabletSmartphone,
+    Phone,
+    Headset,
+    Shield,
+    Server,
+    Wrench,
+    BarChart,
+    Settings,
+    Signal,
+    Flame,
+    Users2,
+    Building,
+    Database
+};
 
 function CommercePageContent() {
   const { user } = useUser();
@@ -189,22 +208,30 @@ function CommercePageContent() {
             </CardHeader>
             <CardContent>
                 <Accordion type="single" collapsible className="w-full">
-                    {highestRatedProviders.map(category => (
-                        <AccordionItem value={category.categoryName} key={category.categoryName}>
-                            <AccordionTrigger className="text-lg font-medium">{category.categoryName}</AccordionTrigger>
-                            <AccordionContent>
-                                <div className="space-y-4 pt-2">
-                                {category.providers.map(provider => (
-                                   <ProviderCard 
-                                        key={provider.id} 
-                                        provider={provider} 
-                                        onAddToCart={handleAddToCart}
-                                    />
-                                ))}
-                                </div>
-                            </AccordionContent>
-                        </AccordionItem>
-                    ))}
+                    {highestRatedProviders.map(category => {
+                        const Icon = category.categoryIcon ? iconMap[category.categoryIcon] : Users;
+                        return (
+                            <AccordionItem value={category.categoryName} key={category.categoryName}>
+                                <AccordionTrigger className="text-lg font-medium">
+                                    <div className="flex items-center gap-3">
+                                        <Icon className="h-5 w-5 text-primary" />
+                                        <span>{category.categoryName}</span>
+                                    </div>
+                                </AccordionTrigger>
+                                <AccordionContent>
+                                    <div className="space-y-4 pt-2">
+                                    {category.providers.map(provider => (
+                                       <ProviderCard 
+                                            key={provider.id} 
+                                            provider={provider} 
+                                            onAddToCart={handleAddToCart}
+                                        />
+                                    ))}
+                                    </div>
+                                </AccordionContent>
+                            </AccordionItem>
+                        )
+                    })}
                 </Accordion>
             </CardContent>
           </Card>

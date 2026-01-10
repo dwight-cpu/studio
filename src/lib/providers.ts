@@ -5,6 +5,7 @@ import { categoryDetails } from './category-data';
 export const highestRatedProviders = [
     {
         categoryName: "SD-WAN",
+        categoryIcon: "Globe",
         providers: [
             { id: 'sdwan-cisco', name: 'Cisco', url: 'https://www.cisco.com/c/en/us/solutions/enterprise-networks/sd-wan/index.html', imageUrl: 'https://logo.clearbit.com/cisco.com', imageHint: 'network router',
               pricing: { model: 'per-user', tiers: [
@@ -58,6 +59,7 @@ export const highestRatedProviders = [
     },
     {
         categoryName: "Data Center Services",
+        categoryIcon: "Server",
         providers: [
             { id: 'dc-equinix', name: 'Equinix', url: 'https://www.equinix.com/services/data-centers', imageUrl: 'https://logo.clearbit.com/equinix.com', imageHint: 'server racks',
               pricing: { model: 'quote-based', tiers: [{ id: 'dc-equinix-quote', name: 'Custom Quote', description: 'Contact for pricing on rack space, power, and connectivity.' }] }
@@ -87,6 +89,7 @@ export const highestRatedProviders = [
     },
     {
         categoryName: "Cloud Hosting Services (IaaS & PaaS)",
+        categoryIcon: "Cloud",
         providers: [
             { id: 'cloud-aws', name: 'Amazon Web Services', url: 'https://aws.amazon.com/', imageUrl: 'https://logo.clearbit.com/aws.amazon.com', imageHint: 'cloud infrastructure',
               pricing: { model: 'quote-based', tiers: [{ id: 'cloud-aws-quote', name: 'Pay-As-You-Go', description: 'Pricing varies based on usage of services like EC2, S3, and RDS. Contact for estimate.' }] }
@@ -126,6 +129,7 @@ export const highestRatedProviders = [
     },
     {
         categoryName: "Dedicated Internet Access",
+        categoryIcon: "Signal",
         providers: [
             { 
                 id: 'dia-att', 
@@ -221,6 +225,7 @@ export const highestRatedProviders = [
     },
     {
         categoryName: "Broadband & Fixed Wireless Access",
+        categoryIcon: "Wifi",
         providers: [
             { id: 'bband-comcast', name: 'Comcast Business', url: 'https://business.comcast.com/learn/internet', imageUrl: 'https://logo.clearbit.com/comcast.com', imageHint: 'broadband modem',
               pricing: { model: 'feature', tiers: [
@@ -266,6 +271,7 @@ export const highestRatedProviders = [
     },
     {
         categoryName: "VoIP Solutions",
+        categoryIcon: "Phone",
         providers: [
             { id: 'voip-ringcentral', name: 'RingCentral', url: 'https://www.ringcentral.com/', imageUrl: 'https://logo.clearbit.com/ringcentral.com', imageHint: 'office phone',
               pricing: { model: 'per-user', tiers: [
@@ -324,6 +330,7 @@ export const highestRatedProviders = [
     },
      {
         categoryName: "Contact Center",
+        categoryIcon: "Headset",
         providers: [
             { id: 'cc-nice', name: 'NICE', url: 'https://www.nice.com/engage/contact-center', imageUrl: 'https://logo.clearbit.com/nice.com', imageHint: 'customer service',
               pricing: { model: 'per-user', tiers: [
@@ -376,6 +383,7 @@ export const highestRatedProviders = [
     },
      {
         categoryName: "Cloud Security Services (SSE)",
+        categoryIcon: "Shield",
         providers: [
             { id: 'cloudsec-zscaler', name: 'Zscaler', url: 'https://www.zscaler.com/products/zscaler-internet-access', imageUrl: 'https://logo.clearbit.com/zscaler.com', imageHint: 'cloud protection',
               pricing: { model: 'per-user', tiers: [
@@ -416,6 +424,7 @@ export const highestRatedProviders = [
     },
     {
         categoryName: "Managed Detection and Response (MDR)",
+        categoryIcon: "ShieldAlert",
         providers: [
             { 
                 id: 'mdr-crowdstrike', name: 'CrowdStrike', url: 'https://www.crowdstrike.com/services/managed-detection-response-mdr/', imageUrl: 'https://logo.clearbit.com/crowdstrike.com', imageHint: 'threat detection',
@@ -490,6 +499,7 @@ export const highestRatedProviders = [
     },
     {
         categoryName: "Extended Detection and Response (XDR)",
+        categoryIcon: "ShieldCheck",
         providers: [
             { 
                 id: 'xdr-paloalto', name: 'Palo Alto Networks', url: 'https://www.paloaltonetworks.com/cortex/cortex-xdr', imageUrl: 'https://logo.clearbit.com/paloaltonetworks.com', imageHint: 'cyber defense',
@@ -563,6 +573,7 @@ export const highestRatedProviders = [
     },
     {
         categoryName: "IT Support",
+        categoryIcon: "Wrench",
         providers: [
             { id: 'its-geeksquad', name: 'Geek Squad Business', url: 'https://www.bestbuy.com/site/business/geek-squad/pcmcat1523308293354.c', imageUrl: 'https://logo.clearbit.com/bestbuy.com', imageHint: 'tech support',
               pricing: { model: 'per-user', tiers: [
@@ -593,6 +604,7 @@ export const highestRatedProviders = [
     },
     {
         categoryName: "Security Professional Services",
+        categoryIcon: "Lock",
         providers: [
             { id: 'secpro-bishopfox', name: 'Bishop Fox', url: 'https://bishopfox.com/', imageUrl: 'https://logo.clearbit.com/bishopfox.com', imageHint: 'security consulting',
               pricing: { model: 'project', tiers: [
@@ -634,6 +646,7 @@ export const highestRatedProviders = [
     },
     {
         categoryName: "Data Analytics",
+        categoryIcon: "BarChart",
         providers: [
             { id: 'da-tableau', name: 'Tableau (Salesforce)', url: 'https://www.tableau.com/', imageUrl: 'https://logo.clearbit.com/tableau.com', imageHint: 'data visualization',
               pricing: { model: 'per-user', tiers: [
@@ -676,6 +689,7 @@ export const highestRatedProviders = [
     },
     {
         categoryName: "Mobile Development",
+        categoryIcon: "Smartphone",
         providers: [
             { id: 'mob-fueled', name: 'Fueled', url: 'https://fueled.com/', imageUrl: 'https://logo.clearbit.com/fueled.com', imageHint: 'app development',
               pricing: { model: 'quote-based', tiers: [{ id: 'mob-fueled-quote', name: 'Project Quote', description: 'Contact for a detailed project estimate.' }] }
@@ -699,6 +713,7 @@ export const highestRatedProviders = [
     },
     {
         categoryName: "Mobile Device",
+        categoryIcon: "TabletSmartphone",
         providers: [
             { id: 'md-apple', name: 'Apple', url: 'https://www.apple.com/business/', imageUrl: 'https://logo.clearbit.com/apple.com', imageHint: 'iphone business',
               pricing: { model: 'per-device', tiers: [
@@ -740,6 +755,7 @@ export const highestRatedProviders = [
     },
     {
         categoryName: "CPE",
+        categoryIcon: "Router",
         providers: [
             { id: 'cpe-cisco', name: 'Cisco', url: 'https://www.cisco.com/c/en/us/products/routers/index.html', imageUrl: 'https://logo.clearbit.com/cisco.com', imageHint: 'network switch',
               pricing: { model: 'quote-based', tiers: [{ id: 'cpe-cisco-quote', name: 'Hardware Quote', description: 'Contact for pricing on specific router/switch models.' }] }
@@ -760,6 +776,7 @@ export const highestRatedProviders = [
     },
     {
         categoryName: "Mobile Device Management",
+        categoryIcon: "Settings",
         providers: [
             { id: 'mdm-vmware-ws1', name: 'VMware Workspace ONE', url: 'https://www.vmware.com/products/workspace-one.html', imageUrl: 'https://logo.clearbit.com/vmware.com', imageHint: 'digital workspace',
               pricing: { model: 'per-device', tiers: [
@@ -808,6 +825,7 @@ export const highestRatedProviders = [
     },
     {
         categoryName: "Mobile Services",
+        categoryIcon: "Signal",
         providers: [
             { id: 'mobs-verizon', name: 'Verizon Wireless', url: 'https://www.verizon.com/business/products/mobility/', imageUrl: 'https://logo.clearbit.com/verizon.com', imageHint: 'wireless network',
               pricing: { model: 'per-user', tiers: [
@@ -831,6 +849,7 @@ export const highestRatedProviders = [
     },
     {
         categoryName: "Neo Cloud Providers",
+        categoryIcon: "Database",
         providers: [
             { id: 'neoc-vultr', name: 'Vultr', url: 'https://www.vultr.com/', imageUrl: 'https://logo.clearbit.com/vultr.com', imageHint: 'cloud hosting',
               pricing: { model: 'feature', tiers: [
@@ -860,6 +879,7 @@ export const highestRatedProviders = [
     },
     {
         categoryName: "IT Outsourcing",
+        categoryIcon: "Globe",
         providers: [
             { id: 'ito-ibm', name: 'IBM', url: 'https://www.ibm.com/services/it-outsourcing', imageUrl: 'https://logo.clearbit.com/ibm.com', imageHint: 'global business',
               pricing: { model: 'quote-based', tiers: [{ id: 'ito-ibm-quote', name: 'Custom Solution', description: 'Contact for a managed services quote.' }] }
@@ -880,6 +900,7 @@ export const highestRatedProviders = [
     },
     {
         categoryName: "Server Hardware",
+        categoryIcon: "Server",
         providers: [
             { id: 'shw-dell', name: 'Dell Technologies', url: 'https://www.dell.com/en-us/shop/servers-storage-and-networking/sc/servers', imageUrl: 'https://logo.clearbit.com/dell.com', imageHint: 'server rack',
               pricing: { model: 'quote-based', tiers: [{ id: 'shw-dell-quote', name: 'PowerEdge Servers', description: 'Contact for a custom server quote.' }] }
@@ -906,6 +927,7 @@ export const highestRatedProviders = [
     },
     {
         categoryName: "Firewall",
+        categoryIcon: "Flame",
         providers: [
             { id: 'fw-paloalto', name: 'Palo Alto Networks', url: 'https://www.paloaltonetworks.com/network-security/next-generation-firewall', imageUrl: 'https://logo.clearbit.com/paloaltonetworks.com', imageHint: 'network firewall',
               pricing: { model: 'quote-based', tiers: [{ id: 'fw-paloalto-quote', name: 'PA-Series', description: 'Contact for hardware and subscription pricing.' }] }
@@ -932,6 +954,7 @@ export const highestRatedProviders = [
     },
     {
         categoryName: "CRM",
+        categoryIcon: "Users2",
         providers: [
             {
                 id: 'crm-salesforce',
@@ -1003,6 +1026,7 @@ export const highestRatedProviders = [
     },
     {
         categoryName: "ERP",
+        categoryIcon: "Building",
         providers: [
             {
                 id: 'erp-netsuite',
