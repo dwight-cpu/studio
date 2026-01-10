@@ -255,9 +255,9 @@ export function MatchForm() {
                     <span className="font-bold">{service.rating.toFixed(1)}</span>
                     <span className="text-muted-foreground">({service.reviews} reviews)</span>
                   </div>
-                   <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-2">
-                      <CartControls item={serviceAsCartItem} />
-                      <Button asChild className="w-full sm:w-auto">
+                   <div className="w-full grid grid-cols-2 gap-2">
+                      <CartControls item={serviceAsCartItem} size="sm"/>
+                      <Button asChild size="sm">
                         <Link href={`/services/${service.id}`}>
                           View <ArrowRight className="ml-2 h-4 w-4" />
                         </Link>

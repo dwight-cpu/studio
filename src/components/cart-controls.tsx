@@ -5,8 +5,14 @@ import { useCart, type CartItem } from "@/context/cart-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PlusCircle, MinusCircle, Trash2 } from "lucide-react";
+import { type ButtonProps } from "@/components/ui/button";
 
-export function CartControls({ item }: { item: CartItem }) {
+interface CartControlsProps {
+    item: CartItem;
+    size?: ButtonProps['size'];
+}
+
+export function CartControls({ item, size = 'default' }: CartControlsProps) {
     const { 
         isItemInCart, 
         getItemQuantity,
@@ -20,7 +26,7 @@ export function CartControls({ item }: { item: CartItem }) {
 
     if (!isInCart) {
         return (
-            <Button onClick={() => addToCart(item)}>
+            <Button onClick={() => addToCart(item)} size={size}>
                 <PlusCircle className="mr-2 h-4 w-4" /> Add to Cart
             </Button>
         );
