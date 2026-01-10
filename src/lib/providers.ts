@@ -282,7 +282,7 @@ export const highestRatedProviders = [
             },
             { id: 'voip-microsoft', name: 'Microsoft Teams', url: 'https://www.microsoft.com/en-us/microsoft-teams/phone', imageUrl: 'https://picsum.photos/seed/voip-microsoft/600/400', imageHint: 'video conference',
               pricing: { model: 'per-user', tiers: [
-                { id: 'voip-ms-phone', name: 'Teams Phone Standard', price: 15, description: 'Standard Teams phone service.' },
+                { id: 'voip-ms-phone', name: 'Teams Phone Standard', price: 15, description: 'Teams phone service.' },
                 { id: 'voip-ms-domestic', name: 'Teams Phone with Calling Plan', price: 20, description: 'Teams phone with domestic calling plan.' },
               ]}
             },
@@ -558,7 +558,7 @@ export const highestRatedProviders = [
                 id: 'xdr-trellix', name: 'Trellix', url: 'https://www.trellix.com/en-us/platform/xdr.html', imageUrl: 'https://picsum.photos/seed/xdr-trellix/600/400', imageHint: 'living security',
                 pricing: { model: 'quote-based', tiers: [{ id: 'xdr-trellix-quote', name: 'XDR Platform', description: 'Contact for a custom quote.' }] }
             },
-            { 
+            {
                 id: 'xdr-fortinet', name: 'Fortinet XDR', url: 'https://www.fortinet.com/products/endpoint-security/fortixdr', imageUrl: 'https://picsum.photos/seed/xdr-fortinet/600/400', imageHint: 'ai-powered xdr',
                 pricing: { model: 'quote-based', tiers: [{ id: 'xdr-fortinet-quote', name: 'FortiXDR', description: 'Contact for a custom quote.' }] }
             },
@@ -725,18 +725,18 @@ export const highestRatedProviders = [
             },
             { id: 'md-samsung', name: 'Samsung', url: 'https://www.samsung.com/us/business/', imageUrl: 'https://picsum.photos/seed/md-samsung/600/400', imageHint: 'galaxy phone',
               pricing: { model: 'per-device', tiers: [
-                { id: 'md-samsung-s23-ultra', name: 'Galaxy S23 Ultra', price: 1199, description: 'Latest Galaxy S Ultra model.' },
-                { id: 'md-samsung-s23', name: 'Galaxy S23', price: 799, description: 'Latest Galaxy S model.' },
-                { id: 'md-samsung-fold', name: 'Galaxy Z Fold5', price: 1799, description: 'Latest Galaxy Z Fold model.' },
-                { id: 'md-samsung-tab-s9', name: 'Galaxy Tab S9', price: 899, description: 'Latest Galaxy Tab S model.' },
+                { id: 'md-samsung-s25-ultra', name: 'Galaxy S25 Ultra', price: 1299, description: 'Latest Galaxy S Ultra model.' },
+                { id: 'md-samsung-s25', name: 'Galaxy S25', price: 899, description: 'Latest Galaxy S model.' },
+                { id: 'md-samsung-fold', name: 'Galaxy Z Fold7', price: 1899, description: 'Latest Galaxy Z Fold model.' },
+                { id: 'md-samsung-tab-s10', name: 'Galaxy Tab S10', price: 999, description: 'Latest Galaxy Tab S model.' },
               ]}
             },
             { id: 'md-google', name: 'Google Pixel', url: 'https://pixel.google.com/', imageUrl: 'https://picsum.photos/seed/md-google/600/400', imageHint: 'pixel phone',
               pricing: { model: 'per-device', tiers: [
-                { id: 'md-google-pixel8-pro', name: 'Pixel 8 Pro', price: 999, description: 'Latest Pixel Pro model.' },
-                { id: 'md-google-pixel8', name: 'Pixel 8', price: 699, description: 'Latest Pixel model.' },
-                { id: 'md-google-fold', name: 'Pixel Fold', price: 1799, description: 'Latest Pixel Fold model.' },
-                { id: 'md-google-tablet', name: 'Pixel Tablet', price: 499, description: 'Latest Pixel Tablet model.' },
+                { id: 'md-google-pixel10-pro', name: 'Pixel 10 Pro', price: 999, description: 'Latest Pixel Pro model.' },
+                { id: 'md-google-pixel10', name: 'Pixel 10', price: 699, description: 'Latest Pixel model.' },
+                { id: 'md-google-fold', name: 'Pixel Fold 2', price: 1799, description: 'Latest Pixel Fold model.' },
+                { id: 'md-google-tablet', name: 'Pixel Tablet 2', price: 499, description: 'Latest Pixel Tablet model.' },
               ]}
             },
             { id: 'md-lenovo', name: 'Lenovo', url: 'https://www.lenovo.com/us/en/business/c/smart-devices', imageUrl: 'https://picsum.photos/seed/md-lenovo/600/400', imageHint: 'thinkpad laptop',
@@ -1125,7 +1125,7 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
             if (lowerTierName.includes(lowerProviderName)) {
                 return tierName;
             }
-            if (lowerProviderName.split(' ')[0] === lowerTierName.split(' ')[0]) {
+            if (lowerProviderName.split(' ')[0].toLowerCase() === lowerTierName.split(' ')[0].toLowerCase()) {
                  return `${providerName} - ${tierName.split(' ').slice(1).join(' ')}`;
             }
 
@@ -1144,7 +1144,7 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
                         ...baseService,
                         id: serviceId,
                         title: createTitle(provider.name, tier.name),
-                        description: tier.description || `Service package: ${tier.name}.`,
+                        description: tier.description || `Service package for ${tier.name}.`,
                         price: tier.price || 0,
                         rating: parseFloat(rating.toFixed(1)),
                         reviews: reviews,
@@ -1164,7 +1164,7 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
                     ...baseService,
                     id: serviceId,
                     title: createTitle(provider.name, tier.name),
-                    description: tier.description || `Service package: ${tier.name}.`,
+                    description: tier.description || `Service package for ${tier.name}.`,
                     price: tier.price || 0,
                     rating: parseFloat(rating.toFixed(1)),
                     reviews: reviews,
