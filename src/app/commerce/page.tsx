@@ -344,7 +344,7 @@ function ProviderCard({ provider, onAddToCart }: { provider: any; onAddToCart: F
             name: `${provider.name} - ${tier.name}`,
             provider: provider.name,
             price: tier.price,
-            imageUrl: provider.imageUrl,
+            imageUrl: `https://logo.clearbit.com/${new URL(provider.url).hostname}`,
             imageHint: provider.imageHint,
         }, 1);
     }
@@ -353,7 +353,7 @@ function ProviderCard({ provider, onAddToCart }: { provider: any; onAddToCart: F
         <Collapsible open={isOpen} onOpenChange={setIsOpen}>
             <Card className="flex flex-col p-4 gap-4">
                 <div className="flex flex-col sm:flex-row items-center gap-4">
-                    <Image src={provider.imageUrl} alt={provider.name} width={50} height={50} className="rounded-md" data-ai-hint={provider.imageHint} />
+                    <Image src={`https://logo.clearbit.com/${new URL(provider.url).hostname}`} alt={provider.name} width={50} height={50} className="rounded-md" data-ai-hint={provider.imageHint} />
                     <div className="flex-1 text-center sm:text-left">
                         <div className="flex items-center justify-center sm:justify-start gap-2">
                             <h4 className="font-semibold">{provider.name}</h4>

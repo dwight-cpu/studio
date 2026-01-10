@@ -51,7 +51,7 @@ export const highestRatedProviders = [
                 { id: 'sdwan-juniper-500', name: '500+ Users', price: 130 },
               ]}
             },
-            { id: 'sdwan-silverpeak', name: 'HPE/Aruba (Silver Peak)', url: 'https://www.arubanetworks.com/products/sd-wan/', imageUrl: 'https://logo.clearbit.com/silver-peak.com', imageHint: 'edge connect',
+            { id: 'sdwan-silverpeak', name: 'HPE/Aruba (Silver Peak)', url: 'https://www.arubanetworks.com/products/sd-wan/', imageUrl: 'https://logo.clearbit.com/arubanetworks.com', imageHint: 'edge connect',
               pricing: { model: 'quote-based', tiers: [{ id: 'sdwan-silverpeak-quote', name: 'EdgeConnect', description: 'Contact for appliance and license pricing.' }] }
             },
         ]
@@ -1084,9 +1084,9 @@ const simpleHash = (str: string) => {
 export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(category => {
     const processProvider = (provider: any) => {
         const baseService = {
-            seller: { id: `user-${provider.id}`, name: provider.name, avatarUrl: provider.imageUrl.includes('clearbit') ? provider.imageUrl : provider.imageUrl.replace('/600/400', '/100/100'), isSeller: true },
+            seller: { id: `user-${provider.id}`, name: provider.name, avatarUrl: `https://logo.clearbit.com/${new URL(provider.url).hostname}`, isSeller: true },
             category: category.categoryName as Service['category'],
-            imageUrl: provider.imageUrl,
+            imageUrl: `https://logo.clearbit.com/${new URL(provider.url).hostname}`,
             imageHint: provider.imageHint,
             keywords: categoryDetails[category.categoryName]?.keywords || [],
         };
