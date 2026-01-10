@@ -44,11 +44,11 @@ export const highestRatedProviders = [
             { id: 'sdwan-aryaka', name: 'Aryaka', url: 'https://www.aryaka.com/', imageUrl: 'https://picsum.photos/seed/aryaka-sdwan/600/400', imageHint: 'global network',
               pricing: { model: 'quote-based', tiers: [{ id: 'sdwan-aryaka-quote', name: 'Managed SD-WAN', description: 'Contact for managed service pricing.' }] }
             },
-            { id: 'sdwan-cato', name: 'Cato Networks', url: 'https://www.catonetworks.com/', imageUrl: 'https://picsum.photos/seed/cato-sdwan/600/400', imageHint: 'secure network',
+            { id: 'sdwan-juniper', name: 'Juniper Networks', url: 'https://www.juniper.net/us/en/solutions/sd-wan.html', imageUrl: 'https://picsum.photos/seed/juniper-sdwan/600/400', imageHint: 'secure network',
                pricing: { model: 'per-user', tiers: [
-                { id: 'sdwan-cato-50', name: 'Up to 50 Users', price: 155 },
-                { id: 'sdwan-cato-100', name: 'Up to 100 Users', price: 145 },
-                { id: 'sdwan-cato-500', name: '500+ Users', price: 130 },
+                { id: 'sdwan-juniper-50', name: 'Up to 50 Users', price: 155 },
+                { id: 'sdwan-juniper-100', name: 'Up to 100 Users', price: 145 },
+                { id: 'sdwan-juniper-500', name: '500+ Users', price: 130 },
               ]}
             },
             { id: 'sdwan-silverpeak', name: 'HPE/Aruba (Silver Peak)', url: 'https://www.arubanetworks.com/products/sd-wan/', imageUrl: 'https://picsum.photos/seed/silverpeak-sdwan/600/400', imageHint: 'edge connect',
@@ -103,17 +103,23 @@ export const highestRatedProviders = [
             { id: 'cloud-ibm', name: 'IBM Cloud', url: 'https://www.ibm.com/cloud', imageUrl: 'https://picsum.photos/seed/ibm-cloud/600/400', imageHint: 'enterprise cloud',
               pricing: { model: 'quote-based', tiers: [{ id: 'cloud-ibm-quote', name: 'Pay-As-You-Go', description: 'Contact for pricing on VPC, Bare Metal, and AI services.' }] }
             },
-            { id: 'cloud-alibaba', name: 'Alibaba Cloud', url: 'https://www.alibabacloud.com/', imageUrl: 'https://picsum.photos/seed/alibaba-cloud/600/400', imageHint: 'global cloud',
-              pricing: { model: 'quote-based', tiers: [{ id: 'cloud-alibaba-quote', name: 'Pay-As-You-Go', description: 'Contact for pricing on ECS, OSS, and database services.' }] }
-            },
-            { id: 'cloud-tencent', name: 'Tencent Cloud', url: 'https://www.tencentcloud.com/', imageUrl: 'https://picsum.photos/seed/tencent-cloud/600/400', imageHint: 'asia cloud',
-              pricing: { model: 'quote-based', tiers: [{ id: 'cloud-tencent-quote', name: 'Pay-As-You-Go', description: 'Contact for pricing on CVM, COS, and database services.' }] }
-            },
             { id: 'cloud-digitalocean', name: 'DigitalOcean', url: 'https://www.digitalocean.com/', imageUrl: 'https://picsum.photos/seed/digitalocean-cloud/600/400', imageHint: 'developer cloud',
               pricing: { model: 'feature', tiers: [
                   { id: 'cloud-do-droplet-basic', name: 'Basic Droplet', price: 5, description: 'Starting at $5/mo' },
                   { id: 'cloud-do-droplet-premium', name: 'Premium Droplet', price: 6, description: 'Starting at $6/mo' },
                   { id: 'cloud-do-k8s', name: 'Kubernetes', price: 12, description: 'Starting at $12/mo per node' },
+              ]}
+            },
+            { id: 'cloud-linode', name: 'Linode (Akamai)', url: 'https://www.linode.com/', imageUrl: 'https://picsum.photos/seed/linode-cloud/600/400', imageHint: 'akamai cloud',
+              pricing: { model: 'feature', tiers: [
+                { id: 'cloud-linode-shared', name: 'Shared CPU', price: 5, description: 'Starting at $5/mo' },
+                { id: 'cloud-linode-dedicated', name: 'Dedicated CPU', price: 36, description: 'Starting at $36/mo' },
+              ]}
+            },
+             { id: 'cloud-vultr', name: 'Vultr', url: 'https://www.vultr.com/', imageUrl: 'https://picsum.photos/seed/vultr-cloud/600/400', imageHint: 'independent cloud',
+              pricing: { model: 'feature', tiers: [
+                { id: 'cloud-vultr-compute', name: 'Cloud Compute', price: 6, description: 'Starting at $6/mo' },
+                { id: 'cloud-vultr-bare-metal', name: 'Bare Metal', price: 120, description: 'Starting at $120/mo' },
               ]}
             },
         ]
@@ -403,8 +409,8 @@ export const highestRatedProviders = [
             { id: 'cloudsec-fortinet-sse', name: 'Fortinet SSE', url: 'https://www.fortinet.com/products/sase', imageUrl: 'https://picsum.photos/seed/fortinet-sse/600/400', imageHint: 'converged security',
               pricing: { model: 'quote-based', tiers: [{ id: 'cs-fortinet-quote', name: 'Custom Quote', description: 'Contact for unified agent pricing.' }] }
             },
-            { id: 'cloudsec-mcafee-sse', name: 'Skyhigh Security (McAfee)', url: 'https://www.skyhighsecurity.com/', imageUrl: 'https://picsum.photos/seed/mcafee-sse/600/400', imageHint: 'cloud access security',
-              pricing: { model: 'quote-based', tiers: [{ id: 'cs-mcafee-quote', name: 'Custom Quote', description: 'Contact for SSE portfolio pricing.' }] }
+            { id: 'cloudsec-skyhigh-sse', name: 'Skyhigh Security', url: 'https://www.skyhighsecurity.com/', imageUrl: 'https://picsum.photos/seed/skyhigh-sse/600/400', imageHint: 'cloud access security',
+              pricing: { model: 'quote-based', tiers: [{ id: 'cs-skyhigh-quote', name: 'Custom Quote', description: 'Contact for SSE portfolio pricing.' }] }
             },
         ]
     },
@@ -577,7 +583,7 @@ export const highestRatedProviders = [
             { id: 'its-insight', name: 'Insight', url: 'https://www.insight.com/en_US/what-we-do/managed-services.html', imageUrl: 'https://picsum.photos/seed/insight-its/600/400', imageHint: 'intelligent technology',
               pricing: { model: 'quote-based', tiers: [{ id: 'its-insight-quote', name: 'Managed Workplace', description: 'Contact for end-user support and device management pricing.' }] }
             },
-            { id: 'its-rackspace', name: 'Rackspace', url: 'https://www.rackspace.com/services/managed-it-services', imageUrl: 'https://picsum.photos/seed/rackspace-its/600/400', imageHint: 'fanatical experience',
+            { id: 'its-rackspace', name: 'Rackspace Technology', url: 'https://www.rackspace.com/services/managed-it-services', imageUrl: 'https://picsum.photos/seed/rackspace-its/600/400', imageHint: 'fanatical experience',
               pricing: { model: 'quote-based', tiers: [{ id: 'its-rackspace-quote', name: 'Managed Services', description: 'Contact for custom support packages.' }] }
             },
             { id: 'its-connectwise', name: 'ConnectWise', url: 'https://www.connectwise.com/', imageUrl: 'https://picsum.photos/seed/connectwise-its/600/400', imageHint: 'msp software',
@@ -629,7 +635,7 @@ export const highestRatedProviders = [
     {
         categoryName: "Data Analytics",
         providers: [
-            { id: 'da-tableau', name: 'Tableau', url: 'https://www.tableau.com/', imageUrl: 'https://picsum.photos/seed/tableau-da/600/400', imageHint: 'data visualization',
+            { id: 'da-tableau', name: 'Tableau (Salesforce)', url: 'https://www.tableau.com/', imageUrl: 'https://picsum.photos/seed/tableau-da/600/400', imageHint: 'data visualization',
               pricing: { model: 'per-user', tiers: [
                 { id: 'da-tableau-creator', name: 'Creator', price: 70 },
                 { id: 'da-tableau-explorer', name: 'Explorer', price: 35 },
@@ -844,22 +850,10 @@ export const highestRatedProviders = [
                   { id: 'neoc-linode-dedicated', name: 'Dedicated CPU', price: 30, description: 'Starting at $30/mo' },
               ]}
             },
-            { id: 'neoc-hetzner', name: 'Hetzner', url: 'https://www.hetzner.com/cloud', imageUrl: 'https://picsum.photos/seed/hetzner-neoc/600/400', imageHint: 'cloud server',
-              pricing: { model: 'feature', tiers: [
-                  { id: 'neoc-hetzner-cpx11', name: 'CPX11 Server', price: 5.25 },
-                  { id: 'neoc-hetzner-storage', name: 'Storage Box', price: 3.80 },
-              ]}
-            },
             { id: 'neoc-upcloud', name: 'UpCloud', url: 'https://upcloud.com/', imageUrl: 'https://picsum.photos/seed/upcloud-neoc/600/400', imageHint: 'performance cloud',
               pricing: { model: 'feature', tiers: [
                   { id: 'neoc-upcloud-1cpu', name: '1 CPU, 1GB RAM', price: 5 },
                   { id: 'neoc-upcloud-2cpu', name: '2 CPU, 2GB RAM', price: 10 },
-              ]}
-            },
-            { id: 'neoc-ovhcloud', name: 'OVHcloud', url: 'https://www.ovhcloud.com/en/', imageUrl: 'https://picsum.photos/seed/ovhcloud-neoc/600/400', imageHint: 'public cloud',
-              pricing: { model: 'feature', tiers: [
-                  { id: 'neoc-ovh-sandbox', name: 'Sandbox', price: 4.6 },
-                  { id: 'neoc-ovh-value', name: 'Value', price: 9.2 },
               ]}
             },
         ]
@@ -873,23 +867,66 @@ export const highestRatedProviders = [
             { id: 'ito-accenture', name: 'Accenture', url: 'https://www.accenture.com/us-en/services/technology/it-outsourcing', imageUrl: 'https://picsum.photos/seed/accenture-ito/600/400', imageHint: 'business consulting',
               pricing: { model: 'quote-based', tiers: [{ id: 'ito-accenture-quote', name: 'Custom Solution', description: 'Contact for a managed services quote.' }] }
             },
-            { id: 'ito-tcs', name: 'Tata Consultancy Services', url: 'https://www.tcs.com/', imageUrl: 'https://picsum.photos/seed/tcs-ito/600/400', imageHint: 'it services',
-              pricing: { model: 'quote-based', tiers: [{ id: 'ito-tcs-quote', name: 'Full Service', description: 'Contact for end-to-end IT outsourcing.' }] }
-            },
-            { id: 'ito-infosys', name: 'Infosys', url: 'https://www.infosys.com/', imageUrl: 'https://picsum.photos/seed/infosys-ito/600/400', imageHint: 'digital transformation',
-              pricing: { model: 'quote-based', tiers: [{ id: 'ito-infosys-quote', name: 'Cobalt Cloud', description: 'Contact for cloud outsourcing services.' }] }
-            },
-            { id: 'ito-wipro', name: 'Wipro', url: 'https://www.wipro.com/', imageUrl: 'https://picsum.photos/seed/wipro-ito/600/400', imageHint: 'global it',
-              pricing: { model: 'quote-based', tiers: [{ id: 'ito-wipro-quote', name: 'Managed Services', description: 'Contact for a custom quote.' }] }
-            },
-            { id: 'ito-hcl', name: 'HCLTech', url: 'https://www.hcltech.com/services/digital-operations', imageUrl: 'https://picsum.photos/seed/hcl-ito/600/400', imageHint: 'technology services',
-              pricing: { model: 'quote-based', tiers: [{ id: 'ito-hcl-quote', name: 'Digital Operations', description: 'Contact for a custom quote.' }] }
-            },
-            { id: 'ito-capgemini', name: 'Capgemini', url: 'https://www.capgemini.com/services/it-outsourcing/', imageUrl: 'https://picsum.photos/seed/capgemini-ito/600/400', imageHint: 'business transformation',
-              pricing: { model: 'quote-based', tiers: [{ id: 'ito-capgemini-quote', name: 'Outsourcing Services', description: 'Contact for a custom quote.' }] }
-            },
             { id: 'ito-dxc', name: 'DXC Technology', url: 'https://dxc.com/us/en/services/applications/application-services', imageUrl: 'https://picsum.photos/seed/dxc-ito/600/400', imageHint: 'it services',
               pricing: { model: 'quote-based', tiers: [{ id: 'ito-dxc-quote', name: 'Application Services', description: 'Contact for a custom quote.' }] }
+            },
+            { id: 'ito-rackspace', name: 'Rackspace Technology', url: 'https://www.rackspace.com/', imageUrl: 'https://picsum.photos/seed/rackspace-ito/600/400', imageHint: 'managed cloud',
+              pricing: { model: 'quote-based', tiers: [{ id: 'ito-rackspace-quote', name: 'Managed Services', description: 'Contact for a custom quote.' }] }
+            },
+            { id: 'ito-insight', name: 'Insight', url: 'https://www.insight.com/en_US/what-we-do/managed-services.html', imageUrl: 'https://picsum.photos/seed/insight-ito/600/400', imageHint: 'digital innovation',
+              pricing: { model: 'quote-based', tiers: [{ id: 'ito-insight-quote', name: 'Managed Services', description: 'Contact for a custom quote.' }] }
+            },
+        ]
+    },
+    {
+        categoryName: "Server Hardware",
+        providers: [
+            { id: 'shw-dell', name: 'Dell Technologies', url: 'https://www.dell.com/en-us/shop/servers-storage-and-networking/sc/servers', imageUrl: 'https://picsum.photos/seed/dell-shw/600/400', imageHint: 'server rack',
+              pricing: { model: 'quote-based', tiers: [{ id: 'shw-dell-quote', name: 'PowerEdge Servers', description: 'Contact for a custom server quote.' }] }
+            },
+            { id: 'shw-hpe', name: 'HPE', url: 'https://www.hpe.com/us/en/servers.html', imageUrl: 'https://picsum.photos/seed/hpe-shw/600/400', imageHint: 'proliant server',
+              pricing: { model: 'quote-based', tiers: [{ id: 'shw-hpe-quote', name: 'ProLiant Servers', description: 'Contact for a custom server quote.' }] }
+            },
+            { id: 'shw-lenovo', name: 'Lenovo', url: 'https://www.lenovo.com/us/en/c/servers-storage/servers/', imageUrl: 'https://picsum.photos/seed/lenovo-shw/600/400', imageHint: 'thinksystem server',
+              pricing: { model: 'quote-based', tiers: [{ id: 'shw-lenovo-quote', name: 'ThinkSystem Servers', description: 'Contact for a custom server quote.' }] }
+            },
+            { id: 'shw-supermicro', name: 'Supermicro', url: 'https://www.supermicro.com/en/', imageUrl: 'https://picsum.photos/seed/supermicro-shw/600/400', imageHint: 'server technology',
+              pricing: { model: 'quote-based', tiers: [{ id: 'shw-supermicro-quote', name: 'Custom Servers', description: 'Contact for pricing on server solutions.' }] }
+            },
+            { id: 'shw-cisco-ucs', name: 'Cisco UCS', url: 'https://www.cisco.com/c/en/us/products/servers-unified-computing/index.html', imageUrl: 'https://picsum.photos/seed/cisco-ucs-shw/600/400', imageHint: 'blade server',
+              pricing: { model: 'quote-based', tiers: [{ id: 'shw-cisco-quote', name: 'UCS Servers', description: 'Contact for pricing on blade and rack servers.' }] }
+            },
+            { id: 'shw-ibm-power', name: 'IBM Power', url: 'https://www.ibm.com/power', imageUrl: 'https://picsum.photos/seed/ibm-power-shw/600/400', imageHint: 'enterprise server',
+              pricing: { model: 'quote-based', tiers: [{ id: 'shw-ibm-power-quote', name: 'Power Systems', description: 'Contact for pricing on enterprise servers.' }] }
+            },
+            { id: 'shw-oracle-x86', name: 'Oracle', url: 'https://www.oracle.com/servers/x86/', imageUrl: 'https://picsum.photos/seed/oracle-x86-shw/600/400', imageHint: 'database server',
+              pricing: { model: 'quote-based', tiers: [{ id: 'shw-oracle-x86-quote', name: 'X86 Servers', description: 'Contact for pricing on Oracle servers.' }] }
+            },
+        ]
+    },
+    {
+        categoryName: "Firewall",
+        providers: [
+            { id: 'fw-paloalto', name: 'Palo Alto Networks', url: 'https://www.paloaltonetworks.com/network-security/next-generation-firewall', imageUrl: 'https://picsum.photos/seed/paloalto-fw/600/400', imageHint: 'network firewall',
+              pricing: { model: 'quote-based', tiers: [{ id: 'fw-paloalto-quote', name: 'PA-Series', description: 'Contact for hardware and subscription pricing.' }] }
+            },
+            { id: 'fw-fortinet', name: 'Fortinet', url: 'https://www.fortinet.com/products/next-generation-firewall', imageUrl: 'https://picsum.photos/seed/fortinet-fw/600/400', imageHint: 'fortigate firewall',
+              pricing: { model: 'quote-based', tiers: [{ id: 'fw-fortinet-quote', name: 'FortiGate', description: 'Contact for hardware and subscription pricing.' }] }
+            },
+            { id: 'fw-cisco', name: 'Cisco', url: 'https://www.cisco.com/c/en/us/products/security/firewalls/index.html', imageUrl: 'https://picsum.photos/seed/cisco-fw/600/400', imageHint: 'secure firewall',
+              pricing: { model: 'quote-based', tiers: [{ id: 'fw-cisco-quote', name: 'Secure Firewall', description: 'Contact for hardware and subscription pricing.' }] }
+            },
+            { id: 'fw-juniper', name: 'Juniper Networks', url: 'https://www.juniper.net/us/en/products/security/srx-series.html', imageUrl: 'https://picsum.photos/seed/juniper-fw/600/400', imageHint: 'srx firewall',
+              pricing: { model: 'quote-based', tiers: [{ id: 'fw-juniper-quote', name: 'SRX Series', description: 'Contact for hardware and subscription pricing.' }] }
+            },
+            { id: 'fw-checkpoint', name: 'Check Point', url: 'https://www.checkpoint.com/quantum/next-generation-firewall/', imageUrl: 'https://picsum.photos/seed/checkpoint-fw/600/400', imageHint: 'security gateway',
+              pricing: { model: 'quote-based', tiers: [{ id: 'fw-checkpoint-quote', name: 'Quantum NGFW', description: 'Contact for hardware and subscription pricing.' }] }
+            },
+            { id: 'fw-watchguard', name: 'WatchGuard', url: 'https://www.watchguard.com/wgrd-products/firewall-appliances', imageUrl: 'https://picsum.photos/seed/watchguard-fw/600/400', imageHint: 'utm appliance',
+              pricing: { model: 'quote-based', tiers: [{ id: 'fw-watchguard-quote', name: 'Firebox', description: 'Contact for hardware and subscription pricing.' }] }
+            },
+            { id: 'fw-sonicwall', name: 'SonicWall', url: 'https://www.sonicwall.com/products/firewalls/', imageUrl: 'https://picsum.photos/seed/sonicwall-fw/600/400', imageHint: 'network security appliance',
+              pricing: { model: 'quote-based', tiers: [{ id: 'fw-sonicwall-quote', name: 'TZ/NSa/NSp Series', description: 'Contact for hardware and subscription pricing.' }] }
             },
         ]
     }

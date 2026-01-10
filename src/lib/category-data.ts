@@ -83,5 +83,13 @@ export const categoryDetails: Record<string, { keywords: string[]; expertise: st
     "IT Outsourcing": {
         keywords: ["Managed Services", "Global Delivery", "Application Management", "Infrastructure Support", "Business Process Outsourcing"],
         expertise: ["Vendor Management", "SLA Management", "Offshore/Onshore Models", "Digital Transformation", "Cost Reduction"]
+    },
+    "Server Hardware": {
+        keywords: ["Rack Server", "Blade Server", "Tower Server", "HCI", "Data Center Hardware"],
+        expertise: ["Hardware Sizing", "Server Configuration", "Data Center Design", "Virtualization", "Lifecycle Management"]
+    },
+    "Firewall": {
+        keywords: ["Next-Gen Firewall", "UTM", "Network Security", "VPN", "Intrusion Prevention"],
+        expertise: ["Firewall Policy", "Security Rule Auditing", "VPN Configuration", "Threat Management", "Network Segmentation"]
     }
 };
