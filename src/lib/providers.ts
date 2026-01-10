@@ -1115,6 +1115,23 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
             keywords: categoryDetails[category.categoryName]?.keywords || [],
         };
 
+        const createTitle = (providerName: string, tierName: string) => {
+            const lowerProviderName = providerName.toLowerCase();
+            const lowerTierName = tierName.toLowerCase();
+
+            if (lowerProviderName.includes(lowerTierName)) {
+                return providerName;
+            }
+            if (lowerTierName.includes(lowerProviderName)) {
+                return tierName;
+            }
+            if (lowerProviderName.split(' ')[0] === lowerTierName.split(' ')[0]) {
+                 return `${providerName} - ${tierName.split(' ').slice(1).join(' ')}`;
+            }
+
+            return `${providerName} - ${tierName}`;
+        }
+
         if (provider.pricing && provider.pricing.model === 'tiered' && provider.pricing.sections) {
             return provider.pricing.sections.flatMap((section: any) => 
                 section.tiers.map((tier: any) => {
@@ -1126,7 +1143,7 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
                     return {
                         ...baseService,
                         id: serviceId,
-                        title: `${provider.name} - ${tier.name}`,
+                        title: createTitle(provider.name, tier.name),
                         description: tier.description || `Service package: ${tier.name}.`,
                         price: tier.price || 0,
                         rating: parseFloat(rating.toFixed(1)),
@@ -1146,7 +1163,7 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
                 return {
                     ...baseService,
                     id: serviceId,
-                    title: `${provider.name} - ${tier.name}`,
+                    title: createTitle(provider.name, tier.name),
                     description: tier.description || `Service package: ${tier.name}.`,
                     price: tier.price || 0,
                     rating: parseFloat(rating.toFixed(1)),
