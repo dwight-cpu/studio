@@ -434,16 +434,33 @@ const simpleHash = (str: string) => {
 export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(category => {
     const processProvider = (provider: any) => {
         const baseService = {
-            id: provider.id,
             seller: { id: `user-${provider.id}`, name: provider.name, avatarUrl: provider.imageUrl.replace('/600/400', '/100/100'), isSeller: true },
-            title: provider.name, // Default title
-            description: `Leading ${category.categoryName} solution from ${provider.name}, offering robust features and enterprise-grade performance. This service is designed to meet the dynamic needs of modern businesses, ensuring reliability and scalability.`,
             category: category.categoryName as Service['category'],
-            price: provider.price || 0, // Fallback price
             imageUrl: provider.imageUrl,
             imageHint: provider.imageHint,
             keywords: categoryDetails[category.categoryName]?.keywords || [],
         };
+
+        if (provider.pricing && provider.pricing.model === 'tiered' && provider.pricing.sections) {
+            return provider.pricing.sections.flatMap((section: any) => 
+                section.tiers.map((tier: any) => {
+                    const serviceId = tier.id;
+                    const hash = simpleHash(serviceId);
+                    const rating = 4.0 + (Math.abs(hash % 11) / 10);
+                    const reviews = 50 + Math.abs(hash % 450);
+
+                    return {
+                        ...baseService,
+                        id: serviceId,
+                        title: `${provider.name} - ${tier.name}`,
+                        description: tier.description || `Service package: ${tier.name} from ${provider.name}.`,
+                        price: tier.price || 0,
+                        rating: parseFloat(rating.toFixed(1)),
+                        reviews: reviews,
+                    };
+                })
+            );
+        }
 
         if (provider.pricing && provider.pricing.tiers) {
             return provider.pricing.tiers.map((tier: any) => {
@@ -464,12 +481,16 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
             });
         }
         
-        // Fallback for providers without the new pricing structure
+        // Fallback for providers without a detailed pricing structure (should not happen with new structure)
         const hash = simpleHash(provider.id);
         const rating = 4.0 + (Math.abs(hash % 10) / 10);
         const reviews = 50 + Math.abs(hash % 450);
         return {
+            id: provider.id,
             ...baseService,
+            title: provider.name,
+            description: `Leading ${category.categoryName} solution from ${provider.name}.`,
+            price: 0,
             rating: parseFloat(rating.toFixed(1)),
             reviews: reviews,
         };
