@@ -32,6 +32,7 @@ import CompanyLogo from './company-logo';
 import { useAuth, useUser } from '@/firebase';
 import { useAssistant } from './assistant/assistant-context';
 import { AssistantChatWindow, FloatingWidgetButton } from './assistant/assistant';
+import { useCart } from '@/context/cart-context';
 
 const getInitials = (name: string) => {
     if (!name) return 'V';
@@ -62,6 +63,7 @@ const publicNavItems = [
 
 function Header() {
     const { user, isUserLoading } = useUser();
+    const { cartItems } = useCart();
     const auth = useAuth();
 
     const handleLogout = () => {
@@ -91,7 +93,18 @@ function Header() {
             <CompanyLogo />
         </div>
       </div>
-      <div className="flex w-full items-center justify-end gap-4">
+      <div className="flex w-full items-center justify-end gap-2">
+        <Button asChild variant="ghost" size="icon" className="relative">
+            <Link href="/commerce/summary">
+                <ShoppingCart className="h-5 w-5" />
+                {cartItems.length > 0 && (
+                    <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                        {cartItems.length}
+                    </span>
+                )}
+                <span className="sr-only">View Cart</span>
+            </Link>
+        </Button>
         {user ? (
             <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -237,3 +250,5 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     </SidebarProvider>
   );
 }
+
+    
