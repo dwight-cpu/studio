@@ -45,6 +45,8 @@ export type Service = {
   imageUrl: string;
   imageHint: string;
   keywords: string[];
+  features: string[];
+  benefits: string;
 };
 
 export type Transaction = {

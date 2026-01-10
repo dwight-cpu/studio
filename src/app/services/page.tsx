@@ -14,56 +14,98 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Star, Search, ArrowRight, ChevronDown } from "lucide-react";
+import { Star, Search, ArrowRight, ChevronDown, CheckSquare, Square } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import React, { useState, useMemo, useEffect } from 'react';
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
+import { AnimatePresence, motion } from "framer-motion";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useToast } from "@/hooks/use-toast";
+import { useRouter } from "next/navigation";
+import { useDebounce } from "use-debounce";
+
 
 const getInitials = (name: string) => {
     if (!name) return '';
     return name.split(' ').map(n => n[0]).join('');
 }
 
-function ServiceCard({ service }: { service: Service }) {
+function ServiceCard({ 
+    service, 
+    onSelect, 
+    isSelected,
+    selectionDisabled,
+}: { 
+    service: Service,
+    onSelect: (service: Service) => void,
+    isSelected: boolean,
+    selectionDisabled: boolean
+}) {
   return (
-    <Card className="flex flex-col md:flex-row overflow-hidden transition-shadow duration-300 ease-in-out hover:shadow-lg w-full">
-      <div className="md:w-1/3">
-          <div className="relative h-40 md:h-full w-full">
-            <Image
-              src={service.imageUrl}
-              alt={service.title}
-              fill
-              className="object-cover"
-              data-ai-hint={service.imageHint}
-            />
-          </div>
-      </div>
-      <div className="flex flex-col p-4 md:w-2/3">
-        <p className="text-sm text-primary font-semibold">{service.category}</p>
-        <CardTitle className="mt-1 text-lg font-bold line-clamp-2">{service.title}</CardTitle>
-        <p className="mt-2 text-sm text-muted-foreground line-clamp-2 flex-grow">{service.description}</p>
-        <div className="w-full flex justify-between items-center mt-4">
-            <div className="flex items-center gap-1">
-                <Star className="w-5 h-5 text-primary fill-primary" />
-                <span className="font-bold">{service.rating.toFixed(1)}</span>
-                <span className="text-sm text-muted-foreground">({service.reviews})</span>
+    <Card className={cn(
+        "flex flex-col md:flex-row overflow-hidden transition-all duration-300 ease-in-out hover:shadow-lg w-full",
+        isSelected && "ring-2 ring-primary",
+        selectionDisabled && !isSelected && "opacity-50"
+    )}>
+        <div className="md:w-1/3">
+            <div className="relative h-40 md:h-full w-full">
+                <Image
+                src={service.imageUrl}
+                alt={service.title}
+                fill
+                className="object-cover"
+                data-ai-hint={service.imageHint}
+                />
             </div>
-            <Link href={`/services/${service.id}`} className="w-fit" passHref>
-                <Button variant="secondary">
-                    View <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-            </Link>
         </div>
-      </div>
+        <div className="flex flex-col p-4 md:w-2/3">
+            <p className="text-sm text-primary font-semibold">{service.category}</p>
+            <CardTitle className="mt-1 text-lg font-bold line-clamp-2">{service.title}</CardTitle>
+            <p className="mt-2 text-sm text-muted-foreground line-clamp-2 flex-grow">{service.description}</p>
+            <div className="w-full flex justify-between items-center mt-4">
+                <div className="flex items-center gap-1">
+                    <Star className="w-5 h-5 text-primary fill-primary" />
+                    <span className="font-bold">{service.rating.toFixed(1)}</span>
+                    <span className="text-sm text-muted-foreground">({service.reviews})</span>
+                </div>
+                <div className="flex items-center gap-2">
+                    <div className="flex items-center space-x-2">
+                        <Checkbox 
+                            id={`compare-${service.id}`} 
+                            onCheckedChange={() => onSelect(service)}
+                            checked={isSelected}
+                            disabled={selectionDisabled && !isSelected}
+                        />
+                        <label
+                            htmlFor={`compare-${service.id}`}
+                            className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                        >
+                            Compare
+                        </label>
+                    </div>
+                    <Link href={`/services/${service.id}`} className="w-fit" passHref>
+                        <Button variant="secondary">
+                            View <ArrowRight className="ml-2 h-4 w-4" />
+                        </Button>
+                    </Link>
+                </div>
+            </div>
+        </div>
     </Card>
   );
 }
 
 
-function ProviderServiceCard({ provider, services }: { provider: User, services: Service[] }) {
+function ProviderServiceCard({ provider, services, selectedServices, onSelect, selectionDisabled }: { 
+    provider: User, 
+    services: Service[],
+    selectedServices: Service[],
+    onSelect: (service: Service) => void,
+    selectionDisabled: boolean,
+}) {
     const [isOpen, setIsOpen] = useState(false);
 
     return (
@@ -88,7 +130,13 @@ function ProviderServiceCard({ provider, services }: { provider: User, services:
                 <CollapsibleContent>
                     <div className="bg-muted/30 p-4 space-y-4">
                         {services.map(service => (
-                            <ServiceCard key={service.id} service={service} />
+                             <ServiceCard 
+                                key={service.id} 
+                                service={service} 
+                                onSelect={onSelect}
+                                isSelected={selectedServices.some(s => s.id === service.id)}
+                                selectionDisabled={selectionDisabled}
+                            />
                         ))}
                     </div>
                 </CollapsibleContent>
@@ -97,11 +145,58 @@ function ProviderServiceCard({ provider, services }: { provider: User, services:
     )
 }
 
+function ComparisonToolbar({ selectedServices, onCompare, onClear }: {
+    selectedServices: Service[],
+    onCompare: () => void,
+    onClear: () => void
+}) {
+    const serviceCount = selectedServices.length;
+
+    return (
+        <AnimatePresence>
+        {serviceCount > 0 && (
+            <motion.div
+                initial={{ y: 100, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: 100, opacity: 0 }}
+                className="fixed bottom-4 left-1/2 -translate-x-1/2 w-[90vw] max-w-4xl z-50"
+            >
+                <Card className="p-4 flex justify-between items-center shadow-lg border-primary">
+                    <div className="flex items-center gap-4">
+                        <div className="font-bold text-lg">{serviceCount} {serviceCount > 1 ? 'services' : 'service'} selected</div>
+                        <div className="flex items-center -space-x-2">
+                            {selectedServices.map(service => (
+                                <Avatar key={service.id} className="h-8 w-8 border-2 border-background">
+                                    <AvatarImage src={`https://logo.clearbit.com/${new URL(service.seller.avatarUrl).hostname}`} alt={service.seller.name} />
+                                    <AvatarFallback>{getInitials(service.seller.name)}</AvatarFallback>
+                                </Avatar>
+                            ))}
+                        </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <Button variant="ghost" onClick={onClear}>Clear</Button>
+                        <Button onClick={onCompare} disabled={serviceCount < 2}>
+                            Compare ({serviceCount})
+                        </Button>
+                    </div>
+                </Card>
+            </motion.div>
+        )}
+        </AnimatePresence>
+    )
+}
+
+
 export default function ServicesPage() {
   const [searchTerm, setSearchTerm] = useState('');
+  const [debouncedSearchTerm] = useDebounce(searchTerm, 300);
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [sortOrder, setSortOrder] = useState('provider');
   const [services, setServices] = useState<Service[]>([]);
+  const [selectedServices, setSelectedServices] = useState<Service[]>([]);
+  const { toast } = useToast();
+  const router = useRouter();
+
 
   useEffect(() => {
     setServices(allGeneratedServices);
@@ -120,8 +215,8 @@ export default function ServicesPage() {
     }
     
     // Filter by search term
-    if (searchTerm) {
-        const lowercasedTerm = searchTerm.toLowerCase();
+    if (debouncedSearchTerm) {
+        const lowercasedTerm = debouncedSearchTerm.toLowerCase();
         filtered = filtered.filter(service => 
             service.title.toLowerCase().includes(lowercasedTerm) ||
             service.description.toLowerCase().includes(lowercasedTerm) ||
@@ -145,7 +240,7 @@ export default function ServicesPage() {
     });
 
     return sorted;
-  }, [selectedCategory, sortOrder, searchTerm, services]);
+  }, [selectedCategory, sortOrder, debouncedSearchTerm, services]);
 
   const groupedServicesByProvider = useMemo(() => {
     return filteredAndSortedServices.reduce((acc, service) => {
@@ -159,6 +254,39 @@ export default function ServicesPage() {
   }, [filteredAndSortedServices]);
 
   const providers = Object.values(groupedServicesByProvider).sort((a, b) => a.provider.name.localeCompare(b.provider.name));
+  
+  const handleSelectService = (service: Service) => {
+    const isSelected = selectedServices.some(s => s.id === service.id);
+
+    if (isSelected) {
+        setSelectedServices(selectedServices.filter(s => s.id !== service.id));
+    } else {
+        if (selectedServices.length > 0 && selectedServices[0].category !== service.category) {
+            toast({
+                variant: 'destructive',
+                title: 'Selection Error',
+                description: 'You can only compare services from the same category.'
+            });
+            return;
+        }
+        if (selectedServices.length >= 4) {
+            toast({
+                variant: 'destructive',
+                title: 'Selection Limit Reached',
+                description: 'You can compare a maximum of 4 services.'
+            });
+            return;
+        }
+        setSelectedServices([...selectedServices, service]);
+    }
+  };
+  
+  const handleCompare = () => {
+    const ids = selectedServices.map(s => s.id).join(',');
+    router.push(`/compare?ids=${ids}`);
+  };
+
+  const selectionDisabled = selectedServices.length >= 4;
 
   return (
     <div className="flex flex-col gap-8">
@@ -167,7 +295,7 @@ export default function ServicesPage() {
         <p className="text-muted-foreground mt-2 text-base sm:text-lg">Find the perfect IT service for your business needs, organized by provider.</p>
       </div>
 
-      <Card className="p-4 sticky top-[65px] md:top-[80px] z-10 shadow-md bg-background/80 backdrop-blur-sm">
+      <Card className="p-4 sticky top-[65px] md:top-[80px] z-20 shadow-md bg-background/80 backdrop-blur-sm">
         <div className="flex flex-col sm:flex-row gap-4">
             <div className="relative flex-grow">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
@@ -205,7 +333,14 @@ export default function ServicesPage() {
       <div className="space-y-6">
         {providers.length > 0 ? (
           providers.map(({ provider, services }) => (
-            <ProviderServiceCard key={provider.id} provider={provider} services={services} />
+            <ProviderServiceCard 
+                key={provider.id} 
+                provider={provider} 
+                services={services}
+                selectedServices={selectedServices}
+                onSelect={handleSelectService}
+                selectionDisabled={selectionDisabled || (selectedServices.length > 0 && selectedServices[0].category !== services[0].category)}
+            />
           ))
         ) : (
           <Card className="text-center p-8">
@@ -215,6 +350,11 @@ export default function ServicesPage() {
         )}
       </div>
 
+       <ComparisonToolbar 
+        selectedServices={selectedServices}
+        onCompare={handleCompare}
+        onClear={() => setSelectedServices([])}
+      />
     </div>
   );
 }
