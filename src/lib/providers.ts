@@ -702,9 +702,9 @@ export const highestRatedProviders = [
         providers: [
             { id: 'md-apple', name: 'Apple', url: 'https://www.apple.com/business/', imageUrl: 'https://picsum.photos/seed/apple-md/600/400', imageHint: 'iphone business',
               pricing: { model: 'per-device', tiers: [
-                { id: 'md-apple-iphone-pro', name: 'iPhone 15 Pro', price: 999 },
-                { id: 'md-apple-iphone', name: 'iPhone 15', price: 799 },
-                { id: 'md-apple-ipad-pro', name: 'iPad Pro', price: 799 },
+                { id: 'md-apple-iphone-pro', name: 'iPhone 17 Pro', price: 1199 },
+                { id: 'md-apple-iphone', name: 'iPhone 17', price: 999 },
+                { id: 'md-apple-ipad-pro', name: 'iPad Pro', price: 999 },
                 { id: 'md-apple-ipad-air', name: 'iPad Air', price: 599 },
               ]}
             },
