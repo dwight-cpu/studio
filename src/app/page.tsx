@@ -64,7 +64,7 @@ export default function HomePage() {
                 </div>
             </div>
             <div className="relative h-64 md:h-full w-full rounded-lg overflow-hidden min-h-[250px]">
-                 <Image src="https://picsum.photos/seed/tech-marketplace/800/600" alt="Technology Marketplace" fill className="object-cover" data-ai-hint="business meeting" />
+                 <Image src="https://picsum.photos/seed/online-shopping/800/600" alt="Online Commerce" fill className="object-cover" data-ai-hint="online shopping" />
             </div>
         </div>
       </section>
