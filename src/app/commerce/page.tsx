@@ -69,6 +69,7 @@ const iconMap: { [key: string]: React.ElementType } = {
     ShieldAlert,
     Lock,
     Cloud,
+    Users,
 };
 
 function CommercePageContent() {

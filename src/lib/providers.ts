@@ -225,7 +225,7 @@ export const highestRatedProviders = [
     },
     {
         categoryName: "Broadband & Fixed Wireless Access",
-        categoryIcon: "Wifi",
+        categoryIcon: "Signal",
         providers: [
             { id: 'bband-comcast', name: 'Comcast Business', url: 'https://business.comcast.com/learn/internet', imageUrl: 'https://logo.clearbit.com/comcast.com', imageHint: 'broadband modem',
               pricing: { model: 'feature', tiers: [
