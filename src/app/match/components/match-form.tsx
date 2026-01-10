@@ -220,7 +220,7 @@ export function MatchForm() {
               <Card key={service.id} className="flex flex-col">
                 <CardHeader>
                   <div className="relative h-40 w-full">
-                    <Image src={`https://picsum.photos/seed/${service.id}/600/400`} alt={service.title} fill className="rounded-md object-cover" data-ai-hint={service.imageHint} />
+                    <Image src={service.imageUrl} alt={service.title} fill className="rounded-md object-cover" data-ai-hint={service.imageHint} />
                   </div>
                   <CardTitle className="pt-4">{service.title}</CardTitle>
                 </CardHeader>
