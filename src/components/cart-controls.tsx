@@ -27,8 +27,8 @@ export function CartControls({ item, size = 'default' }: CartControlsProps) {
 
     if (!isInCart) {
         return (
-            <Button onClick={() => addToCart(item)} size={size} className={cn(size === 'sm' && 'px-2')}>
-                <PlusCircle className="mr-2 h-4 w-4" /> Add to Cart
+            <Button onClick={() => addToCart(item)} size={size} className={cn(size === 'sm' && 'text-xs justify-center')}>
+                <PlusCircle className="mr-1 h-4 w-4" /> Add to Cart
             </Button>
         );
     }
