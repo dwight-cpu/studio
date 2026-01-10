@@ -22,7 +22,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
-import { ShoppingCart, Trash2, PlusCircle, Link as LinkIcon, ChevronDown, Users, Database, Star, Contact, Globe, Router, Smartphone, TabletSmartphone, Phone, Headset, Shield, Server, Wrench, BarChart, Settings, Signal, Flame, Users2, Building, ShieldAlert, Lock, Cloud } from 'lucide-react';
+import { ShoppingCart, Trash2, PlusCircle, Link as LinkIcon, ChevronDown, Users, Database, Star, Contact, Globe, Router, Smartphone, TabletSmartphone, Phone, Headset, Shield, Server, Wrench, BarChart, Settings, Signal, Flame, Users2, Building, ShieldAlert, Lock, Cloud, ShieldCheck } from 'lucide-react';
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from 'next/navigation';
@@ -70,6 +70,7 @@ const iconMap: { [key: string]: React.ElementType } = {
     Lock,
     Cloud,
     Users,
+    ShieldCheck,
 };
 
 function CommercePageContent() {
