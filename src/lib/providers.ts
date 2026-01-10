@@ -165,11 +165,57 @@ export const highestRatedProviders = [
     {
         categoryName: "Managed Detection and Response (MDR)",
         providers: [
-            { id: 'mdr-crowdstrike', name: 'CrowdStrike', url: 'https://www.crowdstrike.com/services/managed-detection-response-mdr/', price: 25, imageUrl: 'https://picsum.photos/seed/crowdstrike-mdr/600/400', imageHint: 'threat detection' },
-            { id: 'mdr-redcanary', name: 'Red Canary', url: 'https://redcanary.com/products/managed-detection-and-response/', price: 30, imageUrl: 'https://picsum.photos/seed/redcanary-mdr/600/400', imageHint: 'security monitoring' },
-            { id: 'mdr-rapid7', name: 'Rapid7', url: 'https://www.rapid7.com/services/managed-detection-and-response/', price: 28, imageUrl: 'https://picsum.photos/seed/rapid7-mdr/600/400', imageHint: 'incident response' },
-            { id: 'mdr-arcticwolf', name: 'Arctic Wolf', url: 'https://arcticwolf.com/solutions/managed-detection-and-response/', price: 32, imageUrl: 'https://picsum.photos/seed/arcticwolf-mdr/600/400', imageHint: 'soc service' },
-            { id: 'mdr-sophos', name: 'Sophos', url: 'https://www.sophos.com/en-us/products/managed-detection-and-response', price: 27, imageUrl: 'https://picsum.photos/seed/sophos-mdr/600/400', imageHint: '24-7 threat' },
+            { 
+                id: 'mdr-crowdstrike', name: 'CrowdStrike', url: 'https://www.crowdstrike.com/services/managed-detection-response-mdr/', imageUrl: 'https://picsum.photos/seed/crowdstrike-mdr/600/400', imageHint: 'threat detection',
+                userOptions: [
+                    { id: 'mdr-cs-50u', count: 50, unit: 'users', price: 1250 },
+                    { id: 'mdr-cs-100u', count: 100, unit: 'users', price: 2400 },
+                    { id: 'mdr-cs-500u', count: 500, unit: 'users', price: 11500 },
+                    { id: 'mdr-cs-1000u', count: 1000, unit: 'users', price: 22000 },
+                    { id: 'mdr-cs-5000u', count: 5000, unit: 'users', price: 100000 },
+                ],
+                dataOptions: [
+                    { id: 'mdr-cs-1g', size: '1GB', price: 100 },
+                    { id: 'mdr-cs-50g', size: '50GB', price: 4500 },
+                    { id: 'mdr-cs-100g', size: '100GB', price: 8000 },
+                    { id: 'mdr-cs-1t', size: '1TB', price: 75000 },
+                    { id: 'mdr-cs-2t', size: '2TB', price: 140000 },
+                ]
+            },
+            { 
+                id: 'mdr-redcanary', name: 'Red Canary', url: 'https://redcanary.com/products/managed-detection-and-response/', imageUrl: 'https://picsum.photos/seed/redcanary-mdr/600/400', imageHint: 'security monitoring',
+                userOptions: [
+                    { id: 'mdr-rc-50u', count: 50, unit: 'users', price: 1500 },
+                    { id: 'mdr-rc-100u', count: 100, unit: 'users', price: 2900 },
+                    { id: 'mdr-rc-500u', count: 500, unit: 'users', price: 14000 },
+                    { id: 'mdr-rc-1000u', count: 1000, unit: 'users', price: 27000 },
+                    { id: 'mdr-rc-5000u', count: 5000, unit: 'users', price: 125000 },
+                ],
+                dataOptions: [
+                    { id: 'mdr-rc-1g', size: '1GB', price: 120 },
+                    { id: 'mdr-rc-50g', size: '50GB', price: 5500 },
+                    { id: 'mdr-rc-100g', size: '100GB', price: 10000 },
+                    { id: 'mdr-rc-1t', size: '1TB', price: 95000 },
+                    { id: 'mdr-rc-2t', size: '2TB', price: 180000 },
+                ]
+            },
+            { 
+                id: 'mdr-rapid7', name: 'Rapid7', url: 'https://www.rapid7.com/services/managed-detection-and-response/', imageUrl: 'https://picsum.photos/seed/rapid7-mdr/600/400', imageHint: 'incident response',
+                userOptions: [
+                    { id: 'mdr-r7-50u', count: 50, unit: 'users', price: 1400 },
+                    { id: 'mdr-r7-100u', count: 100, unit: 'users', price: 2700 },
+                    { id: 'mdr-r7-500u', count: 500, unit: 'users', price: 13000 },
+                    { id: 'mdr-r7-1000u', count: 1000, unit: 'users', price: 25000 },
+                    { id: 'mdr-r7-5000u', count: 5000, unit: 'users', price: 115000 },
+                ],
+                dataOptions: [
+                    { id: 'mdr-r7-1g', size: '1GB', price: 110 },
+                    { id: 'mdr-r7-50g', size: '50GB', price: 5000 },
+                    { id: 'mdr-r7-100g', size: '100GB', price: 9000 },
+                    { id: 'mdr-r7-1t', size: '1TB', price: 85000 },
+                    { id: 'mdr-r7-2t', size: '2TB', price: 160000 },
+                ]
+            },
         ]
     },
     {
@@ -294,7 +340,9 @@ highestRatedProviders.sort((a, b) => a.categoryName.localeCompare(b.categoryName
 
 // Sort providers within each category alphabetically by name
 highestRatedProviders.forEach(category => {
-    category.providers.sort((a, b) => a.name.localeCompare(b.name));
+    if (category.providers) {
+        category.providers.sort((a, b) => a.name.localeCompare(b.name));
+    }
 });
 
 
@@ -340,6 +388,60 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
         );
     }
 
+    if (category.categoryName === "Managed Detection and Response (MDR)") {
+        return category.providers.flatMap(provider => {
+            const userServices = provider.userOptions!.map(option => {
+                const hash = simpleHash(option.id);
+                const rating = 4.2 + (Math.abs(hash % 8) / 10);
+                const reviews = 80 + Math.abs(hash % 300);
+                const title = `${provider.name} - ${option.count} ${option.unit}`;
+                return {
+                    id: option.id,
+                    seller: {
+                        id: `user-${provider.id}`,
+                        name: provider.name,
+                        avatarUrl: provider.imageUrl.replace('/600/400', '/100/100'),
+                        isSeller: true,
+                    },
+                    title: title,
+                    description: `MDR service for ${option.count} ${option.unit} by ${provider.name}.`,
+                    category: category.categoryName as Service['category'],
+                    price: option.price,
+                    rating: parseFloat(rating.toFixed(1)),
+                    reviews: reviews,
+                    imageUrl: provider.imageUrl,
+                    imageHint: provider.imageHint,
+                    keywords: categoryDetails[category.categoryName]?.keywords || [],
+                };
+            });
+            const dataServices = provider.dataOptions!.map(option => {
+                 const hash = simpleHash(option.id);
+                const rating = 4.1 + (Math.abs(hash % 9) / 10);
+                const reviews = 60 + Math.abs(hash % 400);
+                const title = `${provider.name} - ${option.size} Data`;
+                 return {
+                    id: option.id,
+                    seller: {
+                        id: `user-${provider.id}`,
+                        name: provider.name,
+                        avatarUrl: provider.imageUrl.replace('/600/400', '/100/100'),
+                        isSeller: true,
+                    },
+                    title: title,
+                    description: `MDR service with ${option.size} data retention by ${provider.name}.`,
+                    category: category.categoryName as Service['category'],
+                    price: option.price,
+                    rating: parseFloat(rating.toFixed(1)),
+                    reviews: reviews,
+                    imageUrl: provider.imageUrl,
+                    imageHint: provider.imageHint,
+                    keywords: categoryDetails[category.categoryName]?.keywords || [],
+                };
+            });
+            return [...userServices, ...dataServices];
+        });
+    }
+
     return category.providers.map(provider => {
         const hash = simpleHash(provider.id);
         const rating = 4.0 + (Math.abs(hash % 10) / 10);
@@ -358,7 +460,7 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
             title: title,
             description: `Leading ${category.categoryName} solution from ${provider.name}, offering robust features and enterprise-grade performance. This service is designed to meet the dynamic needs of modern businesses, ensuring reliability and scalability.`,
             category: category.categoryName as Service['category'],
-            price: provider.price!,
+            price: provider.price || 0,
             rating: parseFloat(rating.toFixed(1)),
             reviews: reviews,
             imageUrl: provider.imageUrl,
