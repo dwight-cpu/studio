@@ -46,11 +46,11 @@ function ServiceCard({
 }) {
   return (
     <Card className={cn(
-        "flex flex-col md:flex-row overflow-hidden transition-all duration-300 ease-in-out hover:shadow-lg w-full bg-background",
+        "flex flex-col overflow-hidden transition-all duration-300 ease-in-out hover:shadow-lg w-full bg-background",
         isSelected && "ring-2 ring-primary",
         selectionDisabled && !isSelected && "opacity-50"
     )}>
-        <div className="flex flex-col p-4 md:w-full">
+        <div className="flex flex-col p-4 w-full">
             <p className="text-sm text-primary font-semibold">{service.category}</p>
             <CardTitle className="mt-1 text-lg font-bold line-clamp-2">{service.title}</CardTitle>
             <p className="mt-2 text-sm text-muted-foreground line-clamp-2 flex-grow">{service.description}</p>
