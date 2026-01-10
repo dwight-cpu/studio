@@ -44,7 +44,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setCartItems((prevItems) => {
       const existingItem = prevItems.find((i) => i.id === item.id);
       if (existingItem) {
-        // As per the prompt, do not show a toast if the item is already there.
         return prevItems;
       }
       toast({
@@ -120,5 +119,3 @@ export function useCart() {
   }
   return context;
 }
-
-    
