@@ -39,11 +39,81 @@ export const highestRatedProviders = [
     {
         categoryName: "Dedicated Internet Access",
         providers: [
-            { id: 'dia-att', name: 'AT&T', url: 'https://www.business.att.com/products/att-dedicated-internet.html', price: 600, imageUrl: 'https://picsum.photos/seed/att-dia/600/400', imageHint: 'internet connection' },
-            { id: 'dia-verizon', name: 'Verizon', url: 'https://www.verizon.com/business/products/networks/internet/dedicated-internet/', price: 650, imageUrl: 'https://picsum.photos/seed/verizon-dia/600/400', imageHint: 'fiber optic' },
-            { id: 'dia-lumen', name: 'Lumen', url: 'https://www.lumen.com/en-us/internet/dedicated-internet-access.html', price: 580, imageUrl: 'https://picsum.photos/seed/lumen-dia/600/400', imageHint: 'business internet' },
-            { id: 'dia-comcast', name: 'Comcast Business', url: 'https://business.comcast.com/learn/internet/dedicated-internet', price: 550, imageUrl: 'https://picsum.photos/seed/comcast-dia/600/400', imageHint: 'enterprise internet' },
-            { id: 'dia-spectrum', name: 'Spectrum Enterprise', url: 'https://enterprise.spectrum.com/services/internet-data/fiber-internet-access.html', price: 570, imageUrl: 'https://picsum.photos/seed/spectrum-dia/600/400', imageHint: 'dedicated fiber' },
+            { 
+                id: 'dia-att', 
+                name: 'AT&T', 
+                url: 'https://www.business.att.com/products/att-dedicated-internet.html', 
+                imageUrl: 'https://picsum.photos/seed/att-dia/600/400', 
+                imageHint: 'internet connection',
+                bandwidthOptions: [
+                    { id: 'dia-att-100m', speed: '100 MB', price: 600 },
+                    { id: 'dia-att-200m', speed: '200 MB', price: 800 },
+                    { id: 'dia-att-500m', speed: '500 MB', price: 1200 },
+                    { id: 'dia-att-1g', speed: '1 GB', price: 2000 },
+                    { id: 'dia-att-2g', speed: '2 GB', price: 3500 },
+                    { id: 'dia-att-10g', speed: '10 GB', price: 8000 },
+                ]
+            },
+            { 
+                id: 'dia-verizon', 
+                name: 'Verizon', 
+                url: 'https://www.verizon.com/business/products/networks/internet/dedicated-internet/', 
+                imageUrl: 'https://picsum.photos/seed/verizon-dia/600/400', 
+                imageHint: 'fiber optic',
+                bandwidthOptions: [
+                    { id: 'dia-verizon-100m', speed: '100 MB', price: 650 },
+                    { id: 'dia-verizon-200m', speed: '200 MB', price: 850 },
+                    { id: 'dia-verizon-500m', speed: '500 MB', price: 1300 },
+                    { id: 'dia-verizon-1g', speed: '1 GB', price: 2100 },
+                    { id: 'dia-verizon-2g', speed: '2 GB', price: 3800 },
+                    { id: 'dia-verizon-10g', speed: '10 GB', price: 8500 },
+                ]
+            },
+            { 
+                id: 'dia-lumen', 
+                name: 'Lumen', 
+                url: 'https://www.lumen.com/en-us/internet/dedicated-internet-access.html', 
+                imageUrl: 'https://picsum.photos/seed/lumen-dia/600/400', 
+                imageHint: 'business internet',
+                bandwidthOptions: [
+                    { id: 'dia-lumen-100m', speed: '100 MB', price: 580 },
+                    { id: 'dia-lumen-200m', speed: '200 MB', price: 780 },
+                    { id: 'dia-lumen-500m', speed: '500 MB', price: 1150 },
+                    { id: 'dia-lumen-1g', speed: '1 GB', price: 1900 },
+                    { id: 'dia-lumen-2g', speed: '2 GB', price: 3300 },
+                    { id: 'dia-lumen-10g', speed: '10 GB', price: 7800 },
+                ]
+            },
+            { 
+                id: 'dia-comcast', 
+                name: 'Comcast Business', 
+                url: 'https://business.comcast.com/learn/internet/dedicated-internet', 
+                imageUrl: 'https://picsum.photos/seed/comcast-dia/600/400', 
+                imageHint: 'enterprise internet',
+                bandwidthOptions: [
+                    { id: 'dia-comcast-100m', speed: '100 MB', price: 550 },
+                    { id: 'dia-comcast-200m', speed: '200 MB', price: 750 },
+                    { id: 'dia-comcast-500m', speed: '500 MB', price: 1100 },
+                    { id: 'dia-comcast-1g', speed: '1 GB', price: 1800 },
+                    { id: 'dia-comcast-2g', speed: '2 GB', price: 3200 },
+                    { id: 'dia-comcast-10g', speed: '10 GB', price: 7500 },
+                ]
+            },
+            { 
+                id: 'dia-spectrum', 
+                name: 'Spectrum Enterprise', 
+                url: 'https://enterprise.spectrum.com/services/internet-data/fiber-internet-access.html', 
+                imageUrl: 'https://picsum.photos/seed/spectrum-dia/600/400', 
+                imageHint: 'dedicated fiber',
+                bandwidthOptions: [
+                    { id: 'dia-spectrum-100m', speed: '100 MB', price: 570 },
+                    { id: 'dia-spectrum-200m', speed: '200 MB', price: 770 },
+                    { id: 'dia-spectrum-500m', speed: '500 MB', price: 1120 },
+                    { id: 'dia-spectrum-1g', speed: '1 GB', price: 1850 },
+                    { id: 'dia-spectrum-2g', speed: '2 GB', price: 3250 },
+                    { id: 'dia-spectrum-10g', speed: '10 GB', price: 7600 },
+                ]
+            },
         ]
     },
     {
@@ -239,11 +309,41 @@ const simpleHash = (str: string) => {
   return hash;
 };
 
-export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(category => 
-    category.providers.map(provider => {
+export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(category => {
+    if (category.categoryName === "Dedicated Internet Access") {
+        return category.providers.flatMap(provider => 
+            provider.bandwidthOptions!.map(option => {
+                const hash = simpleHash(option.id);
+                const rating = 4.0 + (Math.abs(hash % 10) / 10);
+                const reviews = 50 + Math.abs(hash % 450);
+                const title = `${provider.name} - ${option.speed}`;
+
+                return {
+                    id: option.id,
+                    seller: {
+                        id: `user-${provider.id}`,
+                        name: provider.name,
+                        avatarUrl: provider.imageUrl.replace('/600/400', '/100/100'),
+                        isSeller: true,
+                    },
+                    title: title,
+                    description: `High-performance, dedicated internet access at ${option.speed} from ${provider.name}.`,
+                    category: category.categoryName as Service['category'],
+                    price: option.price,
+                    rating: parseFloat(rating.toFixed(1)),
+                    reviews: reviews,
+                    imageUrl: provider.imageUrl,
+                    imageHint: provider.imageHint,
+                    keywords: categoryDetails[category.categoryName]?.keywords || [],
+                };
+            })
+        );
+    }
+
+    return category.providers.map(provider => {
         const hash = simpleHash(provider.id);
-        const rating = 4.0 + (Math.abs(hash % 10) / 10); // Rating between 4.0 and 4.9
-        const reviews = 50 + Math.abs(hash % 450); // Reviews between 50 and 499
+        const rating = 4.0 + (Math.abs(hash % 10) / 10);
+        const reviews = 50 + Math.abs(hash % 450);
         
         const title = provider.name;
 
@@ -258,7 +358,7 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
             title: title,
             description: `Leading ${category.categoryName} solution from ${provider.name}, offering robust features and enterprise-grade performance. This service is designed to meet the dynamic needs of modern businesses, ensuring reliability and scalability.`,
             category: category.categoryName as Service['category'],
-            price: provider.price,
+            price: provider.price!,
             rating: parseFloat(rating.toFixed(1)),
             reviews: reviews,
             imageUrl: provider.imageUrl,
@@ -266,4 +366,4 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
             keywords: categoryDetails[category.categoryName]?.keywords || [],
         };
     })
-).sort((a, b) => a.title.localeCompare(b.title));
+}).sort((a, b) => a.title.localeCompare(b.title));

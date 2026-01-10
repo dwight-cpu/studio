@@ -22,7 +22,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
-import { ShoppingCart, Trash2, PlusCircle, Link as LinkIcon } from 'lucide-react';
+import { ShoppingCart, Trash2, PlusCircle, Link as LinkIcon, DownloadCloud } from 'lucide-react';
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from 'next/navigation';
@@ -93,21 +93,15 @@ function CommercePageContent() {
     ));
   };
 
-  const handleAddToCart = (category: any, provider: any) => {
-    const quantity = quantities[provider.id] || 1;
+  const handleAddToCart = (item: {id: string, name: string, provider: string, price: number, imageUrl: string, imageHint: string}, quantity: number = 1) => {
     if (quantity <= 0) return;
 
     const newItem = {
-        id: provider.id,
-        name: category.categoryName,
-        provider: provider.name,
-        price: provider.price || 0,
+        ...item,
         quantity: quantity,
-        imageUrl: provider.imageUrl,
-        imageHint: provider.imageHint,
     };
     
-    if (cartItems.find(item => item.id === newItem.id)) {
+    if (cartItems.find(cartItem => cartItem.id === newItem.id)) {
       toast({
         variant: "destructive",
         title: "Item already in cart",
@@ -204,8 +198,11 @@ function CommercePageContent() {
                             <AccordionTrigger className="text-lg font-medium">{category.categoryName}</AccordionTrigger>
                             <AccordionContent>
                                 <div className="space-y-4 pt-2">
-                                {category.providers.map(provider => (
-                                    <ProviderCard 
+                                {category.providers.map(provider => {
+                                    if (category.categoryName === 'Dedicated Internet Access' && provider.bandwidthOptions) {
+                                        return <BandwidthProviderCard key={provider.id} provider={provider} onAddToCart={handleAddToCart} />
+                                    }
+                                    return <ProviderCard 
                                         key={provider.id} 
                                         provider={provider} 
                                         category={category}
@@ -213,7 +210,7 @@ function CommercePageContent() {
                                         quantity={quantities[provider.id] || 1}
                                         onQuantityChange={handleQuantityChange}
                                     />
-                                ))}
+                                })}
                                 </div>
                             </AccordionContent>
                         </AccordionItem>
@@ -362,13 +359,69 @@ function ProviderCard({ provider, category, onAddToCart, quantity, onQuantityCha
                     placeholder="Qty" 
                     className="w-20"
                 />
-                <Button size="icon" variant="ghost" onClick={() => onAddToCart(category, provider)}>
+                <Button size="icon" variant="ghost" onClick={() => onAddToCart({
+                    id: provider.id,
+                    name: category.categoryName,
+                    provider: provider.name,
+                    price: provider.price,
+                    imageUrl: provider.imageUrl,
+                    imageHint: provider.imageHint
+                }, quantity)}>
                     <PlusCircle className="h-5 w-5 text-primary" />
                 </Button>
             </div>
         </Card>
     );
 }
+
+function BandwidthProviderCard({ provider, onAddToCart }: { provider: any, onAddToCart: Function }) {
+    return (
+        <Card className="flex flex-col p-4 gap-4">
+            <div className="flex flex-col sm:flex-row items-center gap-4">
+                <Image
+                    src={provider.imageUrl}
+                    alt={provider.name}
+                    width={50}
+                    height={50}
+                    className="rounded-md"
+                    data-ai-hint={provider.imageHint}
+                />
+                <div className="flex-1 text-center sm:text-left">
+                    <div className="flex items-center justify-center sm:justify-start gap-2">
+                        <h4 className="font-semibold">{provider.name}</h4>
+                        <Link href={provider.url} target="_blank" rel="noopener noreferrer">
+                            <LinkIcon className="h-4 w-4 text-primary hover:underline"/>
+                        </Link>
+                    </div>
+                    <p className="text-sm text-muted-foreground">Select a bandwidth option to add to cart</p>
+                </div>
+            </div>
+            <Separator />
+            <div className="flex flex-col gap-2">
+                {provider.bandwidthOptions.map((option: any) => (
+                    <div key={option.id} className="flex justify-between items-center p-2 rounded-md hover:bg-muted/50">
+                        <div>
+                            <p className="font-medium">{option.speed}</p>
+                            <p className="text-sm text-muted-foreground">${option.price}/month</p>
+                        </div>
+                        <Button size="sm" variant="ghost" onClick={() => onAddToCart({
+                            id: option.id,
+                            name: `${provider.name} - ${option.speed}`,
+                            provider: provider.name,
+                            price: option.price,
+                            imageUrl: provider.imageUrl,
+                            imageHint: provider.imageHint
+                        }, 1)}>
+                            <PlusCircle className="h-5 w-5 text-primary mr-2" />
+                            Add
+                        </Button>
+                    </div>
+                ))}
+            </div>
+        </Card>
+    );
+}
+
 
 export default function CommerceSpacePage() {
     return (
