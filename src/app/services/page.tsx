@@ -8,6 +8,7 @@ import type { Service, User } from "@/lib/types";
 import {
   Card,
   CardContent,
+  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
