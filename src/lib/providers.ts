@@ -77,6 +77,12 @@ export const highestRatedProviders = [
             { id: 'dc-cyrusone', name: 'CyrusOne', url: 'https://cyrusone.com/', imageUrl: 'https://picsum.photos/seed/cyrusone-dc/600/400', imageHint: 'enterprise colocation',
               pricing: { model: 'quote-based', tiers: [{ id: 'dc-cyrusone-quote', name: 'Enterprise Quote', description: 'Contact for enterprise data center services.' }] }
             },
+            { id: 'dc-flexential', name: 'Flexential', url: 'https://www.flexential.com/', imageUrl: 'https://picsum.photos/seed/flexential-dc/600/400', imageHint: 'interconnection data',
+              pricing: { model: 'quote-based', tiers: [{ id: 'dc-flexential-quote', name: 'Custom Quote', description: 'Contact for pricing on colocation and hybrid IT.' }] }
+            },
+            { id: 'dc-switch', name: 'Switch', url: 'https://www.switch.com/', imageUrl: 'https://picsum.photos/seed/switch-dc/600/400', imageHint: 'tier 5 data center',
+              pricing: { model: 'quote-based', tiers: [{ id: 'dc-switch-quote', name: 'Custom Quote', description: 'Contact for high-density colocation services.' }] }
+            },
         ]
     },
     {
@@ -99,6 +105,16 @@ export const highestRatedProviders = [
             },
             { id: 'cloud-alibaba', name: 'Alibaba Cloud', url: 'https://www.alibabacloud.com/', imageUrl: 'https://picsum.photos/seed/alibaba-cloud/600/400', imageHint: 'global cloud',
               pricing: { model: 'quote-based', tiers: [{ id: 'cloud-alibaba-quote', name: 'Pay-As-You-Go', description: 'Contact for pricing on ECS, OSS, and database services.' }] }
+            },
+            { id: 'cloud-tencent', name: 'Tencent Cloud', url: 'https://www.tencentcloud.com/', imageUrl: 'https://picsum.photos/seed/tencent-cloud/600/400', imageHint: 'asia cloud',
+              pricing: { model: 'quote-based', tiers: [{ id: 'cloud-tencent-quote', name: 'Pay-As-You-Go', description: 'Contact for pricing on CVM, COS, and database services.' }] }
+            },
+            { id: 'cloud-digitalocean', name: 'DigitalOcean', url: 'https://www.digitalocean.com/', imageUrl: 'https://picsum.photos/seed/digitalocean-cloud/600/400', imageHint: 'developer cloud',
+              pricing: { model: 'feature', tiers: [
+                  { id: 'cloud-do-droplet-basic', name: 'Basic Droplet', price: 5, description: 'Starting at $5/mo' },
+                  { id: 'cloud-do-droplet-premium', name: 'Premium Droplet', price: 6, description: 'Starting at $6/mo' },
+                  { id: 'cloud-do-k8s', name: 'Kubernetes', price: 12, description: 'Starting at $12/mo per node' },
+              ]}
             },
         ]
     },
@@ -165,6 +181,36 @@ export const highestRatedProviders = [
                     { id: 'dia-comcast-10g', name: '10 Gbps', price: 8200 },
                 ]}
             },
+            { 
+                id: 'dia-spectrum', 
+                name: 'Spectrum Enterprise', 
+                url: 'https://enterprise.spectrum.com/services/internet/fiber-internet-access.html', 
+                imageUrl: 'https://picsum.photos/seed/spectrum-dia/600/400', 
+                imageHint: 'enterprise fiber',
+                pricing: { model: 'bandwidth', tiers: [
+                    { id: 'dia-spectrum-100m', name: '100 Mbps', price: 630 },
+                    { id: 'dia-spectrum-200m', name: '200 Mbps', price: 830 },
+                    { id: 'dia-spectrum-500m', name: '500 Mbps', price: 1275 },
+                    { id: 'dia-spectrum-1g', name: '1 Gbps', price: 2075 },
+                    { id: 'dia-spectrum-2g', name: '2 Gbps', price: 3650 },
+                    { id: 'dia-spectrum-10g', name: '10 Gbps', price: 8300 },
+                ]}
+            },
+             { 
+                id: 'dia-cox', 
+                name: 'Cox Business', 
+                url: 'https://www.cox.com/business/internet/dedicated-internet.html', 
+                imageUrl: 'https://picsum.photos/seed/cox-dia/600/400', 
+                imageHint: 'business connection',
+                pricing: { model: 'bandwidth', tiers: [
+                    { id: 'dia-cox-100m', name: '100 Mbps', price: 610 },
+                    { id: 'dia-cox-200m', name: '200 Mbps', price: 810 },
+                    { id: 'dia-cox-500m', name: '500 Mbps', price: 1225 },
+                    { id: 'dia-cox-1g', name: '1 Gbps', price: 2025 },
+                    { id: 'dia-cox-2g', name: '2 Gbps', price: 3550 },
+                    { id: 'dia-cox-10g', name: '10 Gbps', price: 8100 },
+                ]}
+            },
         ]
     },
     {
@@ -195,6 +241,19 @@ export const highestRatedProviders = [
                 { id: 'bband-spectrum-300', name: 'Business Internet 300', price: 65 },
                 { id: 'bband-spectrum-600', name: 'Business Internet 600', price: 125 },
                 { id: 'bband-spectrum-1g', name: 'Business Internet 1 Gig', price: 185 },
+              ]}
+            },
+            { id: 'bband-cox', name: 'Cox Business', url: 'https://www.cox.com/business/internet.html', imageUrl: 'https://picsum.photos/seed/cox-bband/600/400', imageHint: 'coax internet',
+              pricing: { model: 'feature', tiers: [
+                { id: 'bband-cox-100', name: 'Business Internet 100', price: 90 },
+                { id: 'bband-cox-250', name: 'Business Internet 250', price: 140 },
+                { id: 'bband-cox-500', name: 'Business Internet 500', price: 190 },
+              ]}
+            },
+            { id: 'fwa-att', name: 'AT&T Business FWA', url: 'https://www.business.att.com/products/internet-for-business.html', imageUrl: 'https://picsum.photos/seed/att-fwa/600/400', imageHint: 'fixed wireless',
+              pricing: { model: 'feature', tiers: [
+                { id: 'fwa-att-50', name: 'Business Internet 50', price: 60 },
+                { id: 'fwa-att-100', name: 'Business Internet 100', price: 80 },
               ]}
             },
         ]
@@ -235,6 +294,26 @@ export const highestRatedProviders = [
                 { id: 'voip-dialpad-enterprise', name: 'Enterprise', price: 35 },
               ]}
             },
+            { id: 'voip-goto', name: 'GoTo Connect', url: 'https://www.goto.com/connect', imageUrl: 'https://picsum.photos/seed/goto-voip/600/400', imageHint: 'unified communications',
+              pricing: { model: 'per-user', tiers: [
+                { id: 'voip-goto-basic', name: 'Basic', price: 24 },
+                { id: 'voip-goto-standard', name: 'Standard', price: 29 },
+                { id: 'voip-goto-premium', name: 'Premium', price: 39 },
+              ]}
+            },
+            { id: 'voip-vonage', name: 'Vonage', url: 'https://www.vonage.com/unified-communications/', imageUrl: 'https://picsum.photos/seed/vonage-voip/600/400', imageHint: 'cloud pbx',
+              pricing: { model: 'per-user', tiers: [
+                { id: 'voip-vonage-mobile', name: 'Mobile', price: 20 },
+                { id: 'voip-vonage-premium', name: 'Premium', price: 30 },
+                { id: 'voip-vonage-advanced', name: 'Advanced', price: 40 },
+              ]}
+            },
+            { id: 'voip-webex', name: 'Webex Calling', url: 'https://www.webex.com/calling', imageUrl: 'https://picsum.photos/seed/webex-voip/600/400', imageHint: 'collaboration tools',
+              pricing: { model: 'per-user', tiers: [
+                { id: 'voip-webex-call', name: 'Call Plan', price: 17 },
+                { id: 'voip-webex-suite', name: 'Meet + Call Plan', price: 25 },
+              ]}
+            },
         ]
     },
      {
@@ -271,6 +350,22 @@ export const highestRatedProviders = [
             { id: 'cc-aws', name: 'Amazon Connect', url: 'https://aws.amazon.com/connect/', imageUrl: 'https://picsum.photos/seed/aws-cc/600/400', imageHint: 'omnichannel cloud',
               pricing: { model: 'quote-based', tiers: [{ id: 'cc-aws-quote', name: 'Pay-per-use', description: 'Contact for usage-based pricing details.' }] }
             },
+            { id: 'cc-8x8', name: '8x8 Contact Center', url: 'https://www.8x8.com/products/contact-center', imageUrl: 'https://picsum.photos/seed/8x8-cc/600/400', imageHint: 'integrated contact center',
+              pricing: { model: 'per-user', tiers: [
+                { id: 'cc-8x8-x6', name: 'X6', price: 85 },
+                { id: 'cc-8x8-x7', name: 'X7', price: 110 },
+                { id: 'cc-8x8-x8', name: 'X8', price: 140 },
+              ]}
+            },
+            { id: 'cc-ringcentral', name: 'RingCentral Contact Center', url: 'https://www.ringcentral.com/contact-center/overview.html', imageUrl: 'https://picsum.photos/seed/ringcentral-cc/600/400', imageHint: 'ai-first center',
+              pricing: { model: 'quote-based', tiers: [{ id: 'cc-ringcentral-quote', name: 'Custom Packages', description: 'Contact for a custom quote.' }] }
+            },
+            { id: 'cc-dialpad', name: 'Dialpad Contact Center', url: 'https://www.dialpad.com/contact-center/', imageUrl: 'https://picsum.photos/seed/dialpad-cc/600/400', imageHint: 'ai powered',
+              pricing: { model: 'per-user', tiers: [
+                { id: 'cc-dialpad-pro', name: 'Pro', price: 80 },
+                { id: 'cc-dialpad-ent', name: 'Enterprise', price: 150 },
+              ]}
+            },
         ]
     },
      {
@@ -301,6 +396,15 @@ export const highestRatedProviders = [
             },
             { id: 'cloudsec-forcepoint', name: 'Forcepoint', url: 'https://www.forcepoint.com/', imageUrl: 'https://picsum.photos/seed/forcepoint-sse/600/400', imageHint: 'data-first sase',
               pricing: { model: 'quote-based', tiers: [{ id: 'cs-forcepoint-quote', name: 'Custom Quote', description: 'Contact for dynamic user and data protection pricing.' }] }
+            },
+            { id: 'cloudsec-iboss', name: 'iboss', url: 'https://www.iboss.com/', imageUrl: 'https://picsum.photos/seed/iboss-sse/600/400', imageHint: 'zero trust sase',
+              pricing: { model: 'quote-based', tiers: [{ id: 'cs-iboss-quote', name: 'Custom Quote', description: 'Contact for tailored SSE pricing.' }] }
+            },
+            { id: 'cloudsec-fortinet-sse', name: 'Fortinet SSE', url: 'https://www.fortinet.com/products/sase', imageUrl: 'https://picsum.photos/seed/fortinet-sse/600/400', imageHint: 'converged security',
+              pricing: { model: 'quote-based', tiers: [{ id: 'cs-fortinet-quote', name: 'Custom Quote', description: 'Contact for unified agent pricing.' }] }
+            },
+            { id: 'cloudsec-mcafee-sse', name: 'Skyhigh Security (McAfee)', url: 'https://www.skyhighsecurity.com/', imageUrl: 'https://picsum.photos/seed/mcafee-sse/600/400', imageHint: 'cloud access security',
+              pricing: { model: 'quote-based', tiers: [{ id: 'cs-mcafee-quote', name: 'Custom Quote', description: 'Contact for SSE portfolio pricing.' }] }
             },
         ]
     },
@@ -356,6 +460,26 @@ export const highestRatedProviders = [
                     { id: 'mdr-sophos-ent', name: 'Enterprise', price: 65 },
                 ]}
             },
+            { 
+                id: 'mdr-rapid7', name: 'Rapid7', url: 'https://www.rapid7.com/services/managed-detection-and-response/', imageUrl: 'https://picsum.photos/seed/rapid7-mdr/600/400', imageHint: 'insight platform',
+                pricing: { model: 'quote-based', tiers: [{ id: 'mdr-rapid7-quote', name: 'Custom Quote', description: 'Contact for pricing based on endpoints.' }] }
+            },
+            { 
+                id: 'mdr-secureworks', name: 'Secureworks', url: 'https://www.secureworks.com/products/taegis/managedxdr', imageUrl: 'https://picsum.photos/seed/secureworks-mdr/600/400', imageHint: 'taegis xdr',
+                pricing: { model: 'quote-based', tiers: [{ id: 'mdr-secureworks-quote', name: 'Custom Quote', description: 'Contact for pricing on Taegis ManagedXDR.' }] }
+            },
+            { 
+                id: 'mdr-huntress', name: 'Huntress', url: 'https://www.huntress.com/managed-security-platform', imageUrl: 'https://picsum.photos/seed/huntress-mdr/600/400', imageHint: 'threat hunting',
+                pricing: { model: 'per-user', tiers: [
+                    { id: 'mdr-huntress-essentials', name: 'Essentials', price: 4 },
+                    { id: 'mdr-huntress-advanced', name: 'Advanced', price: 6 },
+                    { id: 'mdr-huntress-complete', name: 'Complete', price: 8 },
+                ]}
+            },
+            { 
+                id: 'mdr-esentire', name: 'eSentire', url: 'https://www.esentire.com/what-we-do/managed-detection-and-response', imageUrl: 'https://picsum.photos/seed/esentire-mdr/600/400', imageHint: 'atlas xdr',
+                pricing: { model: 'quote-based', tiers: [{ id: 'mdr-esentire-quote', name: 'Custom Quote', description: 'Contact for pricing on Atlas XDR platform.' }] }
+            },
         ]
     },
     {
@@ -407,6 +531,28 @@ export const highestRatedProviders = [
                 id: 'xdr-cybereason', name: 'Cybereason', url: 'https://www.cybereason.com/', imageUrl: 'https://picsum.photos/seed/cybereason-xdr/600/400', imageHint: 'malicious operations',
                 pricing: { model: 'quote-based', tiers: [{ id: 'xdr-cybereason-quote', name: 'Defense Platform', description: 'Contact for a custom quote.' }] }
             },
+            { 
+                id: 'xdr-microsoft', name: 'Microsoft 365 Defender', url: 'https://www.microsoft.com/en-us/security/business/siem-and-xdr/microsoft-365-defender', imageUrl: 'https://picsum.photos/seed/microsoft-xdr/600/400', imageHint: 'integrated threat protection',
+                pricing: { model: 'per-user', tiers: [
+                    { id: 'xdr-ms-e5', name: 'Microsoft 365 E5', price: 57 },
+                    { id: 'xdr-ms-e5sec', name: 'E5 Security Add-on', price: 12 },
+                ]}
+            },
+            { 
+                id: 'xdr-trellix', name: 'Trellix', url: 'https://www.trellix.com/en-us/platform/xdr.html', imageUrl: 'https://picsum.photos/seed/trellix-xdr/600/400', imageHint: 'living security',
+                pricing: { model: 'quote-based', tiers: [{ id: 'xdr-trellix-quote', name: 'XDR Platform', description: 'Contact for a custom quote.' }] }
+            },
+            { 
+                id: 'xdr-fortinet', name: 'Fortinet XDR', url: 'https://www.fortinet.com/products/endpoint-security/fortixdr', imageUrl: 'https://picsum.photos/seed/fortinet-xdr/600/400', imageHint: 'ai-powered xdr',
+                pricing: { model: 'quote-based', tiers: [{ id: 'xdr-fortinet-quote', name: 'FortiXDR', description: 'Contact for a custom quote.' }] }
+            },
+            { 
+                id: 'xdr-sophos', name: 'Sophos Intercept X', url: 'https://www.sophos.com/en-us/products/endpoint-antivirus', imageUrl: 'https://picsum.photos/seed/sophos-xdr/600/400', imageHint: 'endpoint protection',
+                pricing: { model: 'per-user', tiers: [
+                    { id: 'xdr-sophos-adv', name: 'Intercept X Advanced', price: 28 },
+                    { id: 'xdr-sophos-xdr', name: 'Intercept X with XDR', price: 45 },
+                ]}
+            },
         ]
     },
     {
@@ -430,6 +576,12 @@ export const highestRatedProviders = [
             },
             { id: 'its-insight', name: 'Insight', url: 'https://www.insight.com/en_US/what-we-do/managed-services.html', imageUrl: 'https://picsum.photos/seed/insight-its/600/400', imageHint: 'intelligent technology',
               pricing: { model: 'quote-based', tiers: [{ id: 'its-insight-quote', name: 'Managed Workplace', description: 'Contact for end-user support and device management pricing.' }] }
+            },
+            { id: 'its-rackspace', name: 'Rackspace', url: 'https://www.rackspace.com/services/managed-it-services', imageUrl: 'https://picsum.photos/seed/rackspace-its/600/400', imageHint: 'fanatical experience',
+              pricing: { model: 'quote-based', tiers: [{ id: 'its-rackspace-quote', name: 'Managed Services', description: 'Contact for custom support packages.' }] }
+            },
+            { id: 'its-connectwise', name: 'ConnectWise', url: 'https://www.connectwise.com/', imageUrl: 'https://picsum.photos/seed/connectwise-its/600/400', imageHint: 'msp software',
+              pricing: { model: 'quote-based', tiers: [{ id: 'its-connectwise-quote', name: 'IT Nation', description: 'Connect with MSPs for support services.' }] }
             },
         ]
     },
@@ -456,6 +608,21 @@ export const highestRatedProviders = [
                   { id: 'secpro-gp-ir', name: 'Incident Response Retainer', price: 20000 },
                   { id: 'secpro-gp-pentest', name: 'Cloud Penetration Test', price: 18000 },
               ]}
+            },
+            { id: 'secpro-crowdstrike-svcs', name: 'CrowdStrike Services', url: 'https://www.crowdstrike.com/services/', imageUrl: 'https://picsum.photos/seed/crowdstrike-svcs/600/400', imageHint: 'incident response',
+              pricing: { model: 'quote-based', tiers: [{ id: 'secpro-cs-quote', name: 'Proactive & Incident Response', description: 'Contact for service pricing.' }] }
+            },
+            { id: 'secpro-mandiant', name: 'Mandiant (Google)', url: 'https://cloud.google.com/mandiant', imageUrl: 'https://picsum.photos/seed/mandiant-svcs/600/400', imageHint: 'security validation',
+              pricing: { model: 'quote-based', tiers: [{ id: 'secpro-mandiant-quote', name: 'Consulting Services', description: 'Contact for service pricing.' }] }
+            },
+            { id: 'secpro-rapid7-svcs', name: 'Rapid7 Services', url: 'https://www.rapid7.com/services/', imageUrl: 'https://picsum.photos/seed/rapid7-svcs/600/400', imageHint: 'security assessment',
+              pricing: { model: 'project', tiers: [
+                  { id: 'secpro-r7-pentest', name: 'Penetration Testing', price: 12000 },
+                  { id: 'secpro-r7-assessment', name: 'Security Assessment', price: 8000 },
+              ]}
+            },
+            { id: 'secpro-ncc', name: 'NCC Group', url: 'https://www.nccgroup.com/us/our-services/cyber-security/', imageUrl: 'https://picsum.photos/seed/ncc-svcs/600/400', imageHint: 'technical assurance',
+              pricing: { model: 'quote-based', tiers: [{ id: 'secpro-ncc-quote', name: 'Security Consulting', description: 'Contact for project pricing.' }] }
             },
         ]
     },
@@ -484,6 +651,21 @@ export const highestRatedProviders = [
             { id: 'da-looker', name: 'Looker (Google)', url: 'https://cloud.google.com/looker', imageUrl: 'https://picsum.photos/seed/looker-da/600/400', imageHint: 'bi platform',
               pricing: { model: 'quote-based', tiers: [{ id: 'da-looker-quote', name: 'Custom Platform', description: 'Contact for instance and user-based pricing.' }] }
             },
+            { id: 'da-domo', name: 'Domo', url: 'https://www.domo.com/', imageUrl: 'https://picsum.photos/seed/domo-da/600/400', imageHint: 'business cloud',
+              pricing: { model: 'quote-based', tiers: [{ id: 'da-domo-quote', name: 'Enterprise Platform', description: 'Contact for consumption-based pricing.' }] }
+            },
+            { id: 'da-thoughtspot', name: 'ThoughtSpot', url: 'https://www.thoughtspot.com/', imageUrl: 'https://picsum.photos/seed/thoughtspot-da/600/400', imageHint: 'ai analytics',
+              pricing: { model: 'quote-based', tiers: [{ id: 'da-thoughtspot-quote', name: 'AI-Powered Analytics', description: 'Contact for usage-based pricing.' }] }
+            },
+            { id: 'da-microstrategy', name: 'MicroStrategy', url: 'https://www.microstrategy.com/en', imageUrl: 'https://picsum.photos/seed/microstrategy-da/600/400', imageHint: 'enterprise bi',
+              pricing: { model: 'quote-based', tiers: [{ id: 'da-microstrategy-quote', name: 'Enterprise Analytics', description: 'Contact for pricing.' }] }
+            },
+            { id: 'da-alteryx', name: 'Alteryx', url: 'https://www.alteryx.com/', imageUrl: 'https://picsum.photos/seed/alteryx-da/600/400', imageHint: 'analytics automation',
+              pricing: { model: 'per-user', tiers: [
+                { id: 'da-alteryx-designer', name: 'Designer', price: 5195, description: 'Per user, per year' },
+                { id: 'da-alteryx-server', name: 'Server', price: 0, description: 'Contact for pricing.' },
+              ]}
+            },
         ]
     },
     {
@@ -501,6 +683,12 @@ export const highestRatedProviders = [
             { id: 'mob-andela', name: 'Andela', url: 'https://andela.com/', imageUrl: 'https://picsum.photos/seed/andela-mob/600/400', imageHint: 'global talent',
               pricing: { model: 'quote-based', tiers: [{ id: 'mob-andela-quote', name: 'Hire Talent', description: 'Contact for long-term engineering team pricing.' }] }
             },
+            { id: 'mob-bairesdev', name: 'BairesDev', url: 'https://www.bairesdev.com/', imageUrl: 'https://picsum.photos/seed/bairesdev-mob/600/400', imageHint: 'software outsourcing',
+              pricing: { model: 'quote-based', tiers: [{ id: 'mob-bairesdev-quote', name: 'Project Quote', description: 'Contact for a detailed project estimate.' }] }
+            },
+            { id: 'mob-intellectsoft', name: 'Intellectsoft', url: 'https://www.intellectsoft.net/', imageUrl: 'https://picsum.photos/seed/intellectsoft-mob/600/400', imageHint: 'mobile solutions',
+              pricing: { model: 'quote-based', tiers: [{ id: 'mob-intellectsoft-quote', name: 'Project Quote', description: 'Contact for a detailed project estimate.' }] }
+            },
         ]
     },
     {
@@ -508,21 +696,39 @@ export const highestRatedProviders = [
         providers: [
             { id: 'md-apple', name: 'Apple', url: 'https://www.apple.com/business/', imageUrl: 'https://picsum.photos/seed/apple-md/600/400', imageHint: 'iphone business',
               pricing: { model: 'per-device', tiers: [
-                { id: 'md-apple-iphone', name: 'iPhone 15 Pro', price: 999 },
-                { id: 'md-apple-ipad', name: 'iPad Pro', price: 799 },
+                { id: 'md-apple-iphone-pro', name: 'iPhone 15 Pro', price: 999 },
+                { id: 'md-apple-iphone', name: 'iPhone 15', price: 799 },
+                { id: 'md-apple-ipad-pro', name: 'iPad Pro', price: 799 },
+                { id: 'md-apple-ipad-air', name: 'iPad Air', price: 599 },
               ]}
             },
             { id: 'md-samsung', name: 'Samsung', url: 'https://www.samsung.com/us/business/', imageUrl: 'https://picsum.photos/seed/samsung-md/600/400', imageHint: 'galaxy phone',
               pricing: { model: 'per-device', tiers: [
-                { id: 'md-samsung-s23', name: 'Galaxy S23 Ultra', price: 1199 },
-                { id: 'md-samsung-tab', name: 'Galaxy Tab S9', price: 899 },
+                { id: 'md-samsung-s23-ultra', name: 'Galaxy S23 Ultra', price: 1199 },
+                { id: 'md-samsung-s23', name: 'Galaxy S23', price: 799 },
+                { id: 'md-samsung-fold', name: 'Galaxy Z Fold5', price: 1799 },
+                { id: 'md-samsung-tab-s9', name: 'Galaxy Tab S9', price: 899 },
               ]}
             },
             { id: 'md-google', name: 'Google Pixel', url: 'https://pixel.google.com/', imageUrl: 'https://picsum.photos/seed/google-md/600/400', imageHint: 'pixel phone',
               pricing: { model: 'per-device', tiers: [
-                { id: 'md-google-pixel8', name: 'Pixel 8 Pro', price: 999 },
+                { id: 'md-google-pixel8-pro', name: 'Pixel 8 Pro', price: 999 },
+                { id: 'md-google-pixel8', name: 'Pixel 8', price: 699 },
                 { id: 'md-google-fold', name: 'Pixel Fold', price: 1799 },
+                { id: 'md-google-tablet', name: 'Pixel Tablet', price: 499 },
               ]}
+            },
+            { id: 'md-lenovo', name: 'Lenovo', url: 'https://www.lenovo.com/us/en/business/c/smart-devices', imageUrl: 'https://picsum.photos/seed/lenovo-md/600/400', imageHint: 'thinkpad laptop',
+              pricing: { model: 'per-device', tiers: [
+                { id: 'md-lenovo-thinkphone', name: 'ThinkPhone by Motorola', price: 699 },
+                { id: 'md-lenovo-tab-p12', name: 'Tab P12', price: 349 },
+              ]}
+            },
+            { id: 'md-zebra', name: 'Zebra Technologies', url: 'https://www.zebra.com/us/en/products/mobile-computers.html', imageUrl: 'https://picsum.photos/seed/zebra-md/600/400', imageHint: 'rugged scanner',
+              pricing: { model: 'quote-based', tiers: [{ id: 'md-zebra-quote', name: 'Rugged Devices', description: 'Contact for pricing on enterprise mobile computers.' }] }
+            },
+            { id: 'md-honeywell', name: 'Honeywell', url: 'https://sps.honeywell.com/us/en/products/productivity/mobile-computers', imageUrl: 'https://picsum.photos/seed/honeywell-md/600/400', imageHint: 'supply chain scanner',
+              pricing: { model: 'quote-based', tiers: [{ id: 'md-honeywell-quote', name: 'Mobility Edge', description: 'Contact for pricing on enterprise mobile computers.' }] }
             },
         ]
     },
@@ -535,14 +741,14 @@ export const highestRatedProviders = [
             { id: 'cpe-juniper', name: 'Juniper Networks', url: 'https://www.juniper.net/us/en/products.html', imageUrl: 'https://picsum.photos/seed/juniper-cpe/600/400', imageHint: 'enterprise router',
               pricing: { model: 'quote-based', tiers: [{ id: 'cpe-juniper-quote', name: 'Hardware Quote', description: 'Contact for pricing on specific router/switch models.' }] }
             },
-            { id: 'cpe-arista', name: 'Arista', url: 'https://www.arista.com/en/products', imageUrl: 'https://picsum.photos/seed/arista-cpe/600/400', imageHint: 'cloud networking switch',
-              pricing: { model: 'quote-based', tiers: [{ id: 'cpe-arista-quote', name: 'Hardware Quote', description: 'Contact for pricing on specific data center switches.' }] }
+            { id: 'cpe-fortinet', name: 'Fortinet', url: 'https://www.fortinet.com/products/next-generation-firewall', imageUrl: 'https://picsum.photos/seed/fortinet-cpe/600/400', imageHint: 'fortigate firewall',
+              pricing: { model: 'quote-based', tiers: [{ id: 'cpe-fortinet-quote', name: 'FortiGate Hardware', description: 'Contact for firewall appliance pricing.' }] }
             },
-            { id: 'cpe-ubiquiti', name: 'Ubiquiti', url: 'https://www.ui.com/', imageUrl: 'https://picsum.photos/seed/ubiquiti-cpe/600/400', imageHint: 'unifi network',
-              pricing: { model: 'feature', tiers: [
-                  { id: 'cpe-ubiquiti-udm', name: 'UniFi Dream Machine', price: 379 },
-                  { id: 'cpe-ubiquiti-ap', name: 'U6+ Access Point', price: 129 },
-              ]}
+            { id: 'cpe-adtran', name: 'Adtran', url: 'https://www.adtran.com/en/products-and-services', imageUrl: 'https://picsum.photos/seed/adtran-cpe/600/400', imageHint: 'network solutions',
+              pricing: { model: 'quote-based', tiers: [{ id: 'cpe-adtran-quote', name: 'Hardware Quote', description: 'Contact for pricing on routers, switches, and ONTs.' }] }
+            },
+            { id: 'cpe-aruba', name: 'Aruba (HPE)', url: 'https://www.arubanetworks.com/products/switches/', imageUrl: 'https://picsum.photos/seed/aruba-cpe/600/400', imageHint: 'aruba switches',
+              pricing: { model: 'quote-based', tiers: [{ id: 'cpe-aruba-quote', name: 'Hardware Quote', description: 'Contact for pricing on access points and switches.' }] }
             },
         ]
     },
@@ -570,6 +776,26 @@ export const highestRatedProviders = [
             { id: 'mdm-soti', name: 'SOTI', url: 'https://soti.net/', imageUrl: 'https://picsum.photos/seed/soti-mdm/600/400', imageHint: 'mobile device control',
               pricing: { model: 'per-device', tiers: [
                   { id: 'mdm-soti-mobicontrol', name: 'MobiControl', price: 4 },
+              ]}
+            },
+            { id: 'mdm-mobileiron', name: 'MobileIron (Ivanti)', url: 'https://www.ivanti.com/products/ivanti-neurons-for-mdm', imageUrl: 'https://picsum.photos/seed/mobileiron-mdm/600/400', imageHint: 'unified endpoint management',
+              pricing: { model: 'quote-based', tiers: [{ id: 'mdm-mobileiron-quote', name: 'Custom Quote', description: 'Contact for pricing.' }] }
+            },
+            { id: 'mdm-ibm-maas360', name: 'IBM MaaS360', url: 'https://www.ibm.com/products/maas360', imageUrl: 'https://picsum.photos/seed/maas360-mdm/600/400', imageHint: 'ai endpoint management',
+              pricing: { model: 'per-device', tiers: [
+                  { id: 'mdm-maas360-essentials', name: 'Essentials', price: 4 },
+                  { id: 'mdm-maas360-deluxe', name: 'Deluxe', price: 5 },
+                  { id: 'mdm-maas360-premier', name: 'Premier', price: 6 },
+              ]}
+            },
+            { id: 'mdm-blackberry-uem', name: 'BlackBerry UEM', url: 'https://www.blackberry.com/us/en/products/unified-endpoint-management', imageUrl: 'https://picsum.photos/seed/blackberry-mdm/600/400', imageHint: 'secure uem',
+              pricing: { model: 'quote-based', tiers: [{ id: 'mdm-blackberry-quote', name: 'Custom Quote', description: 'Contact for pricing.' }] }
+            },
+            { id: 'mdm-hexnode', name: 'Hexnode', url: 'https://www.hexnode.com/', imageUrl: 'https://picsum.photos/seed/hexnode-mdm/600/400', imageHint: 'device management',
+              pricing: { model: 'per-device', tiers: [
+                  { id: 'mdm-hexnode-express', name: 'Express', price: 1 },
+                  { id: 'mdm-hexnode-pro', name: 'Pro', price: 1.8 },
+                  { id: 'mdm-hexnode-ultimate', name: 'Ultimate', price: 3.6 },
               ]}
             },
         ]
@@ -624,6 +850,18 @@ export const highestRatedProviders = [
                   { id: 'neoc-hetzner-storage', name: 'Storage Box', price: 3.80 },
               ]}
             },
+            { id: 'neoc-upcloud', name: 'UpCloud', url: 'https://upcloud.com/', imageUrl: 'https://picsum.photos/seed/upcloud-neoc/600/400', imageHint: 'performance cloud',
+              pricing: { model: 'feature', tiers: [
+                  { id: 'neoc-upcloud-1cpu', name: '1 CPU, 1GB RAM', price: 5 },
+                  { id: 'neoc-upcloud-2cpu', name: '2 CPU, 2GB RAM', price: 10 },
+              ]}
+            },
+            { id: 'neoc-ovhcloud', name: 'OVHcloud', url: 'https://www.ovhcloud.com/en/', imageUrl: 'https://picsum.photos/seed/ovhcloud-neoc/600/400', imageHint: 'public cloud',
+              pricing: { model: 'feature', tiers: [
+                  { id: 'neoc-ovh-sandbox', name: 'Sandbox', price: 4.6 },
+                  { id: 'neoc-ovh-value', name: 'Value', price: 9.2 },
+              ]}
+            },
         ]
     },
     {
@@ -640,6 +878,18 @@ export const highestRatedProviders = [
             },
             { id: 'ito-infosys', name: 'Infosys', url: 'https://www.infosys.com/', imageUrl: 'https://picsum.photos/seed/infosys-ito/600/400', imageHint: 'digital transformation',
               pricing: { model: 'quote-based', tiers: [{ id: 'ito-infosys-quote', name: 'Cobalt Cloud', description: 'Contact for cloud outsourcing services.' }] }
+            },
+            { id: 'ito-wipro', name: 'Wipro', url: 'https://www.wipro.com/', imageUrl: 'https://picsum.photos/seed/wipro-ito/600/400', imageHint: 'global it',
+              pricing: { model: 'quote-based', tiers: [{ id: 'ito-wipro-quote', name: 'Managed Services', description: 'Contact for a custom quote.' }] }
+            },
+            { id: 'ito-hcl', name: 'HCLTech', url: 'https://www.hcltech.com/services/digital-operations', imageUrl: 'https://picsum.photos/seed/hcl-ito/600/400', imageHint: 'technology services',
+              pricing: { model: 'quote-based', tiers: [{ id: 'ito-hcl-quote', name: 'Digital Operations', description: 'Contact for a custom quote.' }] }
+            },
+            { id: 'ito-capgemini', name: 'Capgemini', url: 'https://www.capgemini.com/services/it-outsourcing/', imageUrl: 'https://picsum.photos/seed/capgemini-ito/600/400', imageHint: 'business transformation',
+              pricing: { model: 'quote-based', tiers: [{ id: 'ito-capgemini-quote', name: 'Outsourcing Services', description: 'Contact for a custom quote.' }] }
+            },
+            { id: 'ito-dxc', name: 'DXC Technology', url: 'https://dxc.com/us/en/services/applications/application-services', imageUrl: 'https://picsum.photos/seed/dxc-ito/600/400', imageHint: 'it services',
+              pricing: { model: 'quote-based', tiers: [{ id: 'ito-dxc-quote', name: 'Application Services', description: 'Contact for a custom quote.' }] }
             },
         ]
     }
