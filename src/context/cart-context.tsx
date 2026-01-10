@@ -51,7 +51,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const removeFromCart = useCallback((itemId: string) => {
     setCartItems((prevItems) => prevItems.filter((item) => item.id !== itemId));
-  }, []);
+    toast({
+        title: 'Item Removed',
+        description: `An item has been removed from your cart.`,
+    });
+  }, [toast]);
 
   const updateQuantity = useCallback((itemId: string, quantity: number) => {
     const newQuantity = Math.max(1, quantity);
@@ -100,3 +104,5 @@ export function useCart() {
   }
   return context;
 }
+
+    
