@@ -46,22 +46,11 @@ function ServiceCard({
 }) {
   return (
     <Card className={cn(
-        "flex flex-col md:flex-row overflow-hidden transition-all duration-300 ease-in-out hover:shadow-lg w-full",
+        "flex flex-col md:flex-row overflow-hidden transition-all duration-300 ease-in-out hover:shadow-lg w-full bg-background",
         isSelected && "ring-2 ring-primary",
         selectionDisabled && !isSelected && "opacity-50"
     )}>
-        <div className="md:w-1/3">
-            <div className="relative h-40 md:h-full w-full">
-                <Image
-                src={service.imageUrl}
-                alt={service.title}
-                fill
-                className="object-cover"
-                data-ai-hint={service.imageHint}
-                />
-            </div>
-        </div>
-        <div className="flex flex-col p-4 md:w-2/3">
+        <div className="flex flex-col p-4 md:w-full">
             <p className="text-sm text-primary font-semibold">{service.category}</p>
             <CardTitle className="mt-1 text-lg font-bold line-clamp-2">{service.title}</CardTitle>
             <p className="mt-2 text-sm text-muted-foreground line-clamp-2 flex-grow">{service.description}</p>
@@ -107,26 +96,42 @@ function ProviderServiceCard({ provider, services, selectedServices, onSelect, s
     selectionDisabled: boolean,
 }) {
     const [isOpen, setIsOpen] = useState(false);
+    const representativeService = services[0];
 
     return (
         <Collapsible open={isOpen} onOpenChange={setIsOpen} className="w-full">
             <Card className="overflow-hidden">
-                <CollapsibleTrigger asChild>
-                    <div className="flex items-center p-4 cursor-pointer hover:bg-muted/50">
-                        <Avatar className="h-12 w-12 mr-4 border">
-                            <AvatarImage src={provider.avatarUrl} alt={provider.name} />
-                            <AvatarFallback>{getInitials(provider.name)}</AvatarFallback>
-                        </Avatar>
-                        <div className="flex-1">
-                            <h3 className="text-xl font-bold">{provider.name}</h3>
-                            <p className="text-muted-foreground text-sm">{services.length} services available</p>
-                        </div>
-                        <Button variant="ghost" size="sm">
-                            <span className="mr-2">{isOpen ? "Hide" : "Show"} Services</span>
-                            <ChevronDown className={cn("h-4 w-4 transition-transform", isOpen && "rotate-180")} />
-                        </Button>
+                 <div className="grid md:grid-cols-3">
+                    <div className="md:col-span-1 relative h-40 md:h-full w-full min-h-[150px]">
+                         {representativeService && (
+                            <Image
+                                src={representativeService.imageUrl}
+                                alt={representativeService.title}
+                                fill
+                                className="object-cover"
+                                data-ai-hint={representativeService.imageHint}
+                            />
+                         )}
                     </div>
-                </CollapsibleTrigger>
+                    <div className="md:col-span-2">
+                        <CollapsibleTrigger asChild>
+                            <div className="flex items-center p-4 cursor-pointer hover:bg-muted/50 h-full">
+                                <Avatar className="h-12 w-12 mr-4 border">
+                                    <AvatarImage src={provider.avatarUrl} alt={provider.name} />
+                                    <AvatarFallback>{getInitials(provider.name)}</AvatarFallback>
+                                </Avatar>
+                                <div className="flex-1">
+                                    <h3 className="text-xl font-bold">{provider.name}</h3>
+                                    <p className="text-muted-foreground text-sm">{services.length} services available</p>
+                                </div>
+                                <Button variant="ghost" size="sm">
+                                    <span className="mr-2">{isOpen ? "Hide" : "Show"} Services</span>
+                                    <ChevronDown className={cn("h-4 w-4 transition-transform", isOpen && "rotate-180")} />
+                                </Button>
+                            </div>
+                        </CollapsibleTrigger>
+                    </div>
+                </div>
                 <CollapsibleContent>
                     <div className="bg-muted/30 p-4 space-y-4">
                         {services.map(service => (
