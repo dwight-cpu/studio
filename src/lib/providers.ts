@@ -718,6 +718,7 @@ export const highestRatedProviders = [
             { id: 'md-apple', name: 'Apple', url: 'https://www.apple.com/business/', imageUrl: 'https://picsum.photos/seed/md-apple/600/400', imageHint: 'iphone business',
               pricing: { model: 'per-device', tiers: [
                 { id: 'md-apple-iphone-pro', name: 'iPhone 17 Pro', price: 1199, description: 'The latest professional iPhone model, featuring advanced camera systems and ProMotion display technology for unparalleled performance and visuals.' },
+                { id: 'md-apple-iphone-pro-max', name: 'iPhone 17 Pro Max', price: 1299, description: 'The largest and most advanced iPhone, featuring a massive ProMotion display, the best battery life ever in an iPhone, and a cinematic camera system.' },
                 { id: 'md-apple-iphone', name: 'iPhone 17', price: 899, description: 'The latest standard iPhone model, offering a perfect blend of power and efficiency with an advanced dual-camera system.' },
                 { id: 'md-apple-ipad-pro', name: 'iPad Pro', price: 999, description: 'The ultimate iPad experience, with the powerful M4 chip, a stunning Liquid Retina XDR display, and pro-level cameras.' },
                 { id: 'md-apple-ipad-air', name: 'iPad Air', price: 599, description: 'Thin, light, and powerful, the iPad Air features the M2 chip, a beautiful Liquid Retina display, and support for the Apple Pencil Pro.' },
