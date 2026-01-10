@@ -22,7 +22,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
-import { ShoppingCart, Trash2, PlusCircle, Link as LinkIcon, DownloadCloud } from 'lucide-react';
+import { ShoppingCart, Trash2, PlusCircle, Link as LinkIcon, ChevronDown } from 'lucide-react';
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from 'next/navigation';
@@ -33,6 +33,8 @@ import { highestRatedProviders } from "@/lib/providers";
 import { BackButton } from "@/components/back-button";
 import { useUser } from "@/firebase";
 import { sendServiceRequestEmail } from "@/app/actions/send-request-email";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
+import { cn } from "@/lib/utils";
 
 // Mock data for cart items
 const initialCartItems: CartItem[] = [];
@@ -374,54 +376,62 @@ function ProviderCard({ provider, category, onAddToCart, quantity, onQuantityCha
     );
 }
 
-function BandwidthProviderCard({ provider, onAddToCart }: { provider: any, onAddToCart: Function }) {
+function BandwidthProviderCard({ provider, onAddToCart }: { provider: any; onAddToCart: Function }) {
+    const [isOpen, setIsOpen] = useState(false);
     return (
-        <Card className="flex flex-col p-4 gap-4">
-            <div className="flex flex-col sm:flex-row items-center gap-4">
-                <Image
-                    src={provider.imageUrl}
-                    alt={provider.name}
-                    width={50}
-                    height={50}
-                    className="rounded-md"
-                    data-ai-hint={provider.imageHint}
-                />
-                <div className="flex-1 text-center sm:text-left">
-                    <div className="flex items-center justify-center sm:justify-start gap-2">
-                        <h4 className="font-semibold">{provider.name}</h4>
-                        <Link href={provider.url} target="_blank" rel="noopener noreferrer">
-                            <LinkIcon className="h-4 w-4 text-primary hover:underline"/>
-                        </Link>
-                    </div>
-                    <p className="text-sm text-muted-foreground">Select a bandwidth option to add to cart</p>
-                </div>
-            </div>
-            <Separator />
-            <div className="flex flex-col gap-2">
-                {provider.bandwidthOptions.map((option: any) => (
-                    <div key={option.id} className="flex justify-between items-center p-2 rounded-md hover:bg-muted/50">
-                        <div>
-                            <p className="font-medium">{option.speed}</p>
-                            <p className="text-sm text-muted-foreground">${option.price}/month</p>
+        <Collapsible open={isOpen} onOpenChange={setIsOpen}>
+            <Card className="flex flex-col p-4 gap-4">
+                <div className="flex flex-col sm:flex-row items-center gap-4">
+                    <Image
+                        src={provider.imageUrl}
+                        alt={provider.name}
+                        width={50}
+                        height={50}
+                        className="rounded-md"
+                        data-ai-hint={provider.imageHint}
+                    />
+                    <div className="flex-1 text-center sm:text-left">
+                        <div className="flex items-center justify-center sm:justify-start gap-2">
+                            <h4 className="font-semibold">{provider.name}</h4>
+                            <Link href={provider.url} target="_blank" rel="noopener noreferrer">
+                                <LinkIcon className="h-4 w-4 text-primary hover:underline"/>
+                            </Link>
                         </div>
-                        <Button size="sm" variant="ghost" onClick={() => onAddToCart({
-                            id: option.id,
-                            name: `${provider.name} - ${option.speed}`,
-                            provider: provider.name,
-                            price: option.price,
-                            imageUrl: provider.imageUrl,
-                            imageHint: provider.imageHint
-                        }, 1)}>
-                            <PlusCircle className="h-5 w-5 text-primary mr-2" />
-                            Add
-                        </Button>
+                        <p className="text-sm text-muted-foreground">Select a bandwidth option to add to cart</p>
                     </div>
-                ))}
-            </div>
-        </Card>
+                    <CollapsibleTrigger asChild>
+                       <Button variant="ghost">
+                            Show Options
+                            <ChevronDown className={cn("h-4 w-4 ml-2 transition-transform", isOpen && "rotate-180")} />
+                        </Button>
+                    </CollapsibleTrigger>
+                </div>
+                <CollapsibleContent className="space-y-2">
+                    <Separator />
+                    {provider.bandwidthOptions.map((option: any) => (
+                        <div key={option.id} className="flex justify-between items-center p-2 rounded-md hover:bg-muted/50">
+                            <div>
+                                <p className="font-medium">{option.speed}</p>
+                                <p className="text-sm text-muted-foreground">${option.price}/month</p>
+                            </div>
+                            <Button size="sm" variant="ghost" onClick={() => onAddToCart({
+                                id: option.id,
+                                name: `${provider.name} - ${option.speed}`,
+                                provider: provider.name,
+                                price: option.price,
+                                imageUrl: provider.imageUrl,
+                                imageHint: provider.imageHint
+                            }, 1)}>
+                                <PlusCircle className="h-5 w-5 text-primary mr-2" />
+                                Add
+                            </Button>
+                        </div>
+                    ))}
+                </CollapsibleContent>
+            </Card>
+        </Collapsible>
     );
 }
-
 
 export default function CommerceSpacePage() {
     return (
