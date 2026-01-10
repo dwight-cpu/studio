@@ -204,7 +204,7 @@ function CommercePageContent() {
                                     if (category.categoryName === 'Dedicated Internet Access' && provider.bandwidthOptions) {
                                         return <BandwidthProviderCard key={provider.id} provider={provider} onAddToCart={handleAddToCart} />
                                     }
-                                     if (category.categoryName === 'Managed Detection and Response (MDR)') {
+                                     if (['Managed Detection and Response (MDR)', 'Extended Detection and Response (XDR)'].includes(category.categoryName)) {
                                         return <TieredProviderCard key={provider.id} provider={provider} onAddToCart={handleAddToCart} />;
                                     }
                                     return <ProviderCard 

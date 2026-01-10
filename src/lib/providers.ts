@@ -221,11 +221,91 @@ export const highestRatedProviders = [
     {
         categoryName: "Extended Detection and Response (XDR)",
         providers: [
-            { id: 'xdr-paloalto', name: 'Palo Alto Networks', url: 'https://www.paloaltonetworks.com/cortex/cortex-xdr', price: 40, imageUrl: 'https://picsum.photos/seed/paloalto-xdr/600/400', imageHint: 'cyber defense' },
-            { id: 'xdr-crowdstrike', name: 'CrowdStrike', url: 'https://www.crowdstrike.com/falcon-platform/falcon-xdr-module/', price: 45, imageUrl: 'https://picsum.photos/seed/crowdstrike-xdr/600/400', imageHint: 'security platform' },
-            { id: 'xdr-microsoft', name: 'Microsoft 365 Defender', url: 'https://www.microsoft.com/en-us/security/business/siem-and-xdr/microsoft-365-defender', price: 38, imageUrl: 'https://picsum.photos/seed/microsoft-xdr/600/400', imageHint: 'integrated defense' },
-            { id: 'xdr-trellix', name: 'Trellix', url: 'https://www.trellix.com/en-us/platform/xdr.html', price: 42, imageUrl: 'https://picsum.photos/seed/trellix-xdr/600/400', imageHint: 'living security' },
-            { id: 'xdr-sentinelone', name: 'SentinelOne', url: 'https://www.sentinelone.com/platform/singularity-xdr/', price: 44, imageUrl: 'https://picsum.photos/seed/sentinelone-xdr/600/400', imageHint: 'ai cybersecurity' },
+            { 
+                id: 'xdr-paloalto', name: 'Palo Alto Networks', url: 'https://www.paloaltonetworks.com/cortex/cortex-xdr', imageUrl: 'https://picsum.photos/seed/paloalto-xdr/600/400', imageHint: 'cyber defense',
+                userOptions: [
+                    { id: 'xdr-pa-50u', count: 50, unit: 'users', price: 2000 },
+                    { id: 'xdr-pa-100u', count: 100, unit: 'users', price: 4000 },
+                    { id: 'xdr-pa-500u', count: 500, unit: 'users', price: 18000 },
+                    { id: 'xdr-pa-1000u', count: 1000, unit: 'users', price: 35000 },
+                    { id: 'xdr-pa-5000u', count: 5000, unit: 'users', price: 150000 },
+                ],
+                dataOptions: [
+                    { id: 'xdr-pa-1g', size: '1GB', price: 150 },
+                    { id: 'xdr-pa-50g', size: '50GB', price: 6000 },
+                    { id: 'xdr-pa-100g', size: '100GB', price: 11000 },
+                    { id: 'xdr-pa-1t', size: '1TB', price: 100000 },
+                    { id: 'xdr-pa-2t', size: '2TB', price: 190000 },
+                ]
+            },
+            { 
+                id: 'xdr-crowdstrike', name: 'CrowdStrike', url: 'https://www.crowdstrike.com/falcon-platform/falcon-xdr-module/', imageUrl: 'https://picsum.photos/seed/crowdstrike-xdr/600/400', imageHint: 'security platform',
+                userOptions: [
+                    { id: 'xdr-cs-50u', count: 50, unit: 'users', price: 2250 },
+                    { id: 'xdr-cs-100u', count: 100, unit: 'users', price: 4500 },
+                    { id: 'xdr-cs-500u', count: 500, unit: 'users', price: 20250 },
+                    { id: 'xdr-cs-1000u', count: 1000, unit: 'users', price: 39000 },
+                    { id: 'xdr-cs-5000u', count: 5000, unit: 'users', price: 175000 },
+                ],
+                dataOptions: [
+                    { id: 'xdr-cs-1g', size: '1GB', price: 160 },
+                    { id: 'xdr-cs-50g', size: '50GB', price: 6500 },
+                    { id: 'xdr-cs-100g', size: '100GB', price: 12000 },
+                    { id: 'xdr-cs-1t', size: '1TB', price: 110000 },
+                    { id: 'xdr-cs-2t', size: '2TB', price: 210000 },
+                ]
+            },
+            { 
+                id: 'xdr-microsoft', name: 'Microsoft 365 Defender', url: 'https://www.microsoft.com/en-us/security/business/siem-and-xdr/microsoft-365-defender', imageUrl: 'https://picsum.photos/seed/microsoft-xdr/600/400', imageHint: 'integrated defense',
+                userOptions: [
+                    { id: 'xdr-ms-50u', count: 50, unit: 'users', price: 1900 },
+                    { id: 'xdr-ms-100u', count: 100, unit: 'users', price: 3800 },
+                    { id: 'xdr-ms-500u', count: 500, unit: 'users', price: 17000 },
+                    { id: 'xdr-ms-1000u', count: 1000, unit: 'users', price: 33000 },
+                    { id: 'xdr-ms-5000u', count: 5000, unit: 'users', price: 145000 },
+                ],
+                dataOptions: [
+                    { id: 'xdr-ms-1g', size: '1GB', price: 140 },
+                    { id: 'xdr-ms-50g', size: '50GB', price: 5800 },
+                    { id: 'xdr-ms-100g', size: '100GB', price: 10500 },
+                    { id: 'xdr-ms-1t', size: '1TB', price: 98000 },
+                    { id: 'xdr-ms-2t', size: '2TB', price: 185000 },
+                ]
+            },
+            { 
+                id: 'xdr-trellix', name: 'Trellix', url: 'https://www.trellix.com/en-us/platform/xdr.html', imageUrl: 'https://picsum.photos/seed/trellix-xdr/600/400', imageHint: 'living security',
+                userOptions: [
+                    { id: 'xdr-tr-50u', count: 50, unit: 'users', price: 2100 },
+                    { id: 'xdr-tr-100u', count: 100, unit: 'users', price: 4200 },
+                    { id: 'xdr-tr-500u', count: 500, unit: 'users', price: 19000 },
+                    { id: 'xdr-tr-1000u', count: 1000, unit: 'users', price: 37000 },
+                    { id: 'xdr-tr-5000u', count: 5000, unit: 'users', price: 165000 },
+                ],
+                dataOptions: [
+                    { id: 'xdr-tr-1g', size: '1GB', price: 155 },
+                    { id: 'xdr-tr-50g', size: '50GB', price: 6200 },
+                    { id: 'xdr-tr-100g', size: '100GB', price: 11500 },
+                    { id: 'xdr-tr-1t', size: '1TB', price: 105000 },
+                    { id: 'xdr-tr-2t', size: '2TB', price: 200000 },
+                ]
+            },
+            { 
+                id: 'xdr-sentinelone', name: 'SentinelOne', url: 'https://www.sentinelone.com/platform/singularity-xdr/', imageUrl: 'https://picsum.photos/seed/sentinelone-xdr/600/400', imageHint: 'ai cybersecurity',
+                userOptions: [
+                    { id: 'xdr-s1-50u', count: 50, unit: 'users', price: 2200 },
+                    { id: 'xdr-s1-100u', count: 100, unit: 'users', price: 4400 },
+                    { id: 'xdr-s1-500u', count: 500, unit: 'users', price: 20000 },
+                    { id: 'xdr-s1-1000u', count: 1000, unit: 'users', price: 38500 },
+                    { id: 'xdr-s1-5000u', count: 5000, unit: 'users', price: 170000 },
+                ],
+                dataOptions: [
+                    { id: 'xdr-s1-1g', size: '1GB', price: 158 },
+                    { id: 'xdr-s1-50g', size: '50GB', price: 6400 },
+                    { id: 'xdr-s1-100g', size: '100GB', price: 11800 },
+                    { id: 'xdr-s1-1t', size: '1TB', price: 108000 },
+                    { id: 'xdr-s1-2t', size: '2TB', price: 205000 },
+                ]
+            },
         ]
     },
     {
@@ -358,9 +438,9 @@ const simpleHash = (str: string) => {
 };
 
 export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(category => {
-    if (category.categoryName === "Dedicated Internet Access") {
-        return category.providers.flatMap(provider => 
-            provider.bandwidthOptions!.map(option => {
+    const processProvider = (provider: any) => {
+        if (provider.bandwidthOptions) {
+            return provider.bandwidthOptions.map((option: any) => {
                 const hash = simpleHash(option.id);
                 const rating = 4.0 + (Math.abs(hash % 10) / 10);
                 const reviews = 50 + Math.abs(hash % 450);
@@ -368,12 +448,7 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
 
                 return {
                     id: option.id,
-                    seller: {
-                        id: `user-${provider.id}`,
-                        name: provider.name,
-                        avatarUrl: provider.imageUrl.replace('/600/400', '/100/100'),
-                        isSeller: true,
-                    },
+                    seller: { id: `user-${provider.id}`, name: provider.name, avatarUrl: provider.imageUrl.replace('/600/400', '/100/100'), isSeller: true },
                     title: title,
                     description: `High-performance, dedicated internet access at ${option.speed} from ${provider.name}.`,
                     category: category.categoryName as Service['category'],
@@ -384,27 +459,19 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
                     imageHint: provider.imageHint,
                     keywords: categoryDetails[category.categoryName]?.keywords || [],
                 };
-            })
-        );
-    }
-
-    if (category.categoryName === "Managed Detection and Response (MDR)") {
-        return category.providers.flatMap(provider => {
-            const userServices = provider.userOptions!.map(option => {
+            });
+        }
+        if (provider.userOptions || provider.dataOptions) {
+            const userServices = (provider.userOptions || []).map((option: any) => {
                 const hash = simpleHash(option.id);
                 const rating = 4.2 + (Math.abs(hash % 8) / 10);
                 const reviews = 80 + Math.abs(hash % 300);
                 const title = `${provider.name} - ${option.count} ${option.unit}`;
                 return {
                     id: option.id,
-                    seller: {
-                        id: `user-${provider.id}`,
-                        name: provider.name,
-                        avatarUrl: provider.imageUrl.replace('/600/400', '/100/100'),
-                        isSeller: true,
-                    },
+                    seller: { id: `user-${provider.id}`, name: provider.name, avatarUrl: provider.imageUrl.replace('/600/400', '/100/100'), isSeller: true },
                     title: title,
-                    description: `MDR service for ${option.count} ${option.unit} by ${provider.name}.`,
+                    description: `${category.categoryName} service for ${option.count} ${option.unit} by ${provider.name}.`,
                     category: category.categoryName as Service['category'],
                     price: option.price,
                     rating: parseFloat(rating.toFixed(1)),
@@ -414,21 +481,16 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
                     keywords: categoryDetails[category.categoryName]?.keywords || [],
                 };
             });
-            const dataServices = provider.dataOptions!.map(option => {
+            const dataServices = (provider.dataOptions || []).map((option: any) => {
                  const hash = simpleHash(option.id);
                 const rating = 4.1 + (Math.abs(hash % 9) / 10);
                 const reviews = 60 + Math.abs(hash % 400);
                 const title = `${provider.name} - ${option.size} Data`;
                  return {
                     id: option.id,
-                    seller: {
-                        id: `user-${provider.id}`,
-                        name: provider.name,
-                        avatarUrl: provider.imageUrl.replace('/600/400', '/100/100'),
-                        isSeller: true,
-                    },
+                    seller: { id: `user-${provider.id}`, name: provider.name, avatarUrl: provider.imageUrl.replace('/600/400', '/100/100'), isSeller: true },
                     title: title,
-                    description: `MDR service with ${option.size} data retention by ${provider.name}.`,
+                    description: `${category.categoryName} service with ${option.size} data retention by ${provider.name}.`,
                     category: category.categoryName as Service['category'],
                     price: option.price,
                     rating: parseFloat(rating.toFixed(1)),
@@ -439,25 +501,16 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
                 };
             });
             return [...userServices, ...dataServices];
-        });
-    }
+        }
 
-    return category.providers.map(provider => {
         const hash = simpleHash(provider.id);
         const rating = 4.0 + (Math.abs(hash % 10) / 10);
         const reviews = 50 + Math.abs(hash % 450);
         
-        const title = provider.name;
-
         return {
             id: provider.id,
-            seller: {
-                id: `user-${provider.id}`,
-                name: provider.name,
-                avatarUrl: provider.imageUrl.replace('/600/400', '/100/100'),
-                isSeller: true,
-            },
-            title: title,
+            seller: { id: `user-${provider.id}`, name: provider.name, avatarUrl: provider.imageUrl.replace('/600/400', '/100/100'), isSeller: true },
+            title: provider.name,
             description: `Leading ${category.categoryName} solution from ${provider.name}, offering robust features and enterprise-grade performance. This service is designed to meet the dynamic needs of modern businesses, ensuring reliability and scalability.`,
             category: category.categoryName as Service['category'],
             price: provider.price || 0,
@@ -467,5 +520,8 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
             imageHint: provider.imageHint,
             keywords: categoryDetails[category.categoryName]?.keywords || [],
         };
-    })
+    };
+    
+    return category.providers.flatMap(processProvider);
+
 }).sort((a, b) => a.title.localeCompare(b.title));
