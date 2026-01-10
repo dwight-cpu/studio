@@ -6,12 +6,13 @@ import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { BackButton } from '@/components/back-button';
-import { FileText, ShoppingCart } from 'lucide-react';
+import { FileText, ShoppingCart, Trash2 } from 'lucide-react';
 import { useUser } from '@/firebase';
 import { sendServiceRequestEmail } from '@/app/actions/send-request-email';
 import { useCart } from '@/context/cart-context';
@@ -19,13 +20,19 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 
 function SummaryPageContent() {
   const { user } = useUser();
-  const { cartItems, total, clearCart } = useCart();
+  const { cartItems, total, clearCart, removeFromCart, updateQuantity, updatePrice } = useCart();
   const [nextAction, setNextAction] = useState('finalize');
   const { toast } = useToast();
   const router = useRouter();
 
   const tax = total * 0.08;
   const finalTotal = total + tax;
+
+  const handlePriceBlur = (itemId: string, currentPrice: string | number) => {
+    const numericPrice = parseFloat(String(currentPrice));
+    const price = isNaN(numericPrice) || numericPrice < 0 ? 0 : numericPrice;
+    updatePrice(itemId, price);
+  };
 
   const handleContinue = async () => {
     if (!user) {
@@ -74,7 +81,7 @@ function SummaryPageContent() {
 
   return (
     <>
-      <div className="flex flex-col gap-8 max-w-4xl mx-auto">
+      <div className="flex flex-col gap-8 max-w-6xl mx-auto">
         <BackButton />
         <div className="flex items-center gap-4">
             <FileText className="h-8 w-8 text-primary" />
@@ -89,28 +96,70 @@ function SummaryPageContent() {
         <Card>
             <CardHeader>
                 <CardTitle>Selected Services</CardTitle>
+                <CardDescription>
+                  You have {cartItems.length} items in your cart. Review and edit before finalizing.
+                </CardDescription>
             </CardHeader>
             <CardContent>
-                <Table>
+                <div className="overflow-x-auto">
+                    <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>Service</TableHead>
-                            <TableHead>Provider</TableHead>
-                            <TableHead className="text-center">Quantity</TableHead>
-                            <TableHead className="text-right">Total</TableHead>
+                        <TableHead className="w-[100px]">Product</TableHead>
+                        <TableHead>Details</TableHead>
+                        <TableHead className="w-[120px]">Quantity</TableHead>
+                        <TableHead className="w-[120px] text-right">Unit Price</TableHead>
+                        <TableHead className="text-right">Total</TableHead>
+                        <TableHead className="w-[50px]"></TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         {cartItems.map((item) => (
                         <TableRow key={item.id}>
-                            <TableCell className="font-medium">{item.name}</TableCell>
-                            <TableCell className="text-muted-foreground">{item.provider}</TableCell>
-                            <TableCell className="text-center">{item.quantity}</TableCell>
-                            <TableCell className="text-right">${(Number(item.price) * item.quantity).toFixed(2)}</TableCell>
+                            <TableCell>
+                            <Image
+                                src={item.imageUrl}
+                                alt={item.name}
+                                width={64}
+                                height={64}
+                                className="rounded-md object-cover"
+                                data-ai-hint={item.imageHint}
+                            />
+                            </TableCell>
+                            <TableCell>
+                            <p className="font-medium">{item.name}</p>
+                            <p className="text-sm text-muted-foreground">Provider: {item.provider}</p>
+                            </TableCell>
+                            <TableCell>
+                            <Input 
+                                type="number" 
+                                min="1"
+                                value={item.quantity} 
+                                className="w-24" 
+                                onChange={(e) => updateQuantity(item.id, parseInt(e.target.value, 10))}
+                            />
+                            </TableCell>
+                            <TableCell className="text-right">
+                            <Input
+                                type="text"
+                                value={item.price}
+                                className="w-24 text-right"
+                                onChange={(e) => updatePrice(item.id, e.target.value)}
+                                onBlur={(e) => handlePriceBlur(item.id, e.target.value)}
+                                placeholder="0.00"
+                            />
+                            </TableCell>
+                            <TableCell className="text-right">${((Number(item.price) || 0) * item.quantity).toFixed(2)}</TableCell>
+                            <TableCell>
+                            <Button variant="ghost" size="icon" onClick={() => removeFromCart(item.id)}>
+                                <Trash2 className="h-4 w-4" />
+                            </Button>
+                            </TableCell>
                         </TableRow>
                         ))}
                     </TableBody>
-                </Table>
+                    </Table>
+                </div>
             </CardContent>
         </Card>
 
@@ -172,3 +221,5 @@ export default function SummaryPage() {
         </React.Suspense>
     )
 }
+
+    

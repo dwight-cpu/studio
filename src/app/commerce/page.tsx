@@ -11,58 +11,25 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
-import { ShoppingCart, Trash2, PlusCircle, Link as LinkIcon, ChevronDown, Users, Database, Star, Contact, Globe, Router, Smartphone, TabletSmartphone, Phone, Headset, Shield, Server, Wrench, BarChart, Settings, Signal, Flame, Users2, Building, ShieldAlert, Lock, Cloud, ShieldCheck } from 'lucide-react';
+import { ShoppingCart, PlusCircle, Link as LinkIcon, ChevronDown, Users, Database, Star, Contact } from 'lucide-react';
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from 'next/navigation';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { useToast } from "@/hooks/use-toast";
 import { highestRatedProviders } from "@/lib/providers";
 import { BackButton } from "@/components/back-button";
-import { useUser } from "@/firebase";
+import { useUser } from '@/firebase';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { cn } from "@/lib/utils";
 import { useCart, type CartItem } from "@/context/cart-context";
+import { categoryIconMap } from '@/lib/category-icons';
 
-const iconMap: { [key: string]: React.ElementType } = {
-    Globe,
-    Router,
-    Smartphone,
-    TabletSmartphone,
-    Phone,
-    Headset,
-    Shield,
-    Server,
-    Wrench,
-    BarChart,
-    Settings,
-    Signal,
-    Flame,
-    Users2,
-    Building,
-    Database,
-    ShieldAlert,
-    Lock,
-    Cloud,
-    Users,
-    ShieldCheck,
-};
 
 function CommercePageContent() {
   const { user } = useUser();
-  const { cartItems, addToCart, removeFromCart, updatePrice, updateQuantity, total } = useCart();
-  const { toast } = useToast();
+  const { cartItems, addToCart, total } = useCart();
   const router = useRouter();
   const [isClient, setIsClient] = useState(false);
 
@@ -70,14 +37,8 @@ function CommercePageContent() {
     setIsClient(true);
   }, []);
 
-  const handlePriceBlur = (itemId: string, currentPrice: string | number) => {
-    const numericPrice = parseFloat(String(currentPrice));
-    const price = isNaN(numericPrice) || numericPrice < 0 ? 0 : numericPrice;
-    updatePrice(itemId, price);
-  };
-
-  const handleAddToCart = (item: CartItem, quantity: number = 1) => {
-    addToCart(item);
+  const handleAddToCart = (item: CartItem) => {
+    addToCart({ ...item, quantity: 1 });
   };
   
   const tax = total * 0.08;
@@ -124,7 +85,7 @@ function CommercePageContent() {
             <CardContent>
                 <Accordion type="single" collapsible className="w-full">
                     {highestRatedProviders.map(category => {
-                        const Icon = category.categoryIcon ? iconMap[category.categoryIcon] : Users;
+                        const Icon = category.categoryIcon ? categoryIconMap[category.categoryIcon] : Users;
                         return (
                             <AccordionItem value={category.categoryName} key={category.categoryName}>
                                 <AccordionTrigger className="text-lg font-medium">
@@ -148,76 +109,6 @@ function CommercePageContent() {
                         )
                     })}
                 </Accordion>
-            </CardContent>
-          </Card>
-        
-          <Card>
-            <CardHeader>
-              <CardTitle>Shopping Cart</CardTitle>
-              <CardDescription>
-                You have {cartItems.length} items in your cart.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="w-[100px]">Product</TableHead>
-                      <TableHead>Details</TableHead>
-                      <TableHead className="w-[120px]">Quantity</TableHead>
-                      <TableHead className="w-[120px] text-right">Unit Price</TableHead>
-                      <TableHead className="text-right">Total</TableHead>
-                      <TableHead className="w-[50px]"></TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {cartItems.map((item) => (
-                      <TableRow key={item.id}>
-                        <TableCell>
-                          <Image
-                            src={item.imageUrl}
-                            alt={item.name}
-                            width={64}
-                            height={64}
-                            className="rounded-md object-cover"
-                            data-ai-hint={item.imageHint}
-                          />
-                        </TableCell>
-                        <TableCell>
-                          <p className="font-medium">{item.name}</p>
-                          <p className="text-sm text-muted-foreground">Provider: {item.provider}</p>
-                        </TableCell>
-                        <TableCell>
-                          <Input 
-                              type="number" 
-                              min="1"
-                              value={item.quantity} 
-                              className="w-24" 
-                              onChange={(e) => updateQuantity(item.id, parseInt(e.target.value, 10))}
-                          />
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <Input
-                            type="text"
-                            value={item.price}
-                            className="w-24 text-right"
-                            onChange={(e) => updatePrice(item.id, e.target.value)}
-                            onBlur={(e) => handlePriceBlur(item.id, e.target.value)}
-                            placeholder="0.00"
-                          />
-                        </TableCell>
-                        <TableCell className="text-right">${((Number(item.price) || 0) * item.quantity).toFixed(2)}</TableCell>
-                        <TableCell>
-                          <Button variant="ghost" size="icon" onClick={() => removeFromCart(item.id)}>
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
             </CardContent>
           </Card>
         </div>
