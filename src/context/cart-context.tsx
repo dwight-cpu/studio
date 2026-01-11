@@ -55,16 +55,20 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [toast]);
 
   const removeFromCart = useCallback((itemId: string) => {
+    let itemToRemoveName: string | undefined;
+
     setCartItems((prevItems) => {
       const itemToRemove = prevItems.find(item => item.id === itemId);
-      if (itemToRemove) {
-          toast({
-              title: 'Item Removed',
-              description: `${itemToRemove.name} has been removed from your cart.`,
-          });
-      }
+      itemToRemoveName = itemToRemove?.name;
       return prevItems.filter((item) => item.id !== itemId);
     });
+
+    if (itemToRemoveName) {
+      toast({
+          title: 'Item Removed',
+          description: `${itemToRemoveName} has been removed from your cart.`,
+      });
+    }
   }, [toast]);
 
   const updateQuantity = useCallback((itemId: string, quantity: number) => {
