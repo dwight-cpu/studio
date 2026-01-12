@@ -19,6 +19,7 @@ import { createUserWithEmailAndPassword, updateProfile, sendEmailVerification } 
 import { doc, setDoc } from 'firebase/firestore';
 import Image from 'next/image';
 import { BackButton } from '@/components/back-button';
+import CompanyLogo from '@/components/company-logo';
 
 const formSchema = z.object({
   displayName: z.string().min(2, "Full name must be at least 2 characters."),
@@ -113,8 +114,8 @@ export default function RegisterPage() {
       <div className="grid md:grid-cols-2 gap-8 items-center bg-card p-8 rounded-xl shadow-lg border">
         <div className="space-y-2">
             <div className="flex items-center gap-4">
-                <UserPlus className="h-8 w-8 text-primary" />
                 <div>
+                    <CompanyLogo />
                     <h1 className="text-3xl font-bold tracking-tight">Create an Account</h1>
                     <p className="text-muted-foreground mt-1">
                       Join the Letnix IT Marketplace to buy and sell services.

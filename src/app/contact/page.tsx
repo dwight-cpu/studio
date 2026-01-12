@@ -155,15 +155,15 @@ export default function ContactPage() {
                         </div>
                          <div className="flex items-center gap-4">
                             <Mail className="h-5 w-5 text-primary"/>
-                            <a href="mailto:info@volicron.com" className="text-muted-foreground hover:text-primary">info@volicron.com</a>
+                            <a href="mailto:info@letnix.com" className="text-muted-foreground hover:text-primary">info@letnix.com</a>
                         </div>
                         <div className="flex items-center gap-4">
                             <Mail className="h-5 w-5 text-primary"/>
-                            <a href="mailto:contactus@volicron.com" className="text-muted-foreground hover:text-primary">contactus@volicron.com</a>
+                            <a href="mailto:contactus@letnix.com" className="text-muted-foreground hover:text-primary">contactus@letnix.com</a>
                         </div>
                         <div className="flex items-center gap-4">
                             <LinkIcon className="h-5 w-5 text-primary"/>
-                            <a href="https://www.volicron.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary">www.volicron.com</a>
+                            <a href="https://www.letnix.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary">www.letnix.com</a>
                         </div>
                     </CardContent>
                 </Card>
@@ -175,7 +175,7 @@ export default function ContactPage() {
                     </CardHeader>
                     <CardContent className="flex gap-4">
                         <Button asChild variant="outline" size="icon">
-                            <Link href="https://www.linkedin.com/company/volicron/?viewAsMember=true" target="_blank" aria-label="LinkedIn"><Linkedin className="h-5 w-5" /></Link>
+                            <Link href="https://www.linkedin.com/company/letnix/?viewAsMember=true" target="_blank" aria-label="LinkedIn"><Linkedin className="h-5 w-5" /></Link>
                         </Button>
                          <Button asChild variant="outline" size="icon">
                             <Link href="#" target="_blank" aria-label="Facebook"><Facebook className="h-5 w-5" /></Link>
@@ -193,5 +193,3 @@ export default function ContactPage() {
     </div>
   );
 }
-
-    

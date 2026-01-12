@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Award, Target, GitCommit, Handshake, Users, ShieldCheck, Cpu, ArrowRight, Linkedin, Facebook, Instagram, Twitter } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
+import CompanyLogo from "@/components/company-logo";
 
 const leadershipTeam = [
     {
@@ -52,7 +53,9 @@ export default function AboutPage() {
         <section className="bg-card p-4 sm:p-8 rounded-xl shadow-lg border">
             <div className="grid md:grid-cols-2 gap-8 items-center">
                 <div className="text-center md:text-left">
-                    <p className="text-lg font-semibold text-primary">About Letnix</p>
+                    <div className="inline-block">
+                      <CompanyLogo />
+                    </div>
                     <h1 className="text-4xl md:text-5xl font-extrabold tracking-tighter text-foreground">
                         Your Trusted Partner in Technology Solutions
                     </h1>
@@ -197,7 +200,7 @@ export default function AboutPage() {
                 </CardHeader>
                 <CardContent className="flex justify-center gap-4">
                      <Button asChild variant="outline" size="icon">
-                        <Link href="https://www.linkedin.com/company/volicron/?viewAsMember=true" target="_blank" aria-label="LinkedIn"><Linkedin className="h-5 w-5" /></Link>
+                        <Link href="https://www.linkedin.com/company/letnix/?viewAsMember=true" target="_blank" aria-label="LinkedIn"><Linkedin className="h-5 w-5" /></Link>
                     </Button>
                      <Button asChild variant="outline" size="icon">
                         <Link href="#" target="_blank" aria-label="Facebook"><Facebook className="h-5 w-5" /></Link>
