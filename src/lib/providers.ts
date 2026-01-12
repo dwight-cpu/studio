@@ -293,7 +293,7 @@ export const highestRatedProviders = [
                 { id: 'voip-nextiva-enterprise', name: 'Enterprise', price: 37, description: 'Enterprise VoIP solution.' },
               ]}
             },
-            { id: 'voip-8x8', name: '8x8', url: 'https://www.8x8.com/', imageUrl: 'https://picsum.photos/seed/voip-8x8-river/600/400', imageHint: 'man river',
+            { id: 'voip-8x8', name: '8x8', url: 'https://www.8x8.com/', imageUrl: 'https://picsum.photos/seed/voip-8x8/600/400', imageHint: 'business communications',
               pricing: { model: 'per-user', tiers: [
                 { id: 'voip-8x8-x2', name: 'X2', price: 24, description: 'X2 VoIP solution.' },
                 { id: 'voip-8x8-x4', name: 'X4', price: 44, description: 'X4 VoIP solution.' },
@@ -363,7 +363,7 @@ export const highestRatedProviders = [
             { id: 'cc-aws', name: 'Amazon Connect', url: 'https://aws.amazon.com/connect/', imageUrl: 'https://picsum.photos/seed/cc-aws/600/400', imageHint: 'omnichannel cloud',
               pricing: { model: 'quote-based', tiers: [{ id: 'cc-aws-quote', name: 'Pay-per-use', description: 'Contact for usage-based pricing details.' }] }
             },
-            { id: 'cc-8x8', name: '8x8 Contact Center', url: 'https://www.8x8.com/products/contact-center', imageUrl: 'https://picsum.photos/seed/cc-8x8-forest/600/400', imageHint: 'mossy forest',
+            { id: 'cc-8x8', name: '8x8 Contact Center', url: 'https://www.8x8.com/products/contact-center', imageUrl: 'https://picsum.photos/seed/cc-8x8/600/400', imageHint: 'business communications',
               pricing: { model: 'per-user', tiers: [
                 { id: 'cc-8x8-x6', name: 'X6', price: 85, description: 'X6 contact center solution.' },
                 { id: 'cc-8x8-x7', name: 'X7', price: 110, description: 'X7 contact center solution.' },
