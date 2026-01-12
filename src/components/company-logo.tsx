@@ -8,64 +8,30 @@ export default function CompanyLogo() {
         <svg
           width="40"
           height="40"
-          viewBox="0 0 52 52"
+          viewBox="0 0 40 40"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           className="shrink-0"
         >
-          <circle cx="26" cy="26" r="26" fill="url(#grad1)" />
-          <circle cx="26" cy="26" r="20" fill="#1C1C1C" />
-          <path
-            d="M18 20L26 34L34 20"
-            stroke="url(#grad2)"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M21 20L26 28L31 20"
-            stroke="url(#grad3)"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
           <defs>
-            <radialGradient
-              id="grad1"
-              cx="0"
-              cy="0"
-              r="1"
-              gradientUnits="userSpaceOnUse"
-              gradientTransform="translate(26 26) rotate(90) scale(26)"
-            >
-              <stop stopColor="#00AEEF" stopOpacity="0.8" />
-              <stop offset="1" stopColor="#00AEEF" stopOpacity="0" />
-            </radialGradient>
-            <linearGradient
-              id="grad2"
-              x1="26"
-              y1="20"
-              x2="26"
-              y2="34"
-              gradientUnits="userSpaceOnUse"
-            >
-              <stop stopColor="#FFFFFF" />
-              <stop offset="1" stopColor="#00AEEF" />
-            </linearGradient>
-            <linearGradient
-              id="grad3"
-              x1="26"
-              y1="20"
-              x2="26"
-              y2="28"
-              gradientUnits="userSpaceOnUse"
-            >
-              <stop stopColor="#FFFFFF" stopOpacity="0.5" />
-              <stop offset="1" stopColor="#00AEEF" stopOpacity="0.8" />
+            <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style={{ stopColor: '#00AEEF', stopOpacity: 1 }} />
+              <stop offset="100%" style={{ stopColor: '#A259FF', stopOpacity: 1 }} />
             </linearGradient>
           </defs>
+          <path
+            d="M26.96 10.32C23.53 6.89 18.16 6.89 14.73 10.32C11.3 13.75 11.3 19.12 14.73 22.55L17.79 25.61C18.81 26.63 20.37 26.63 21.39 25.61C22.41 24.59 22.41 23.03 21.39 22.01L18.33 18.95C16.92 17.54 16.92 15.33 18.33 13.92C19.74 12.51 21.95 12.51 23.36 13.92L28.02 18.58C30.85 21.41 30.85 25.96 28.02 28.79C25.19 31.62 20.64 31.62 17.81 28.79L12.45 23.43"
+            stroke="url(#logoGradient)"
+            strokeWidth="4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
-         <span className="font-bold text-lg text-sidebar-foreground whitespace-nowrap group-data-[collapsible=icon]:hidden">LETNIX</span>
+
+        <div className="flex flex-col group-data-[collapsible=icon]:hidden">
+            <span className="font-bold text-lg text-sidebar-foreground whitespace-nowrap">letnix</span>
+            <span className="text-xs text-sidebar-foreground/70 whitespace-nowrap">Intelligence that connects</span>
+        </div>
       </div>
     </div>
   );
