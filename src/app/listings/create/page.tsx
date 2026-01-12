@@ -14,7 +14,7 @@ export default function BecomePartnerPage() {
       <div className="flex items-center gap-4">
         <Handshake className="h-8 w-8 text-primary" />
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Become a Volicron Partner</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Become a Letnix Partner</h1>
           <p className="text-muted-foreground mt-1">
             Join our exclusive network of technology agents and grow your business.
           </p>
@@ -25,7 +25,7 @@ export default function BecomePartnerPage() {
         <CardHeader>
             <CardTitle>Partner with the Future of IT Sales</CardTitle>
             <CardDescription>
-                Volicron is revolutionizing the way IT services are bought and sold. As a Volicron Partner, you're not just a vendor; you're a trusted technology advisor in a dynamic marketplace. We empower our partners with cutting-edge tools and access to a stream of high-intent clients, enabling you to focus on what you do best: delivering exceptional solutions.
+                Letnix is revolutionizing the way IT services are bought and sold. As a Letnix Partner, you're not just a vendor; you're a trusted technology advisor in a dynamic marketplace. We empower our partners with cutting-edge tools and access to a stream of high-intent clients, enabling you to focus on what you do best: delivering exceptional solutions.
             </CardDescription>
         </CardHeader>
         <CardContent>
@@ -34,7 +34,7 @@ export default function BecomePartnerPage() {
       </Card>
 
       <div className="space-y-6">
-        <h2 className="text-2xl font-bold text-center">The Volicron Advantage for Agents</h2>
+        <h2 className="text-2xl font-bold text-center">The Letnix Advantage for Agents</h2>
         <div className="grid md:grid-cols-3 gap-6">
             <Card>
                 <CardHeader className="items-center">

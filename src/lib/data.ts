@@ -4,10 +4,10 @@ import { allGeneratedServices } from './providers';
 
 export const currentUser: User = {
   id: 'user-current',
-  name: 'Volicron',
+  name: 'Letnix',
   avatarUrl: '/logo.png',
   isSeller: true,
-  url: 'https://volicron.com',
+  url: 'https://letnix.com',
 };
 
 export const users: User[] = [

@@ -1,3 +1,4 @@
+
 'use server';
 
 import { Resend } from 'resend';
@@ -24,12 +25,12 @@ export async function sendContactEmail(formData: ContactFormValues) {
 
     try {
         const { data, error } = await resend.emails.send({
-            from: 'Volicron Contact Form <noreply@volicron.com>',
+            from: 'Letnix Contact Form <noreply@letnix.com>',
             to: ['contactus@volicron.com'],
             reply_to: formData.email,
             subject: formData.subject ? `Contact Form: ${formData.subject}` : 'New Message from Contact Form',
             html: `
-                <p>You have received a new message from the Volicron contact form.</p>
+                <p>You have received a new message from the Letnix contact form.</p>
                 <p><strong>Name:</strong> ${formData.fullName}</p>
                 <p><strong>Email:</strong> ${formData.email}</p>
                 <p><strong>Subject:</strong> ${formData.subject || 'N/A'}</p>

@@ -8,7 +8,7 @@ import { AssistantProvider } from '@/components/assistant/assistant-context';
 import { CartProvider } from '@/context/cart-context';
 
 export const metadata: Metadata = {
-  title: 'Volicron IT Marketplace',
+  title: 'Letnix IT Marketplace',
   description: 'A dedicated marketplace for IT technology service sales.',
 };
 

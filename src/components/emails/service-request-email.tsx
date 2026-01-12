@@ -81,13 +81,13 @@ export const ServiceRequestEmail = ({
   return (
     <Html>
       <Head />
-      <Preview>Your Service Request Summary from Volicron</Preview>
+      <Preview>Your Service Request Summary from Letnix</Preview>
       <Body style={main}>
         <Container style={container}>
           <Section style={box}>
             <Heading style={h1}>Your Service Request Summary</Heading>
             <Text style={text}>
-              Thank you for initiating a service request with Volicron IT Marketplace. Below is a summary of the items you requested. The respective provider(s) will be in touch with you shortly to finalize the details and provide a formal contract.
+              Thank you for initiating a service request with Letnix IT Marketplace. Below is a summary of the items you requested. The respective provider(s) will be in touch with you shortly to finalize the details and provide a formal contract.
             </Text>
             <Hr style={hr} />
             
@@ -115,7 +115,7 @@ export const ServiceRequestEmail = ({
               This is an automated notification. Please do not reply to this email. If you have any questions, feel free to visit our platform.
             </Text>
             <Text style={footer}>
-              Volicron IT Marketplace
+              Letnix IT Marketplace
             </Text>
           </Section>
         </Container>

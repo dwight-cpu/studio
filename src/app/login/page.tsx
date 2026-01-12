@@ -82,7 +82,7 @@ export default function LoginPage() {
                 <div>
                     <h1 className="text-3xl font-bold tracking-tight">Login</h1>
                     <p className="text-muted-foreground mt-1">
-                        Access your Volicron IT Marketplace account.
+                        Access your Letnix IT Marketplace account.
                     </p>
                 </div>
             </div>

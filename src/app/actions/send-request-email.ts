@@ -24,9 +24,9 @@ export async function sendServiceRequestEmail({ userEmail, cartItems, total }: S
     
     try {
         const { data, error } = await resend.emails.send({
-            from: 'Volicron IT Marketplace <noreply@volicron.com>',
+            from: 'Letnix IT Marketplace <noreply@letnix.com>',
             to: [userEmail],
-            subject: 'Your Service Request Summary from Volicron',
+            subject: 'Your Service Request Summary from Letnix',
             react: ServiceRequestEmail({ cartItems, total }) as React.ReactElement,
         });
 

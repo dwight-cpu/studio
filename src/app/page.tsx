@@ -71,7 +71,7 @@ export default function HomePage() {
 
       {/* Why Choose Us Section */}
       <section>
-          <h2 className="text-3xl font-bold text-center mb-8">Why Volicron IT Marketplace?</h2>
+          <h2 className="text-3xl font-bold text-center mb-8">Why Letnix IT Marketplace?</h2>
           <div className="grid md:grid-cols-3 gap-8">
               <Card>
                   <CardHeader>

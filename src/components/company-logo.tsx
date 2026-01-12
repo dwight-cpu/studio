@@ -65,7 +65,7 @@ export default function CompanyLogo() {
             </linearGradient>
           </defs>
         </svg>
-         <span className="font-bold text-lg text-sidebar-foreground whitespace-nowrap group-data-[collapsible=icon]:hidden">VOLICRON</span>
+         <span className="font-bold text-lg text-sidebar-foreground whitespace-nowrap group-data-[collapsible=icon]:hidden">LETNIX</span>
       </div>
     </div>
   );

@@ -120,7 +120,7 @@ export function AssistantChatWindow() {
               <div className="flex items-center gap-3">
                   <Bot className="h-8 w-8 text-primary" />
                   <div>
-                    <CardTitle>Volicron Assistant</CardTitle>
+                    <CardTitle>Letnix Assistant</CardTitle>
                     <CardDescription className="text-sm">Your AI guide to the IT Marketplace</CardDescription>
                   </div>
               </div>
@@ -139,7 +139,7 @@ export function AssistantChatWindow() {
                    <div className={cn('flex items-start gap-3', 'justify-start')}>
                      <AvatarIcon><Bot className="h-5 w-5" /></AvatarIcon>
                      <div className={cn('rounded-lg px-3 py-2 max-w-[85%]', 'prose prose-sm max-w-full break-words', 'bg-muted')}>
-                        <ReactMarkdown>Welcome to the Volicron IT Marketplace! How can I help you find or compare services today?</ReactMarkdown>
+                        <ReactMarkdown>Welcome to the Letnix IT Marketplace! How can I help you find or compare services today?</ReactMarkdown>
                      </div>
                    </div>
                   {messages.map((msg, index) => (

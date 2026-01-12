@@ -52,7 +52,7 @@ export default function AboutPage() {
         <section className="bg-card p-4 sm:p-8 rounded-xl shadow-lg border">
             <div className="grid md:grid-cols-2 gap-8 items-center">
                 <div className="text-center md:text-left">
-                    <p className="text-lg font-semibold text-primary">About Volicron</p>
+                    <p className="text-lg font-semibold text-primary">About Letnix</p>
                     <h1 className="text-4xl md:text-5xl font-extrabold tracking-tighter text-foreground">
                         Your Trusted Partner in Technology Solutions
                     </h1>
@@ -73,14 +73,14 @@ export default function AboutPage() {
                 </CardHeader>
                 <CardContent>
                     <div className="text-lg text-muted-foreground">
-                        Volicron delivers end-to-end telecommunications and security solutions through deep industry expertise and hands-on execution. We guide clients from design to deployment, simplifying complex technology decisions while strengthening security and enabling digital transformation—so you stay competitive and focused on your core business.
+                        Letnix delivers end-to-end telecommunications and security solutions through deep industry expertise and hands-on execution. We guide clients from design to deployment, simplifying complex technology decisions while strengthening security and enabling digital transformation—so you stay competitive and focused on your core business.
                     </div>
                 </CardContent>
             </Card>
         </section>
 
         <section className="text-center">
-            <h2 className="text-3xl font-bold mb-8">Why Volicron?</h2>
+            <h2 className="text-3xl font-bold mb-8">Why Letnix?</h2>
             <div className="grid md:grid-cols-2 gap-8">
                  <Card>
                     <CardHeader className="items-center">
@@ -159,7 +159,7 @@ export default function AboutPage() {
              <Card>
                 <CardHeader>
                     <ShieldCheck className="h-7 w-7 text-primary mb-2"/>
-                    <CardTitle>The Volicron Value</CardTitle>
+                    <CardTitle>The Letnix Value</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <ul className="flex flex-wrap gap-x-4 gap-y-2 justify-center">
@@ -181,7 +181,7 @@ export default function AboutPage() {
              <Card className="bg-primary/10 border-primary">
                 <CardHeader>
                     <Cpu className="h-7 w-7 text-primary mb-2"/>
-                    <CardTitle>VolicronAI</CardTitle>
+                    <CardTitle>LetnixAI</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <p className="text-muted-foreground">Our AI engine searches thousands of partners to find the best-fit solutions for you. We predict needs, simplify decisions, and bring a consumer-grade experience to enterprise IT.</p>

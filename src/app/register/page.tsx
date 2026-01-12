@@ -117,7 +117,7 @@ export default function RegisterPage() {
                 <div>
                     <h1 className="text-3xl font-bold tracking-tight">Create an Account</h1>
                     <p className="text-muted-foreground mt-1">
-                      Join the Volicron IT Marketplace to buy and sell services.
+                      Join the Letnix IT Marketplace to buy and sell services.
                     </p>
                 </div>
             </div>
