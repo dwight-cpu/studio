@@ -19,8 +19,8 @@ function ComparisonCard({ service }: { service: Service }) {
   return (
     <Card className="flex flex-col">
       <CardHeader className="text-center">
-        <div className="flex justify-center mb-4">
-          <div className="relative h-16 w-32">
+        <div className="flex justify-center mb-4 h-16">
+          <div className="relative w-32 h-full">
              <Image src={service.seller.avatarUrl} alt={`${service.seller.name} logo`} fill style={{ objectFit: 'contain' }} />
           </div>
         </div>
@@ -51,12 +51,12 @@ function ComparisonCard({ service }: { service: Service }) {
         </div>
       </CardContent>
       <CardFooter className="flex-col gap-2">
-        <div className="flex items-center gap-1 text-sm">
+        <div className="flex items-center gap-1 text-xs">
             <Star className="w-4 h-4 text-primary fill-primary" />
             <span className="font-bold">{service.rating.toFixed(1)}</span>
             <span className="text-muted-foreground">({service.reviews} reviews)</span>
         </div>
-        <Button asChild className="w-full mt-2">
+        <Button asChild className="w-full mt-2" size="sm">
           <Link href={contractUrl}>
             <ShoppingCart className="mr-2 h-4 w-4" /> Add to Cart
           </Link>
@@ -95,7 +95,7 @@ function ComparePageContent() {
           Comparing {servicesToCompare.length} services from the &quot;{servicesToCompare[0].category}&quot; category.
         </p>
       </div>
-      <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-${servicesToCompare.length > 4 ? 4 : servicesToCompare.length} gap-6`}>
+      <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-${servicesToCompare.length > 3 ? 3 : servicesToCompare.length} xl:grid-cols-${servicesToCompare.length > 4 ? 4 : servicesToCompare.length} gap-6`}>
         {servicesToCompare.map(service => (
           <ComparisonCard key={service.id} service={service} />
         ))}

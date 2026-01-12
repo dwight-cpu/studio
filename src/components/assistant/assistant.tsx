@@ -151,7 +151,7 @@ export function AssistantChatWindow() {
                         msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'
                       )}>
                         {msg.content.map((part, partIndex) => (
-                          <div key={partIndex}>
+                          <div key={partIndex} className="break-words">
                             {part.text && <ReactMarkdown>{part.text}</ReactMarkdown>}
                             {part.toolRequest && <ToolButton toolRequest={part.toolRequest} onAction={handleAction} />}
                             {(part.toolResponse && (part.toolResponse.name === 'initiateContract' || part.toolResponse.name === 'initiateServiceRequest')) && (
