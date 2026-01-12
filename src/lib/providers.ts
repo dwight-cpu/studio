@@ -1152,8 +1152,10 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
                 'Quarterly Business Reviews',
                 'Scalable Infrastructure'
             ];
-            // shuffle and pick 3-5
-            return features.sort(() => .5 - Math.random()).slice(0, 3 + Math.abs(hash % 3));
+             // Deterministic selection of 3 to 5 features
+            const numFeatures = 3 + (Math.abs(hash) % 3);
+            const startIndex = Math.abs(hash) % (features.length - numFeatures + 1);
+            return features.slice(startIndex, startIndex + numFeatures);
         }
 
         const getBenefits = (tierName: string): string => {
