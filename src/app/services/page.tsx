@@ -67,14 +67,16 @@ function ServiceCard({
             <p className="text-sm text-primary font-semibold">{service.category}</p>
             <CardTitle className="mt-1 text-lg font-bold line-clamp-2">{service.title}</CardTitle>
             <p className="mt-2 text-sm text-muted-foreground line-clamp-2 flex-grow">{service.description}</p>
+            
             <div className="mt-auto pt-4 space-y-3">
                 <div className="flex items-center gap-1">
                     <Star className="w-5 h-5 text-primary fill-primary" />
                     <span className="font-bold">{service.rating.toFixed(1)}</span>
                     <span className="text-sm text-muted-foreground">({service.reviews})</span>
                 </div>
-                 <div className="flex items-center justify-between gap-2">
-                    <CartControls item={serviceAsCartItem} />
+
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-2">
+                    <CartControls item={serviceAsCartItem} size="sm" />
                     <div className="flex items-center gap-2">
                         <div className="flex items-center space-x-2">
                             <Checkbox 
@@ -90,8 +92,8 @@ function ServiceCard({
                                 Compare
                             </label>
                         </div>
-                        <Link href={`/services/${service.id}`} className="w-fit" passHref>
-                            <Button variant="secondary">
+                        <Link href={`/services/${service.id}`} passHref>
+                            <Button variant="secondary" size="sm">
                                 View <ArrowRight className="ml-2 h-4 w-4" />
                             </Button>
                         </Link>
@@ -379,5 +381,3 @@ export default function ServicesPage() {
     </div>
   );
 }
-
-    
