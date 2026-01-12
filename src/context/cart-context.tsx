@@ -44,7 +44,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setCartItems((prevItems) => {
       const existingItem = prevItems.find((i) => i.id === item.id);
       if (existingItem) {
-        return prevItems;
+        // If item already exists, maybe update quantity or just return
+        return prevItems.map(i => 
+            i.id === item.id ? { ...i, quantity: i.quantity + 1 } : i
+        );
       }
       toast({
         title: 'Service Added',
@@ -56,7 +59,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const removeFromCart = useCallback((itemId: string) => {
     let itemToRemoveName: string | undefined;
-
     setCartItems((prevItems) => {
       const itemToRemove = prevItems.find(item => item.id === itemId);
       itemToRemoveName = itemToRemove?.name;
