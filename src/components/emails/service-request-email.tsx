@@ -13,14 +13,9 @@ import {
   Column
 } from "@react-email/components";
 import * as React from "react";
+import type { CartItem as CartContextItem } from '@/context/cart-context';
 
-interface CartItem {
-    id: string;
-    name: string;
-    provider: string;
-    price: number;
-    quantity: number;
-}
+type CartItem = Omit<CartContextItem, 'price'> & { price: number };
 
 interface ServiceRequestEmailProps {
   cartItems: CartItem[];
@@ -125,3 +120,5 @@ export const ServiceRequestEmail = ({
 };
 
 export default ServiceRequestEmail;
+
+    

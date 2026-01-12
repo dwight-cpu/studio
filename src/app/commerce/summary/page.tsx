@@ -17,6 +17,7 @@ import { useUser } from '@/firebase';
 import { sendServiceRequestEmail } from '@/app/actions/send-request-email';
 import { useCart } from '@/context/cart-context';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { ContractDialog } from '../components/contract-dialog';
 
 function SummaryPageContent() {
   const { user } = useUser();
@@ -24,6 +25,7 @@ function SummaryPageContent() {
   const [nextAction, setNextAction] = useState('finalize');
   const { toast } = useToast();
   const router = useRouter();
+  const [isContractDialogOpen, setIsContractDialogOpen] = useState(false);
 
   const tax = total * 0.08;
   const finalTotal = total + tax;
@@ -34,7 +36,7 @@ function SummaryPageContent() {
     updatePrice(itemId, price);
   };
 
-  const handleContinue = async () => {
+  const handleContinue = () => {
     if (!user) {
         router.push('/login');
         return;
@@ -42,26 +44,30 @@ function SummaryPageContent() {
     if (nextAction === 'return') {
       router.push('/commerce');
     } else {
-      // Finalize logic
-      if (user?.email) {
-          try {
-              await sendServiceRequestEmail({
-                  userEmail: user.email,
-                  cartItems: cartItems.map(item => ({...item, price: Number(item.price)})),
-                  total: finalTotal,
-              });
-          } catch (error) {
-              console.error("Failed to send confirmation email:", error);
-          }
-      }
-
-      toast({
-          title: "Request Sent",
-          description: "Your contract request has been sent to the provider(s). A confirmation has been sent to your email.",
-      });
-      clearCart();
-      router.push('/dashboard');
+      setIsContractDialogOpen(true);
     }
+  };
+
+  const handleRequestSent = async () => {
+    setIsContractDialogOpen(false);
+    if (user?.email) {
+        try {
+            await sendServiceRequestEmail({
+                userEmail: user.email,
+                cartItems: cartItems.map(item => ({...item, price: Number(item.price)})),
+                total: finalTotal,
+            });
+        } catch (error) {
+            console.error("Failed to send confirmation email:", error);
+        }
+    }
+
+    toast({
+        title: "Request Sent",
+        description: "Your service request has been sent to the provider(s). A confirmation has been sent to your email.",
+    });
+    clearCart();
+    router.push('/dashboard');
   };
   
   if (cartItems.length === 0) {
@@ -210,6 +216,13 @@ function SummaryPageContent() {
             </Card>
         </div>
       </div>
+       <ContractDialog 
+        isOpen={isContractDialogOpen}
+        onClose={() => setIsContractDialogOpen(false)}
+        cartItems={cartItems.map(item => ({...item, price: Number(item.price)}))}
+        total={finalTotal}
+        onSendRequest={handleRequestSent}
+      />
     </>
   );
 }
