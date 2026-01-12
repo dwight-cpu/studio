@@ -19,9 +19,14 @@ function ComparisonCard({ service }: { service: Service }) {
   return (
     <Card className="flex flex-col">
       <CardHeader className="text-center">
-        <div className="flex justify-center mb-4 h-16">
+        <div className="flex justify-center items-center mb-4 h-16">
           <div className="relative w-32 h-full">
-             <Image src={service.seller.avatarUrl} alt={`${service.seller.name} logo`} fill style={{ objectFit: 'contain' }} />
+             <Image 
+                src={`https://logo.clearbit.com/${new URL(service.seller.url).hostname}`}
+                alt={`${service.seller.name} logo`} 
+                fill 
+                className="object-contain"
+            />
           </div>
         </div>
         <CardTitle className="text-xl h-12 line-clamp-2">{service.title}</CardTitle>

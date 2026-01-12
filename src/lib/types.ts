@@ -4,6 +4,7 @@ export type User = {
   name: string;
   avatarUrl: string;
   isSeller: boolean;
+  url: string;
 };
 
 export type ServiceCategory = 

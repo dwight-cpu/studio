@@ -1109,7 +1109,13 @@ const simpleHash = (str: string) => {
 export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(category => {
     const processProvider = (provider: any) => {
         const baseService = {
-            seller: { id: `user-${provider.id}`, name: provider.name, avatarUrl: `https://logo.clearbit.com/${new URL(provider.url).hostname}`, isSeller: true },
+            seller: { 
+              id: `user-${provider.id}`, 
+              name: provider.name, 
+              avatarUrl: `https://logo.clearbit.com/${new URL(provider.url).hostname}`, 
+              isSeller: true,
+              url: provider.url
+            },
             category: category.categoryName as Service['category'],
             imageUrl: provider.imageUrl,
             imageHint: provider.imageHint,
