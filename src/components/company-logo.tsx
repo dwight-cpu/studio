@@ -29,8 +29,8 @@ export default function CompanyLogo() {
         </svg>
 
         <div className="flex flex-col group-data-[collapsible=icon]:hidden">
-            <span className="font-bold text-lg text-sidebar-foreground whitespace-nowrap">letnix</span>
-            <span className="text-xs text-sidebar-foreground/70 whitespace-nowrap">Intelligence that connects</span>
+            <span className="font-bold text-lg whitespace-nowrap">letnix</span>
+            <span className="text-xs text-muted-foreground whitespace-nowrap">Intelligence that connects</span>
         </div>
       </div>
     </div>
