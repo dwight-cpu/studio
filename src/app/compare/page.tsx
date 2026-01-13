@@ -3,18 +3,27 @@
 
 import React, { Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import Image from 'next/image';
 import Link from 'next/link';
 import { allGeneratedServices } from '@/lib/providers';
 import type { Service } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Star, CheckCircle, ArrowRight, ShoppingCart } from 'lucide-react';
+import { Star, CheckCircle, ArrowRight } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
 import { Separator } from '@/components/ui/separator';
+import { CartControls } from '@/components/cart-controls';
+import type { CartItem } from '@/context/cart-context';
 
 function ComparisonCard({ service }: { service: Service }) {
-  const contractUrl = `/commerce?id=${service.id}&name=${encodeURIComponent(service.title)}&provider=${encodeURIComponent(service.seller.name)}&price=${service.price}&quantity=1`;
+  const serviceAsCartItem: CartItem = {
+      id: service.id,
+      name: service.title,
+      provider: service.seller.name,
+      price: service.price,
+      quantity: 1,
+      imageUrl: service.imageUrl,
+      imageHint: service.imageHint,
+  };
   
   return (
     <Card className="flex flex-col">
@@ -28,8 +37,8 @@ function ComparisonCard({ service }: { service: Service }) {
             <p className="text-sm text-muted-foreground">per month</p>
         </div>
         <Separator />
-        <div className="space-y-2">
-            <h4 className="font-semibold text-center">Key Features</h4>
+        <div className="space-y-4">
+            <h4 className="font-semibold text-center text-primary">Key Features</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
                 {service.features.map((feature, index) => (
                 <li key={index} className="flex items-start">
@@ -40,22 +49,25 @@ function ComparisonCard({ service }: { service: Service }) {
             </ul>
         </div>
         <Separator />
-         <div className="space-y-2">
-            <h4 className="font-semibold text-center">Benefits</h4>
-            <p className="text-sm text-muted-foreground">{service.benefits}</p>
+         <div className="space-y-4">
+            <h4 className="font-semibold text-center text-primary">Core Benefits</h4>
+            <p className="text-sm text-muted-foreground leading-relaxed">{service.benefits}</p>
         </div>
       </CardContent>
-      <CardFooter className="flex-col gap-2">
+      <CardFooter className="flex-col gap-4">
         <div className="flex items-center gap-1 text-xs">
             <Star className="w-4 h-4 text-primary fill-primary" />
             <span className="font-bold">{service.rating.toFixed(1)}</span>
             <span className="text-muted-foreground">({service.reviews} reviews)</span>
         </div>
-        <Button asChild className="w-full mt-2" size="sm">
-          <Link href={contractUrl}>
-            <ShoppingCart className="mr-2 h-4 w-4" /> Add to Cart
-          </Link>
-        </Button>
+        <div className="w-full flex flex-col items-center gap-2">
+            <CartControls item={serviceAsCartItem} size="sm" />
+            <Button asChild className="w-full" size="sm" variant="outline">
+                <Link href={`/services/${service.id}`}>
+                    View Details
+                </Link>
+            </Button>
+        </div>
       </CardFooter>
     </Card>
   );
