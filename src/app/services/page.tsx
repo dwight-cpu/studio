@@ -114,25 +114,12 @@ function ProviderServiceCard({ provider, services, selectedServices, onSelect, s
     selectionDisabled: boolean,
 }) {
     const [isOpen, setIsOpen] = useState(false);
-    const representativeService = services[0];
 
     return (
         <Collapsible open={isOpen} onOpenChange={setIsOpen} className="w-full">
             <Card className="overflow-hidden">
                  <div className="grid md:grid-cols-3">
-                    <div className="md:col-span-1 relative h-40 md:h-full w-full min-h-[150px] flex items-center justify-center bg-card">
-                         {representativeService && (
-                            <Image
-                                src={representativeService.imageUrl}
-                                alt={representativeService.title}
-                                width={100}
-                                height={40}
-                                className="object-contain"
-                                data-ai-hint={representativeService.imageHint}
-                            />
-                         )}
-                    </div>
-                    <div className="md:col-span-2">
+                    <div className="md:col-span-3">
                         <CollapsibleTrigger asChild>
                             <div className="flex items-center p-4 cursor-pointer hover:bg-muted/50 h-full">
                                 <Avatar className="h-12 w-12 mr-4 border">
