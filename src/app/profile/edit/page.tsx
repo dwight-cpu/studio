@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useUser, useFirestore } from '@/firebase';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { useUser, useFirestore, errorEmitter, FirestorePermissionError } from '@/firebase';
+import { doc, setDoc } from 'firebase/firestore';
 import { updateProfile } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -95,38 +95,48 @@ export default function EditProfilePage() {
     setIsSubmitting(true);
 
     try {
-        // Update Firebase Auth profile
         await updateProfile(user, {
             displayName: values.displayName
         });
 
-        // Update Firestore document
         const userDocRef = doc(firestore, 'users', user.uid);
-        await setDoc(userDocRef, {
+        const updatedData = {
             displayName: values.displayName,
             title: values.title,
             companyName: values.companyName,
             phoneNumber: values.phoneNumber || null,
             location: values.location || null,
-        }, { merge: true });
+        };
 
-        toast({
-            title: "Profile Updated",
-            description: "Your profile has been successfully updated.",
-        });
-        
-        // Force a reload of the user object to get the new displayName
-        await user.reload();
-        router.push('/profile');
+        setDoc(userDocRef, updatedData, { merge: true })
+            .then(async () => {
+                toast({
+                    title: "Profile Updated",
+                    description: "Your profile has been successfully updated.",
+                });
+                
+                await user.reload();
+                router.push('/profile');
+            })
+            .catch((serverError) => {
+                const permissionError = new FirestorePermissionError({
+                    path: userDocRef.path,
+                    operation: 'update',
+                    requestResourceData: updatedData,
+                });
+                errorEmitter.emit('permission-error', permissionError);
+            })
+            .finally(() => {
+                setIsSubmitting(false);
+            });
 
-    } catch (error: any) {
-        console.error('Error updating profile:', error);
+    } catch (authError: any) {
+        console.error('Error updating auth profile:', authError);
         toast({
-            title: "Update Failed",
-            description: error.message || "An unknown error occurred.",
+            title: "Auth Update Failed",
+            description: authError.message || "Could not update your display name.",
             variant: "destructive",
         });
-    } finally {
         setIsSubmitting(false);
     }
   }
