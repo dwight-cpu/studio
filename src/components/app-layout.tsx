@@ -96,10 +96,10 @@ function Header() {
       <div className="flex w-full items-center justify-end gap-2">
         <Button asChild variant="ghost" size="icon" className="relative">
             <Link href="/commerce/summary">
-                <ShoppingCart className="h-5 w-5" />
+                <ShoppingCart className="h-6 w-6" />
                 {cartItems.length > 0 && (
-                    <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-                        {cartItems.length}
+                    <span className="absolute top-0 right-0 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                        {cartItems.reduce((acc, item) => acc + item.quantity, 0)}
                     </span>
                 )}
                 <span className="sr-only">View Cart</span>
@@ -264,3 +264,5 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     </SidebarProvider>
   );
 }
+
+    

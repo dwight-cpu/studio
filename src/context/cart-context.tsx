@@ -49,12 +49,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
             i.id === item.id ? { ...i, quantity: i.quantity + 1 } : i
         );
       }
-      toast({
+      return [...prevItems, { ...item, quantity: item.quantity || 1 }];
+    });
+     toast({
         title: 'Service Added',
         description: `${item.name} has been added to your cart.`,
       });
-      return [...prevItems, { ...item, quantity: item.quantity || 1 }];
-    });
   }, [toast]);
 
   const removeFromCart = useCallback((itemId: string) => {
@@ -125,3 +125,5 @@ export function useCart() {
   }
   return context;
 }
+
+    
