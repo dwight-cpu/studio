@@ -2,6 +2,7 @@
 'use client';
 
 import React, { Suspense } from 'react';
+import Image from "next/image";
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { allGeneratedServices } from '@/lib/providers';
@@ -28,6 +29,15 @@ function ComparisonCard({ service }: { service: Service }) {
   return (
     <Card className="flex flex-col">
       <CardHeader className="text-center">
+        <div className="relative h-40 w-full mb-4">
+            <Image
+                src={service.imageUrl}
+                alt={service.title}
+                fill
+                className="rounded-md object-cover"
+                data-ai-hint={service.imageHint}
+            />
+        </div>
         <CardTitle className="text-xl h-12 line-clamp-2">{service.title}</CardTitle>
         <CardDescription>{service.seller.name}</CardDescription>
       </CardHeader>
@@ -61,7 +71,7 @@ function ComparisonCard({ service }: { service: Service }) {
             <span className="text-muted-foreground">({service.reviews} reviews)</span>
         </div>
         <div className="w-full flex flex-col items-center gap-2">
-            <CartControls item={serviceAsCartItem} size="sm" />
+            <CartControls item={serviceAsCartItem} />
             <Button asChild className="w-full" size="sm" variant="outline">
                 <Link href={`/services/${service.id}`}>
                     View Details
