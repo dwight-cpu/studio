@@ -7,10 +7,10 @@ import {credential} from 'firebase-admin';
 export function initializeFirebase(): { firebaseApp: App } {
   if (!getApps().length) {
     const firebaseApp = initializeApp({
-      credential: credential.applicationDefault(),
       projectId: firebaseConfig.projectId,
     });
     return { firebaseApp };
   }
   return { firebaseApp: getApp() };
 }
+
