@@ -85,6 +85,8 @@ function SummaryPageContent() {
     )
   }
 
+  const canEditPrice = user?.displayName === 'Letnix';
+
   return (
     <>
       <div className="flex flex-col gap-8 max-w-6xl mx-auto">
@@ -153,6 +155,7 @@ function SummaryPageContent() {
                                 onChange={(e) => updatePrice(item.id, e.target.value)}
                                 onBlur={(e) => handlePriceBlur(item.id, e.target.value)}
                                 placeholder="0.00"
+                                disabled={!canEditPrice}
                             />
                             </TableCell>
                             <TableCell className="text-right">${((Number(item.price) || 0) * item.quantity).toFixed(2)}</TableCell>
@@ -234,5 +237,3 @@ export default function SummaryPage() {
         </React.Suspense>
     )
 }
-
-    
