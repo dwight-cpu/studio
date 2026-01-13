@@ -29,12 +29,12 @@ function ComparisonCard({ service }: { service: Service }) {
   return (
     <Card className="flex flex-col">
       <CardHeader className="text-center">
-        <div className="relative h-40 w-full mb-4">
+        <div className="relative h-20 w-full mb-4">
             <Image
                 src={service.imageUrl}
                 alt={service.title}
                 fill
-                className="rounded-md object-cover"
+                className="rounded-md object-contain"
                 data-ai-hint={service.imageHint}
             />
         </div>

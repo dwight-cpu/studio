@@ -120,13 +120,14 @@ function ProviderServiceCard({ provider, services, selectedServices, onSelect, s
         <Collapsible open={isOpen} onOpenChange={setIsOpen} className="w-full">
             <Card className="overflow-hidden">
                  <div className="grid md:grid-cols-3">
-                    <div className="md:col-span-1 relative h-40 md:h-full w-full min-h-[150px]">
+                    <div className="md:col-span-1 relative h-40 md:h-full w-full min-h-[150px] flex items-center justify-center bg-card">
                          {representativeService && (
                             <Image
                                 src={representativeService.imageUrl}
                                 alt={representativeService.title}
-                                fill
-                                className="object-cover"
+                                width={100}
+                                height={40}
+                                className="object-contain"
                                 data-ai-hint={representativeService.imageHint}
                             />
                          )}
@@ -381,5 +382,3 @@ export default function ServicesPage() {
     </div>
   );
 }
-
-    

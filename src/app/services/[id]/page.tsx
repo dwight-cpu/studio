@@ -66,7 +66,7 @@ export default function ServiceDetailPage() {
               src={service.imageUrl}
               alt={service.title}
               fill
-              className="object-cover"
+              className="object-contain p-4"
               data-ai-hint={service.imageHint}
             />
           </div>
