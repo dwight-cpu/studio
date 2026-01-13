@@ -61,12 +61,13 @@ export default function ServiceDetailPage() {
       <BackButton />
       <div className="grid md:grid-cols-3 gap-8 lg:gap-12">
         <div className="md:col-span-2 space-y-6">
-          <div className="relative w-full aspect-video rounded-lg overflow-hidden border">
+          <div className="relative w-full h-48 rounded-lg overflow-hidden border flex items-center justify-center">
             <Image
               src={service.imageUrl}
               alt={service.title}
-              fill
-              className="object-contain p-4"
+              width={200}
+              height={100}
+              className="object-contain"
               data-ai-hint={service.imageHint}
             />
           </div>
@@ -83,7 +84,11 @@ export default function ServiceDetailPage() {
           </div>
           <div>
             <h2 className="text-xl font-semibold">Service Description</h2>
-            <p className="mt-2 text-muted-foreground leading-relaxed">{service.description}</p>
+            <div className="mt-2 text-muted-foreground leading-relaxed space-y-4">
+              {service.description.split('\n\n').map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              ))}
+            </div>
           </div>
         </div>
 

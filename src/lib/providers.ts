@@ -1183,6 +1183,20 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
             return `${benefitsOptions[index1]} ${benefitsOptions[index2]}`;
         }
 
+        const getFullDescription = (tierName: string, singleLineDescription: string): string => {
+            const firstParagraph = getBenefits(tierName);
+            const hash = simpleHash(tierName + 'description');
+            const secondParagraphOptions = [
+                `This solution is engineered for enterprise-grade reliability, offering robust performance and scalability to meet the most demanding workloads. With a focus on security and compliance, it provides peace of mind through advanced threat detection and data protection features.`,
+                `Designed for agility, this service enables rapid deployment and integration with your existing technology stack. It empowers teams to innovate faster by automating key workflows and providing a flexible, API-driven platform for custom development.`,
+                `Leveraging a global, low-latency infrastructure, this offering ensures a superior end-user experience, regardless of location. It combines high-availability architecture with proactive monitoring to guarantee uptime and consistent performance for your critical applications.`,
+                `Built with the user in mind, this service features an intuitive interface and comprehensive self-service tools, reducing the learning curve and minimizing reliance on IT support. The included analytics dashboard provides clear, actionable visibility into performance and usage.`
+            ];
+            const secondParagraph = secondParagraphOptions[Math.abs(hash) % secondParagraphOptions.length];
+
+            return `${firstParagraph}\n\n${secondParagraph}`;
+        }
+
 
         if (provider.pricing && provider.pricing.model === 'tiered' && provider.pricing.sections) {
             return provider.pricing.sections.flatMap((section: any) => 
@@ -1196,7 +1210,7 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
                         ...baseService,
                         id: serviceId,
                         title: createTitle(provider.name, tier.name),
-                        description: tier.description,
+                        description: getFullDescription(tier.name, tier.description),
                         price: tier.price || 0,
                         rating: parseFloat(rating.toFixed(1)),
                         reviews: reviews,
@@ -1218,7 +1232,7 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
                     ...baseService,
                     id: serviceId,
                     title: createTitle(provider.name, tier.name),
-                    description: tier.description,
+                    description: getFullDescription(tier.name, tier.description),
                     price: tier.price || 0,
                     rating: parseFloat(rating.toFixed(1)),
                     reviews: reviews,
@@ -1235,7 +1249,7 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
             id: provider.id,
             ...baseService,
             title: provider.name,
-            description: `Leading ${category.categoryName} solution. Contact for more details.`,
+            description: getFullDescription(provider.name, `Leading ${category.categoryName} solution. Contact for more details.`),
             price: 0,
             rating: parseFloat(rating.toFixed(1)),
             reviews: reviews,
