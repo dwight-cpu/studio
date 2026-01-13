@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { useUser, useFirestore } from '@/firebase';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Mail, Phone, Briefcase, Loader2, Building, Edit } from 'lucide-react';
+import { Mail, Phone, Briefcase, Loader2, Building, Edit, MapPin } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
 import { useRouter } from 'next/navigation';
 import { doc, getDoc } from 'firebase/firestore';
@@ -16,6 +16,7 @@ interface UserProfileDetails {
   title: string;
   companyName: string;
   phoneNumber?: string;
+  location?: string;
 }
 
 const getInitials = (name: string | null | undefined): string => {
@@ -59,6 +60,7 @@ export default function ProfilePage() {
             title: data.title || 'N/A',
             companyName: data.companyName || 'N/A',
             phoneNumber: data.phoneNumber,
+            location: data.location,
           });
         } else {
           console.log("No detailed profile document found for user.");
@@ -128,6 +130,12 @@ export default function ProfilePage() {
                     <Building className="h-5 w-5 text-primary"/>
                     <span className="text-muted-foreground">{details.companyName}</span>
                 </div>
+                 {details.location && (
+                    <div className="flex items-center gap-4">
+                        <MapPin className="h-5 w-5 text-primary"/>
+                        <span className="text-muted-foreground">{details.location}</span>
+                    </div>
+                )}
               </>
             ) : (
                  <div className="flex justify-center items-center h-24">

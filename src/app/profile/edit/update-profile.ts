@@ -11,6 +11,8 @@ const updateProfileSchema = z.object({
   displayName: z.string().min(2, "Full name must be at least 2 characters."),
   title: z.string().min(2, "Title must be at least 2 characters."),
   companyName: z.string().min(2, "Company name must be at least 2 characters."),
+  phoneNumber: z.string().optional(),
+  location: z.string().optional(),
 });
 
 type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
@@ -24,7 +26,7 @@ export async function updateProfileAction(
       return { success: false, error: validation.error.errors.map(e => e.message).join(', ') };
     }
 
-    const { uid, displayName, title, companyName } = validation.data;
+    const { uid, displayName, title, companyName, phoneNumber, location } = validation.data;
     
     // Initialize Firebase Admin SDK
     initializeFirebase();
@@ -40,6 +42,8 @@ export async function updateProfileAction(
       displayName: displayName,
       title: title,
       companyName: companyName,
+      phoneNumber: phoneNumber || null,
+      location: location || null,
     }, { merge: true });
 
     // Wait for both to complete

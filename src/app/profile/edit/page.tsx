@@ -22,6 +22,8 @@ const formSchema = z.object({
   displayName: z.string().min(2, "Full name must be at least 2 characters."),
   title: z.string().min(2, "Title must be at least 2 characters."),
   companyName: z.string().min(2, "Company name must be at least 2 characters."),
+  phoneNumber: z.string().optional(),
+  location: z.string().optional(),
 });
 
 type EditProfileInput = z.infer<typeof formSchema>;
@@ -40,6 +42,8 @@ export default function EditProfilePage() {
       displayName: '',
       title: '',
       companyName: '',
+      phoneNumber: '',
+      location: '',
     },
   });
 
@@ -62,12 +66,16 @@ export default function EditProfilePage() {
           displayName: user.displayName || '',
           title: data.title || '',
           companyName: data.companyName || '',
+          phoneNumber: data.phoneNumber || '',
+          location: data.location || '',
         });
       } else {
         form.reset({
             displayName: user.displayName || '',
             title: '',
             companyName: '',
+            phoneNumber: '',
+            location: '',
         });
       }
       setIsLoading(false);
@@ -157,6 +165,32 @@ export default function EditProfilePage() {
                                     <FormLabel>Company Name</FormLabel>
                                     <FormControl>
                                         <Input placeholder="Your Company Inc." {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="phoneNumber"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Phone Number</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder="(123) 456-7890" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="location"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Location</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder="City, State" {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
