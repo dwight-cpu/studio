@@ -35,7 +35,7 @@ export async function updateProfileAction(
 
     // Start both updates in parallel
     const authUpdatePromise = auth.updateUser(uid, {
-      displayName: displayName,
+      displayName: displayName || '', // Ensure displayName is not null
     });
 
     const firestoreUpdatePromise = firestore.collection('users').doc(uid).set({
