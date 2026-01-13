@@ -145,12 +145,17 @@ export async function runAssistant(
                 .map(getTopRatedServiceForCategory)
                 .filter((s): s is Service => s !== undefined);
             
-            if (topServices.length > 0) {
+            if (topServices.length > 1) {
                  let content: any[] = [{ text: `Here's a comparison of top-rated services for the categories you mentioned:` }];
                  topServices.forEach(service => {
-                    content.push({ text: `**${service.category}: ${service.title}**\n*Provider: ${service.seller.name}*\n*Rating: ${service.rating}/5.0*` });
+                    content.push({ text: `**${service.category}: ${service.title}**\n*Provider: ${service.seller.name}*\n*Rating: ${service.rating}/5.0*\n\n**Primary Goal:** ${service.benefits.split('.')[0]}.` });
                     content.push(createNavigationTool(`/services/${service.id}`, `View ${service.title}`));
                 });
+
+                const [serviceA, serviceB] = topServices;
+                content.push({text: `### Key Differentiators\n- **${serviceA.category}** typically focuses on ${serviceA.keywords.slice(0,2).join(', ')}, while **${serviceB.category}** is more geared towards ${serviceB.keywords.slice(0,2).join(', ')}.\n- **Scope**: ${serviceA.title} is ideal for ${serviceA.features[0].toLowerCase()}, whereas ${serviceB.title} excels at ${serviceB.features[0].toLowerCase()}.`});
+                content.push({text: `### Recommendation\nChoose **${serviceA.category}** if your priority is ${serviceA.keywords[0]}. Opt for **${serviceB.category}** if you need stronger capabilities in ${serviceB.keywords[1]}.`});
+                
                 return { role: 'model', content };
             }
         }
