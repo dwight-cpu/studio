@@ -28,12 +28,6 @@ const nextConfig = {
       },
       {
         protocol: 'https',
-        hostname: 'logo.clearbit.com',
-        port: '',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
         hostname: 'source.unsplash.com',
         port: '',
         pathname: '/**',
