@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -6,7 +5,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useUser, useFirestore } from '@/firebase';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { updateProfile } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,7 +15,6 @@ import { Input } from '@/components/ui/input';
 import { Loader2 } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
 import { useToast } from '@/hooks/use-toast';
-import { updateProfileAction } from './update-profile';
 import Link from 'next/link';
 
 const formSchema = z.object({
@@ -85,31 +84,51 @@ export default function EditProfilePage() {
   }, [user, isUserLoading, firestore, router, form]);
 
   async function onSubmit(values: EditProfileInput) {
-    if (!user) return;
+    if (!user || !firestore) {
+        toast({
+            title: "Update Failed",
+            description: "User or database service not available.",
+            variant: "destructive"
+        });
+        return;
+    };
     setIsSubmitting(true);
 
-    const result = await updateProfileAction({
-      uid: user.uid,
-      ...values,
-    });
+    try {
+        // Update Firebase Auth profile
+        await updateProfile(user, {
+            displayName: values.displayName
+        });
 
-    if (result.success) {
-      toast({
-        title: "Profile Updated",
-        description: "Your profile has been successfully updated.",
-      });
-      router.push('/profile');
-      // Force a reload of the user object from Firebase to get the new displayName
-      await user.reload(); 
-    } else {
-      toast({
-        title: "Update Failed",
-        description: result.error || "An unknown error occurred.",
-        variant: "destructive",
-      });
+        // Update Firestore document
+        const userDocRef = doc(firestore, 'users', user.uid);
+        await setDoc(userDocRef, {
+            displayName: values.displayName,
+            title: values.title,
+            companyName: values.companyName,
+            phoneNumber: values.phoneNumber || null,
+            location: values.location || null,
+        }, { merge: true });
+
+        toast({
+            title: "Profile Updated",
+            description: "Your profile has been successfully updated.",
+        });
+        
+        // Force a reload of the user object to get the new displayName
+        await user.reload();
+        router.push('/profile');
+
+    } catch (error: any) {
+        console.error('Error updating profile:', error);
+        toast({
+            title: "Update Failed",
+            description: error.message || "An unknown error occurred.",
+            variant: "destructive",
+        });
+    } finally {
+        setIsSubmitting(false);
     }
-
-    setIsSubmitting(false);
   }
 
   if (isLoading || isUserLoading) {
