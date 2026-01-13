@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { X, Send, Bot, User, ArrowRight, Loader2, Maximize, Minimize } from 'lucide-react';
+import { X, Send, Bot, User, ArrowRight, Loader2, Maximize, Minimize, Mic, MicOff } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { runAssistant } from '@/app/actions/assistant-action';
 import type { AssistantMessage } from '@/lib/types';
@@ -15,6 +15,7 @@ import { useRouter } from 'next/navigation';
 import { useUser } from '@/firebase';
 import { cn } from '@/lib/utils';
 import { useAssistant } from './assistant-context';
+import { useToast } from '@/hooks/use-toast';
 
 function ToolButton({ toolRequest, onAction }: { toolRequest: any; onAction: (url: string) => void }) {
   if (toolRequest.name === 'requestNavigation') {
@@ -57,6 +58,87 @@ export function AssistantChatWindow() {
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const { user } = useUser();
+  const { toast } = useToast();
+
+  const [isRecording, setIsRecording] = useState(false);
+  const recognitionRef = useRef<SpeechRecognition | null>(null);
+
+  useEffect(() => {
+    // Check for SpeechRecognition API on the client
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      const recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      recognition.onresult = (event) => {
+        let interimTranscript = '';
+        let finalTranscript = '';
+        for (let i = 0; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalTranscript += transcript;
+          } else {
+            interimTranscript += transcript;
+          }
+        }
+        setInput(finalTranscript + interimTranscript);
+      };
+
+      recognition.onerror = (event) => {
+        console.error('Speech recognition error:', event.error);
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+             toast({
+                variant: 'destructive',
+                title: 'Microphone Access Denied',
+                description: 'Please enable microphone permissions in your browser settings.',
+            });
+        }
+        setIsRecording(false);
+      };
+      
+      recognition.onend = () => {
+        setIsRecording(false);
+      };
+
+      recognitionRef.current = recognition;
+    } else {
+        console.warn("Speech Recognition API not supported in this browser.");
+    }
+
+    return () => {
+        recognitionRef.current?.stop();
+    }
+  }, [toast]);
+
+  const handleToggleRecording = () => {
+    if (!recognitionRef.current) {
+         toast({
+            variant: 'destructive',
+            title: 'Unsupported Feature',
+            description: 'Speech recognition is not supported in your browser.',
+        });
+        return;
+    }
+
+    if (isRecording) {
+      recognitionRef.current.stop();
+      setIsRecording(false);
+    } else {
+      try {
+        recognitionRef.current.start();
+        setIsRecording(true);
+      } catch (error) {
+         console.error('Could not start speech recognition:', error);
+         toast({
+            variant: 'destructive',
+            title: 'Could Not Start Recording',
+            description: 'Please ensure microphone permissions are granted and try again.',
+        });
+      }
+    }
+  };
+
 
   const handleClose = () => {
     setOpen(false);
@@ -175,7 +257,7 @@ export function AssistantChatWindow() {
               </ScrollArea>
             </CardContent>
             <CardFooter>
-              <div className="relative w-full">
+              <div className="relative w-full flex items-center gap-2">
                 <Input
                   placeholder="Ask about a service or to compare categories..."
                   value={input}
@@ -186,7 +268,16 @@ export function AssistantChatWindow() {
                 />
                 <Button
                   size="icon"
-                  className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8"
+                  className="h-8 w-8"
+                  onClick={handleToggleRecording}
+                  disabled={isPending}
+                  variant={isRecording ? 'destructive' : 'ghost'}
+                >
+                  {isRecording ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                </Button>
+                <Button
+                  size="icon"
+                  className="h-8 w-8"
                   onClick={handleSend}
                   disabled={isPending || !input.trim()}
                 >
