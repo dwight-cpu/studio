@@ -30,7 +30,7 @@ export default function CompanyLogo() {
 
         <div className="flex flex-col group-data-[collapsible=icon]:hidden">
             <span className="font-bold text-lg whitespace-nowrap">letnix</span>
-            <span className="text-xs text-muted-foreground whitespace-nowrap">Intelligence that connects</span>
+            <span className="text-sm text-sidebar-foreground/80 whitespace-nowrap">Intelligence that connects</span>
         </div>
       </div>
     </div>
