@@ -99,5 +99,17 @@ export const categoryDetails: Record<string, { keywords: string[]; expertise: st
     "ERP": {
         keywords: ["Financial Management", "Supply Chain", "Manufacturing", "HR Management", "Inventory Control"],
         expertise: ["NetSuite Implementation", "SAP Consulting", "Process Re-engineering", "Custom Module Development", "Data Integration"]
+    },
+    "Tax and Audit": {
+        keywords: ["Tax Compliance", "Financial Audit", "Risk Assessment", "Advisory", "Internal Controls"],
+        expertise: ["CPA Services", "SOX Compliance", "Forensic Accounting", "Tax Strategy", "IT Audit"]
+    },
+    "Telecom Expense Management": {
+        keywords: ["Cost Optimization", "Invoice Management", "Inventory Management", "Mobile Expense", "Usage Analytics"],
+        expertise: ["Carrier Negotiation", "Invoice Auditing", "MDM Integration", "Reporting", "Contract Management"]
+    },
+    "Audio Visual": {
+        keywords: ["Video Conferencing", "Digital Signage", "Live Events", "Huddle Rooms", "AV Integration"],
+        expertise: ["System Design", "AV Installation", "Control Systems (Crestron/AMX)", "Live Sound", "Video Streaming"]
     }
 };

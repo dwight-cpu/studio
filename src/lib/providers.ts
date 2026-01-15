@@ -1081,6 +1081,64 @@ export const highestRatedProviders = [
                 pricing: { model: 'quote-based', tiers: [{ id: 'erp-epicor-quote', name: 'Kinetic ERP', description: 'Contact for custom pricing.' }] }
             },
         ]
+    },
+    {
+        categoryName: "Tax and Audit",
+        categoryIcon: "Users",
+        providers: [
+            {
+                id: 'tax-deloitte', name: 'Deloitte', url: 'https://www2.deloitte.com/us/en/services/tax.html', imageUrl: 'https://picsum.photos/seed/deloitte-logo/100/40', imageHint: 'professional services',
+                pricing: { model: 'quote-based', tiers: [{ id: 'tax-deloitte-quote', name: 'Tax & Audit Services', description: 'Contact for a custom quote.' }] }
+            },
+            {
+                id: 'tax-pwc', name: 'PwC', url: 'https://www.pwc.com/us/en/services/tax.html', imageUrl: 'https://picsum.photos/seed/pwc-logo/100/40', imageHint: 'consulting firm',
+                pricing: { model: 'quote-based', tiers: [{ id: 'tax-pwc-quote', name: 'Tax & Audit Services', description: 'Contact for a custom quote.' }] }
+            },
+            {
+                id: 'tax-ey', name: 'Ernst & Young (EY)', url: 'https://www.ey.com/en_us/tax', imageUrl: 'https://picsum.photos/seed/ey-logo/100/40', imageHint: 'global consulting',
+                pricing: { model: 'quote-based', tiers: [{ id: 'tax-ey-quote', name: 'Tax & Audit Services', description: 'Contact for a custom quote.' }] }
+            },
+            {
+                id: 'tax-kpmg', name: 'KPMG', url: 'https://kpmg.com/us/en/home/services/tax.html', imageUrl: 'https://picsum.photos/seed/kpmg-logo/100/40', imageHint: 'advisory firm',
+                pricing: { model: 'quote-based', tiers: [{ id: 'tax-kpmg-quote', name: 'Tax & Audit Services', description: 'Contact for a custom quote.' }] }
+            },
+        ]
+    },
+    {
+        categoryName: "Telecom Expense Management",
+        categoryIcon: "Contact",
+        providers: [
+            {
+                id: 'tem-tangoe', name: 'Tangoe', url: 'https://www.tangoe.com/', imageUrl: 'https://picsum.photos/seed/tangoe-logo/100/40', imageHint: 'expense management',
+                pricing: { model: 'quote-based', tiers: [{ id: 'tem-tangoe-quote', name: 'TEM Platform', description: 'Contact for a custom quote.' }] }
+            },
+            {
+                id: 'tem-calero', name: 'Calero', url: 'https://www.calero.com/', imageUrl: 'https://picsum.photos/seed/calero-logo/100/40', imageHint: 'telecom management',
+                pricing: { model: 'quote-based', tiers: [{ id: 'tem-calero-quote', name: 'TEM Solutions', description: 'Contact for a custom quote.' }] }
+            },
+            {
+                id: 'tem-sakon', name: 'Sakon', url: 'https://www.sakon.com/', imageUrl: 'https://picsum.photos/seed/sakon-logo/100/40', imageHint: 'mobile management',
+                pricing: { model: 'quote-based', tiers: [{ id: 'tem-sakon-quote', name: 'TEM & MDM Platform', description: 'Contact for a custom quote.' }] }
+            },
+        ]
+    },
+    {
+        categoryName: "Audio Visual",
+        categoryIcon: "Headset",
+        providers: [
+            {
+                id: 'av-avi-spl', name: 'AVI-SPL', url: 'https://www.avispl.com/', imageUrl: 'https://picsum.photos/seed/avispl-logo/100/40', imageHint: 'video collaboration',
+                pricing: { model: 'quote-based', tiers: [{ id: 'av-avispl-quote', name: 'AV Integration Services', description: 'Contact for a custom quote.' }] }
+            },
+            {
+                id: 'av-diversified', name: 'Diversified', url: 'https://www.diversifiedus.com/', imageUrl: 'https://picsum.photos/seed/diversified-logo/100/40', imageHint: 'media technology',
+                pricing: { model: 'quote-based', tiers: [{ id: 'av-diversified-quote', name: 'AV Solutions', description: 'Contact for a custom quote.' }] }
+            },
+            {
+                id: 'av-crestron', name: 'Crestron', url: 'https://www.crestron.com/', imageUrl: 'https://picsum.photos/seed/crestron-logo/100/40', imageHint: 'automation control',
+                pricing: { model: 'quote-based', tiers: [{ id: 'av-crestron-quote', name: 'AV Control Systems', description: 'Contact an authorized dealer for pricing.' }] }
+            },
+        ]
     }
 ];
 

@@ -32,7 +32,10 @@ export type ServiceCategory =
   | 'Server Hardware'
   | 'Firewall'
   | 'CRM'
-  | 'ERP';
+  | 'ERP'
+  | 'Tax and Audit'
+  | 'Telecom Expense Management'
+  | 'Audio Visual';
 
 export type Service = {
   id: string;
