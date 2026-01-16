@@ -27,6 +27,7 @@ const formSchema = z.object({
   email: z.string().email("Please enter a valid email address."),
   companyName: z.string().min(2, "Company name must be at least 2 characters."),
   phoneNumber: z.string().optional(),
+  address: z.string().optional(),
   password: z.string().min(8, "Password must be at least 8 characters."),
   captcha: z.literal(true, {
     errorMap: () => ({ message: "Please confirm you are not a robot." }),
@@ -51,6 +52,7 @@ export default function RegisterPage() {
       email: "",
       companyName: "",
       phoneNumber: "",
+      address: "",
       password: "",
     },
   });
@@ -84,6 +86,7 @@ export default function RegisterPage() {
             title: values.title,
             companyName: values.companyName,
             phoneNumber: values.phoneNumber,
+            address: values.address,
             userType: "Buyer", // Default to Buyer, can be changed later
         });
       }
@@ -202,6 +205,19 @@ export default function RegisterPage() {
                       <FormLabel>Phone Number</FormLabel>
                       <FormControl>
                         <Input type="text" placeholder="Your Phone Number" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="address"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Address</FormLabel>
+                      <FormControl>
+                        <Input type="text" placeholder="123 Main St, Anytown, USA" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

@@ -232,6 +232,10 @@
         "location": {
           "type": "string",
           "description": "Location of the user."
+        },
+        "address": {
+          "type": "string",
+          "description": "The user's full address."
         }
       },
       "required": [
@@ -241,8 +245,7 @@
         "email",
         "title",
         "companyName",
-        "phoneNumber",
-        "location"
+        "phoneNumber"
       ]
     },
     "Seller": {

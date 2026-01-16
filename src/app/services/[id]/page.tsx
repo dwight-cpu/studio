@@ -13,6 +13,8 @@ import { Star, Briefcase, DollarSign, MessageSquare } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { BackButton } from "@/components/back-button";
 import type { Service } from '@/lib/types';
+import { CartControls } from '@/components/cart-controls';
+import type { CartItem } from '@/context/cart-context';
 
 const getInitials = (name: string) => {
     if (!name) return "";
@@ -56,6 +58,16 @@ export default function ServiceDetailPage() {
     quantity: '1',
   });
 
+  const serviceAsCartItem: CartItem = {
+      id: service.id,
+      name: service.title,
+      provider: service.seller.name,
+      price: service.price,
+      quantity: 1,
+      imageUrl: service.imageUrl,
+      imageHint: service.imageHint,
+  };
+
   return (
     <div className="max-w-6xl mx-auto">
       <BackButton />
@@ -84,7 +96,7 @@ export default function ServiceDetailPage() {
           </div>
           <div>
             <h2 className="text-xl font-semibold">Service Description</h2>
-            <div className="mt-2 text-muted-foreground leading-relaxed space-y-4">
+            <div className="mt-2 text-muted-foreground leading-relaxed space-y-4 prose prose-sm max-w-full">
               {service.description.split('\n\n').map((paragraph, index) => (
                 <p key={index}>{paragraph}</p>
               ))}
@@ -128,11 +140,14 @@ export default function ServiceDetailPage() {
                   <li className="flex items-center"><Briefcase className="w-4 h-4 mr-2 text-primary"/>Standard package</li>
                   <li className="flex items-center"><DollarSign className="w-4 h-4 mr-2 text-primary"/>One-time payment</li>
               </ul>
-              <Button size="lg" className="w-full" asChild>
-                <Link href={`/contract?${contractUrl.toString()}`}>
-                    Initiate Service Request
-                </Link>
-              </Button>
+              <div className="flex flex-col gap-2">
+                <CartControls item={serviceAsCartItem} />
+                <Button size="lg" className="w-full" asChild>
+                  <Link href={`/contract?${contractUrl.toString()}`}>
+                      Initiate Service Request
+                  </Link>
+                </Button>
+              </div>
             </CardContent>
           </Card>
         </div>
