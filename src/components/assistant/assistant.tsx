@@ -91,7 +91,19 @@ export function AssistantChatWindow() {
              toast({
                 variant: 'destructive',
                 title: 'Microphone Access Denied',
-                description: 'Please enable microphone permissions in your browser settings.',
+                description: 'Please enable microphone permissions in your browser settings to use voice input.',
+            });
+        } else if (event.error === 'network') {
+            toast({
+                variant: 'destructive',
+                title: 'Network Error',
+                description: 'Speech recognition requires an internet connection. Please check your network and try again.',
+            });
+        } else {
+            toast({
+                variant: 'destructive',
+                title: 'Speech Recognition Error',
+                description: `An error occurred: ${event.error}. Please try again.`,
             });
         }
         setIsRecording(false);
