@@ -180,7 +180,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </div>
         </SidebarHeader>
         <SidebarContent>
-          <ScrollArea className="h-full">
+          <ScrollArea>
             <SidebarMenu>
               {currentNavItems.map((item) => (
                 <SidebarMenuItem key={item.href}>
