@@ -33,6 +33,7 @@ import { useAuth, useUser } from '@/firebase';
 import { useAssistant } from './assistant/assistant-context';
 import { AssistantChatWindow, FloatingWidgetButton } from './assistant/assistant';
 import { useCart } from '@/context/cart-context';
+import { ScrollArea } from './ui/scroll-area';
 
 const getInitials = (name: string) => {
     if (!name) return 'V';
@@ -179,66 +180,68 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </div>
         </SidebarHeader>
         <SidebarContent>
-          <SidebarMenu>
-            {currentNavItems.map((item) => (
-              <SidebarMenuItem key={item.href}>
-                <SidebarMenuButton
-                  asChild
-                  isActive={item.href === '/' ? pathname === '/' : pathname.startsWith(item.href)}
-                  tooltip={item.label}
-                >
-                  <Link href={item.href}>
-                    <item.icon />
-                    <span>{item.label}</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
-            {user?.displayName === 'Letnix' && (
+          <ScrollArea className="h-full">
+            <SidebarMenu>
+              {currentNavItems.map((item) => (
+                <SidebarMenuItem key={item.href}>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={item.href === '/' ? pathname === '/' : pathname.startsWith(item.href)}
+                    tooltip={item.label}
+                  >
+                    <Link href={item.href}>
+                      <item.icon />
+                      <span>{item.label}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+              {user?.displayName === 'Letnix' && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={pathname.startsWith('/dashboard/orders')}
+                    tooltip="Orders"
+                  >
+                    <Link href="/dashboard/orders">
+                      <LayoutGrid />
+                      <span>Orders</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
+              <div className="px-2 my-2">
+                  <div className="h-px w-full bg-sidebar-border" />
+              </div>
               <SidebarMenuItem>
-                <SidebarMenuButton
-                  asChild
-                  isActive={pathname.startsWith('/dashboard/orders')}
-                  tooltip="Orders"
-                >
-                  <Link href="/dashboard/orders">
-                    <LayoutGrid />
-                    <span>Orders</span>
-                  </Link>
-                </SidebarMenuButton>
+                  <SidebarMenuButton onClick={() => setOpen(true)} tooltip="AI Assistant">
+                      <Bot />
+                      <span>AI Assistant</span>
+                  </SidebarMenuButton>
               </SidebarMenuItem>
-            )}
-            <div className="px-2 my-2">
-                <div className="h-px w-full bg-sidebar-border" />
-            </div>
-            <SidebarMenuItem>
-                <SidebarMenuButton onClick={() => setOpen(true)} tooltip="AI Assistant">
-                    <Bot />
-                    <span>AI Assistant</span>
-                </SidebarMenuButton>
-            </SidebarMenuItem>
-             {!user && (
-                <>
-                <div className="px-2 my-2">
-                    <div className="h-px w-full bg-sidebar-border" />
-                </div>
-                 {publicNavItems.map((item) => (
-                    <SidebarMenuItem key={item.href}>
-                        <SidebarMenuButton
-                        asChild
-                        isActive={pathname.startsWith(item.href)}
-                        tooltip={item.label}
-                        >
-                        <Link href={item.href}>
-                            <item.icon />
-                            <span>{item.label}</span>
-                        </Link>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                ))}
-                </>
-             )}
-          </SidebarMenu>
+              {!user && (
+                  <>
+                  <div className="px-2 my-2">
+                      <div className="h-px w-full bg-sidebar-border" />
+                  </div>
+                  {publicNavItems.map((item) => (
+                      <SidebarMenuItem key={item.href}>
+                          <SidebarMenuButton
+                          asChild
+                          isActive={pathname.startsWith(item.href)}
+                          tooltip={item.label}
+                          >
+                          <Link href={item.href}>
+                              <item.icon />
+                              <span>{item.label}</span>
+                          </Link>
+                          </SidebarMenuButton>
+                      </SidebarMenuItem>
+                  ))}
+                  </>
+              )}
+            </SidebarMenu>
+          </ScrollArea>
         </SidebarContent>
        <SidebarFooter>
           {user && (
@@ -264,5 +267,3 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     </SidebarProvider>
   );
 }
-
-    

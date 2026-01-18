@@ -80,7 +80,7 @@
     @apply border-border;
   }
   body {
-    @apply text-foreground;
+    @apply text-foreground overflow-x-hidden;
     background: linear-gradient(to bottom, hsl(0, 0%, 98%), hsl(0, 0%, 95%));
   }
 }

@@ -30,10 +30,10 @@ export function ContractDialog({ isOpen, onClose, cartItems, total, onSendReques
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-3xl">
         <DialogHeader>
-            <div className="flex items-center gap-3">
+            <DialogTitle className="flex items-center gap-3 text-2xl">
                 <FileText className="h-6 w-6 text-primary"/>
-                <DialogTitle className="text-2xl">Preliminary Service Agreement</DialogTitle>
-            </div>
+                Preliminary Service Agreement
+            </DialogTitle>
           <DialogDescription>
             This document outlines the services to be rendered. This is a preliminary agreement and not legally binding.
           </DialogDescription>
