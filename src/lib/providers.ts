@@ -199,6 +199,11 @@ export const highestRatedProviders = [
                 { id: 'cc-dialpad-ent', name: 'Enterprise', price: 150, description: 'Enterprise contact center solution.' },
               ]}
             },
+            { id: 'cc-zoom', name: 'Zoom', url: 'https://zoom.us/contact-center', imageUrl: 'https://picsum.photos/seed/zoom-logo/100/40', imageHint: 'video contact center',
+              pricing: { model: 'per-user', tiers: [
+                  { id: 'cc-zoom-standard', name: 'Contact Center', price: 69, description: 'Contact Center license with voice and video.' },
+              ]}
+            },
         ]
     },
     {
@@ -219,6 +224,12 @@ export const highestRatedProviders = [
             },
             { id: 'cpe-aruba', name: 'Aruba (HPE)', url: 'https://www.arubanetworks.com/products/switches/', imageUrl: 'https://picsum.photos/seed/aruba-logo/100/40', imageHint: 'aruba switches',
               pricing: { model: 'quote-based', tiers: [{ id: 'cpe-aruba-quote', name: 'Hardware Quote', description: 'Contact for pricing on access points and switches.' }] }
+            },
+            { id: 'cpe-versa', name: 'Versa Networks', url: 'https://versa-networks.com/', imageUrl: 'https://picsum.photos/seed/versa-logo/100/40', imageHint: 'sase networking',
+              pricing: { model: 'quote-based', tiers: [{ id: 'cpe-versa-quote', name: 'Versa CSG', description: 'Contact for pricing on Secure SD-WAN gateways.' }] }
+            },
+            { id: 'cpe-cradlepoint', name: 'Cradlepoint', url: 'https://cradlepoint.com/', imageUrl: 'https://picsum.photos/seed/cradlepoint-logo/100/40', imageHint: 'wireless edge',
+              pricing: { model: 'quote-based', tiers: [{ id: 'cpe-cradlepoint-quote', name: 'Wireless WAN Edge', description: 'Contact for pricing on 5G/LTE edge routers.' }] }
             },
         ]
     },
@@ -362,8 +373,8 @@ export const highestRatedProviders = [
             { id: 'dc-flexential', name: 'Flexential', url: 'https://www.flexential.com/', imageUrl: 'https://picsum.photos/seed/flexential-logo/100/40', imageHint: 'interconnection data',
               pricing: { model: 'quote-based', tiers: [{ id: 'dc-flexential-quote', name: 'Custom Quote', description: 'Contact for pricing on colocation and hybrid IT.' }] }
             },
-            { id: 'dc-switch', name: 'Switch', url: 'https://www.switch.com/', imageUrl: 'https://picsum.photos/seed/switch-logo/100/40', imageHint: 'tier 5 data center',
-              pricing: { model: 'quote-based', tiers: [{ id: 'dc-switch-quote', name: 'Custom Quote', description: 'Contact for high-density colocation services.' }] }
+            { id: 'dc-tierpoint', name: 'TierPoint', url: 'https://www.tierpoint.com/', imageUrl: 'https://picsum.photos/seed/tierpoint-logo/100/40', imageHint: 'data center solutions',
+              pricing: { model: 'quote-based', tiers: [{ id: 'dc-tierpoint-quote', name: 'Custom Quote', description: 'Contact for hybrid IT and data center services.' }] }
             },
         ]
     },
@@ -875,8 +886,11 @@ export const highestRatedProviders = [
                 { id: 'md-lenovo-tab-p12', name: 'Tab P12', price: 349, description: 'A large-screen tablet for productivity and entertainment, featuring a 3K display and optional keyboard and pen.' },
               ]}
             },
-            { id: 'md-zebra', name: 'Zebra Technologies', url: 'https://www.zebra.com/us/en/products/mobile-computers.html', imageUrl: 'https://picsum.photos/seed/zebra-logo/100/40', imageHint: 'rugged scanner',
-              pricing: { model: 'quote-based', tiers: [{ id: 'md-zebra-quote', name: 'Rugged Devices', description: 'Contact for pricing on enterprise mobile computers.' }] }
+            { id: 'md-motorola', name: 'Motorola', url: 'https://www.motorola.com/us/business', imageUrl: 'https://picsum.photos/seed/motorola-logo/100/40', imageHint: 'business phone',
+              pricing: { model: 'per-device', tiers: [
+                { id: 'md-moto-thinkphone', name: 'ThinkPhone', price: 699, description: 'Enterprise-ready phone with ThinkPad integration.' },
+                { id: 'md-moto-edge', name: 'Motorola Edge+', price: 799, description: 'Flagship phone with a premium display and camera.' },
+              ]}
             },
             { id: 'md-honeywell', name: 'Honeywell', url: 'https://sps.honeywell.com/us/en/products/productivity/mobile-computers', imageUrl: 'https://picsum.photos/seed/honeywell-logo/100/40', imageHint: 'supply chain scanner',
               pricing: { model: 'quote-based', tiers: [{ id: 'md-honeywell-quote', name: 'Mobility Edge', description: 'Contact for pricing on enterprise mobile computers.' }] }
@@ -955,6 +969,23 @@ export const highestRatedProviders = [
               pricing: { model: 'per-user', tiers: [
                 { id: 'mobs-tmo-go5g', name: 'Go5G Business Plus', price: 40, description: 'Go5G Business Plus mobile plan.' },
                 { id: 'mobs-tmo-essentials', name: 'Business Unlimited Essentials', price: 25, description: 'Business Unlimited Essentials mobile plan.' },
+              ]}
+            },
+            { id: 'mobs-comcast', name: 'Comcast Business Mobile', url: 'https://business.comcast.com/learn/mobile', imageUrl: 'https://picsum.photos/seed/comcast-logo/100/40', imageHint: 'business mobile',
+              pricing: { model: 'per-user', tiers: [
+                { id: 'mobs-comcast-unlimited', name: 'Unlimited Mobile', price: 24, description: 'Unlimited data per line.' },
+              ]}
+            },
+            { id: 'mobs-consumercell', name: 'Consumer Cellular', url: 'https://www.consumercellular.com/business', imageUrl: 'https://picsum.photos/seed/consumercell-logo/100/40', imageHint: 'cellular service',
+              pricing: { model: 'per-user', tiers: [
+                { id: 'mobs-cc-5gb', name: '5 GB Plan', price: 25, description: '5 GB data plan.' },
+                { id: 'mobs-cc-unlimited', name: 'Unlimited Plan', price: 50, description: 'Unlimited data plan.' },
+              ]}
+            },
+            { id: 'mobs-mint', name: 'Mint Mobile', url: 'https://www.mintmobile.com/business/', imageUrl: 'https://picsum.photos/seed/mint-logo/100/40', imageHint: 'mobile plan',
+              pricing: { model: 'per-user', tiers: [
+                { id: 'mobs-mint-5gb', name: '5GB Plan', price: 15, description: '5GB monthly data plan (prepaid).' },
+                { id: 'mobs-mint-unlimited', name: 'Unlimited Plan', price: 30, description: 'Unlimited data plan (prepaid).' },
               ]}
             },
         ]
@@ -1083,6 +1114,9 @@ export const highestRatedProviders = [
             { id: 'secpro-ncc', name: 'NCC Group', url: 'https://www.nccgroup.com/us/our-services/cyber-security/', imageUrl: 'https://picsum.photos/seed/ncc-logo/100/40', imageHint: 'technical assurance',
               pricing: { model: 'quote-based', tiers: [{ id: 'secpro-ncc-quote', name: 'Security Consulting', description: 'Contact for project pricing.' }] }
             },
+            { id: 'secpro-beazley', name: 'Beazley', url: 'https://www.beazley.com/usa/cyber_services.html', imageUrl: 'https://picsum.photos/seed/beazley-logo/100/40', imageHint: 'cyber insurance',
+              pricing: { model: 'quote-based', tiers: [{ id: 'secpro-beazley-quote', name: 'Cyber & Tech Insurance', description: 'Contact for policy and service pricing.' }] }
+            },
         ]
     },
     {
@@ -1132,6 +1166,10 @@ export const highestRatedProviders = [
                 id: 'tax-kpmg', name: 'KPMG', url: 'https://kpmg.com/us/en/home/services/tax.html', imageUrl: 'https://picsum.photos/seed/kpmg-logo/100/40', imageHint: 'advisory firm',
                 pricing: { model: 'quote-based', tiers: [{ id: 'tax-kpmg-quote', name: 'Tax & Audit Services', description: 'Contact for a custom quote.' }] }
             },
+            {
+                id: 'tax-bennettthrasher', name: 'Bennett Thrasher', url: 'https://www.btcpa.net/', imageUrl: 'https://picsum.photos/seed/bennett-thrasher-logo/100/40', imageHint: 'cpa advisory',
+                pricing: { model: 'quote-based', tiers: [{ id: 'tax-bt-quote', name: 'Tax & Audit Advisory', description: 'Contact for a custom quote.' }] }
+            },
         ]
     },
     {
@@ -1167,6 +1205,12 @@ export const highestRatedProviders = [
               pricing: { model: 'per-user', tiers: [
                 { id: 'voip-ms-phone', name: 'Teams Phone Standard', price: 15, description: 'Teams phone service.' },
                 { id: 'voip-ms-domestic', name: 'Teams Phone with Calling Plan', price: 20, description: 'Teams phone with domestic calling plan.' },
+              ]}
+            },
+            { id: 'voip-zoom', name: 'Zoom', url: 'https://zoom.us/pricing', imageUrl: 'https://picsum.photos/seed/zoom-logo/100/40', imageHint: 'video meeting',
+              pricing: { model: 'per-user', tiers: [
+                { id: 'voip-zoom-pro', name: 'Zoom One Pro', price: 15.99, description: 'Pro VoIP plan.' },
+                { id: 'voip-zoom-bus', name: 'Zoom One Business', price: 19.99, description: 'Business VoIP plan.' },
               ]}
             },
             { id: 'voip-nextiva', name: 'Nextiva', url: 'https://www.nextiva.com/', imageUrl: 'https://picsum.photos/seed/nextiva-logo/100/40', imageHint: 'business communication',
@@ -1294,13 +1338,14 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
         const getBenefits = (tierName: string): string => {
             const hash = simpleHash(tierName + 'benefits'); // Use a different seed for benefits
             const benefitsOptions = [
-                'Streamline your operations and reduce overhead with a fully managed solution, allowing you to focus on your core business competencies and innovation.',
-                'Boost productivity across your organization with intuitive tools and seamless integrations that empower your team to work more efficiently and collaboratively.',
-                'Gain a significant competitive edge with access to real-time data and actionable insights, enabling smarter, data-driven business decisions.',
-                'Scale your business with confidence knowing you have a reliable and secure platform that grows with your needs, ensuring performance during peak demand.',
-                'Enhance customer satisfaction and loyalty by delivering faster, more reliable services powered by cutting-edge, resilient technology infrastructure.',
-                'Reduce total cost of ownership (TCO) by leveraging a subscription-based model that eliminates the need for large capital expenditures on hardware and maintenance.',
-                'Improve your security posture and ensure compliance with industry regulations through built-in security features and automated compliance reporting.'
+                'Unleash your team\'s potential by streamlining complex workflows, which cuts down on manual effort and frees up valuable time for strategic initiatives that drive growth.',
+                'Achieve unparalleled operational excellence with a solution that offers deep insights into performance metrics, empowering you to optimize processes and significantly boost productivity.',
+                'Gain a decisive competitive advantage. Our platform provides the real-time data and actionable analytics needed to make smarter, faster decisions in a rapidly changing market.',
+                'Future-proof your business with a scalable and secure platform. It’s designed to grow with you, ensuring consistent, reliable performance even during peak demand cycles.',
+                'Elevate your customer experience by delivering exceptionally fast and reliable services. This commitment to quality builds trust and fosters long-term customer loyalty and retention.',
+                'Optimize your IT budget and reduce total cost of ownership (TCO). Transition from heavy capital expenditures to a predictable, subscription-based model for better financial planning.',
+                'Strengthen your security posture and navigate regulatory landscapes with ease. Our service includes built-in, enterprise-grade security and automated compliance reporting tools.',
+                'Drive innovation from within by leveraging a flexible, API-first architecture. Empower your development teams to build custom solutions and integrations that meet your unique business needs.',
             ];
             // Select two distinct benefits
             const index1 = Math.abs(hash) % benefitsOptions.length;
@@ -1316,10 +1361,12 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
             const firstParagraph = getBenefits(tierName);
             const hash = simpleHash(tierName + 'description');
             const secondParagraphOptions = [
-                `This solution is engineered for enterprise-grade reliability, offering robust performance and scalability to meet the most demanding workloads. With a focus on security and compliance, it provides peace of mind through advanced threat detection and data protection features.`,
-                `Designed for agility, this service enables rapid deployment and integration with your existing technology stack. It empowers teams to innovate faster by automating key workflows and providing a flexible, API-driven platform for custom development.`,
-                `Leveraging a global, low-latency infrastructure, this offering ensures a superior end-user experience, regardless of location. It combines high-availability architecture with proactive monitoring to guarantee uptime and consistent performance for your critical applications.`,
-                `Built with the user in mind, this service features an intuitive interface and comprehensive self-service tools, reducing the learning curve and minimizing reliance on IT support. The included analytics dashboard provides clear, actionable visibility into performance and usage.`
+                `This solution is engineered for enterprise-grade reliability, offering robust performance and scalability to meet the most demanding workloads. With a focus on security and compliance, it provides peace of mind through advanced threat detection and data protection features. From the core to the edge, our platform ensures your data is secure and available when you need it most.`,
+                `Designed for agility, this service enables rapid deployment and integration with your existing technology stack. It empowers teams to innovate faster by automating key workflows and providing a flexible, API-driven platform for custom development. Break down silos and accelerate your digital transformation journey with a tool that adapts to your processes.`,
+                `Leveraging a global, low-latency infrastructure, this offering ensures a superior end-user experience, regardless of location. It combines high-availability architecture with proactive monitoring to guarantee uptime and consistent performance for your critical applications. Deliver services with the speed and reliability your customers expect.`,
+                `Built with the user in mind, this service features an intuitive interface and comprehensive self-service tools, reducing the learning curve and minimizing reliance on IT support. The included analytics dashboard provides clear, actionable visibility into performance and usage, allowing you to make informed decisions without technical barriers.`,
+                `Unlock strategic value with a platform that combines powerful automation with deep analytical capabilities. Go beyond simple task execution and discover opportunities for process optimization and cost savings. This service is a catalyst for operational efficiency, helping you do more with less while improving service quality.`,
+                `Our platform provides a holistic view of your operations, consolidating data from disparate sources into a single, unified command center. This comprehensive visibility is critical for effective decision-making, risk management, and identifying new avenues for business growth. Get the full picture and take control of your IT ecosystem.`
             ];
             const secondParagraph = secondParagraphOptions[Math.abs(hash) % secondParagraphOptions.length];
 
