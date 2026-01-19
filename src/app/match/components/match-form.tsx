@@ -7,6 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -20,6 +21,10 @@ import { findMatchingProviders, type RecommendedService } from '../action';
 import { Progress } from '@/components/ui/progress';
 import { CartControls } from '@/components/cart-controls';
 import type { CartItem } from '@/context/cart-context';
+import { ComparisonToolbar } from '@/components/comparison-toolbar';
+import { Checkbox } from '@/components/ui/checkbox';
+import { useToast } from '@/hooks/use-toast';
+import { Separator } from '@/components/ui/separator';
 
 const formSchema = z.object({
   projectDescription: z.string().optional(),
@@ -54,6 +59,9 @@ export function MatchForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [results, setResults] = useState<RecommendedService[]>([]);
+  const [selectedServices, setSelectedServices] = useState<RecommendedService[]>([]);
+  const router = useRouter();
+  const { toast } = useToast();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -71,6 +79,7 @@ export function MatchForm() {
     setIsLoading(true);
     setError(null);
     setResults([]);
+    setSelectedServices([]);
 
     const payload = {
         ...values,
@@ -90,7 +99,41 @@ export function MatchForm() {
     setIsLoading(false);
   }
 
+  const handleSelectService = (service: RecommendedService) => {
+    const isSelected = selectedServices.some(s => s.id === service.id);
+
+    if (isSelected) {
+        setSelectedServices(selectedServices.filter(s => s.id !== service.id));
+    } else {
+        if (selectedServices.length > 0 && selectedServices[0].category !== service.category) {
+            toast({
+                variant: 'destructive',
+                title: 'Selection Error',
+                description: 'You can only compare services from the same category.'
+            });
+            return;
+        }
+        if (selectedServices.length >= 4) {
+            toast({
+                variant: 'destructive',
+                title: 'Selection Limit Reached',
+                description: 'You can compare a maximum of 4 services.'
+            });
+            return;
+        }
+        setSelectedServices([...selectedServices, service]);
+    }
+  };
+
+  const handleCompare = () => {
+    const ids = selectedServices.map(s => s.id).join(',');
+    router.push(`/compare?ids=${ids}`);
+  };
+
+  const selectionDisabled = selectedServices.length >= 4;
+
   return (
+    <>
     <div className="grid md:grid-cols-3 gap-8">
       <div className="md:col-span-1">
         <Card className="sticky top-24">
@@ -228,6 +271,8 @@ export function MatchForm() {
                   imageUrl: service.imageUrl,
                   imageHint: service.imageHint,
               };
+              const isSelected = selectedServices.some(s => s.id === service.id);
+              
               return (
               <Card key={service.id} className="flex flex-col">
                 <CardHeader>
@@ -248,20 +293,37 @@ export function MatchForm() {
                     <p className="text-sm font-semibold text-primary">AI Recommendation</p>
                     <p className="text-sm text-muted-foreground mt-1">&quot;{service.reason}&quot;</p>
                   </div>
-                </CardContent>
-                <CardFooter className="flex-col items-start gap-4">
-                  <div className="flex items-center gap-1 text-sm">
+                   <div className="flex items-center gap-1 text-sm pt-2">
                     <Star className="w-4 h-4 text-primary fill-primary" />
                     <span className="font-bold">{service.rating.toFixed(1)}</span>
                     <span className="text-muted-foreground">({service.reviews} reviews)</span>
                   </div>
-                   <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      <CartControls item={serviceAsCartItem} size="sm"/>
-                      <Button asChild size="sm">
-                        <Link href={`/services/${service.id}`}>
-                          View <ArrowRight className="ml-2 h-4 w-4" />
-                        </Link>
-                      </Button>
+                </CardContent>
+                <CardFooter>
+                    <div className="w-full flex flex-col gap-3">
+                        <CartControls item={serviceAsCartItem} size="sm" />
+                        <Separator />
+                        <div className="flex items-center justify-between w-full">
+                            <div className="flex items-center space-x-2">
+                                <Checkbox
+                                    id={`compare-${service.id}`}
+                                    onCheckedChange={() => handleSelectService(service)}
+                                    checked={isSelected}
+                                    disabled={selectionDisabled && !isSelected}
+                                />
+                                <label
+                                    htmlFor={`compare-${service.id}`}
+                                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                                >
+                                    Compare
+                                </label>
+                            </div>
+                            <Button asChild size="sm">
+                                <Link href={`/services/${service.id}`}>
+                                View Details <ArrowRight className="ml-1 h-4 w-4" />
+                                </Link>
+                            </Button>
+                        </div>
                     </div>
                 </CardFooter>
               </Card>
@@ -270,6 +332,12 @@ export function MatchForm() {
         )}
       </div>
     </div>
+    <ComparisonToolbar
+        selectedServices={selectedServices}
+        onCompare={handleCompare}
+        onClear={() => setSelectedServices([])}
+    />
+    </>
   );
 }
 
