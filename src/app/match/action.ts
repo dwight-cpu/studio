@@ -51,10 +51,9 @@ export async function findMatchingProviders(
       matchScore: 1.0, // Score is 100% for a direct match
     }));
 
-    // Sort by rating as a secondary factor and take the top 4
+    // Sort by rating as a secondary factor
     const sortedRecommendations = recommendations
-        .sort((a, b) => b.rating - a.rating)
-        .slice(0, 4);
+        .sort((a, b) => b.rating - a.rating);
 
     return { recommendations: sortedRecommendations };
     

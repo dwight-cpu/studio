@@ -60,6 +60,7 @@ export function MatchForm() {
   const [error, setError] = useState<string | null>(null);
   const [results, setResults] = useState<RecommendedService[]>([]);
   const [selectedServices, setSelectedServices] = useState<RecommendedService[]>([]);
+  const [displayCount, setDisplayCount] = useState(4);
   const router = useRouter();
   const { toast } = useToast();
 
@@ -80,6 +81,7 @@ export function MatchForm() {
     setError(null);
     setResults([]);
     setSelectedServices([]);
+    setDisplayCount(4);
 
     const payload = {
         ...values,
@@ -131,6 +133,7 @@ export function MatchForm() {
   };
 
   const selectionDisabled = selectedServices.length >= 4;
+  const displayedResults = results.slice(0, displayCount);
 
   return (
     <>
@@ -260,75 +263,87 @@ export function MatchForm() {
              </Card>
         )}
         {results.length > 0 && (
-          <div className="grid sm:grid-cols-2 gap-6">
-            {results.map((service) => {
-              const serviceAsCartItem: CartItem = {
-                  id: service.id,
-                  name: service.title,
-                  provider: service.seller.name,
-                  price: service.price,
-                  quantity: 1,
-                  imageUrl: service.imageUrl,
-                  imageHint: service.imageHint,
-              };
-              const isSelected = selectedServices.some(s => s.id === service.id);
-              
-              return (
-              <Card key={service.id} className="flex flex-col">
-                <CardHeader>
-                  <div className="relative h-40 w-full">
-                    <Image src={service.imageUrl} alt={service.title} fill className="rounded-md object-cover" data-ai-hint={service.imageHint} />
-                  </div>
-                  <CardTitle className="pt-4">{service.title}</CardTitle>
-                </CardHeader>
-                <CardContent className="flex-grow space-y-4">
-                  <div className="space-y-2">
-                    <div className="flex justify-between items-center">
-                       <p className="text-sm font-semibold text-primary">AI Match Score</p>
-                       <p className="text-sm font-bold">{Math.round(service.matchScore * 100)}%</p>
-                    </div>
-                    <Progress value={service.matchScore * 100} className="h-2"/>
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-primary">AI Recommendation</p>
-                    <p className="text-sm text-muted-foreground mt-1">&quot;{service.reason}&quot;</p>
-                  </div>
-                   <div className="flex items-center gap-1 text-sm pt-2">
-                    <Star className="w-4 h-4 text-primary fill-primary" />
-                    <span className="font-bold">{service.rating.toFixed(1)}</span>
-                    <span className="text-muted-foreground">({service.reviews} reviews)</span>
-                  </div>
-                </CardContent>
-                <CardFooter>
-                    <div className="w-full flex flex-col gap-3">
-                        <CartControls item={serviceAsCartItem} size="sm" />
-                        <Separator />
-                        <div className="flex items-center justify-between w-full">
-                            <div className="flex items-center space-x-2">
-                                <Checkbox
-                                    id={`compare-${service.id}`}
-                                    onCheckedChange={() => handleSelectService(service)}
-                                    checked={isSelected}
-                                    disabled={selectionDisabled && !isSelected}
-                                />
-                                <label
-                                    htmlFor={`compare-${service.id}`}
-                                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                                >
-                                    Compare
-                                </label>
-                            </div>
-                            <Button asChild size="sm">
-                                <Link href={`/services/${service.id}`}>
-                                View Details <ArrowRight className="ml-1 h-4 w-4" />
-                                </Link>
-                            </Button>
+            <div className="space-y-6">
+                <div className="grid sm:grid-cols-2 gap-6">
+                    {displayedResults.map((service) => {
+                    const serviceAsCartItem: CartItem = {
+                        id: service.id,
+                        name: service.title,
+                        provider: service.seller.name,
+                        price: service.price,
+                        quantity: 1,
+                        imageUrl: service.imageUrl,
+                        imageHint: service.imageHint,
+                    };
+                    const isSelected = selectedServices.some(s => s.id === service.id);
+                    
+                    return (
+                    <Card key={service.id} className="flex flex-col">
+                        <CardHeader>
+                        <div className="relative h-40 w-full">
+                            <Image src={service.imageUrl} alt={service.title} fill className="rounded-md object-cover" data-ai-hint={service.imageHint} />
                         </div>
+                        <CardTitle className="pt-4">{service.title}</CardTitle>
+                        </CardHeader>
+                        <CardContent className="flex-grow space-y-4">
+                        <div className="space-y-2">
+                            <div className="flex justify-between items-center">
+                            <p className="text-sm font-semibold text-primary">AI Match Score</p>
+                            <p className="text-sm font-bold">{Math.round(service.matchScore * 100)}%</p>
+                            </div>
+                            <Progress value={service.matchScore * 100} className="h-2"/>
+                        </div>
+                        <div>
+                            <p className="text-sm font-semibold text-primary">AI Recommendation</p>
+                            <p className="text-sm text-muted-foreground mt-1">&quot;{service.reason}&quot;</p>
+                        </div>
+                        <div className="flex items-center gap-1 text-sm pt-2">
+                            <Star className="w-4 h-4 text-primary fill-primary" />
+                            <span className="font-bold">{service.rating.toFixed(1)}</span>
+                            <span className="text-muted-foreground">({service.reviews} reviews)</span>
+                        </div>
+                        </CardContent>
+                        <CardFooter>
+                            <div className="w-full flex flex-col gap-3">
+                                <CartControls item={serviceAsCartItem} size="sm" />
+                                <Separator />
+                                <div className="flex items-center justify-between w-full">
+                                    <div className="flex items-center space-x-2">
+                                        <Checkbox
+                                            id={`compare-${service.id}`}
+                                            onCheckedChange={() => handleSelectService(service)}
+                                            checked={isSelected}
+                                            disabled={selectionDisabled && !isSelected}
+                                        />
+                                        <label
+                                            htmlFor={`compare-${service.id}`}
+                                            className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                                        >
+                                            Compare
+                                        </label>
+                                    </div>
+                                    <Button asChild size="sm">
+                                        <Link href={`/services/${service.id}`}>
+                                        View Details <ArrowRight className="ml-1 h-4 w-4" />
+                                        </Link>
+                                    </Button>
+                                </div>
+                            </div>
+                        </CardFooter>
+                    </Card>
+                    )})}
+                </div>
+                 {results.length > displayCount && (
+                    <div className="text-center">
+                        <Button
+                            variant="secondary"
+                            onClick={() => setDisplayCount(results.length)}
+                        >
+                            Show All {results.length} Providers
+                        </Button>
                     </div>
-                </CardFooter>
-              </Card>
-            )})}
-          </div>
+                )}
+            </div>
         )}
       </div>
     </div>
@@ -340,5 +355,3 @@ export function MatchForm() {
     </>
   );
 }
-
-    
