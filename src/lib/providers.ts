@@ -603,6 +603,55 @@ export const highestRatedProviders = [
         ]
     },
     {
+        categoryName: "Managed PBX",
+        categoryIcon: "Phone",
+        providers: [
+            {
+                id: 'mpbx-nextiva',
+                name: 'Nextiva',
+                url: 'https://www.nextiva.com/',
+                imageUrl: 'https://picsum.photos/seed/nextiva-logo/100/40',
+                imageHint: 'business communication',
+                pricing: { model: 'per-user', tiers: [
+                    { id: 'mpbx-nextiva-essential', name: 'Managed Essential', price: 30, description: 'Fully managed essential PBX solution.' },
+                    { id: 'mpbx-nextiva-pro', name: 'Managed Professional', price: 35, description: 'Fully managed professional PBX solution.' },
+                    { id: 'mpbx-nextiva-enterprise', name: 'Managed Enterprise', price: 45, description: 'Fully managed enterprise PBX solution.' },
+                ]}
+            },
+            {
+                id: 'mpbx-ringcentral',
+                name: 'RingCentral',
+                url: 'https://www.ringcentral.com/',
+                imageUrl: 'https://picsum.photos/seed/ringcentral-logo/100/40',
+                imageHint: 'office phone',
+                pricing: { model: 'per-user', tiers: [
+                    { id: 'mpbx-rc-core', name: 'Managed Core', price: 28, description: 'Managed Core PBX solution.' },
+                    { id: 'mpbx-rc-advanced', name: 'Managed Advanced', price: 33, description: 'Managed Advanced PBX solution.' },
+                    { id: 'mpbx-rc-ultra', name: 'Managed Ultra', price: 43, description: 'Managed Ultra PBX solution.' },
+                ]}
+            },
+            {
+                id: 'mpbx-ooma',
+                name: 'Ooma Office',
+                url: 'https://www.ooma.com/business/',
+                imageUrl: 'https://picsum.photos/seed/ooma-logo/100/40',
+                imageHint: 'business phone service',
+                pricing: { model: 'per-user', tiers: [
+                    { id: 'mpbx-ooma-pro', name: 'Ooma Office Pro', price: 24.95, description: 'Professional managed PBX solution.' },
+                    { id: 'mpbx-ooma-pro-plus', name: 'Ooma Office Pro Plus', price: 29.95, description: 'Pro Plus managed PBX solution.' },
+                ]}
+            },
+            {
+                id: 'mpbx-mitel',
+                name: 'Mitel',
+                url: 'https://www.mitel.com/products/business-phone-systems',
+                imageUrl: 'https://picsum.photos/seed/mitel-logo/100/40',
+                imageHint: 'collaboration software',
+                pricing: { model: 'quote-based', tiers: [{ id: 'mpbx-mitel-quote', name: 'MiCloud Connect', description: 'Contact for a custom managed PBX quote.' }] }
+            },
+        ]
+    },
+    {
         categoryName: "Security Professional Services",
         categoryIcon: "Lock",
         providers: [

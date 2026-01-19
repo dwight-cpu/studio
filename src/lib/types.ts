@@ -35,7 +35,8 @@ export type ServiceCategory =
   | 'ERP'
   | 'Tax and Audit'
   | 'Telecom Expense Management'
-  | 'Audio Visual';
+  | 'Audio Visual'
+  | 'Managed PBX';
 
 export type Service = {
   id: string;

@@ -111,5 +111,9 @@ export const categoryDetails: Record<string, { keywords: string[]; expertise: st
     "Audio Visual": {
         keywords: ["Video Conferencing", "Digital Signage", "Live Events", "Huddle Rooms", "AV Integration"],
         expertise: ["System Design", "AV Installation", "Control Systems (Crestron/AMX)", "Live Sound", "Video Streaming"]
+    },
+    "Managed PBX": {
+        keywords: ["Hosted PBX", "Cloud PBX", "Virtual PBX", "Business Phones", "UCaaS"],
+        expertise: ["Call Flow Design", "Device Provisioning", "Number Porting", "System Integration", "Network Assessment"]
     }
 };
