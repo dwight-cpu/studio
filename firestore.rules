@@ -145,18 +145,18 @@ service cloud.firestore {
     }
 
     /**
-     * @description Image metadata is public and can be read by anyone. Authenticated users can create image records, but not modify or delete them.
-     * @path /images/{imageId}
-     * @allow (get) Any user, signed in or not, can read image metadata.
-     * @deny (update) Any client-side attempt to modify or delete image records is blocked.
-     * @principle Public read access for shared assets like logos, with write access controlled to prevent tampering.
+     * @description File metadata is public readable. Authenticated users can create files, and owners can delete them.
+     * @path /files/{fileId}
+     * @allow (get) Any user, signed in or not, can read file metadata.
+     * @deny (update) Any client-side attempt to modify file records is blocked.
+     * @principle Public read access for shared assets, with write access controlled to prevent tampering.
      */
-    match /images/{imageId} {
+    match /files/{fileId} {
       allow get: if true;
-      allow list: if true;
-      allow create: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.uploaderId == request.auth.uid;
       allow update: if false;
-      allow delete: if false;
+      allow delete: if isExistingOwner(resource.data.uploaderId);
     }
 
     /**

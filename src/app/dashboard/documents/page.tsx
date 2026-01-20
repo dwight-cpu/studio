@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,27 +9,37 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Upload, FileText, Download, Trash2, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
+import { useUser, useFirestore, useStorage, useCollection, useMemoFirebase } from '@/firebase';
+import { ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject } from 'firebase/storage';
+import { collection, addDoc, serverTimestamp, query, where, doc, deleteDoc } from 'firebase/firestore';
+import { Progress } from '@/components/ui/progress';
 
-type MockFile = {
+type FileMetadata = {
   id: string;
-  name: string;
-  type: string;
-  size: number;
-  uploadDate: Date;
+  fileName: string;
+  fileType: string;
+  fileSize: number;
+  fileUrl: string;
+  uploadedAt: { seconds: number; nanoseconds: number };
+  uploaderId: string;
 };
 
-const initialFiles: MockFile[] = [
-  { id: '1', name: 'Service_Agreement_Draft.pdf', type: 'application/pdf', size: 120450, uploadDate: new Date('2023-11-10') },
-  { id: '2', name: 'Project_Requirements_v2.docx', type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', size: 250600, uploadDate: new Date('2023-11-05') },
-  { id: '3', name: 'Network_Diagram.png', type: 'image/png', size: 850320, uploadDate: new Date('2023-10-28') },
-];
-
-
 export default function DocumentsPage() {
-  const [files, setFiles] = useState<MockFile[]>(initialFiles);
-  const [isUploading, setIsUploading] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const storage = useStorage();
   const { toast } = useToast();
+  
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const filesQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return query(collection(firestore, 'files'), where('uploaderId', '==', user.uid));
+  }, [firestore, user]);
+
+  const { data: files, isLoading: isLoadingFiles } = useCollection<FileMetadata>(filesQuery);
 
   const handleUploadClick = () => {
     fileInputRef.current?.click();
@@ -37,35 +47,83 @@ export default function DocumentsPage() {
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = event.target.files?.[0];
-    if (selectedFile) {
-      setIsUploading(true);
-      // Simulate upload delay
-      setTimeout(() => {
-        const newFile: MockFile = {
-          id: (files.length + 1).toString(),
-          name: selectedFile.name,
-          type: selectedFile.type,
-          size: selectedFile.size,
-          uploadDate: new Date(),
-        };
-        setFiles(prevFiles => [newFile, ...prevFiles]);
-        setIsUploading(false);
-        toast({
-          title: 'Upload Successful',
-          description: `"${selectedFile.name}" has been uploaded.`,
-        });
-      }, 1500);
+    if (!selectedFile || !user || !storage || !firestore) {
+      return;
     }
+    
+    setIsUploading(true);
+    setUploadProgress(0);
+
+    const fileId = `${user.uid}-${Date.now()}-${selectedFile.name}`;
+    const fileStorageRef = storageRef(storage, `user_documents/${fileId}`);
+
+    const uploadTask = uploadBytesResumable(fileStorageRef, selectedFile);
+
+    uploadTask.on('state_changed',
+      (snapshot) => {
+        const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+        setUploadProgress(progress);
+      },
+      (error) => {
+        console.error("Upload failed:", error);
+        toast({
+          variant: 'destructive',
+          title: 'Upload Failed',
+          description: 'There was an error uploading your file. Please try again.',
+        });
+        setIsUploading(false);
+      },
+      () => {
+        getDownloadURL(uploadTask.snapshot.ref).then(async (downloadURL) => {
+          await addDoc(collection(firestore, 'files'), {
+            uploaderId: user.uid,
+            fileName: selectedFile.name,
+            fileType: selectedFile.type,
+            fileSize: selectedFile.size,
+            fileUrl: downloadURL,
+            uploadedAt: serverTimestamp(),
+          });
+
+          toast({
+            title: 'Upload Successful',
+            description: `"${selectedFile.name}" has been uploaded.`,
+          });
+          setIsUploading(false);
+          if (fileInputRef.current) {
+            fileInputRef.current.value = '';
+          }
+        });
+      }
+    );
   };
 
-  const handleDelete = (fileId: string) => {
-    const fileName = files.find(f => f.id === fileId)?.name;
-    setFiles(files.filter(f => f.id !== fileId));
-    toast({
-      variant: 'destructive',
-      title: 'File Deleted',
-      description: `"${fileName}" has been deleted.`,
-    });
+  const handleDelete = async (file: FileMetadata) => {
+    if (!firestore || !storage) return;
+
+    const fileDocRef = doc(firestore, 'files', file.id);
+    const fileStorageRef = storageRef(storage, file.fileUrl);
+
+    try {
+      await deleteObject(fileStorageRef);
+      await deleteDoc(fileDocRef);
+
+      toast({
+        title: 'File Deleted',
+        description: `"${file.fileName}" has been deleted.`,
+      });
+    } catch (error: any) {
+      console.error("Deletion failed:", error);
+      let description = "There was a problem deleting your file.";
+      if (error.code === 'storage/object-not-found') {
+        description = "File not found in storage. Removing database record.";
+        await deleteDoc(fileDocRef).catch(e => console.error("Firestore deletion failed after storage error:", e));
+      }
+      toast({
+        variant: 'destructive',
+        title: 'Deletion Failed',
+        description: description,
+      });
+    }
   };
   
   const formatBytes = (bytes: number, decimals = 2) => {
@@ -75,6 +133,12 @@ export default function DocumentsPage() {
     const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
     return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+  }
+
+  const formatDateFromTimestamp = (timestamp?: { seconds: number; nanoseconds: number; }) => {
+    if (!timestamp) return '';
+    const date = new Date(timestamp.seconds * 1000 + timestamp.nanoseconds / 1000000);
+    return format(date, 'PP');
   }
 
   return (
@@ -111,13 +175,13 @@ export default function DocumentsPage() {
                         onChange={handleFileChange} 
                         disabled={isUploading}
                     />
-                    {isUploading && (
-                        <div className="mt-4 flex items-center gap-2 text-primary">
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                            <span>Uploading...</span>
-                        </div>
-                    )}
                 </div>
+                {isUploading && (
+                    <div className="mt-4 w-full">
+                      <Progress value={uploadProgress} className="w-full" />
+                      <p className="text-sm text-center mt-2 text-muted-foreground">Uploading... {Math.round(uploadProgress)}%</p>
+                    </div>
+                )}
             </CardContent>
         </Card>
 
@@ -125,7 +189,7 @@ export default function DocumentsPage() {
             <CardHeader>
                 <CardTitle>My Documents</CardTitle>
                 <CardDescription>
-                    You have {files.length} documents.
+                    {isLoadingFiles ? 'Loading documents...' : `You have ${files?.length || 0} documents.`}
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -139,24 +203,30 @@ export default function DocumentsPage() {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {files.map((file) => (
-                            <TableRow key={file.id}>
-                                <TableCell className="font-medium flex items-center gap-2">
-                                    <FileText className="h-5 w-5 text-muted-foreground" />
-                                    {file.name}
-                                </TableCell>
-                                <TableCell>{formatBytes(file.size)}</TableCell>
-                                <TableCell>{format(file.uploadDate, 'PP')}</TableCell>
-                                <TableCell className="text-right">
-                                    <Button variant="ghost" size="icon" className="mr-2">
-                                        <Download className="h-4 w-4" />
-                                    </Button>
-                                    <Button variant="ghost" size="icon" onClick={() => handleDelete(file.id)}>
-                                        <Trash2 className="h-4 w-4 text-destructive" />
-                                    </Button>
-                                </TableCell>
-                            </TableRow>
-                        ))}
+                        {isLoadingFiles ? (
+                           <TableRow><TableCell colSpan={4} className="h-24 text-center"><Loader2 className="h-6 w-6 animate-spin mx-auto" /></TableCell></TableRow>
+                        ) : files && files.length > 0 ? (
+                            files.map((file) => (
+                                <TableRow key={file.id}>
+                                    <TableCell className="font-medium flex items-center gap-2">
+                                        <FileText className="h-5 w-5 text-muted-foreground" />
+                                        {file.fileName}
+                                    </TableCell>
+                                    <TableCell>{formatBytes(file.fileSize)}</TableCell>
+                                    <TableCell>{formatDateFromTimestamp(file.uploadedAt)}</TableCell>
+                                    <TableCell className="text-right">
+                                        <Button variant="ghost" size="icon" className="mr-2" asChild>
+                                          <a href={file.fileUrl} target="_blank" rel="noopener noreferrer"><Download className="h-4 w-4" /></a>
+                                        </Button>
+                                        <Button variant="ghost" size="icon" onClick={() => handleDelete(file)}>
+                                            <Trash2 className="h-4 w-4 text-destructive" />
+                                        </Button>
+                                    </TableCell>
+                                </TableRow>
+                            ))
+                        ) : (
+                          <TableRow><TableCell colSpan={4} className="h-24 text-center">No documents uploaded yet.</TableCell></TableRow>
+                        )}
                     </TableBody>
                 </Table>
             </CardContent>
@@ -164,3 +234,5 @@ export default function DocumentsPage() {
     </div>
   );
 }
+
+    

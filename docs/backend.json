@@ -42,10 +42,6 @@
             "type": "string"
           }
         },
-        "logoImageId": {
-          "type": "string",
-          "description": "Reference to the ImageMetadata document for the service logo. (Relationship: ImageMetadata 1:N ServiceListing)"
-        },
         "createdDate": {
           "type": "string",
           "description": "Date the service listing was created.",
@@ -312,39 +308,51 @@
         "paymentInformation"
       ]
     },
-    "ImageMetadata": {
+    "FileMetadata": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "ImageMetadata",
+      "title": "FileMetadata",
       "type": "object",
-      "description": "Metadata for an uploaded image.",
+      "description": "Metadata for an uploaded file.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the image."
+          "description": "Unique identifier for the file."
         },
-        "imageUrl": {
+        "fileUrl": {
           "type": "string",
-          "description": "Public URL of the image in Cloud Storage.",
+          "description": "Public URL of the file in Cloud Storage.",
           "format": "uri"
-        },
-        "altText": {
-          "type": "string",
-          "description": "Alternative text for the image for accessibility."
         },
         "fileName": {
           "type": "string",
           "description": "Original name of the uploaded file."
         },
+        "fileType": {
+          "type": "string",
+          "description": "MIME type of the file."
+        },
+        "fileSize": {
+          "type": "number",
+          "description": "Size of the file in bytes."
+        },
         "uploadedAt": {
           "type": "string",
-          "description": "Timestamp of when the image was uploaded.",
+          "description": "Timestamp of when the file was uploaded.",
           "format": "date-time"
+        },
+        "uploaderId": {
+          "type": "string",
+          "description": "UID of the user who uploaded the file."
         }
       },
       "required": [
         "id",
-        "imageUrl",
-        "altText"
+        "fileUrl",
+        "fileName",
+        "fileType",
+        "fileSize",
+        "uploadedAt",
+        "uploaderId"
       ]
     },
     "AiRecommendation": {
@@ -508,17 +516,17 @@
         }
       },
       {
-        "path": "/images/{imageId}",
+        "path": "/files/{fileId}",
         "definition": {
-          "entityName": "ImageMetadata",
+          "entityName": "FileMetadata",
           "schema": {
-            "$ref": "#/backend/entities/ImageMetadata"
+            "$ref": "#/backend/entities/FileMetadata"
           },
-          "description": "Stores metadata about uploaded images, linked from other documents.",
+          "description": "Stores metadata about uploaded files, linked from other documents.",
           "params": [
             {
-              "name": "imageId",
-              "description": "The unique identifier for the image."
+              "name": "fileId",
+              "description": "The unique identifier for the file."
             }
           ]
         }
