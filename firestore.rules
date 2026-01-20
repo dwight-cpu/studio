@@ -1,3 +1,4 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -144,6 +145,21 @@ service cloud.firestore {
     }
 
     /**
+     * @description Image metadata is public and can be read by anyone. Authenticated users can create image records, but not modify or delete them.
+     * @path /images/{imageId}
+     * @allow (get) Any user, signed in or not, can read image metadata.
+     * @deny (update) Any client-side attempt to modify or delete image records is blocked.
+     * @principle Public read access for shared assets like logos, with write access controlled to prevent tampering.
+     */
+    match /images/{imageId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isSignedIn();
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
      * @description Service requests can be read by the buyer or the seller of the associated service. Only the buyer can create or delete them.
      * @path /serviceRequests/{serviceRequestId}
      * @allow (get) The user who is the buyer, or the seller from the linked service listing, can read the request.
@@ -204,3 +220,5 @@ service cloud.firestore {
     }
   }
 }
+
+    

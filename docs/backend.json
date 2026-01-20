@@ -42,10 +42,9 @@
             "type": "string"
           }
         },
-        "imageUrl": {
+        "logoImageId": {
           "type": "string",
-          "description": "URL of the image associated with the service listing.",
-          "format": "uri"
+          "description": "Reference to the ImageMetadata document for the service logo. (Relationship: ImageMetadata 1:N ServiceListing)"
         },
         "createdDate": {
           "type": "string",
@@ -313,6 +312,41 @@
         "paymentInformation"
       ]
     },
+    "ImageMetadata": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ImageMetadata",
+      "type": "object",
+      "description": "Metadata for an uploaded image.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the image."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Public URL of the image in Cloud Storage.",
+          "format": "uri"
+        },
+        "altText": {
+          "type": "string",
+          "description": "Alternative text for the image for accessibility."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Original name of the uploaded file."
+        },
+        "uploadedAt": {
+          "type": "string",
+          "description": "Timestamp of when the image was uploaded.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "imageUrl",
+        "altText"
+      ]
+    },
     "AiRecommendation": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "AiRecommendation",
@@ -474,6 +508,22 @@
         }
       },
       {
+        "path": "/images/{imageId}",
+        "definition": {
+          "entityName": "ImageMetadata",
+          "schema": {
+            "$ref": "#/backend/entities/ImageMetadata"
+          },
+          "description": "Stores metadata about uploaded images, linked from other documents.",
+          "params": [
+            {
+              "name": "imageId",
+              "description": "The unique identifier for the image."
+            }
+          ]
+        }
+      },
+      {
         "path": "/aiRecommendations/{aiRecommendationId}",
         "definition": {
           "entityName": "AiRecommendation",
@@ -493,3 +543,5 @@
     "reasoning": "The Firestore structure is designed to support a service marketplace, TechConnect Marketplace, connecting buyers and sellers of IT services. The design prioritizes Authorization Independence, QAPs, and overall rule simplicity through strategic denormalization and structural segregation.  User data is stored under `/users/{userId}`. Seller and Buyer profiles are stored in separate collections (`/sellers/{sellerId}`, `/buyers/{buyerId}`) and linked to user profiles via `userId`.  Service listings are stored under `/serviceListings/{serviceListingId}`, enabling efficient browsing and search. Service requests are managed under `/serviceRequests/{serviceRequestId}`.  Messages are stored under `/serviceRequests/{serviceRequestId}/messages/{messageId}`, nested under the related service request. Transactions are stored under `/transactions/{transactionId}`, referencing the corresponding service request. AI recommendations are stored under `/aiRecommendations/{aiRecommendationId}`, linking to both buyers and service listings.\\n\\n**Authorization Independence (CRITICAL):**\\n*   Service Listings: The `sellerId` is directly stored in the `serviceListings` document, thus authorization rules can directly reference `request.auth.uid == resource.data.sellerId` without needing a `get()` call.\\n*   Service Requests: The `buyerId` is directly stored in the `serviceRequests` document, enabling rules to validate `request.auth.uid == resource.data.buyerId` directly.\\n*   Messages: The `senderId` and `recipientId` are stored directly in the message, enabling rule-based authorization on send and read based on `request.auth.uid`.\\n\\n**QAPs (Rules are not Filters):**\\n*   The structure supports secure `list` operations by segregating data with different access needs into different collections (e.g., public service listings vs. private user data).  Path-based ownership (e.g., `/users/{userId}/...`) ensures that listing and reading data is controlled by the user ID."
   }
 }
+
+    
