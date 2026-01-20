@@ -53,8 +53,8 @@ const navItems = [
   { href: '/services', label: 'Browse Technology Services', icon: Briefcase },
   { href: '/match', label: 'Find Technology Providers', icon: Sparkles },
   { href: '/commerce', label: 'Commerce Space', icon: ShoppingCart },
-  { href: '/dashboard/documents', label: 'Documents', icon: FileText },
   { href: '/contact', label: 'Contact Sales', icon: Mail },
+  { href: '/dashboard/documents', label: 'Documents', icon: FileText },
 ];
 
 const publicNavItems = [
