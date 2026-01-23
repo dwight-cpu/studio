@@ -144,28 +144,28 @@ export const useFirebase = (): FirebaseServicesAndUser => {
   };
 };
 
-/** Hook to access Firebase Auth instance. */
-export const useAuth = (): Auth => {
-  const { auth } = useFirebase();
-  return auth;
+/** Hook to access Firebase Auth instance. Can be null during initialization. */
+export const useAuth = (): Auth | null => {
+  const context = useContext(FirebaseContext);
+  return context?.auth ?? null;
 };
 
-/** Hook to access Firestore instance. */
-export const useFirestore = (): Firestore => {
-  const { firestore } = useFirebase();
-  return firestore;
+/** Hook to access Firestore instance. Can be null during initialization. */
+export const useFirestore = (): Firestore | null => {
+  const context = useContext(FirebaseContext);
+  return context?.firestore ?? null;
 };
 
-/** Hook to access Firebase App instance. */
-export const useFirebaseApp = (): FirebaseApp => {
-  const { firebaseApp } = useFirebase();
-  return firebaseApp;
+/** Hook to access Firebase App instance. Can be null during initialization. */
+export const useFirebaseApp = (): FirebaseApp | null => {
+  const context = useContext(FirebaseContext);
+  return context?.firebaseApp ?? null;
 };
 
-/** Hook to access Firebase Storage instance. */
-export const useStorage = (): Storage => {
-  const { storage } = useFirebase();
-  return storage;
+/** Hook to access Firebase Storage instance. Can be null during initialization. */
+export const useStorage = (): Storage | null => {
+  const context = useContext(FirebaseContext);
+  return context?.storage ?? null;
 };
 
 type MemoFirebase <T> = T & {__memo?: boolean};
@@ -191,9 +191,11 @@ export function useMemoFirebase<T>(factory: () => T, deps: DependencyList): T {
  * This provides the User object, loading status, and any auth errors.
  * @returns {UserHookResult} Object with user, isUserLoading, userError.
  */
-export const useUser = (): UserHookResult => { // Renamed from useAuthUser
-  const { user, isUserLoading, userError } = useFirebase(); // Leverages the main hook
+export const useUser = (): UserHookResult => {
+  const context = useContext(FirebaseContext);
+  if (context === undefined) {
+    throw new Error('useUser must be used within a FirebaseProvider.');
+  }
+  const { user, isUserLoading, userError } = context;
   return { user, isUserLoading, userError };
 };
-
-    
