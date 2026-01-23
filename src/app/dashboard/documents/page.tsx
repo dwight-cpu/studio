@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useRef } from 'react';
@@ -66,7 +65,7 @@ export default function DocumentsPage() {
     setIsUploading(true);
     setUploadProgress(0);
 
-    const uniqueFileName = `${user.uid}/${Date.now()}-${selectedFile.name}`;
+    const uniqueFileName = `${user.uid}-${Date.now()}-${selectedFile.name}`;
     const fileStorageRef = storageRef(storage, `user_documents/${uniqueFileName}`);
 
     const uploadTask = uploadBytesResumable(fileStorageRef, selectedFile);
@@ -319,3 +318,5 @@ export default function DocumentsPage() {
     </div>
   );
 }
+
+    
