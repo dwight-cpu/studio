@@ -78,10 +78,12 @@ export default function DocumentsPage() {
       },
       (error) => {
         console.error("Upload failed during transfer:", error);
+        const detailedMessage = `A storage error occurred. Code: ${error.code}. This often happens due to security rule permissions. Please ensure the rules allow writes to this path: ${fileStorageRef.fullPath}. Full error: ${error.message}`;
         toast({
           variant: 'destructive',
           title: 'Upload Failed',
-          description: `Storage error: ${error.code} - ${error.message}`,
+          description: detailedMessage,
+          duration: 9000,
         });
         setIsUploading(false);
       },

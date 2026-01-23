@@ -8,17 +8,11 @@ service firebase.storage {
       allow read, write: if false;
     }
 
-    // Allow a user to read and write to their own folder in storage.
-    // This is a standard and secure pattern for user-generated content.
+    // A user can read and write to their own folder in storage.
     match /users/{userId}/{allPaths=**} {
-      // Any authenticated user can read files if they know the path.
       allow read: if request.auth != null;
-
-      // A user can write (create, update, delete) any file in their own folder
-      // as long as it meets the size constraint.
-      // Temporarily removing the owner check to debug the timeout.
-      allow write: if request.auth != null
-                   && request.resource.size < 10 * 1024 * 1024;
+      // Only the owner of the folder can write to it.
+      allow write: if request.auth.uid == userId;
     }
   }
 }
