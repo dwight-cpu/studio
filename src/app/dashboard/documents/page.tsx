@@ -9,9 +9,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Upload, FileText, Download, Trash2, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
-import { useUser, useFirestore, useStorage, useCollection, useMemoFirebase, addDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
+import { useUser, useFirestore, useStorage, useCollection, useMemoFirebase, deleteDocumentNonBlocking } from '@/firebase';
 import { ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject } from 'firebase/storage';
-import { collection, query, where, doc } from 'firebase/firestore';
+import { collection, query, where, doc, addDoc, serverTimestamp } from 'firebase/firestore';
 import { Progress } from '@/components/ui/progress';
 
 type FileMetadata = {
@@ -74,28 +74,46 @@ export default function DocumentsPage() {
         setIsUploading(false);
       },
       () => {
-        getDownloadURL(uploadTask.snapshot.ref).then((downloadURL) => {
-          
+        getDownloadURL(uploadTask.snapshot.ref).then(async (downloadURL) => {
           const metadata = {
             uploaderId: user.uid,
             fileName: selectedFile.name,
             fileType: selectedFile.type,
             fileSize: selectedFile.size,
             fileUrl: downloadURL,
-            uploadedAt: new Date(),
+            uploadedAt: serverTimestamp(),
           };
 
-          addDocumentNonBlocking(collection(firestore, 'files'), metadata)
-            .then(() => {
-              toast({
-                title: 'Upload Successful',
-                description: `"${selectedFile.name}" has been uploaded.`,
-              });
+          try {
+            await addDoc(collection(firestore, 'files'), metadata);
+            toast({
+              title: 'Upload Successful',
+              description: `"${selectedFile.name}" has been uploaded and saved.`,
             });
-
-          setIsUploading(false);
-          if (fileInputRef.current) {
-            fileInputRef.current.value = '';
+          } catch (dbError) {
+            console.error("Firestore write failed:", dbError);
+            toast({
+              variant: 'destructive',
+              title: 'Database Save Failed',
+              description: 'The file was uploaded, but saving its record failed. Please try again.',
+            });
+            // Cleanup the orphaned file in Storage
+            try {
+              const fileToDeleteRef = storageRef(storage, downloadURL);
+              await deleteObject(fileToDeleteRef);
+            } catch (cleanupError) {
+              console.error("Cleanup failed:", cleanupError);
+              toast({
+                  variant: 'destructive',
+                  title: 'Cleanup Failed',
+                  description: 'Could not remove the orphaned file from storage. Please contact support.',
+              });
+            }
+          } finally {
+            setIsUploading(false);
+            if (fileInputRef.current) {
+              fileInputRef.current.value = '';
+            }
           }
         });
       }
@@ -239,3 +257,5 @@ export default function DocumentsPage() {
     </div>
   );
 }
+
+    
