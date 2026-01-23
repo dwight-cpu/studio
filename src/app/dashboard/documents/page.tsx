@@ -140,8 +140,6 @@ export default function DocumentsPage() {
     const fileStorageRef = storageRef(storage, file.storagePath);
 
     try {
-      // It's safer to delete the storage object first. If this fails, we don't
-      // want to leave an orphaned Firestore document.
       await deleteObject(fileStorageRef);
       await deleteDoc(fileDocRef);
       
@@ -154,7 +152,6 @@ export default function DocumentsPage() {
       let description = "There was a problem deleting your file.";
       if (error.code === 'storage/object-not-found') {
         description = "File not found in storage, but removing database record.";
-        // If file doesn't exist in storage, we can still try to remove the DB record.
         try {
           await deleteDoc(fileDocRef);
         } catch (dbError) {
