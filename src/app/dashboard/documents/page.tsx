@@ -47,7 +47,14 @@ export default function DocumentsPage() {
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = event.target.files?.[0];
-    if (!selectedFile || !user || !storage || !firestore) {
+    if (!selectedFile) return;
+
+    if (!user || !storage || !firestore) {
+      toast({
+        variant: 'destructive',
+        title: 'Initialization Error',
+        description: 'Firebase services are not available. Please refresh and try again.',
+      });
       return;
     }
     
@@ -65,16 +72,18 @@ export default function DocumentsPage() {
         setUploadProgress(progress);
       },
       (error) => {
-        console.error("Upload failed:", error);
+        console.error("Upload failed during transfer:", error);
         toast({
           variant: 'destructive',
           title: 'Upload Failed',
-          description: 'There was an error uploading your file. Please try again.',
+          description: `Storage error: ${error.code} - ${error.message}`,
         });
         setIsUploading(false);
       },
-      () => {
-        getDownloadURL(uploadTask.snapshot.ref).then(async (downloadURL) => {
+      async () => {
+        try {
+          const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+          
           const metadata = {
             uploaderId: user.uid,
             fileName: selectedFile.name,
@@ -84,38 +93,41 @@ export default function DocumentsPage() {
             uploadedAt: serverTimestamp(),
           };
 
+          await addDoc(collection(firestore, 'files'), metadata);
+
+          toast({
+            title: 'Upload Successful',
+            description: `"${selectedFile.name}" has been uploaded and saved.`,
+          });
+        } catch (error: any) {
+          console.error("Post-upload process failed:", error);
+          toast({
+            variant: 'destructive',
+            title: 'Save Failed',
+            description: `Database error: ${error.code} - ${error.message}`,
+          });
+
+          // Cleanup the orphaned file in Storage
           try {
-            await addDoc(collection(firestore, 'files'), metadata);
-            toast({
-              title: 'Upload Successful',
-              description: `"${selectedFile.name}" has been uploaded and saved.`,
+            await deleteObject(uploadTask.snapshot.ref);
+             toast({
+                title: 'Cleanup Complete',
+                description: 'Orphaned file removed from storage.',
             });
-          } catch (dbError) {
-            console.error("Firestore write failed:", dbError);
-            toast({
-              variant: 'destructive',
-              title: 'Database Save Failed',
-              description: 'The file was uploaded, but saving its record failed. Please try again.',
+          } catch (cleanupError: any) {
+             console.error("Orphaned file cleanup failed:", cleanupError);
+             toast({
+                variant: 'destructive',
+                title: 'Cleanup Failed',
+                description: 'Could not remove the orphaned file. Please contact support.',
             });
-            // Cleanup the orphaned file in Storage
-            try {
-              const fileToDeleteRef = storageRef(storage, downloadURL);
-              await deleteObject(fileToDeleteRef);
-            } catch (cleanupError) {
-              console.error("Cleanup failed:", cleanupError);
-              toast({
-                  variant: 'destructive',
-                  title: 'Cleanup Failed',
-                  description: 'Could not remove the orphaned file from storage. Please contact support.',
-              });
-            }
-          } finally {
-            setIsUploading(false);
-            if (fileInputRef.current) {
-              fileInputRef.current.value = '';
-            }
           }
-        });
+        } finally {
+          setIsUploading(false);
+          if (fileInputRef.current) {
+            fileInputRef.current.value = '';
+          }
+        }
       }
     );
   };
@@ -123,23 +135,28 @@ export default function DocumentsPage() {
   const handleDelete = async (file: FileMetadata) => {
     if (!firestore || !storage) return;
 
+    if (!confirm(`Are you sure you want to delete "${file.fileName}"? This action cannot be undone.`)) {
+        return;
+    }
+
     const fileDocRef = doc(firestore, 'files', file.id);
     const fileStorageRef = storageRef(storage, file.fileUrl);
 
     try {
-      await deleteObject(fileStorageRef);
       await deleteDoc(fileDocRef);
+      await deleteObject(fileStorageRef);
       
       toast({
         title: 'File Deleted',
-        description: `"${file.fileName}" has been deleted.`,
+        description: `"${file.fileName}" has been permanently deleted.`,
       });
     } catch (error: any) {
       console.error("Deletion failed:", error);
       let description = "There was a problem deleting your file.";
       if (error.code === 'storage/object-not-found') {
-        description = "File not found in storage. Removing database record.";
-        await deleteDoc(fileDocRef); // Still attempt to delete the record
+        description = "File not found in storage, but database record was removed.";
+        // The file is already gone from storage, so we just ensure the DB record is gone.
+        await deleteDoc(fileDocRef).catch(() => {});
       }
       toast({
         variant: 'destructive',
@@ -190,7 +207,7 @@ export default function DocumentsPage() {
                 >
                     <Upload className="h-12 w-12 text-muted-foreground" />
                     <p className="mt-4 text-muted-foreground">Click or drag file to this area to upload</p>
-                    <p className="text-xs text-muted-foreground/70">Maximum file size: 10MB</p>
+                    <p className="text-xs text-muted-foreground/70">Max file size: 10MB. Allowed types: images, PDF, DOC, XLS, TXT.</p>
                     <Input 
                         ref={fileInputRef}
                         type="file" 
