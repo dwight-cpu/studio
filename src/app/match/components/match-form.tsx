@@ -236,7 +236,7 @@ export function MatchForm() {
         </Card>
       </div>
 
-      <div className="md:col-span-2 space-y-6">
+      <div className="md:col-span-2 space-y-6 pb-24">
         <h2 className="text-2xl font-bold">AI-Powered Recommendations</h2>
         {isLoading && (
             <div className="grid sm:grid-cols-2 gap-6">

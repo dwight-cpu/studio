@@ -258,7 +258,7 @@ export default function ServicesPage() {
   const selectionDisabled = selectedServices.length >= 4;
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-8 pb-24">
       <div>
         <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">Browse Technology Services</h1>
         <p className="text-muted-foreground mt-2 text-base sm:text-lg">Find the perfect IT service for your business needs, organized by provider.</p>

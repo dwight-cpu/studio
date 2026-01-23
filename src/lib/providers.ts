@@ -1293,10 +1293,8 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
                 'Strengthen your security posture and navigate regulatory landscapes with ease. Our service includes built-in, enterprise-grade security and automated compliance reporting tools.',
                 'Drive innovation from within by leveraging a flexible, API-first architecture. Empower your development teams to build custom solutions and integrations that meet your unique business needs.',
             ];
-            const index1 = Math.abs(hash) % benefitsPool.length;
-            const index2 = (index1 + 1 + (Math.abs(simpleHash(seed)) % (benefitsPool.length - 1))) % benefitsPool.length;
-            
-            return `${benefitsPool[index1]} ${benefitsPool[index2]}`;
+            const index = Math.abs(hash) % benefitsPool.length;
+            return benefitsPool[index];
         }
         
         const getFullDescription = (seed: string, shortDesc: string): string => {
