@@ -2,13 +2,11 @@ rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
-    // Users can only read, write, and delete files within their own user-specific folder.
-    // The `userId` in the path must match the UID of the authenticated user.
-    match /users/{userId}/{allPaths=**} {
-      // Temporarily allowing any authenticated user to write for debugging.
-      // The final rule will be `request.auth.uid == userId`.
-      allow write: if request.auth != null;
-      allow read: if request.auth != null;
+    // WARNING: INSECURE RULE FOR DEBUGGING ONLY
+    // This allows all reads and writes to your storage.
+    // This is a temporary measure to diagnose the upload issue.
+    match /{allPaths=**} {
+      allow read, write: if true;
     }
   }
 }

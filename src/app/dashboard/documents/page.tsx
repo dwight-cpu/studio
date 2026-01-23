@@ -9,7 +9,7 @@ import { Upload, FileText, Download, Trash2, Loader2, LogIn } from 'lucide-react
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { useUser, useFirestore, useStorage, useCollection, useMemoFirebase } from '@/firebase';
-import { ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject } from 'firebase/storage';
+import { ref as storageRef, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
 import { collection, query, where, doc, addDoc, serverTimestamp, deleteDoc } from 'firebase/firestore';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
@@ -53,75 +53,57 @@ export default function DocumentsPage() {
     if (!selectedFile) return;
 
     if (!isFirebaseReady || !user || !storage || !firestore) {
-      toast({
-        variant: 'destructive',
-        title: 'Initialization Error',
-        description: 'Firebase services are not available. Please refresh and try again.',
-      });
-      return;
+        toast({
+            variant: 'destructive',
+            title: 'Initialization Error',
+            description: 'Firebase services are not available. Please refresh and try again.',
+        });
+        return;
     }
-    
+
     setIsUploading(true);
 
-    const uniqueFileName = `${Date.now()}-${selectedFile.name}`;
+    const uniqueFileName = `${user.uid}-${Date.now()}-${selectedFile.name}`;
     const fileStorageRef = storageRef(storage, `users/${user.uid}/documents/${uniqueFileName}`);
 
-    const uploadTask = uploadBytesResumable(fileStorageRef, selectedFile);
-
-    uploadTask.on('state_changed',
-      (snapshot) => {
-        // Optional: handle progress if needed in the future
-      },
-      (error) => {
-        // A full error object from storage will be available here.
-        console.error("Upload failed:", error);
-        const detailedMessage = `A storage error occurred. Code: ${error.code}. This often happens due to security rule permissions. Please check the console for the full error message.`;
-        toast({
-          variant: 'destructive',
-          title: 'Upload Failed',
-          description: detailedMessage,
-          duration: 9000,
-        });
-        setIsUploading(false);
-        if (fileInputRef.current) {
-          fileInputRef.current.value = '';
-        }
-      },
-      async () => {
-        // Handle successful uploads on complete
-        try {
-          const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-          const metadata = {
+    try {
+        // Use uploadBytes for a simpler promise-based upload
+        const uploadResult = await uploadBytes(fileStorageRef, selectedFile);
+        
+        const downloadURL = await getDownloadURL(uploadResult.ref);
+        
+        const metadata = {
             uploaderId: user.uid,
             fileName: selectedFile.name,
             fileType: selectedFile.type,
             fileSize: selectedFile.size,
             fileUrl: downloadURL,
-            storagePath: fileStorageRef.fullPath,
+            storagePath: uploadResult.ref.fullPath,
             uploadedAt: serverTimestamp(),
-          };
+        };
 
-          await addDoc(collection(firestore, 'files'), metadata);
+        await addDoc(collection(firestore, 'files'), metadata);
 
-          toast({
+        toast({
             title: 'Upload Successful',
             description: `"${selectedFile.name}" has been uploaded and saved.`,
-          });
-        } catch (error: any) {
-             console.error("Failed to save metadata:", error);
-             toast({
-                variant: 'destructive',
-                title: 'Metadata Save Failed',
-                description: "File uploaded, but failed to save its information to the database.",
-             });
-        } finally {
-            setIsUploading(false);
-            if (fileInputRef.current) {
-                fileInputRef.current.value = '';
-            }
+        });
+
+    } catch (error: any) {
+        // This block will execute on any upload failure, including permissions.
+        console.error(">>> UPLOAD FAILED <<<", error);
+        toast({
+            variant: 'destructive',
+            title: 'Upload Failed',
+            description: `An error occurred: ${error.code}. Please check the console for details.`,
+            duration: 9000,
+        });
+    } finally {
+        setIsUploading(false);
+        if (fileInputRef.current) {
+            fileInputRef.current.value = '';
         }
-      }
-    );
+    }
   };
 
   const handleDelete = async (file: FileMetadata) => {
