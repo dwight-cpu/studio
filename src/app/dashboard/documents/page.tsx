@@ -13,6 +13,7 @@ import { useUser, useFirestore, useStorage, useCollection, useMemoFirebase } fro
 import { ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject } from 'firebase/storage';
 import { collection, query, where, doc, addDoc, serverTimestamp, deleteDoc } from 'firebase/firestore';
 import { Progress } from '@/components/ui/progress';
+import { cn } from '@/lib/utils';
 
 type FileMetadata = {
   id: string;
@@ -25,7 +26,7 @@ type FileMetadata = {
 };
 
 export default function DocumentsPage() {
-  const { user } = useUser();
+  const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   const storage = useStorage();
   const { toast } = useToast();
@@ -33,6 +34,8 @@ export default function DocumentsPage() {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  
+  const isFirebaseReady = !isUserLoading && !!user && !!firestore && !!storage;
 
   const filesQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
@@ -42,6 +45,7 @@ export default function DocumentsPage() {
   const { data: files, isLoading: isLoadingFiles } = useCollection<FileMetadata>(filesQuery);
 
   const handleUploadClick = () => {
+    if (!isFirebaseReady) return;
     fileInputRef.current?.click();
   };
 
@@ -49,7 +53,7 @@ export default function DocumentsPage() {
     const selectedFile = event.target.files?.[0];
     if (!selectedFile) return;
 
-    if (!user || !storage || !firestore) {
+    if (!isFirebaseReady || !user || !storage || !firestore) {
       toast({
         variant: 'destructive',
         title: 'Initialization Error',
@@ -202,18 +206,31 @@ export default function DocumentsPage() {
             </CardHeader>
             <CardContent>
                 <div 
-                    className="border-2 border-dashed border-muted-foreground/50 rounded-lg p-12 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-muted/50"
+                    className={cn(
+                        "border-2 border-dashed border-muted-foreground/50 rounded-lg p-12 flex flex-col items-center justify-center text-center",
+                        isFirebaseReady && "cursor-pointer hover:bg-muted/50",
+                        !isFirebaseReady && "cursor-not-allowed bg-muted/20"
+                    )}
                     onClick={handleUploadClick}
                 >
-                    <Upload className="h-12 w-12 text-muted-foreground" />
-                    <p className="mt-4 text-muted-foreground">Click or drag file to this area to upload</p>
-                    <p className="text-xs text-muted-foreground/70">Max file size: 10MB. Allowed types: images, PDF, DOC, XLS, TXT.</p>
+                    {!isFirebaseReady ? (
+                        <>
+                            <Loader2 className="h-12 w-12 text-muted-foreground animate-spin" />
+                            <p className="mt-4 text-muted-foreground">Initializing Services...</p>
+                        </>
+                    ) : (
+                        <>
+                            <Upload className="h-12 w-12 text-muted-foreground" />
+                            <p className="mt-4 text-muted-foreground">Click or drag file to this area to upload</p>
+                            <p className="text-xs text-muted-foreground/70">Max file size: 10MB. Allowed types: images, PDF, DOC, XLS, TXT.</p>
+                        </>
+                    )}
                     <Input 
                         ref={fileInputRef}
                         type="file" 
                         className="hidden" 
                         onChange={handleFileChange} 
-                        disabled={isUploading}
+                        disabled={!isFirebaseReady || isUploading}
                     />
                 </div>
                 {isUploading && (
