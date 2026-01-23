@@ -9,9 +9,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Upload, FileText, Download, Trash2, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
-import { useUser, useFirestore, useStorage, useCollection, useMemoFirebase, deleteDocumentNonBlocking } from '@/firebase';
+import { useUser, useFirestore, useStorage, useCollection, useMemoFirebase } from '@/firebase';
 import { ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject } from 'firebase/storage';
-import { collection, query, where, doc, addDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, query, where, doc, addDoc, serverTimestamp, deleteDoc } from 'firebase/firestore';
 import { Progress } from '@/components/ui/progress';
 
 type FileMetadata = {
@@ -54,8 +54,8 @@ export default function DocumentsPage() {
     setIsUploading(true);
     setUploadProgress(0);
 
-    const uniqueFileName = `${Date.now()}-${selectedFile.name}`;
-    const fileStorageRef = storageRef(storage, `user_documents/${user.uid}/${uniqueFileName}`);
+    const uniqueFileName = `${user.uid}/${Date.now()}-${selectedFile.name}`;
+    const fileStorageRef = storageRef(storage, `user_documents/${uniqueFileName}`);
 
     const uploadTask = uploadBytesResumable(fileStorageRef, selectedFile);
 
@@ -128,7 +128,7 @@ export default function DocumentsPage() {
 
     try {
       await deleteObject(fileStorageRef);
-      deleteDocumentNonBlocking(fileDocRef); // Use non-blocking delete
+      await deleteDoc(fileDocRef);
       
       toast({
         title: 'File Deleted',
@@ -139,7 +139,7 @@ export default function DocumentsPage() {
       let description = "There was a problem deleting your file.";
       if (error.code === 'storage/object-not-found') {
         description = "File not found in storage. Removing database record.";
-        deleteDocumentNonBlocking(fileDocRef); // Still attempt to delete the record
+        await deleteDoc(fileDocRef); // Still attempt to delete the record
       }
       toast({
         variant: 'destructive',
@@ -248,7 +248,15 @@ export default function DocumentsPage() {
                                 </TableRow>
                             ))
                         ) : (
-                          <TableRow><TableCell colSpan={4} className="h-24 text-center">No documents uploaded yet.</TableCell></TableRow>
+                          <TableRow>
+                            <TableCell colSpan={4} className="h-48 text-center">
+                                <div className="flex flex-col items-center gap-4">
+                                    <FileText className="h-16 w-16 text-muted-foreground/30" />
+                                    <h3 className="text-xl font-semibold">No Documents Yet</h3>
+                                    <p className="text-muted-foreground">Click the upload area above to add your first document.</p>
+                                </div>
+                            </TableCell>
+                          </TableRow>
                         )}
                     </TableBody>
                 </Table>
@@ -257,5 +265,3 @@ export default function DocumentsPage() {
     </div>
   );
 }
-
-    
