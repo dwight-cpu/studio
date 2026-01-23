@@ -9,9 +9,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Upload, FileText, Download, Trash2, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
-import { useUser, useFirestore, useStorage, useCollection, useMemoFirebase } from '@/firebase';
+import { useUser, useFirestore, useStorage, useCollection, useMemoFirebase, addDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
 import { ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject } from 'firebase/storage';
-import { collection, addDoc, serverTimestamp, query, where, doc, deleteDoc } from 'firebase/firestore';
+import { collection, query, where, doc } from 'firebase/firestore';
 import { Progress } from '@/components/ui/progress';
 
 type FileMetadata = {
@@ -74,20 +74,25 @@ export default function DocumentsPage() {
         setIsUploading(false);
       },
       () => {
-        getDownloadURL(uploadTask.snapshot.ref).then(async (downloadURL) => {
-          await addDoc(collection(firestore, 'files'), {
+        getDownloadURL(uploadTask.snapshot.ref).then((downloadURL) => {
+          
+          const metadata = {
             uploaderId: user.uid,
             fileName: selectedFile.name,
             fileType: selectedFile.type,
             fileSize: selectedFile.size,
             fileUrl: downloadURL,
-            uploadedAt: serverTimestamp(),
-          });
+            uploadedAt: new Date(),
+          };
 
-          toast({
-            title: 'Upload Successful',
-            description: `"${selectedFile.name}" has been uploaded.`,
-          });
+          addDocumentNonBlocking(collection(firestore, 'files'), metadata)
+            .then(() => {
+              toast({
+                title: 'Upload Successful',
+                description: `"${selectedFile.name}" has been uploaded.`,
+              });
+            });
+
           setIsUploading(false);
           if (fileInputRef.current) {
             fileInputRef.current.value = '';
@@ -105,8 +110,8 @@ export default function DocumentsPage() {
 
     try {
       await deleteObject(fileStorageRef);
-      await deleteDoc(fileDocRef);
-
+      deleteDocumentNonBlocking(fileDocRef); // Use non-blocking delete
+      
       toast({
         title: 'File Deleted',
         description: `"${file.fileName}" has been deleted.`,
@@ -116,7 +121,7 @@ export default function DocumentsPage() {
       let description = "There was a problem deleting your file.";
       if (error.code === 'storage/object-not-found') {
         description = "File not found in storage. Removing database record.";
-        await deleteDoc(fileDocRef).catch(e => console.error("Firestore deletion failed after storage error:", e));
+        deleteDocumentNonBlocking(fileDocRef); // Still attempt to delete the record
       }
       toast({
         variant: 'destructive',
