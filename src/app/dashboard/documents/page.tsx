@@ -1,12 +1,12 @@
 
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Upload, FileText, Download, Trash2, Loader2 } from 'lucide-react';
+import { Upload, FileText, Download, Trash2, Loader2, LogIn } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { useUser, useFirestore, useStorage, useCollection, useMemoFirebase } from '@/firebase';
@@ -14,6 +14,7 @@ import { ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject }
 import { collection, query, where, doc, addDoc, serverTimestamp, deleteDoc } from 'firebase/firestore';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
+import Link from 'next/link';
 
 type FileMetadata = {
   id: string;
@@ -105,26 +106,17 @@ export default function DocumentsPage() {
           });
         } catch (error: any) {
           console.error("Post-upload process failed:", error);
-          toast({
-            variant: 'destructive',
-            title: 'Save Failed',
-            description: `Database error: ${error.code} - ${error.message}`,
+           toast({
+              variant: 'destructive',
+              title: 'Save Failed',
+              description: `Database error: ${error.code || 'Unknown Error'} - ${error.message}`,
           });
 
           // Cleanup the orphaned file in Storage
           try {
             await deleteObject(uploadTask.snapshot.ref);
-             toast({
-                title: 'Cleanup Complete',
-                description: 'Orphaned file removed from storage.',
-            });
           } catch (cleanupError: any) {
              console.error("Orphaned file cleanup failed:", cleanupError);
-             toast({
-                variant: 'destructive',
-                title: 'Cleanup Failed',
-                description: 'Could not remove the orphaned file. Please contact support.',
-            });
           }
         } finally {
           setIsUploading(false);
@@ -159,7 +151,6 @@ export default function DocumentsPage() {
       let description = "There was a problem deleting your file.";
       if (error.code === 'storage/object-not-found') {
         description = "File not found in storage, but database record was removed.";
-        // The file is already gone from storage, so we just ensure the DB record is gone.
         await deleteDoc(fileDocRef).catch(() => {});
       }
       toast({
@@ -183,6 +174,46 @@ export default function DocumentsPage() {
     if (!timestamp) return '';
     const date = new Date(timestamp.seconds * 1000 + timestamp.nanoseconds / 1000000);
     return format(date, 'PP');
+  }
+
+  const renderUploadArea = () => {
+    if (isUserLoading) {
+      return (
+        <>
+          <Loader2 className="h-12 w-12 text-muted-foreground animate-spin" />
+          <p className="mt-4 text-muted-foreground">Initializing Services...</p>
+        </>
+      );
+    }
+
+    if (!user) {
+      return (
+         <>
+          <LogIn className="h-12 w-12 text-muted-foreground" />
+          <p className="mt-4 text-muted-foreground">Please log in to upload documents.</p>
+          <Button asChild className="mt-4">
+            <Link href="/login">Login</Link>
+          </Button>
+        </>
+      )
+    }
+
+    if (isFirebaseReady) {
+       return (
+        <>
+            <Upload className="h-12 w-12 text-muted-foreground" />
+            <p className="mt-4 text-muted-foreground">Click or drag file to this area to upload</p>
+            <p className="text-xs text-muted-foreground/70">Max file size: 10MB. Allowed types: images, PDF, DOC, XLS, TXT.</p>
+        </>
+       )
+    }
+
+    return (
+       <>
+          <Loader2 className="h-12 w-12 text-muted-foreground animate-spin" />
+          <p className="mt-4 text-muted-foreground">Checking status...</p>
+        </>
+    );
   }
 
   return (
@@ -213,18 +244,7 @@ export default function DocumentsPage() {
                     )}
                     onClick={handleUploadClick}
                 >
-                    {!isFirebaseReady ? (
-                        <>
-                            <Loader2 className="h-12 w-12 text-muted-foreground animate-spin" />
-                            <p className="mt-4 text-muted-foreground">Initializing Services...</p>
-                        </>
-                    ) : (
-                        <>
-                            <Upload className="h-12 w-12 text-muted-foreground" />
-                            <p className="mt-4 text-muted-foreground">Click or drag file to this area to upload</p>
-                            <p className="text-xs text-muted-foreground/70">Max file size: 10MB. Allowed types: images, PDF, DOC, XLS, TXT.</p>
-                        </>
-                    )}
+                    {renderUploadArea()}
                     <Input 
                         ref={fileInputRef}
                         type="file" 
