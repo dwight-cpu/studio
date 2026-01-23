@@ -54,8 +54,8 @@ export default function DocumentsPage() {
     setIsUploading(true);
     setUploadProgress(0);
 
-    const fileId = `${user.uid}-${Date.now()}-${selectedFile.name}`;
-    const fileStorageRef = storageRef(storage, `user_documents/${fileId}`);
+    const uniqueFileName = `${Date.now()}-${selectedFile.name}`;
+    const fileStorageRef = storageRef(storage, `user_documents/${user.uid}/${uniqueFileName}`);
 
     const uploadTask = uploadBytesResumable(fileStorageRef, selectedFile);
 
@@ -234,5 +234,3 @@ export default function DocumentsPage() {
     </div>
   );
 }
-
-    
