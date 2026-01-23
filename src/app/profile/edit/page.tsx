@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useUser, useFirestore, errorEmitter, FirestorePermissionError } from '@/firebase';
-import { doc, setDoc } from 'firebase/firestore';
+import { doc, setDoc, getDoc } from 'firebase/firestore';
 import { updateProfile } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -57,27 +57,32 @@ export default function EditProfilePage() {
       if (!firestore) return;
       setIsLoading(true);
       const userDocRef = doc(firestore, 'users', user.uid);
-      const docSnap = await getDoc(userDocRef);
+      try {
+        const docSnap = await getDoc(userDocRef);
 
-      if (docSnap.exists()) {
-        const data = docSnap.data();
-        form.reset({
-          displayName: user.displayName || '',
-          title: data.title || '',
-          companyName: data.companyName || '',
-          phoneNumber: data.phoneNumber || '',
-          location: data.location || '',
-        });
-      } else {
-        form.reset({
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          form.reset({
             displayName: user.displayName || '',
-            title: '',
-            companyName: '',
-            phoneNumber: '',
-            location: '',
-        });
+            title: data.title || '',
+            companyName: data.companyName || '',
+            phoneNumber: data.phoneNumber || '',
+            location: data.location || '',
+          });
+        } else {
+          form.reset({
+              displayName: user.displayName || '',
+              title: '',
+              companyName: '',
+              phoneNumber: '',
+              location: '',
+          });
+        }
+      } catch (e) {
+          console.error("Failed to fetch profile", e);
+      } finally {
+        setIsLoading(false);
       }
-      setIsLoading(false);
     }
 
     fetchProfileData();
@@ -101,6 +106,7 @@ export default function EditProfilePage() {
 
         const userDocRef = doc(firestore, 'users', user.uid);
         const updatedData = {
+            id: user.uid, // This field is required by security rules for updates
             displayName: values.displayName,
             title: values.title,
             companyName: values.companyName,
