@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,6 +21,7 @@ type FileMetadata = {
   fileType: string;
   fileSize: number;
   fileUrl: string;
+  storagePath: string;
   uploadedAt: { seconds: number; nanoseconds: number };
   uploaderId: string;
 };
@@ -94,6 +95,7 @@ export default function DocumentsPage() {
             fileType: selectedFile.type,
             fileSize: selectedFile.size,
             fileUrl: downloadURL,
+            storagePath: fileStorageRef.fullPath,
             uploadedAt: serverTimestamp(),
           };
 
@@ -135,7 +137,7 @@ export default function DocumentsPage() {
     }
 
     const fileDocRef = doc(firestore, 'files', file.id);
-    const fileStorageRef = storageRef(storage, file.fileUrl);
+    const fileStorageRef = storageRef(storage, file.storagePath);
 
     try {
       await deleteDoc(fileDocRef);
@@ -150,8 +152,12 @@ export default function DocumentsPage() {
       let description = "There was a problem deleting your file.";
       if (error.code === 'storage/object-not-found') {
         description = "File not found in storage, but database record was removed.";
-        await deleteDoc(fileDocRef).catch(() => {});
+        // If the file is not in storage, we should still try to delete the firestore doc.
+        // This is already done before this check, so we can just inform the user.
+      } else if (error.code === 'storage/unauthorized') {
+        description = "You do not have permission to delete this file.";
       }
+      
       toast({
         variant: 'destructive',
         title: 'Deletion Failed',
@@ -318,5 +324,3 @@ export default function DocumentsPage() {
     </div>
   );
 }
-
-    
