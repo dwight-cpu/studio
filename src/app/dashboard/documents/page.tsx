@@ -66,8 +66,8 @@ export default function DocumentsPage() {
     setIsUploading(true);
     setUploadProgress(0);
 
-    const uniqueFileName = `${user.uid}-${Date.now()}-${selectedFile.name}`;
-    const fileStorageRef = storageRef(storage, `user_documents/${uniqueFileName}`);
+    const uniqueFileName = `${Date.now()}-${selectedFile.name}`;
+    const fileStorageRef = storageRef(storage, `users/${user.uid}/documents/${uniqueFileName}`);
 
     const uploadTask = uploadBytesResumable(fileStorageRef, selectedFile);
 
@@ -140,8 +140,10 @@ export default function DocumentsPage() {
     const fileStorageRef = storageRef(storage, file.storagePath);
 
     try {
-      await deleteDoc(fileDocRef);
+      // It's safer to delete the storage object first. If this fails, we don't
+      // want to leave an orphaned Firestore document.
       await deleteObject(fileStorageRef);
+      await deleteDoc(fileDocRef);
       
       toast({
         title: 'File Deleted',
@@ -151,10 +153,14 @@ export default function DocumentsPage() {
       console.error("Deletion failed:", error);
       let description = "There was a problem deleting your file.";
       if (error.code === 'storage/object-not-found') {
-        description = "File not found in storage, but database record was removed.";
-        // If the file is not in storage, we should still try to delete the firestore doc.
-        // This is already done before this check, so we can just inform the user.
-      } else if (error.code === 'storage/unauthorized') {
+        description = "File not found in storage, but removing database record.";
+        // If file doesn't exist in storage, we can still try to remove the DB record.
+        try {
+          await deleteDoc(fileDocRef);
+        } catch (dbError) {
+           description += " Failed to remove database record.";
+        }
+      } else if (error.code === 'storage/unauthorized' || error.code?.includes('permission-denied')) {
         description = "You do not have permission to delete this file.";
       }
       

@@ -8,20 +8,16 @@ service firebase.storage {
       allow read, write: if false;
     }
 
-    // Allow any authenticated user to write to the `user_documents` folder.
-    // The rule checks that the filename is prefixed with the user's UID.
-    match /user_documents/{fileName} {
-      // Anyone with the link can read the file. This is necessary for download URLs to work.
-      allow read;
+    // Allow a user to read and write to their own folder in storage.
+    // This is a standard and secure pattern for user-generated content.
+    match /users/{userId}/{allPaths=**} {
+      // A user can read any file in their own folder.
+      allow read: if request.auth != null && request.auth.uid == userId;
 
-      // Allow file creation if the user is authenticated, the filename starts with their UID,
-      // and the file meets size and type constraints.
-      allow create: if request.auth != null 
-                    && fileName.startsWith(request.auth.uid + '-')
-                    && request.resource.size < 10 * 1024 * 1024;
-
-      // Allow file deletion if the user is authenticated and the filename starts with their UID.
-      allow delete: if request.auth != null && request.auth.uid == get(/databases/$(database)/documents/files/$(fileName.split('.')[0])).data.uploaderId;
+      // A user can write (create, update, delete) any file in their own folder
+      // as long as it meets the size constraint.
+      allow write: if request.auth != null && request.auth.uid == userId
+                   && request.resource.size < 10 * 1024 * 1024;
     }
   }
 }
