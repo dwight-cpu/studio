@@ -9,9 +9,8 @@ import { Upload, FileText, Download, Trash2, Loader2, LogIn } from 'lucide-react
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { useUser, useFirestore, useStorage, useCollection, useMemoFirebase } from '@/firebase';
-import { ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject } from 'firebase/storage';
+import { ref as storageRef, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
 import { collection, query, where, doc, addDoc, serverTimestamp, deleteDoc } from 'firebase/firestore';
-import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 
@@ -33,7 +32,6 @@ export default function DocumentsPage() {
   const { toast } = useToast();
   
   const [isUploading, setIsUploading] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
   
   const isFirebaseReady = !isUserLoading && !!user && !!firestore && !!storage;
@@ -50,7 +48,7 @@ export default function DocumentsPage() {
     fileInputRef.current?.click();
   };
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = event.target.files?.[0];
     if (!selectedFile) return;
 
@@ -64,71 +62,46 @@ export default function DocumentsPage() {
     }
     
     setIsUploading(true);
-    setUploadProgress(0);
 
     const uniqueFileName = `${Date.now()}-${selectedFile.name}`;
     const fileStorageRef = storageRef(storage, `users/${user.uid}/documents/${uniqueFileName}`);
 
-    const uploadTask = uploadBytesResumable(fileStorageRef, selectedFile);
+    try {
+      // Use uploadBytes for a simpler, promise-based upload.
+      const uploadResult = await uploadBytes(fileStorageRef, selectedFile);
+      const downloadURL = await getDownloadURL(uploadResult.ref);
+      
+      const metadata = {
+        uploaderId: user.uid,
+        fileName: selectedFile.name,
+        fileType: selectedFile.type,
+        fileSize: selectedFile.size,
+        fileUrl: downloadURL,
+        storagePath: fileStorageRef.fullPath,
+        uploadedAt: serverTimestamp(),
+      };
 
-    uploadTask.on('state_changed',
-      (snapshot) => {
-        const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-        setUploadProgress(progress);
-      },
-      (error) => {
-        console.error("Upload failed during transfer:", error);
-        const detailedMessage = `A storage error occurred. Code: ${error.code}. This often happens due to security rule permissions. Please ensure the rules allow writes to this path: ${fileStorageRef.fullPath}. Full error: ${error.message}`;
-        toast({
-          variant: 'destructive',
-          title: 'Upload Failed',
-          description: detailedMessage,
-          duration: 9000,
-        });
-        setIsUploading(false);
-      },
-      async () => {
-        try {
-          const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-          
-          const metadata = {
-            uploaderId: user.uid,
-            fileName: selectedFile.name,
-            fileType: selectedFile.type,
-            fileSize: selectedFile.size,
-            fileUrl: downloadURL,
-            storagePath: fileStorageRef.fullPath,
-            uploadedAt: serverTimestamp(),
-          };
+      await addDoc(collection(firestore, 'files'), metadata);
 
-          await addDoc(collection(firestore, 'files'), metadata);
-
-          toast({
-            title: 'Upload Successful',
-            description: `"${selectedFile.name}" has been uploaded and saved.`,
-          });
-        } catch (error: any) {
-          console.error("Post-upload process failed:", error);
-           toast({
-              variant: 'destructive',
-              title: 'Save Failed',
-              description: `Database error: ${error.code || 'Unknown Error'} - ${error.message}`,
-          });
-
-          // Cleanup the orphaned file in Storage
-          try {
-            await deleteObject(uploadTask.snapshot.ref);
-          } catch (cleanupError: any) {
-             console.error("Orphaned file cleanup failed:", cleanupError);
-          }
-        } finally {
-          setIsUploading(false);
-          if (fileInputRef.current) {
-            fileInputRef.current.value = '';
-          }
-        }
+      toast({
+        title: 'Upload Successful',
+        description: `"${selectedFile.name}" has been uploaded and saved.`,
+      });
+    } catch (error: any) {
+      console.error("Upload failed:", error);
+      const detailedMessage = `A storage error occurred. Code: ${error.code}. This often happens due to security rule permissions. Please ensure the rules allow writes to this path: ${fileStorageRef.fullPath}. Full error: ${error.message}`;
+      toast({
+        variant: 'destructive',
+        title: 'Upload Failed',
+        description: detailedMessage,
+        duration: 9000,
+      });
+    } finally {
+      setIsUploading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
       }
-    );
+    }
   };
 
   const handleDelete = async (file: FileMetadata) => {
@@ -264,9 +237,9 @@ export default function DocumentsPage() {
                     />
                 </div>
                 {isUploading && (
-                    <div className="mt-4 w-full">
-                      <Progress value={uploadProgress} className="w-full" />
-                      <p className="text-sm text-center mt-2 text-muted-foreground">Uploading... {Math.round(uploadProgress)}%</p>
+                    <div className="mt-4 w-full flex flex-col items-center justify-center gap-2">
+                        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                        <p className="text-sm text-muted-foreground">Uploading file, please wait...</p>
                     </div>
                 )}
             </CardContent>
