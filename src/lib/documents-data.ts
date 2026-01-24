@@ -37,13 +37,22 @@ export const documentsData: Document[] = [
     uploadedAt: '2023-10-11',
     uploaderId: 'user-current',
   },
-    {
+  {
     id: 'doc-4',
     fileName: 'Service_Level_Agreement.pdf',
     fileType: 'application/pdf',
     fileSize: '800 KB',
     fileUrl: '/placeholder.pdf',
     uploadedAt: '2023-10-09',
+    uploaderId: 'user-current',
+  },
+  {
+    id: 'doc-5',
+    fileName: 'Service Category Logos.zip',
+    fileType: 'application/zip',
+    fileSize: '15.3 MB',
+    fileUrl: '/placeholder.zip',
+    uploadedAt: '2023-11-12',
     uploaderId: 'user-current',
   },
 ];
