@@ -4,7 +4,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Briefcase, Sparkles, ListPlus, LogOut, User, ShoppingCart, UserPlus, LogIn, Home, Bot, Mail, Users as UsersIcon, LayoutGrid, FileText } from 'lucide-react';
+import { LayoutDashboard, Briefcase, Sparkles, ListPlus, LogOut, User, ShoppingCart, UserPlus, LogIn, Home, Bot, Mail, Users as UsersIcon, LayoutGrid, FileText, Shield, UserCog } from 'lucide-react';
 import {
   SidebarProvider,
   Sidebar,
@@ -34,6 +34,7 @@ import { useAssistant } from './assistant/assistant-context';
 import { AssistantChatWindow, FloatingWidgetButton } from './assistant/assistant';
 import { useCart } from '@/context/cart-context';
 import { ScrollArea } from './ui/scroll-area';
+import { RoleBadge } from './admin/role-badge';
 
 const getInitials = (name: string) => {
     if (!name) return 'V';
@@ -57,6 +58,11 @@ const navItems = [
   { href: '/dashboard/documents', label: 'Documents', icon: FileText },
 ];
 
+const adminNavItems = [
+    { href: '/dashboard/admin/users', label: 'User Management', icon: UserCog },
+    { href: '/dashboard/admin/files', label: 'Admin Files', icon: Shield },
+];
+
 const publicNavItems = [
     { href: '/login', label: 'Login', icon: LogIn },
     { href: '/register', label: 'Register', icon: UserPlus },
@@ -64,7 +70,7 @@ const publicNavItems = [
 ];
 
 function Header() {
-    const { user, isUserLoading } = useUser();
+    const { user, profile, isUserLoading } = useUser();
     const { cartItems } = useCart();
     const auth = useAuth();
 
@@ -124,6 +130,7 @@ function Header() {
                     <p className="text-xs leading-none text-muted-foreground">
                     {user.email}
                     </p>
+                    {profile && <RoleBadge role={profile.role} className="mt-2 w-fit" />}
                 </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
@@ -160,7 +167,7 @@ function Header() {
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { user } = useUser();
+  const { user, profile } = useUser();
   const auth = useAuth();
   const { setOpen, isOpen } = useAssistant();
 
@@ -169,8 +176,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       auth.signOut();
     }
   }
-
-  const currentNavItems = user ? navItems : [navItems[0], ...navItems.slice(1)];
 
   return (
     <SidebarProvider>
@@ -183,7 +188,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <SidebarContent>
           <ScrollArea>
             <SidebarMenu>
-              {currentNavItems.map((item) => (
+              {navItems.map((item) => (
                 <SidebarMenuItem key={item.href}>
                   <SidebarMenuButton
                     asChild
@@ -210,6 +215,28 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
+              )}
+              {profile?.role === 'Admin' && (
+                <>
+                  <div className="px-2 my-2">
+                      <div className="h-px w-full bg-sidebar-border" />
+                  </div>
+                  <p className="px-4 text-xs text-sidebar-foreground/50 font-semibold tracking-wider uppercase mb-2 group-data-[collapsible=icon]:hidden">Admin</p>
+                  {adminNavItems.map((item) => (
+                    <SidebarMenuItem key={item.href}>
+                      <SidebarMenuButton
+                        asChild
+                        isActive={pathname.startsWith(item.href)}
+                        tooltip={item.label}
+                      >
+                        <Link href={item.href}>
+                          <item.icon />
+                          <span>{item.label}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </>
               )}
               <div className="px-2 my-2">
                   <div className="h-px w-full bg-sidebar-border" />
@@ -268,3 +295,5 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     </SidebarProvider>
   );
 }
+
+    

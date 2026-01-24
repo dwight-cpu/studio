@@ -1,0 +1,99 @@
+
+'use client';
+
+import { useFirestore, useCollection } from "@/firebase";
+import { collection } from "firebase/firestore";
+import { useMemo } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { UserCog } from "lucide-react";
+import { UserProfile } from "@/lib/types";
+import { RoleBadge } from "@/components/admin/role-badge";
+import { UserActions } from "@/components/admin/user-actions";
+
+const getInitials = (name: string | null | undefined): string => {
+    if (!name) return '';
+    const parts = name.split(' ');
+    if (parts.length > 1) {
+        return parts.map(n => n[0]).join('');
+    }
+    return name.substring(0, 1).toUpperCase();
+};
+
+export default function UserManagementPage() {
+    const firestore = useFirestore();
+    const usersCollection = useMemo(() => firestore ? collection(firestore, 'users') : null, [firestore]);
+    const { data: users, isLoading } = useCollection<UserProfile>(usersCollection);
+
+    return (
+        <div className="space-y-8">
+             <div className="flex items-center gap-4">
+                <UserCog className="h-8 w-8 text-primary" />
+                <div>
+                    <h1 className="text-3xl font-bold tracking-tight">User Management</h1>
+                    <p className="text-muted-foreground mt-1">Assign roles and manage users in the application.</p>
+                </div>
+            </div>
+            <Card>
+                <CardHeader>
+                    <CardTitle>All Users</CardTitle>
+                    <CardDescription>
+                        {isLoading ? 'Loading users...' : `A total of ${users?.length || 0} users found.`}
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>User</TableHead>
+                                <TableHead>Role</TableHead>
+                                <TableHead>Title</TableHead>
+                                <TableHead>Company</TableHead>
+                                <TableHead className="text-right">Actions</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {isLoading ? (
+                                <TableRow>
+                                    <TableCell colSpan={5} className="h-24 text-center">Loading...</TableCell>
+                                </TableRow>
+                            ) : users && users.length > 0 ? (
+                                users.map(user => (
+                                    <TableRow key={user.id}>
+                                        <TableCell>
+                                            <div className="flex items-center gap-3">
+                                                <Avatar>
+                                                    <AvatarImage src={`https://avatar.vercel.sh/${user.email}.png`} alt={user.displayName} />
+                                                    <AvatarFallback>{getInitials(user.displayName)}</AvatarFallback>
+                                                </Avatar>
+                                                <div>
+                                                    <p className="font-medium">{user.displayName}</p>
+                                                    <p className="text-sm text-muted-foreground">{user.email}</p>
+                                                </div>
+                                            </div>
+                                        </TableCell>
+                                        <TableCell>
+                                            <RoleBadge role={user.role} />
+                                        </TableCell>
+                                        <TableCell>{user.title || 'N/A'}</TableCell>
+                                        <TableCell>{user.companyName || 'N/A'}</TableCell>
+                                        <TableCell className="text-right">
+                                            <UserActions user={user} />
+                                        </TableCell>
+                                    </TableRow>
+                                ))
+                            ) : (
+                                <TableRow>
+                                    <TableCell colSpan={5} className="h-24 text-center">No users found.</TableCell>
+                                </TableRow>
+                            )}
+                        </TableBody>
+                    </Table>
+                </CardContent>
+            </Card>
+        </div>
+    )
+}
+
+    

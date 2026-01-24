@@ -195,6 +195,11 @@
           "type": "string",
           "description": "Type of user (e.g., Buyer, Seller)."
         },
+        "role": {
+          "type": "string",
+          "description": "The user's role in the system, which determines their permissions.",
+          "enum": ["Admin", "Seller", "Buyer", "Support"]
+        },
         "displayName": {
           "type": "string",
           "description": "The user's full name."
@@ -240,7 +245,8 @@
         "email",
         "title",
         "companyName",
-        "phoneNumber"
+        "phoneNumber",
+        "role"
       ]
     },
     "Seller": {
@@ -556,3 +562,5 @@
     "reasoning": "The Firestore structure is designed to support a service marketplace, TechConnect Marketplace, connecting buyers and sellers of IT services. The design prioritizes Authorization Independence, QAPs, and overall rule simplicity through strategic denormalization and structural segregation.  User data is stored under `/users/{userId}`. Seller and Buyer profiles are stored in separate collections (`/sellers/{sellerId}`, `/buyers/{buyerId}`) and linked to user profiles via `userId`.  Service listings are stored under `/serviceListings/{serviceListingId}`, enabling efficient browsing and search. Service requests are managed under `/serviceRequests/{serviceRequestId}`.  Messages are stored under `/serviceRequests/{serviceRequestId}/messages/{messageId}`, nested under the related service request. Transactions are stored under `/transactions/{transactionId}`, referencing the corresponding service request. AI recommendations are stored under `/aiRecommendations/{aiRecommendationId}`, linking to both buyers and service listings.\\n\\n**Authorization Independence (CRITICAL):**\\n*   Service Listings: The `sellerId` is directly stored in the `serviceListings` document, thus authorization rules can directly reference `request.auth.uid == resource.data.sellerId` without needing a `get()` call.\\n*   Service Requests: The `buyerId` is directly stored in the `serviceRequests` document, enabling rules to validate `request.auth.uid == resource.data.buyerId` directly.\\n*   Messages: The `senderId` and `recipientId` are stored directly in the message, enabling rule-based authorization on send and read based on `request.auth.uid`.\\n\\n**QAPs (Rules are not Filters):**\\n*   The structure supports secure `list` operations by segregating data with different access needs into different collections (e.g., public service listings vs. private user data).  Path-based ownership (e.g., `/users/{userId}/...`) ensures that listing and reading data is controlled by the user ID."
   }
 }
+
+    

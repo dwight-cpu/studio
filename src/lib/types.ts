@@ -1,4 +1,5 @@
 
+
 export type User = {
   id: string;
   name: string;
@@ -6,6 +7,18 @@ export type User = {
   isSeller: boolean;
   url: string;
 };
+
+export type UserProfile = {
+  id: string;
+  displayName: string;
+  email: string;
+  role: 'Admin' | 'Seller' | 'Buyer' | 'Support';
+  title?: string;
+  companyName?: string;
+  phoneNumber?: string;
+  address?: string;
+}
+
 
 export type ServiceCategory = 
   | 'SD-WAN'
@@ -91,3 +104,5 @@ export interface AssistantMessage {
     };
   }>;
 }
+
+    

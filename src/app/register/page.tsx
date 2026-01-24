@@ -20,6 +20,7 @@ import { doc, setDoc } from 'firebase/firestore';
 import Image from 'next/image';
 import { BackButton } from '@/components/back-button';
 import CompanyLogo from '@/components/company-logo';
+import type { UserProfile } from '@/lib/types';
 
 const formSchema = z.object({
   displayName: z.string().min(2, "Full name must be at least 2 characters."),
@@ -79,16 +80,22 @@ export default function RegisterPage() {
         await sendEmailVerification(user);
 
         const userDocRef = doc(firestore, "users", user.uid);
-        await setDoc(userDocRef, {
+        
+        // Assign 'Admin' role if email matches, otherwise default to 'Buyer'
+        const userRole = values.email.toLowerCase() === 'dwight@volicron.com' ? 'Admin' : 'Buyer';
+
+        const profileData: UserProfile = {
             id: user.uid,
             displayName: values.displayName,
             email: values.email,
+            role: userRole,
             title: values.title,
             companyName: values.companyName,
             phoneNumber: values.phoneNumber,
             address: values.address,
-            userType: "Buyer", // Default to Buyer, can be changed later
-        });
+        };
+
+        await setDoc(userDocRef, profileData);
       }
 
       toast({
@@ -285,3 +292,5 @@ export default function RegisterPage() {
     </div>
   );
 }
+
+    
