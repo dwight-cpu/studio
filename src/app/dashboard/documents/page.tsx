@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useRef, useEffect, useCallback } from 'react';
@@ -81,71 +80,82 @@ export default function DocumentsPage() {
     fileInputRef.current?.click();
   };
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = event.target.files?.[0];
     if (!selectedFile || !user || !storage || !firestore) {
       return;
     }
 
     setUploadProgress(0);
-    const uniqueFileName = `${Date.now()}-${selectedFile.name}`;
-    const fileStorageRef = storageRef(storage, `users/${user.uid}/${uniqueFileName}`);
 
-    const uploadTask = uploadBytesResumable(fileStorageRef, selectedFile);
+    try {
+        const uniqueFileName = `${Date.now()}-${selectedFile.name}`;
+        const fileStorageRef = storageRef(storage, `users/${user.uid}/${uniqueFileName}`);
 
-    uploadTask.on('state_changed',
-      (snapshot: UploadTaskSnapshot) => {
-        const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-        setUploadProgress(progress);
-      },
-      (error) => {
-        console.error("Upload Failed:", error);
-        toast({
-          variant: 'destructive',
-          title: 'Upload Failed',
-          description: `An error occurred: ${error.code}. Please check permissions and try again.`,
-          duration: 9000,
-        });
-        setUploadProgress(null);
-        if (fileInputRef.current) {
-          fileInputRef.current.value = '';
-        }
-      },
-      async () => {
-        try {
-          const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-          const metadata = {
-              uploaderId: user.uid,
-              fileName: selectedFile.name,
-              fileType: selectedFile.type,
-              fileSize: selectedFile.size,
-              fileUrl: downloadURL,
-              storagePath: uploadTask.snapshot.ref.fullPath,
-              uploadedAt: serverTimestamp(),
-          };
-          await addDoc(collection(firestore, 'files'), metadata);
+        const uploadTask = uploadBytesResumable(fileStorageRef, selectedFile);
 
-          toast({
-              title: 'Upload Successful',
-              description: `"${selectedFile.name}" has been uploaded.`,
-          });
-          
-          await fetchFiles();
-        } catch (dbError) {
-             console.error("Failed to save metadata:", dbError);
-             toast({
-                variant: 'destructive',
-                title: 'Metadata Save Failed',
-                description: 'File uploaded, but failed to save record to database.',
-             });
-        } finally {
+        uploadTask.on('state_changed',
+          (snapshot: UploadTaskSnapshot) => {
+            const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+            setUploadProgress(progress);
+          },
+          (error) => {
+            console.error("Upload Failed:", error);
+            toast({
+              variant: 'destructive',
+              title: 'Upload Failed',
+              description: `An error occurred: ${error.code}. Please check permissions and try again.`,
+              duration: 9000,
+            });
             setUploadProgress(null);
             if (fileInputRef.current) {
               fileInputRef.current.value = '';
             }
-        }
-      }
-    );
+          },
+          async () => {
+            try {
+              const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+              const metadata = {
+                  uploaderId: user.uid,
+                  fileName: selectedFile.name,
+                  fileType: selectedFile.type,
+                  fileSize: selectedFile.size,
+                  fileUrl: downloadURL,
+                  storagePath: uploadTask.snapshot.ref.fullPath,
+                  uploadedAt: serverTimestamp(),
+              };
+              await addDoc(collection(firestore, 'files'), metadata);
+
+              toast({
+                  title: 'Upload Successful',
+                  description: `"${selectedFile.name}" has been uploaded.`,
+              });
+              
+              await fetchFiles();
+            } catch (dbError) {
+                 console.error("Failed to save metadata:", dbError);
+                 toast({
+                    variant: 'destructive',
+                    title: 'Metadata Save Failed',
+                    description: 'File uploaded, but failed to save record to database.',
+                 });
+            } finally {
+                setUploadProgress(null);
+                if (fileInputRef.current) {
+                  fileInputRef.current.value = '';
+                }
+            }
+          }
+        );
+    } catch (error) {
+        console.error("Error initiating upload:", error);
+        toast({
+            variant: "destructive",
+            title: "Upload Error",
+            description: "Could not start the upload. Please try again."
+        });
+        setUploadProgress(null);
+    }
   };
   
   const handleDelete = async (file: FileMetadata) => {
@@ -341,5 +351,3 @@ export default function DocumentsPage() {
     </div>
   );
 }
-
-    
