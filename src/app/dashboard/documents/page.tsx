@@ -53,8 +53,6 @@ export default function DocumentsPage() {
     const selectedFile = event.target.files?.[0];
     if (!selectedFile) return;
 
-    console.log("Attempting upload. User object:", user);
-
     if (!isFirebaseReady || !user || !storage || !firestore) {
         toast({
             variant: 'destructive',
@@ -322,3 +320,5 @@ export default function DocumentsPage() {
     </div>
   );
 }
+
+    
