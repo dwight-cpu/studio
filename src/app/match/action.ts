@@ -3,7 +3,6 @@
 
 import { allGeneratedServices } from '@/lib/providers';
 import type { Service } from '@/lib/types';
-import { categoryDetails } from '@/lib/category-data';
 
 export type RecommendedService = Service & {
   reason: string;
@@ -32,48 +31,57 @@ export async function findMatchingProviders(
       return { error: 'No providers found in this category. Please try another category.' };
     }
 
-    // 2. Score each service based on relevance
+    // 2. Score each service based on relevance using a more advanced algorithm
     const scoredServices = servicesInCategory.map((service) => {
-      let score = 0;
-      let reasons: string[] = [];
+      // Base score is the service's rating to provide a sensible default ranking
+      let score = service.rating;
+      const reasons: string[] = [];
+      const serviceText = `${service.title.toLowerCase()} ${service.description.toLowerCase()}`;
 
-      // Major score for direct keyword match
-      if (service.keywords.includes(selectedKeyword)) {
-        score += 10;
-        reasons.push(`directly matches the '${selectedKeyword}' requirement`);
+      // A. Major score for direct keyword match (strongest signal)
+      if (selectedKeyword && service.keywords.includes(selectedKeyword)) {
+        score += 50;
+        reasons.push(`a direct match for the '${selectedKeyword}' requirement`);
       }
 
-      // Score from project description analysis.
-      // Give points for each of the service's keywords found in the description.
+      // B. Score from project description analysis (strong signal)
       if (projectDescription) {
         const descriptionWords = new Set(projectDescription.toLowerCase().split(/\s+/).filter(w => w.length > 2));
-        let keywordMatches = 0;
-        
+        let descriptionMatches = 0;
         service.keywords.forEach(serviceKeyword => {
           if (descriptionWords.has(serviceKeyword.toLowerCase())) {
-            keywordMatches++;
+            descriptionMatches++;
           }
         });
-
-        if (keywordMatches > 0) {
-          score += keywordMatches * 2; // More weight for description matches
-          reasons.push(`project description mentions ${keywordMatches} relevant skill(s)`);
+        if (descriptionMatches > 0) {
+          score += descriptionMatches * 10; // 10 points for each keyword found in description
+          reasons.push(`project description mentions ${descriptionMatches} relevant skill(s)`);
         }
       }
-      
-      // Add rating as a minor tie-breaker. Normalized to be between ~0.8 and 1.0
-      if (score > 0) { // Only add rating score if there's some other match
-        score += service.rating / 5;
+
+      // C. Heuristic score for expertise (weaker signal, but useful)
+      if (expertise) {
+          const expertiseWords = expertise.toLowerCase().split(/\s+/).filter(w => w.length > 3);
+          let expertiseMatches = 0;
+          expertiseWords.forEach(word => {
+              if (serviceText.includes(word)) {
+                  expertiseMatches++;
+              }
+          });
+          if (expertiseMatches > 0) {
+              score += expertiseMatches * 5; // 5 points for each expertise word found in service text
+              reasons.push(`related to the '${expertise}' expertise`);
+          }
       }
-      
-      // Create a descriptive reason based on the matches
-      let reason = "Recommended based on service category.";
+
+      // Construct a meaningful reason for the recommendation
+      let reason = `A potential fit based on its ${service.rating.toFixed(1)} rating.`;
       if (reasons.length > 0) {
         if (reasons.length > 1) {
             const last = reasons.pop();
-            reason = `A strong match because it ${reasons.join(', ')} and the ${last}.`;
+            reason = `A strong match because it's ${reasons.join(', ')} and is ${last}.`;
         } else {
-            reason = `A good match because it ${reasons[0]}.`;
+            reason = `A good match because it's ${reasons[0]}.`;
         }
       }
 
@@ -84,14 +92,13 @@ export async function findMatchingProviders(
       };
     });
 
-    // 3. Sort by score and filter out services with a score of 0
-    const recommendations = scoredServices
-      .filter(s => s.matchScore > 0)
-      .sort((a, b) => b.matchScore - a.matchScore);
+    // 3. Sort by score. No need to filter score > 0 because base score is rating.
+    const recommendations = scoredServices.sort((a, b) => b.matchScore - a.matchScore);
     
-    if (recommendations.length === 0) {
-        // Provide a more helpful error if no matches are found
-        return { error: `No providers found that match your specific criteria for '${selectedKeyword}'. Try broadening your search by selecting a different keyword or adding more details to the project description.` };
+    // Check if the top result has a meaningful score beyond just its rating.
+    // If the top score is less than 5 (i.e., just a rating with no matches), then no good matches were found.
+    if (recommendations.length === 0 || recommendations[0].matchScore < 5) {
+        return { error: `No providers found that closely match your specific criteria for '${selectedKeyword}' or project description. Try broadening your search.` };
     }
 
     // Normalize matchScore to be a percentage of the highest score for the progress bar
