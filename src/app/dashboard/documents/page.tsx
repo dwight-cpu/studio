@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
@@ -44,7 +45,7 @@ export default function DocumentsPage() {
   const { data: files, isLoading: isLoadingFiles } = useCollection<FileMetadata>(filesQuery);
 
   const handleUploadClick = () => {
-    if (!isFirebaseReady) return;
+    if (!isFirebaseReady || isUploading) return;
     fileInputRef.current?.click();
   };
 
@@ -63,13 +64,11 @@ export default function DocumentsPage() {
 
     setIsUploading(true);
 
-    const uniqueFileName = `${user.uid}-${Date.now()}-${selectedFile.name}`;
-    const fileStorageRef = storageRef(storage, `users/${user.uid}/documents/${uniqueFileName}`);
+    const uniqueFileName = `${Date.now()}-${selectedFile.name}`;
+    const fileStorageRef = storageRef(storage, `users/${user.uid}/${uniqueFileName}`);
 
     try {
-        // Use uploadBytes for a simpler promise-based upload
         const uploadResult = await uploadBytes(fileStorageRef, selectedFile);
-        
         const downloadURL = await getDownloadURL(uploadResult.ref);
         
         const metadata = {
@@ -90,12 +89,11 @@ export default function DocumentsPage() {
         });
 
     } catch (error: any) {
-        // This block will execute on any upload failure, including permissions.
         console.error(">>> UPLOAD FAILED <<<", error);
         toast({
             variant: 'destructive',
             title: 'Upload Failed',
-            description: `An error occurred: ${error.code}. Please check the console for details.`,
+            description: `An error occurred: ${error.code} - ${error.message}. Please check security rules and console for details.`,
             duration: 9000,
         });
     } finally {
@@ -224,8 +222,8 @@ export default function DocumentsPage() {
                 <div 
                     className={cn(
                         "border-2 border-dashed border-muted-foreground/50 rounded-lg p-12 flex flex-col items-center justify-center text-center",
-                        isFirebaseReady && "cursor-pointer hover:bg-muted/50",
-                        !isFirebaseReady && "cursor-not-allowed bg-muted/20"
+                        isFirebaseReady && !isUploading && "cursor-pointer hover:bg-muted/50",
+                        (isUploading || !isFirebaseReady) && "cursor-not-allowed bg-muted/20"
                     )}
                     onClick={handleUploadClick}
                 >
@@ -304,3 +302,5 @@ export default function DocumentsPage() {
     </div>
   );
 }
+
+    
