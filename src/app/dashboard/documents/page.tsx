@@ -53,6 +53,8 @@ export default function DocumentsPage() {
     const selectedFile = event.target.files?.[0];
     if (!selectedFile) return;
 
+    console.log("Attempting upload. User object:", user);
+
     if (!isFirebaseReady || !user || !storage || !firestore) {
         toast({
             variant: 'destructive',
@@ -76,11 +78,11 @@ export default function DocumentsPage() {
       },
       (error) => {
         // This is the crucial error handler.
-        console.error(">>> UPLOAD FAILED <<<", error);
+        console.error(">>> UPLOAD FAILED - DETAILED ERROR OBJECT <<<", error);
         toast({
             variant: 'destructive',
             title: 'Upload Failed',
-            description: `An error occurred: ${error.code} - ${error.message}. Please check security rules and console for details.`,
+            description: `An error occurred: ${error.code}. Check browser console for full details.`,
             duration: 9000,
         });
         setIsUploading(false);
