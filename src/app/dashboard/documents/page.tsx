@@ -1,7 +1,6 @@
-
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,11 +8,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Upload, FileText, Download, Trash2, Loader2, LogIn } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
-import { useUser, useFirestore, useStorage, useCollection, useMemoFirebase } from '@/firebase';
-import { ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject } from 'firebase/storage';
-import { collection, query, where, doc, addDoc, serverTimestamp, deleteDoc } from 'firebase/firestore';
-import { cn } from '@/lib/utils';
+import { useUser, useFirestore, useStorage } from '@/firebase';
+import { ref as storageRef, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
+import { collection, query, where, doc, addDoc, serverTimestamp, deleteDoc, getDocs, orderBy } from 'firebase/firestore';
 import Link from 'next/link';
+import { cn } from '@/lib/utils';
 
 type FileMetadata = {
   id: string;
@@ -22,7 +21,7 @@ type FileMetadata = {
   fileSize: number;
   fileUrl: string;
   storagePath: string;
-  uploadedAt: { seconds: number; nanoseconds: number };
+  uploadedAt: { seconds: number; nanoseconds: number; } | null;
   uploaderId: string;
 };
 
@@ -33,33 +32,53 @@ export default function DocumentsPage() {
   const { toast } = useToast();
   
   const [isUploading, setIsUploading] = useState(false);
+  const [isLoadingFiles, setIsLoadingFiles] = useState(true);
+  const [files, setFiles] = useState<FileMetadata[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  
-  const isFirebaseReady = !isUserLoading && !!user && !!firestore && !!storage;
 
-  const filesQuery = useMemoFirebase(() => {
-    if (!firestore || !user) return null;
-    return query(collection(firestore, 'files'), where('uploaderId', '==', user.uid));
-  }, [firestore, user]);
+  const fetchFiles = useCallback(async () => {
+    if (!firestore || !user) return;
+    setIsLoadingFiles(true);
+    try {
+      const q = query(
+        collection(firestore, 'files'), 
+        where('uploaderId', '==', user.uid),
+        orderBy('uploadedAt', 'desc')
+      );
+      const querySnapshot = await getDocs(q);
+      const userFiles = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as FileMetadata));
+      setFiles(userFiles);
+    } catch (error) {
+      console.error("Error fetching files:", error);
+      toast({
+        variant: "destructive",
+        title: "Failed to load documents",
+        description: "There was a problem fetching your file list.",
+      });
+    } finally {
+      setIsLoadingFiles(false);
+    }
+  }, [firestore, user, toast]);
 
-  const { data: files, isLoading: isLoadingFiles } = useCollection<FileMetadata>(filesQuery);
+  useEffect(() => {
+    if (user && firestore) {
+      fetchFiles();
+    }
+    if (!isUserLoading && !user) {
+        setIsLoadingFiles(false);
+    }
+  }, [user, firestore, isUserLoading, fetchFiles]);
+
 
   const handleUploadClick = () => {
-    if (!isFirebaseReady || isUploading) return;
+    if (isUploading) return;
     fileInputRef.current?.click();
   };
 
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = event.target.files?.[0];
-    if (!selectedFile) return;
-
-    if (!isFirebaseReady || !user || !storage || !firestore) {
-        toast({
-            variant: 'destructive',
-            title: 'Initialization Error',
-            description: 'Firebase services are not available. Please refresh and try again.',
-        });
-        return;
+    if (!selectedFile || !user || !storage || !firestore) {
+      return;
     }
 
     setIsUploading(true);
@@ -67,61 +86,44 @@ export default function DocumentsPage() {
     const uniqueFileName = `${Date.now()}-${selectedFile.name}`;
     const fileStorageRef = storageRef(storage, `users/${user.uid}/${uniqueFileName}`);
 
-    const uploadTask = uploadBytesResumable(fileStorageRef, selectedFile);
+    try {
+      const uploadResult = await uploadBytes(fileStorageRef, selectedFile);
+      const downloadURL = await getDownloadURL(uploadResult.ref);
 
-    uploadTask.on('state_changed',
-      () => {
-        // We can observe progress here if we want a progress bar,
-        // but for now, we'll just rely on the final state.
-      },
-      (error) => {
-        // This is the crucial error handler.
-        console.error(">>> UPLOAD FAILED - DETAILED ERROR OBJECT <<<", error);
-        toast({
-            variant: 'destructive',
-            title: 'Upload Failed',
-            description: `An error occurred: ${error.code}. Check browser console for full details.`,
-            duration: 9000,
-        });
-        setIsUploading(false);
-      },
-      () => {
-        // Handle successful uploads on complete
-        getDownloadURL(uploadTask.snapshot.ref).then(async (downloadURL) => {
-          const metadata = {
-              uploaderId: user.uid,
-              fileName: selectedFile.name,
-              fileType: selectedFile.type,
-              fileSize: selectedFile.size,
-              fileUrl: downloadURL,
-              storagePath: uploadTask.snapshot.ref.fullPath,
-              uploadedAt: serverTimestamp(),
-          };
+      const metadata = {
+          uploaderId: user.uid,
+          fileName: selectedFile.name,
+          fileType: selectedFile.type,
+          fileSize: selectedFile.size,
+          fileUrl: downloadURL,
+          storagePath: uploadResult.ref.fullPath,
+          uploadedAt: serverTimestamp(),
+      };
+      await addDoc(collection(firestore, 'files'), metadata);
 
-          try {
-            await addDoc(collection(firestore, 'files'), metadata);
-            toast({
-                title: 'Upload Successful',
-                description: `"${selectedFile.name}" has been uploaded and saved.`,
-            });
-          } catch (dbError: any) {
-             console.error(">>> FIRESTORE SAVE FAILED <<<", dbError);
-             toast({
-                variant: 'destructive',
-                title: 'Upload succeeded, but save failed',
-                description: `Could not save file metadata: ${dbError.message}`,
-             });
-          } finally {
-            setIsUploading(false);
-            if (fileInputRef.current) {
-                fileInputRef.current.value = '';
-            }
-          }
-        });
+      toast({
+          title: 'Upload Successful',
+          description: `"${selectedFile.name}" has been uploaded.`,
+      });
+
+      await fetchFiles();
+
+    } catch (error: any) {
+      console.error(">>> UPLOAD FAILED <<<", error);
+      toast({
+          variant: 'destructive',
+          title: 'Upload Failed',
+          description: `An error occurred: ${error.code || error.message}. Check console for details.`,
+          duration: 9000,
+      });
+    } finally {
+      setIsUploading(false);
+      if (fileInputRef.current) {
+          fileInputRef.current.value = '';
       }
-    );
+    }
   };
-
+  
   const handleDelete = async (file: FileMetadata) => {
     if (!firestore || !storage) return;
 
@@ -140,16 +142,16 @@ export default function DocumentsPage() {
         title: 'File Deleted',
         description: `"${file.fileName}" has been permanently deleted.`,
       });
+
+      setFiles(prevFiles => prevFiles.filter(f => f.id !== file.id));
+
     } catch (error: any) {
       console.error("Deletion failed:", error);
       let description = "There was a problem deleting your file.";
       if (error.code === 'storage/object-not-found') {
         description = "File not found in storage, but removing database record.";
-        try {
-          await deleteDoc(fileDocRef);
-        } catch (dbError) {
-           description += " Failed to remove database record.";
-        }
+        await deleteDoc(fileDocRef).catch(() => description += " Failed to remove database record.");
+        setFiles(prevFiles => prevFiles.filter(f => f.id !== file.id));
       } else if (error.code === 'storage/unauthorized' || error.code?.includes('permission-denied')) {
         description = "You do not have permission to delete this file.";
       }
@@ -171,49 +173,38 @@ export default function DocumentsPage() {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
   }
 
-  const formatDateFromTimestamp = (timestamp?: { seconds: number; nanoseconds: number; }) => {
-    if (!timestamp) return '';
+  const formatDateFromTimestamp = (timestamp?: { seconds: number; nanoseconds: number; } | null) => {
+    if (!timestamp) return 'Just now';
     const date = new Date(timestamp.seconds * 1000 + timestamp.nanoseconds / 1000000);
     return format(date, 'PP');
   }
 
-  const renderUploadArea = () => {
-    if (isUserLoading) {
-      return (
-        <>
-          <Loader2 className="h-12 w-12 text-muted-foreground animate-spin" />
-          <p className="mt-4 text-muted-foreground">Initializing Services...</p>
-        </>
-      );
-    }
-
-    if (!user) {
-      return (
-         <>
-          <LogIn className="h-12 w-12 text-muted-foreground" />
-          <p className="mt-4 text-muted-foreground">Please log in to upload documents.</p>
-          <Button asChild className="mt-4">
-            <Link href="/login">Login</Link>
-          </Button>
-        </>
-      )
-    }
-
-    if (isFirebaseReady) {
-       return (
-        <>
-            <Upload className="h-12 w-12 text-muted-foreground" />
-            <p className="mt-4 text-muted-foreground">Click or drag file to this area to upload</p>
-            <p className="text-xs text-muted-foreground/70">Max file size: 10MB. Allowed types: images, PDF, DOC, XLS, TXT.</p>
-        </>
-       )
-    }
-
+  if (isUserLoading) {
     return (
-       <>
-          <Loader2 className="h-12 w-12 text-muted-foreground animate-spin" />
-          <p className="mt-4 text-muted-foreground">Checking status...</p>
-        </>
+      <div className="flex h-64 items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="flex flex-col gap-8 max-w-6xl mx-auto items-center text-center">
+          <Card className="w-full max-w-md">
+            <CardHeader>
+              <div className="mx-auto bg-muted rounded-full p-3">
+                <LogIn className="h-8 w-8 text-muted-foreground" />
+              </div>
+              <CardTitle className="mt-4">Authentication Required</CardTitle>
+              <CardDescription>Please log in to manage your documents.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button asChild className="w-full">
+                <Link href="/login">Login</Link>
+              </Button>
+            </CardContent>
+          </Card>
+      </div>
     );
   }
 
@@ -239,19 +230,21 @@ export default function DocumentsPage() {
             <CardContent>
                 <div 
                     className={cn(
-                        "border-2 border-dashed border-muted-foreground/50 rounded-lg p-12 flex flex-col items-center justify-center text-center",
-                        isFirebaseReady && !isUploading && "cursor-pointer hover:bg-muted/50",
-                        (isUploading || !isFirebaseReady) && "cursor-not-allowed bg-muted/20"
+                        "border-2 border-dashed border-muted-foreground/50 rounded-lg p-12 flex flex-col items-center justify-center text-center transition-colors",
+                        !isUploading && "cursor-pointer hover:bg-muted/50 hover:border-primary",
+                        isUploading && "cursor-not-allowed bg-muted/20"
                     )}
                     onClick={handleUploadClick}
                 >
-                    {renderUploadArea()}
+                    <Upload className="h-12 w-12 text-muted-foreground" />
+                    <p className="mt-4 text-muted-foreground">Click or drag file to this area to upload</p>
+                    <p className="text-xs text-muted-foreground/70">Max file size: 10MB. Allowed types: images, PDF, DOC, XLS, TXT.</p>
                     <Input 
                         ref={fileInputRef}
                         type="file" 
                         className="hidden" 
                         onChange={handleFileChange} 
-                        disabled={!isFirebaseReady || isUploading}
+                        disabled={isUploading}
                     />
                 </div>
                 {isUploading && (
@@ -271,6 +264,7 @@ export default function DocumentsPage() {
                 </CardDescription>
             </CardHeader>
             <CardContent>
+                <div className="overflow-x-auto">
                 <Table>
                     <TableHeader>
                         <TableRow>
@@ -282,8 +276,8 @@ export default function DocumentsPage() {
                     </TableHeader>
                     <TableBody>
                         {isLoadingFiles ? (
-                           <TableRow><TableCell colSpan={4} className="h-24 text-center"><Loader2 className="h-6 w-6 animate-spin mx-auto" /></TableCell></TableRow>
-                        ) : files && files.length > 0 ? (
+                           <TableRow><TableCell colSpan={4} className="h-24 text-center"><Loader2 className="h-6 w-6 animate-spin mx-auto text-primary" /></TableCell></TableRow>
+                        ) : files.length > 0 ? (
                             files.map((file) => (
                                 <TableRow key={file.id}>
                                     <TableCell className="font-medium flex items-center gap-2">
@@ -315,10 +309,9 @@ export default function DocumentsPage() {
                         )}
                     </TableBody>
                 </Table>
+                </div>
             </CardContent>
         </Card>
     </div>
   );
 }
-
-    
