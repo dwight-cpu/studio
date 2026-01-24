@@ -9,11 +9,10 @@ import { Upload, FileText, Download, Trash2, Loader2, LogIn } from 'lucide-react
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { useUser, useFirestore, useStorage } from '@/firebase';
-import { ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject, UploadTaskSnapshot } from 'firebase/storage';
+import { ref as storageRef, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
 import { collection, query, where, doc, addDoc, serverTimestamp, deleteDoc, getDocs } from 'firebase/firestore';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
-import { Progress } from '@/components/ui/progress';
 
 type FileMetadata = {
   id: string;
@@ -32,7 +31,7 @@ export default function DocumentsPage() {
   const storage = useStorage();
   const { toast } = useToast();
   
-  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
   const [isLoadingFiles, setIsLoadingFiles] = useState(true);
   const [files, setFiles] = useState<FileMetadata[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -76,7 +75,7 @@ export default function DocumentsPage() {
 
 
   const handleUploadClick = () => {
-    if (uploadProgress !== null) return;
+    if (isUploading) return;
     fileInputRef.current?.click();
   };
 
@@ -86,75 +85,51 @@ export default function DocumentsPage() {
       return;
     }
 
-    setUploadProgress(0);
+    setIsUploading(true);
 
     try {
         const uniqueFileName = `${Date.now()}-${selectedFile.name}`;
         const fileStorageRef = storageRef(storage, `users/${user.uid}/${uniqueFileName}`);
 
-        const uploadTask = uploadBytesResumable(fileStorageRef, selectedFile);
+        // Use the simpler uploadBytes which returns a promise
+        await uploadBytes(fileStorageRef, selectedFile);
+        
+        // Get download URL
+        const downloadURL = await getDownloadURL(fileStorageRef);
+        
+        // Save metadata to Firestore
+        const metadata = {
+            uploaderId: user.uid,
+            fileName: selectedFile.name,
+            fileType: selectedFile.type,
+            fileSize: selectedFile.size,
+            fileUrl: downloadURL,
+            storagePath: fileStorageRef.fullPath,
+            uploadedAt: serverTimestamp(),
+        };
+        await addDoc(collection(firestore, 'files'), metadata);
 
-        uploadTask.on('state_changed',
-          (snapshot: UploadTaskSnapshot) => {
-            const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-            setUploadProgress(progress);
-          },
-          (error) => {
-            console.error("Upload Failed:", error);
-            toast({
-              variant: 'destructive',
-              title: 'Upload Failed',
-              description: `An error occurred: ${error.code}. Please check permissions and try again.`,
-              duration: 9000,
-            });
-            setUploadProgress(null);
-            if (fileInputRef.current) {
-              fileInputRef.current.value = '';
-            }
-          },
-          async () => {
-            try {
-              const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-              const metadata = {
-                  uploaderId: user.uid,
-                  fileName: selectedFile.name,
-                  fileType: selectedFile.type,
-                  fileSize: selectedFile.size,
-                  fileUrl: downloadURL,
-                  storagePath: uploadTask.snapshot.ref.fullPath,
-                  uploadedAt: serverTimestamp(),
-              };
-              await addDoc(collection(firestore, 'files'), metadata);
-
-              toast({
-                  title: 'Upload Successful',
-                  description: `"${selectedFile.name}" has been uploaded.`,
-              });
-              
-              await fetchFiles();
-            } catch (dbError) {
-                 console.error("Failed to save metadata:", dbError);
-                 toast({
-                    variant: 'destructive',
-                    title: 'Metadata Save Failed',
-                    description: 'File uploaded, but failed to save record to database.',
-                 });
-            } finally {
-                setUploadProgress(null);
-                if (fileInputRef.current) {
-                  fileInputRef.current.value = '';
-                }
-            }
-          }
-        );
-    } catch (error) {
-        console.error("Error initiating upload:", error);
         toast({
-            variant: "destructive",
-            title: "Upload Error",
-            description: "Could not start the upload. Please try again."
+            title: 'Upload Successful',
+            description: `"${selectedFile.name}" has been uploaded.`,
         });
-        setUploadProgress(null);
+        
+        // Refresh file list
+        await fetchFiles();
+
+    } catch (error: any) {
+        console.error("Upload Failed:", error);
+        toast({
+          variant: 'destructive',
+          title: 'Upload Failed',
+          description: error.message || `An unexpected error occurred. Please check permissions and try again.`,
+          duration: 9000,
+        });
+    } finally {
+        setIsUploading(false);
+        if (fileInputRef.current) {
+          fileInputRef.current.value = '';
+        }
     }
   };
   
@@ -184,8 +159,12 @@ export default function DocumentsPage() {
       let description = "There was a problem deleting your file.";
       if (error.code === 'storage/object-not-found') {
         description = "File not found in storage, but removing database record.";
-        await deleteDoc(fileDocRef).catch(() => description += " Failed to remove database record.");
-        setFiles(prevFiles => prevFiles.filter(f => f.id !== file.id));
+        try {
+          await deleteDoc(fileDocRef);
+          setFiles(prevFiles => prevFiles.filter(f => f.id !== file.id));
+        } catch {
+            description += " Failed to remove database record.";
+        }
       } else if (error.code === 'storage/unauthorized' || error.code?.includes('permission-denied')) {
         description = "You do not have permission to delete this file.";
       }
@@ -242,8 +221,6 @@ export default function DocumentsPage() {
     );
   }
 
-  const isUploading = uploadProgress !== null;
-
   return (
     <div className="flex flex-col gap-8 max-w-6xl mx-auto">
         <div className="flex items-center gap-4">
@@ -272,9 +249,18 @@ export default function DocumentsPage() {
                     )}
                     onClick={handleUploadClick}
                 >
-                    <Upload className="h-12 w-12 text-muted-foreground" />
-                    <p className="mt-4 text-muted-foreground">Click or drag file to this area to upload</p>
-                    <p className="text-xs text-muted-foreground/70">Max file size: 10MB. Allowed types: images, PDF, DOC, XLS, TXT.</p>
+                  {isUploading ? (
+                     <>
+                        <Loader2 className="h-12 w-12 text-muted-foreground animate-spin" />
+                        <p className="mt-4 text-muted-foreground">Uploading file, please wait...</p>
+                     </>
+                  ) : (
+                     <>
+                        <Upload className="h-12 w-12 text-muted-foreground" />
+                        <p className="mt-4 text-muted-foreground">Click or drag file to this area to upload</p>
+                        <p className="text-xs text-muted-foreground/70">Max file size: 10MB. Allowed types: images, PDF, DOC, XLS, TXT.</p>
+                     </>
+                  )}
                     <Input 
                         ref={fileInputRef}
                         type="file" 
@@ -283,12 +269,6 @@ export default function DocumentsPage() {
                         disabled={isUploading}
                     />
                 </div>
-                {isUploading && (
-                    <div className="mt-4 w-full flex flex-col items-center justify-center gap-2">
-                         <Progress value={uploadProgress} className="w-full" />
-                         <p className="text-sm text-muted-foreground">{Math.round(uploadProgress ?? 0)}% uploaded</p>
-                    </div>
-                )}
             </CardContent>
         </Card>
 
