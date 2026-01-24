@@ -11,6 +11,7 @@ import { format } from 'date-fns';
 import { useUser } from '@/firebase';
 import Link from 'next/link';
 import { documentsData, type Document } from '@/lib/documents-data';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 export default function DocumentsPage() {
   const { user, isUserLoading } = useUser();
@@ -103,7 +104,9 @@ export default function DocumentsPage() {
                     </TableHeader>
                     <TableBody>
                         {files.length > 0 ? (
-                            files.map((file) => (
+                            files.map((file) => {
+                                const isPlaceholderUrl = file.fileUrl.startsWith('/placeholder');
+                                return (
                                 <TableRow key={file.id}>
                                     <TableCell className="font-medium flex items-center gap-2">
                                         <FileText className="h-5 w-5 text-muted-foreground" />
@@ -112,15 +115,32 @@ export default function DocumentsPage() {
                                     <TableCell>{file.fileSize}</TableCell>
                                     <TableCell>{format(new Date(file.uploadedAt), 'PP')}</TableCell>
                                     <TableCell className="text-right">
-                                        <Button variant="ghost" size="icon" className="mr-2" asChild>
-                                          <a href={file.fileUrl} download={file.fileName}><Download className="h-4 w-4" /></a>
-                                        </Button>
+                                        {isPlaceholderUrl ? (
+                                            <TooltipProvider>
+                                                <Tooltip>
+                                                    <TooltipTrigger asChild>
+                                                        <Button variant="ghost" size="icon" className="mr-2" disabled>
+                                                            <Download className="h-4 w-4" />
+                                                        </Button>
+                                                    </TooltipTrigger>
+                                                    <TooltipContent>
+                                                        <p>Provide a valid public URL in `documents-data.ts` to enable.</p>
+                                                    </TooltipContent>
+                                                </Tooltip>
+                                            </TooltipProvider>
+                                        ) : (
+                                            <Button variant="ghost" size="icon" className="mr-2" asChild>
+                                                <a href={file.fileUrl} download={file.fileName}>
+                                                    <Download className="h-4 w-4" />
+                                                </a>
+                                            </Button>
+                                        )}
                                         <Button variant="ghost" size="icon" onClick={() => handleDelete(file.id)}>
                                             <Trash2 className="h-4 w-4 text-destructive" />
                                         </Button>
                                     </TableCell>
                                 </TableRow>
-                            ))
+                            )})
                         ) : (
                           <TableRow>
                             <TableCell colSpan={4} className="h-48 text-center">
