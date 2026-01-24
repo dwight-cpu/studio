@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef, useEffect, useCallback } from 'react';
@@ -9,10 +10,11 @@ import { Upload, FileText, Download, Trash2, Loader2, LogIn } from 'lucide-react
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { useUser, useFirestore, useStorage } from '@/firebase';
-import { ref as storageRef, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
-import { collection, query, where, doc, addDoc, serverTimestamp, deleteDoc, getDocs, orderBy } from 'firebase/firestore';
+import { ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject, UploadTaskSnapshot } from 'firebase/storage';
+import { collection, query, where, doc, addDoc, serverTimestamp, deleteDoc, getDocs } from 'firebase/firestore';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { Progress } from '@/components/ui/progress';
 
 type FileMetadata = {
   id: string;
@@ -31,7 +33,7 @@ export default function DocumentsPage() {
   const storage = useStorage();
   const { toast } = useToast();
   
-  const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [isLoadingFiles, setIsLoadingFiles] = useState(true);
   const [files, setFiles] = useState<FileMetadata[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -40,24 +42,17 @@ export default function DocumentsPage() {
     if (!firestore || !user) return;
     setIsLoadingFiles(true);
     try {
-      const q = query(
-        collection(firestore, 'files'), 
-        where('uploaderId', '==', user.uid)
-      );
+      const q = query(collection(firestore, 'files'), where('uploaderId', '==', user.uid));
       const querySnapshot = await getDocs(q);
       const userFiles = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as FileMetadata));
-
-      // Sort files on the client-side to avoid needing a composite index
+      
       userFiles.sort((a, b) => {
-        if (a.uploadedAt && b.uploadedAt) {
-          return b.uploadedAt.seconds - a.uploadedAt.seconds;
-        }
-        // Place files with timestamps before those without
+        if (a.uploadedAt && b.uploadedAt) return b.uploadedAt.seconds - a.uploadedAt.seconds;
         if (a.uploadedAt) return -1;
         if (b.uploadedAt) return 1;
         return 0;
       });
-
+      
       setFiles(userFiles);
     } catch (error) {
       console.error("Error fetching files:", error);
@@ -82,57 +77,75 @@ export default function DocumentsPage() {
 
 
   const handleUploadClick = () => {
-    if (isUploading) return;
+    if (uploadProgress !== null) return;
     fileInputRef.current?.click();
   };
 
-  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = event.target.files?.[0];
     if (!selectedFile || !user || !storage || !firestore) {
       return;
     }
 
-    setIsUploading(true);
-
+    setUploadProgress(0);
     const uniqueFileName = `${Date.now()}-${selectedFile.name}`;
     const fileStorageRef = storageRef(storage, `users/${user.uid}/${uniqueFileName}`);
 
-    try {
-      const uploadResult = await uploadBytes(fileStorageRef, selectedFile);
-      const downloadURL = await getDownloadURL(uploadResult.ref);
+    const uploadTask = uploadBytesResumable(fileStorageRef, selectedFile);
 
-      const metadata = {
-          uploaderId: user.uid,
-          fileName: selectedFile.name,
-          fileType: selectedFile.type,
-          fileSize: selectedFile.size,
-          fileUrl: downloadURL,
-          storagePath: uploadResult.ref.fullPath,
-          uploadedAt: serverTimestamp(),
-      };
-      await addDoc(collection(firestore, 'files'), metadata);
-
-      toast({
-          title: 'Upload Successful',
-          description: `"${selectedFile.name}" has been uploaded.`,
-      });
-
-      await fetchFiles();
-
-    } catch (error: any) {
-      console.error(">>> UPLOAD FAILED <<<", error);
-      toast({
+    uploadTask.on('state_changed',
+      (snapshot: UploadTaskSnapshot) => {
+        const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+        setUploadProgress(progress);
+      },
+      (error) => {
+        console.error("Upload Failed:", error);
+        toast({
           variant: 'destructive',
           title: 'Upload Failed',
-          description: `An error occurred: ${error.code || error.message}. Check console for details.`,
+          description: `An error occurred: ${error.code}. Please check permissions and try again.`,
           duration: 9000,
-      });
-    } finally {
-      setIsUploading(false);
-      if (fileInputRef.current) {
+        });
+        setUploadProgress(null);
+        if (fileInputRef.current) {
           fileInputRef.current.value = '';
+        }
+      },
+      async () => {
+        try {
+          const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+          const metadata = {
+              uploaderId: user.uid,
+              fileName: selectedFile.name,
+              fileType: selectedFile.type,
+              fileSize: selectedFile.size,
+              fileUrl: downloadURL,
+              storagePath: uploadTask.snapshot.ref.fullPath,
+              uploadedAt: serverTimestamp(),
+          };
+          await addDoc(collection(firestore, 'files'), metadata);
+
+          toast({
+              title: 'Upload Successful',
+              description: `"${selectedFile.name}" has been uploaded.`,
+          });
+          
+          await fetchFiles();
+        } catch (dbError) {
+             console.error("Failed to save metadata:", dbError);
+             toast({
+                variant: 'destructive',
+                title: 'Metadata Save Failed',
+                description: 'File uploaded, but failed to save record to database.',
+             });
+        } finally {
+            setUploadProgress(null);
+            if (fileInputRef.current) {
+              fileInputRef.current.value = '';
+            }
+        }
       }
-    }
+    );
   };
   
   const handleDelete = async (file: FileMetadata) => {
@@ -219,6 +232,8 @@ export default function DocumentsPage() {
     );
   }
 
+  const isUploading = uploadProgress !== null;
+
   return (
     <div className="flex flex-col gap-8 max-w-6xl mx-auto">
         <div className="flex items-center gap-4">
@@ -260,8 +275,8 @@ export default function DocumentsPage() {
                 </div>
                 {isUploading && (
                     <div className="mt-4 w-full flex flex-col items-center justify-center gap-2">
-                        <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                        <p className="text-sm text-muted-foreground">Uploading file, please wait...</p>
+                         <Progress value={uploadProgress} className="w-full" />
+                         <p className="text-sm text-muted-foreground">{Math.round(uploadProgress ?? 0)}% uploaded</p>
                     </div>
                 )}
             </CardContent>
@@ -326,3 +341,5 @@ export default function DocumentsPage() {
     </div>
   );
 }
+
+    
