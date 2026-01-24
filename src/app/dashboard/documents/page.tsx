@@ -10,7 +10,7 @@ import { Upload, FileText, Download, Trash2, Loader2, LogIn } from 'lucide-react
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { useUser, useFirestore, useStorage, useCollection, useMemoFirebase } from '@/firebase';
-import { ref as storageRef, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
+import { ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject } from 'firebase/storage';
 import { collection, query, where, doc, addDoc, serverTimestamp, deleteDoc } from 'firebase/firestore';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
@@ -67,28 +67,15 @@ export default function DocumentsPage() {
     const uniqueFileName = `${Date.now()}-${selectedFile.name}`;
     const fileStorageRef = storageRef(storage, `users/${user.uid}/${uniqueFileName}`);
 
-    try {
-        const uploadResult = await uploadBytes(fileStorageRef, selectedFile);
-        const downloadURL = await getDownloadURL(uploadResult.ref);
-        
-        const metadata = {
-            uploaderId: user.uid,
-            fileName: selectedFile.name,
-            fileType: selectedFile.type,
-            fileSize: selectedFile.size,
-            fileUrl: downloadURL,
-            storagePath: uploadResult.ref.fullPath,
-            uploadedAt: serverTimestamp(),
-        };
+    const uploadTask = uploadBytesResumable(fileStorageRef, selectedFile);
 
-        await addDoc(collection(firestore, 'files'), metadata);
-
-        toast({
-            title: 'Upload Successful',
-            description: `"${selectedFile.name}" has been uploaded and saved.`,
-        });
-
-    } catch (error: any) {
+    uploadTask.on('state_changed',
+      () => {
+        // We can observe progress here if we want a progress bar,
+        // but for now, we'll just rely on the final state.
+      },
+      (error) => {
+        // This is the crucial error handler.
         console.error(">>> UPLOAD FAILED <<<", error);
         toast({
             variant: 'destructive',
@@ -96,12 +83,43 @@ export default function DocumentsPage() {
             description: `An error occurred: ${error.code} - ${error.message}. Please check security rules and console for details.`,
             duration: 9000,
         });
-    } finally {
         setIsUploading(false);
-        if (fileInputRef.current) {
-            fileInputRef.current.value = '';
-        }
-    }
+      },
+      () => {
+        // Handle successful uploads on complete
+        getDownloadURL(uploadTask.snapshot.ref).then(async (downloadURL) => {
+          const metadata = {
+              uploaderId: user.uid,
+              fileName: selectedFile.name,
+              fileType: selectedFile.type,
+              fileSize: selectedFile.size,
+              fileUrl: downloadURL,
+              storagePath: uploadTask.snapshot.ref.fullPath,
+              uploadedAt: serverTimestamp(),
+          };
+
+          try {
+            await addDoc(collection(firestore, 'files'), metadata);
+            toast({
+                title: 'Upload Successful',
+                description: `"${selectedFile.name}" has been uploaded and saved.`,
+            });
+          } catch (dbError: any) {
+             console.error(">>> FIRESTORE SAVE FAILED <<<", dbError);
+             toast({
+                variant: 'destructive',
+                title: 'Upload succeeded, but save failed',
+                description: `Could not save file metadata: ${dbError.message}`,
+             });
+          } finally {
+            setIsUploading(false);
+            if (fileInputRef.current) {
+                fileInputRef.current.value = '';
+            }
+          }
+        });
+      }
+    );
   };
 
   const handleDelete = async (file: FileMetadata) => {
@@ -302,5 +320,3 @@ export default function DocumentsPage() {
     </div>
   );
 }
-
-    
