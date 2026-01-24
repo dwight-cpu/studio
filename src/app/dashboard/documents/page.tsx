@@ -42,11 +42,22 @@ export default function DocumentsPage() {
     try {
       const q = query(
         collection(firestore, 'files'), 
-        where('uploaderId', '==', user.uid),
-        orderBy('uploadedAt', 'desc')
+        where('uploaderId', '==', user.uid)
       );
       const querySnapshot = await getDocs(q);
       const userFiles = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as FileMetadata));
+
+      // Sort files on the client-side to avoid needing a composite index
+      userFiles.sort((a, b) => {
+        if (a.uploadedAt && b.uploadedAt) {
+          return b.uploadedAt.seconds - a.uploadedAt.seconds;
+        }
+        // Place files with timestamps before those without
+        if (a.uploadedAt) return -1;
+        if (b.uploadedAt) return 1;
+        return 0;
+      });
+
       setFiles(userFiles);
     } catch (error) {
       console.error("Error fetching files:", error);
