@@ -93,8 +93,8 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
             if (docSnap.exists()) {
               const profileData = docSnap.data() as UserProfile;
 
-              // Bootstrap admin role if user is the designated admin but has no role yet.
-              if (firebaseUser.email?.toLowerCase() === 'dwight@volicron.com' && !profileData.role) {
+              // Bootstrap admin role if user is the designated admin but doesn't have the role yet.
+              if (firebaseUser.email?.toLowerCase() === 'dwight@volicron.com' && profileData.role !== 'Admin') {
                   profileData.role = 'Admin';
                   // Write the role back to Firestore to make it permanent.
                   // This is non-blocking so it doesn't delay the UI.
