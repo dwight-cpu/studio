@@ -3,8 +3,9 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
     
-    function isAdmin() {
-      return request.auth != null && get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'Admin';
+    function hasAdminClaim() {
+      // Check for a custom claim set on the user's token by a trusted backend.
+      return request.auth != null && request.auth.token.admin == true;
     }
 
     // Grant list permission on the 'documents' folder for the owner
@@ -12,14 +13,14 @@ service firebase.storage {
       allow list: if request.auth != null && request.auth.uid == userId;
     }
 
-    // Grant read, write, delete on individual files within the 'documents' folder
+    // Grant read, write, delete on individual files within the 'documents' folder for the owner
     match /users/{userId}/documents/{fileName} {
        allow read, write, delete: if request.auth != null && request.auth.uid == userId;
     }
     
-    // Admin files: Only Admins can access.
+    // Admin files: Only users with the 'admin' custom claim can access.
     match /admin_files/{allPaths=**} {
-      allow read, list, write, delete: if isAdmin();
+      allow read, list, write, delete: if hasAdminClaim();
     }
   }
 }
