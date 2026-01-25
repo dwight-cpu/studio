@@ -1,4 +1,3 @@
-
 'use client';
 
 import Image from "next/image";
@@ -28,6 +27,8 @@ import { useDebounce } from "use-debounce";
 import { useCart, type CartItem } from "@/context/cart-context";
 import { CartControls } from "@/components/cart-controls";
 import { ComparisonToolbar } from "@/components/comparison-toolbar";
+import { useStorageUrl } from "@/hooks/use-storage-url";
+import { Skeleton } from "@/components/ui/skeleton";
 
 
 const getInitials = (name: string) => {
@@ -53,8 +54,8 @@ function ServiceCard({
       provider: service.seller.name,
       price: service.price,
       quantity: 1,
-      imageUrl: service.imageUrl,
-      imageHint: service.imageHint,
+      logoPath: service.logoPath,
+      logoHint: service.logoHint,
   };
 
   return (
@@ -105,6 +106,15 @@ function ServiceCard({
   );
 }
 
+function ProviderAvatar({ provider }: { provider: User }) {
+    const url = useStorageUrl(provider.avatarPath);
+    return (
+        <Avatar className="h-12 w-12 mr-4 border">
+            <AvatarImage src={url || undefined} alt={provider.name} />
+            <AvatarFallback>{getInitials(provider.name)}</AvatarFallback>
+        </Avatar>
+    );
+}
 
 function ProviderServiceCard({ provider, services, selectedServices, onSelect, selectionDisabled }: { 
     provider: User, 
@@ -122,10 +132,7 @@ function ProviderServiceCard({ provider, services, selectedServices, onSelect, s
                     <div className="md:col-span-3">
                         <CollapsibleTrigger asChild>
                             <div className="flex items-center p-4 cursor-pointer hover:bg-muted/50 h-full">
-                                <Avatar className="h-12 w-12 mr-4 border">
-                                    <AvatarImage src={provider.avatarUrl} alt={provider.name} />
-                                    <AvatarFallback>{getInitials(provider.name)}</AvatarFallback>
-                                </Avatar>
+                                <ProviderAvatar provider={provider} />
                                 <div className="flex-1">
                                     <h3 className="text-xl font-bold">{provider.name}</h3>
                                     <p className="text-muted-foreground text-sm">{services.length} services available</p>
