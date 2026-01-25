@@ -15,7 +15,7 @@ import {
   SidebarMenuButton,
   SidebarInset,
   SidebarTrigger,
-  SidebarSeparator,
+  useSidebar,
 } from '@/components/ui/sidebar';
 import { Button } from './ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
@@ -164,128 +164,150 @@ function Header() {
   );
 }
 
-export function AppLayout({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-  const { user, profile } = useUser();
-  const auth = useAuth();
-  const { setOpen, isOpen } = useAssistant();
+function AppSidebarContent() {
+    const pathname = usePathname();
+    const { user, profile } = useUser();
+    const auth = useAuth();
+    const { setOpen } = useAssistant();
+    const { isMobile, setOpenMobile } = useSidebar();
 
-  const handleLogout = () => {
-    if (auth) {
-      auth.signOut();
-    }
-  }
+    const handleLinkClick = () => {
+        if (isMobile) {
+            setOpenMobile(false);
+        }
+    };
+
+    const handleLogout = () => {
+        if (auth) {
+            auth.signOut();
+        }
+        handleLinkClick();
+    };
+
+    return (
+        <>
+            <SidebarHeader>
+                <div className="p-4 hidden md:flex justify-center">
+                    <CompanyLogo />
+                </div>
+            </SidebarHeader>
+            <SidebarContent>
+                <ScrollArea>
+                    <SidebarMenu>
+                        {navItems.map((item) => (
+                            <SidebarMenuItem key={item.href}>
+                                <SidebarMenuButton
+                                    asChild
+                                    isActive={item.href === '/' ? pathname === '/' : pathname.startsWith(item.href)}
+                                    tooltip={item.label}
+                                    onClick={handleLinkClick}
+                                >
+                                    <Link href={item.href}>
+                                        <item.icon />
+                                        <span>{item.label}</span>
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                        ))}
+                        {user?.displayName === 'Letnix' && (
+                            <SidebarMenuItem>
+                                <SidebarMenuButton
+                                    asChild
+                                    isActive={pathname.startsWith('/dashboard/orders')}
+                                    tooltip="Orders"
+                                    onClick={handleLinkClick}
+                                >
+                                    <Link href="/dashboard/orders">
+                                        <LayoutGrid />
+                                        <span>Orders</span>
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                        )}
+                        {user && (
+                            <>
+                                <div className="px-2 my-2">
+                                    <div className="h-px w-full bg-sidebar-border" />
+                                </div>
+                                <p className="px-4 text-xs text-sidebar-foreground/50 font-semibold tracking-wider uppercase mb-2 group-data-[collapsible=icon]:hidden">Admin</p>
+                                {adminNavItems.map((item) => (
+                                    <SidebarMenuItem key={item.href}>
+                                        <SidebarMenuButton
+                                            asChild
+                                            isActive={pathname.startsWith(item.href)}
+                                            tooltip={item.label}
+                                            onClick={handleLinkClick}
+                                        >
+                                            <Link href={item.href}>
+                                                <item.icon />
+                                                <span>{item.label}</span>
+                                            </Link>
+                                        </SidebarMenuButton>
+                                    </SidebarMenuItem>
+                                ))}
+                            </>
+                        )}
+                        <div className="px-2 my-2">
+                            <div className="h-px w-full bg-sidebar-border" />
+                        </div>
+                        <SidebarMenuItem>
+                            <SidebarMenuButton onClick={() => { setOpen(true); handleLinkClick(); }} tooltip="AI Assistant">
+                                <Bot />
+                                <span>AI Assistant</span>
+                            </SidebarMenuButton>
+                        </SidebarMenuItem>
+                        {!user && (
+                            <>
+                                <div className="px-2 my-2">
+                                    <div className="h-px w-full bg-sidebar-border" />
+                                </div>
+                                {publicNavItems.map((item) => (
+                                    <SidebarMenuItem key={item.href}>
+                                        <SidebarMenuButton
+                                            asChild
+                                            isActive={pathname.startsWith(item.href)}
+                                            tooltip={item.label}
+                                            onClick={handleLinkClick}
+                                        >
+                                            <Link href={item.href}>
+                                                <item.icon />
+                                                <span>{item.label}</span>
+                                            </Link>
+                                        </SidebarMenuButton>
+                                    </SidebarMenuItem>
+                                ))}
+                            </>
+                        )}
+                    </SidebarMenu>
+                </ScrollArea>
+            </SidebarContent>
+            <SidebarFooter>
+                {user && (
+                    <SidebarMenu>
+                        <SidebarMenuItem>
+                            <SidebarMenuButton onClick={handleLogout}>
+                                <LogOut />
+                                <span>Log Out</span>
+                            </SidebarMenuButton>
+                        </SidebarMenuItem>
+                    </SidebarMenu>
+                )}
+            </SidebarFooter>
+        </>
+    );
+}
+
+export function AppLayout({ children }: { children: React.ReactNode }) {
+  const { isOpen } = useAssistant();
 
   return (
     <SidebarProvider>
       <Sidebar>
-        <SidebarHeader>
-          <div className="p-4 hidden md:flex justify-center">
-            <CompanyLogo />
-          </div>
-        </SidebarHeader>
-        <SidebarContent>
-          <ScrollArea>
-            <SidebarMenu>
-              {navItems.map((item) => (
-                <SidebarMenuItem key={item.href}>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={item.href === '/' ? pathname === '/' : pathname.startsWith(item.href)}
-                    tooltip={item.label}
-                  >
-                    <Link href={item.href}>
-                      <item.icon />
-                      <span>{item.label}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-              {user?.displayName === 'Letnix' && (
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={pathname.startsWith('/dashboard/orders')}
-                    tooltip="Orders"
-                  >
-                    <Link href="/dashboard/orders">
-                      <LayoutGrid />
-                      <span>Orders</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              )}
-              {user && (
-                <>
-                  <div className="px-2 my-2">
-                      <div className="h-px w-full bg-sidebar-border" />
-                  </div>
-                  <p className="px-4 text-xs text-sidebar-foreground/50 font-semibold tracking-wider uppercase mb-2 group-data-[collapsible=icon]:hidden">Admin</p>
-                  {adminNavItems.map((item) => (
-                    <SidebarMenuItem key={item.href}>
-                      <SidebarMenuButton
-                        asChild
-                        isActive={pathname.startsWith(item.href)}
-                        tooltip={item.label}
-                      >
-                        <Link href={item.href}>
-                          <item.icon />
-                          <span>{item.label}</span>
-                        </Link>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  ))}
-                </>
-              )}
-              <div className="px-2 my-2">
-                  <div className="h-px w-full bg-sidebar-border" />
-              </div>
-              <SidebarMenuItem>
-                  <SidebarMenuButton onClick={() => setOpen(true)} tooltip="AI Assistant">
-                      <Bot />
-                      <span>AI Assistant</span>
-                  </SidebarMenuButton>
-              </SidebarMenuItem>
-              {!user && (
-                  <>
-                  <div className="px-2 my-2">
-                      <div className="h-px w-full bg-sidebar-border" />
-                  </div>
-                  {publicNavItems.map((item) => (
-                      <SidebarMenuItem key={item.href}>
-                          <SidebarMenuButton
-                          asChild
-                          isActive={pathname.startsWith(item.href)}
-                          tooltip={item.label}
-                          >
-                          <Link href={item.href}>
-                              <item.icon />
-                              <span>{item.label}</span>
-                          </Link>
-                          </SidebarMenuButton>
-                      </SidebarMenuItem>
-                  ))}
-                  </>
-              )}
-            </SidebarMenu>
-          </ScrollArea>
-        </SidebarContent>
-       <SidebarFooter>
-          {user && (
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton onClick={handleLogout}>
-                  <LogOut />
-                  <span>Log Out</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          )}
-        </SidebarFooter>
+        <AppSidebarContent />
       </Sidebar>
       <SidebarInset>
         <Header />
-        <main className="p-4 md:p-6 lg:p-8 flex-1">
+        <main className="p-4 md:p-6 lg:p-8 flex-1 overflow-x-hidden">
           {children}
         </main>
         {!isOpen && <FloatingWidgetButton />}
