@@ -92,19 +92,7 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
             const docSnap = await getDoc(userDocRef);
             if (docSnap.exists()) {
               const profileData = docSnap.data() as UserProfile;
-              let finalProfileData = profileData;
-
-              // Bootstrap admin role if user is the designated admin but doesn't have the role yet.
-              if (firebaseUser.email?.toLowerCase() === 'dwight@volicron.com' && profileData.role !== 'Admin') {
-                  finalProfileData = { ...profileData, role: 'Admin' };
-                  // Write the role back to Firestore to make it permanent.
-                  // This is non-blocking so it doesn't delay the UI.
-                  setDoc(userDocRef, { role: 'Admin' }, { merge: true }).catch(e => {
-                      console.error("Failed to bootstrap admin role:", e);
-                  });
-              }
-              
-              setUserAuthState({ user: firebaseUser, profile: finalProfileData, isUserLoading: false, userError: null });
+              setUserAuthState({ user: firebaseUser, profile: profileData, isUserLoading: false, userError: null });
             } else {
               // Handle case where user exists in Auth but not in Firestore
               setUserAuthState({ user: firebaseUser, profile: null, isUserLoading: false, userError: null });
