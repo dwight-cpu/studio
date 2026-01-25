@@ -25,7 +25,15 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { cn } from "@/lib/utils";
 import { useCart, type CartItem } from "@/context/cart-context";
 import { categoryIconMap } from '@/lib/category-icons';
+import { useStorageUrl } from "@/hooks/use-storage-url";
+import { Skeleton } from "@/components/ui/skeleton";
 
+
+function ProviderLogo({ path, name }: { path: string, name: string }) {
+    const url = useStorageUrl(path);
+    if (!url) return <Skeleton className="h-[50px] w-[50px] rounded-md" />;
+    return <Image src={url} alt={name} width={50} height={50} className="rounded-md object-contain" />;
+}
 
 function CommercePageContent() {
   const { user } = useUser();
@@ -170,8 +178,8 @@ function ProviderCard({ provider, onAddToCart }: { provider: any; onAddToCart: (
             name: `${provider.name} - ${tier.name}`,
             provider: provider.name,
             price: tier.price,
-            imageUrl: provider.imageUrl,
-            imageHint: provider.imageHint,
+            logoPath: provider.logoPath,
+            logoHint: `logo ${provider.name}`,
             quantity: 1,
         });
     }
@@ -180,7 +188,7 @@ function ProviderCard({ provider, onAddToCart }: { provider: any; onAddToCart: (
         <Collapsible open={isOpen} onOpenChange={setIsOpen}>
             <Card className="flex flex-col p-4 gap-4">
                 <div className="flex flex-col sm:flex-row items-center gap-4">
-                    <Image src={provider.imageUrl} alt={provider.name} width={50} height={50} className="rounded-md object-contain" data-ai-hint={provider.imageHint} />
+                    <ProviderLogo path={provider.logoPath} name={provider.name} />
                     <div className="flex-1 text-center sm:text-left">
                         <div className="flex items-center justify-center sm:justify-start gap-2">
                             <h4 className="font-semibold">{provider.name}</h4>
@@ -268,3 +276,5 @@ export default function CommerceSpacePage() {
         </React.Suspense>
     )
 }
+
+    

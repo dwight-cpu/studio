@@ -5,25 +5,25 @@ import { allGeneratedServices } from './providers';
 export const currentUser: User = {
   id: 'user-current',
   name: 'Letnix',
-  avatarUrl: '/logo.png',
+  avatarPath: 'companies/letnix/logo.png',
   isSeller: true,
   url: 'https://letnix.com',
 };
 
 export const users: User[] = [
-  { id: 'user-1', name: 'Cisco', avatarUrl: 'https://picsum.photos/seed/cisco/100/100', isSeller: true, url: 'https://cisco.com' },
-  { id: 'user-2', name: 'Equinix', avatarUrl: 'https://picsum.photos/seed/equinix/100/100', isSeller: true, url: 'https://equinix.com' },
-  { id: 'user-3', name: 'AWS', avatarUrl: 'https://picsum.photos/seed/aws/100/100', isSeller: false, url: 'https://aws.amazon.com' },
-  { id: 'user-4', name: 'AT&T', avatarUrl: 'https://picsum.photos/seed/att/100/100', isSeller: true, url: 'https://att.com' },
-  { id: 'user-5', name: 'Comcast', avatarUrl: 'https://picsum.photos/seed/comcast/100/100', isSeller: false, url: 'https://comcast.com' },
-  { id: 'user-6', name: 'RingCentral', avatarUrl: 'https://picsum.photos/seed/ringcentral/100/100', isSeller: true, url: 'https://ringcentral.com' },
-  { id: 'user-7', name: 'NICE', avatarUrl: 'https://picsum.photos/seed/nice/100/100', isSeller: true, url: 'https://nice.com' },
-  { id: 'user-8', name: 'Zscaler', avatarUrl: 'https://picsum.photos/seed/zscaler/100/100', isSeller: true, url: 'https://zscaler.com' },
-  { id: 'user-9', name: 'CrowdStrike', avatarUrl: 'https://picsum.photos/seed/crowdstrike/100/100', isSeller: true, url: 'https://crowdstrike.com' },
-  { id: 'user-10', name: 'Palo Alto Networks', avatarUrl: 'https://picsum.photos/seed/paloalto-xdr/100/100', isSeller: true, url: 'https://paloaltonetworks.com' },
-  { id: 'user-11', name: 'Alex Ray', avatarUrl: 'https://picsum.photos/seed/103/100/100', isSeller: false, url: '#' },
-  { id: 'user-12', name: 'Mike Chan', avatarUrl: 'https://picsum.photos/seed/105/100/100', isSeller: false, url: '#' },
-  { id: 'user-13', name: 'John Smith', avatarUrl: 'https://picsum.photos/seed/102/100/100', isSeller: true, url: '#' },
+  { id: 'user-1', name: 'Cisco', avatarPath: 'companies/cisco/logo.png', isSeller: true, url: 'https://cisco.com' },
+  { id: 'user-2', name: 'Equinix', avatarPath: 'companies/equinix/logo.png', isSeller: true, url: 'https://equinix.com' },
+  { id: 'user-3', name: 'AWS', avatarPath: 'companies/aws/logo.png', isSeller: false, url: 'https://aws.amazon.com' },
+  { id: 'user-4', name: 'AT&T', avatarPath: 'companies/att/logo.png', isSeller: true, url: 'https://att.com' },
+  { id: 'user-5', name: 'Comcast', avatarPath: 'companies/comcast/logo.png', isSeller: false, url: 'https://comcast.com' },
+  { id: 'user-6', name: 'RingCentral', avatarPath: 'companies/ringcentral/logo.png', isSeller: true, url: 'https://ringcentral.com' },
+  { id: 'user-7', name: 'NICE', avatarPath: 'companies/nice/logo.png', isSeller: true, url: 'https://nice.com' },
+  { id: 'user-8', name: 'Zscaler', avatarPath: 'companies/zscaler/logo.png', isSeller: true, url: 'https://zscaler.com' },
+  { id: 'user-9', name: 'CrowdStrike', avatarPath: 'companies/crowdstrike/logo.png', isSeller: true, url: 'https://crowdstrike.com' },
+  { id: 'user-10', name: 'Palo Alto Networks', avatarPath: 'companies/palo-alto-networks/logo.png', isSeller: true, url: 'https://paloaltonetworks.com' },
+  { id: 'user-11', name: 'Alex Ray', avatarPath: 'avatars/alex-ray.png', isSeller: false, url: '#' },
+  { id: 'user-12', name: 'Mike Chan', avatarPath: 'avatars/mike-chan.png', isSeller: false, url: '#' },
+  { id: 'user-13', name: 'John Smith', avatarPath: 'avatars/john-smith.png', isSeller: true, url: '#' },
 ];
 
 export const allServices: Service[] = allGeneratedServices;
@@ -75,3 +75,5 @@ export const conversations: Conversation[] = [
         ]
     }
 ]
+
+    

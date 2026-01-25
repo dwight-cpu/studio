@@ -3,7 +3,7 @@
 export type User = {
   id: string;
   name: string;
-  avatarUrl: string;
+  avatarPath: string;
   isSeller: boolean;
   url: string;
 };
@@ -73,8 +73,8 @@ export type Service = {
   price: number;
   rating: number;
   reviews: number;
-  imageUrl: string;
-  imageHint: string;
+  logoPath: string;
+  logoHint: string;
   keywords: string[];
   features: string[];
   benefits: string;

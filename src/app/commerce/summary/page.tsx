@@ -18,6 +18,22 @@ import { sendServiceRequestEmail } from '@/app/actions/send-request-email';
 import { useCart } from '@/context/cart-context';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ContractDialog } from '../components/contract-dialog';
+import { useStorageUrl } from '@/hooks/use-storage-url';
+import { Skeleton } from '@/components/ui/skeleton';
+
+function CartItemImage({ path, name }: { path: string, name: string }) {
+    const url = useStorageUrl(path);
+    if (!url) return <Skeleton className="h-16 w-16 rounded-md" />;
+    return (
+        <Image
+            src={url}
+            alt={name}
+            width={64}
+            height={64}
+            className="rounded-md object-cover"
+        />
+    );
+}
 
 function SummaryPageContent() {
   const { user } = useUser();
@@ -125,14 +141,7 @@ function SummaryPageContent() {
                         {cartItems.map((item) => (
                         <TableRow key={item.id}>
                             <TableCell>
-                            <Image
-                                src={item.imageUrl}
-                                alt={item.name}
-                                width={64}
-                                height={64}
-                                className="rounded-md object-cover"
-                                data-ai-hint={item.imageHint}
-                            />
+                                <CartItemImage path={item.logoPath} name={item.name} />
                             </TableCell>
                             <TableCell>
                             <p className="font-medium">{item.name}</p>
@@ -237,3 +246,5 @@ export default function SummaryPage() {
         </React.Suspense>
     )
 }
+
+    

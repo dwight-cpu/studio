@@ -15,6 +15,33 @@ import { BackButton } from "@/components/back-button";
 import type { Service } from '@/lib/types';
 import { CartControls } from '@/components/cart-controls';
 import type { CartItem } from '@/context/cart-context';
+import { useStorageUrl } from '@/hooks/use-storage-url';
+import { Skeleton } from '@/components/ui/skeleton';
+
+function ServiceImage({ path, name }: { path: string, name: string }) {
+    const url = useStorageUrl(path);
+    if (!url) return <Skeleton className="h-[100px] w-[200px]" />;
+    return (
+         <Image
+            src={url}
+            alt={name}
+            width={200}
+            height={100}
+            className="object-contain"
+        />
+    );
+}
+
+function SellerAvatar({ path, name }: { path: string, name: string }) {
+    const url = useStorageUrl(path);
+    return (
+        <Avatar className="h-16 w-16">
+            <AvatarImage src={url || ''} alt={name} />
+            <AvatarFallback>{getInitials(name)}</AvatarFallback>
+        </Avatar>
+    );
+}
+
 
 const getInitials = (name: string) => {
     if (!name) return "";
@@ -64,8 +91,8 @@ export default function ServiceDetailPage() {
       provider: service.seller.name,
       price: service.price,
       quantity: 1,
-      imageUrl: service.imageUrl,
-      imageHint: service.imageHint,
+      logoPath: service.logoPath,
+      logoHint: service.logoHint,
   };
 
   return (
@@ -74,14 +101,7 @@ export default function ServiceDetailPage() {
       <div className="grid md:grid-cols-3 gap-8 lg:gap-12">
         <div className="md:col-span-2 space-y-6">
           <div className="relative w-full h-48 rounded-lg overflow-hidden border flex items-center justify-center">
-            <Image
-              src={service.imageUrl}
-              alt={service.title}
-              width={200}
-              height={100}
-              className="object-contain"
-              data-ai-hint={service.imageHint}
-            />
+            <ServiceImage path={service.logoPath} name={service.title} />
           </div>
           <div>
             <Badge variant="outline">{service.category}</Badge>
@@ -111,10 +131,7 @@ export default function ServiceDetailPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex items-center gap-4">
-                <Avatar className="h-16 w-16">
-                  <AvatarImage src={service.seller.avatarUrl} alt={service.seller.name} />
-                  <AvatarFallback>{getInitials(service.seller.name)}</AvatarFallback>
-                </Avatar>
+                <SellerAvatar path={service.seller.avatarPath} name={service.seller.name} />
                 <div>
                   <p className="font-bold text-lg">{service.seller.name}</p>
                   <p className="text-sm text-muted-foreground">Pro Seller</p>
@@ -155,3 +172,5 @@ export default function ServiceDetailPage() {
     </div>
   );
 }
+
+    

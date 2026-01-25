@@ -10,8 +10,8 @@ export type CartItem = {
     provider: string;
     price: number | string;
     quantity: number;
-    imageUrl: string;
-    imageHint: string;
+    logoPath: string;
+    logoHint: string;
 }
 
 interface CartContextType {

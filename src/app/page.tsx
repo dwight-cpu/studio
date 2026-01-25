@@ -8,20 +8,37 @@ import { allGeneratedServices } from '@/lib/providers';
 import Image from 'next/image';
 import type { Service } from '@/lib/types';
 import { useUser } from '@/firebase';
+import { useStorageUrl } from '@/hooks/use-storage-url';
+import { Skeleton } from '@/components/ui/skeleton';
+
+function ServiceImage({ service }: { service: Service }) {
+  const url = useStorageUrl(service.logoPath);
+
+  if (!url) {
+    return (
+      <div className="relative h-48 w-full flex items-center justify-center p-4">
+        <Skeleton className="h-24 w-48" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative h-48 w-full">
+      <Image
+        src={url}
+        alt={service.title}
+        fill
+        className="object-contain p-4"
+      />
+    </div>
+  );
+}
 
 function ServiceCard({ service }: { service: Service }) {
   return (
     <Card className="flex flex-col overflow-hidden transition-transform duration-300 ease-in-out hover:-translate-y-2 hover:shadow-2xl">
       <CardHeader className="p-0">
-        <div className="relative h-48 w-full">
-          <Image
-            src={service.imageUrl}
-            alt={service.title}
-            fill
-            className="object-contain p-4"
-            data-ai-hint={service.imageHint}
-          />
-        </div>
+        <ServiceImage service={service} />
       </CardHeader>
       <CardContent className="p-4 flex-grow flex flex-col">
         <p className="text-sm text-primary font-semibold">{service.category}</p>
@@ -135,3 +152,5 @@ export default function HomePage() {
     </div>
   );
 }
+
+    

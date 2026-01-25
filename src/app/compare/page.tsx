@@ -14,6 +14,21 @@ import { BackButton } from '@/components/back-button';
 import { Separator } from '@/components/ui/separator';
 import { CartControls } from '@/components/cart-controls';
 import type { CartItem } from '@/context/cart-context';
+import { useStorageUrl } from '@/hooks/use-storage-url';
+import { Skeleton } from '@/components/ui/skeleton';
+
+function ServiceLogo({ path, name }: { path: string, name: string }) {
+    const url = useStorageUrl(path);
+    if (!url) return <Skeleton className="h-full w-full rounded-md" />;
+    return (
+        <Image
+            src={url}
+            alt={name}
+            fill
+            className="rounded-md object-contain"
+        />
+    );
+}
 
 function ComparisonCard({ service }: { service: Service }) {
   const serviceAsCartItem: CartItem = {
@@ -22,21 +37,15 @@ function ComparisonCard({ service }: { service: Service }) {
       provider: service.seller.name,
       price: service.price,
       quantity: 1,
-      imageUrl: service.imageUrl,
-      imageHint: service.imageHint,
+      logoPath: service.logoPath,
+      logoHint: service.logoHint,
   };
   
   return (
     <Card className="flex flex-col">
       <CardHeader className="text-center">
         <div className="relative h-20 w-full mb-4">
-            <Image
-                src={service.imageUrl}
-                alt={service.title}
-                fill
-                className="rounded-md object-contain"
-                data-ai-hint={service.imageHint}
-            />
+            <ServiceLogo path={service.logoPath} name={service.title} />
         </div>
         <CardTitle className="text-xl h-12 line-clamp-2">{service.title}</CardTitle>
         <CardDescription>{service.seller.name}</CardDescription>
@@ -129,3 +138,5 @@ export default function ComparePage() {
         </Suspense>
     )
 }
+
+    

@@ -18,9 +18,10 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { currentUser, allTransactions } from '@/lib/data';
-import type { Transaction } from '@/lib/types';
+import type { Transaction, User } from '@/lib/types';
 import { ShoppingCart, Activity, Users as UsersIcon, Sparkles } from 'lucide-react';
 import { useUser } from '@/firebase';
+import { useStorageUrl } from '@/hooks/use-storage-url';
 
 const statusVariant: { [key: string]: 'default' | 'secondary' | 'destructive' } = {
   'In Progress': 'secondary',
@@ -37,6 +38,16 @@ const getInitials = (name: string) => {
     }
     return name.substring(0, 1).toUpperCase();
 };
+
+function PartnerAvatar({ partner }: { partner: User }) {
+    const url = useStorageUrl(partner.avatarPath);
+    return (
+        <Avatar className="h-8 w-8">
+            <AvatarImage src={url || undefined} alt={partner.name} />
+            <AvatarFallback>{getInitials(partner.name)}</AvatarFallback>
+        </Avatar>
+    )
+}
 
 export default function DashboardPage() {
   const { user } = useUser();
@@ -145,10 +156,7 @@ export default function DashboardPage() {
                     </TableCell>
                     <TableCell className="hidden md:table-cell">
                       <div className="flex items-center gap-2">
-                        <Avatar className="h-8 w-8">
-                          <AvatarImage src={partner.avatarUrl} alt={partner.name} />
-                          <AvatarFallback>{getInitials(partner.name)}</AvatarFallback>
-                        </Avatar>
+                        <PartnerAvatar partner={partner} />
                         <span>{partner.name}</span>
                       </div>
                     </TableCell>
@@ -163,3 +171,5 @@ export default function DashboardPage() {
     </div>
   );
 }
+
+    
