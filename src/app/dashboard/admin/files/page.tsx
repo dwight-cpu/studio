@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { FileText, UploadCloud, Trash2, Download, HardDriveUpload } from 'lucide-react';
+import { FileText, UploadCloud, Trash2, Download, HardDriveUpload, FolderKey } from 'lucide-react';
 import { format } from 'date-fns';
 
 const MAX_FILE_SIZE_MB = 20;
@@ -75,7 +75,12 @@ export default function AdminFilesPage() {
   };
 
   const handleUpload = () => {
-    if (!selectedFile || !storage || !user) return;
+    if (!selectedFile || !storage || !user) {
+        if (!user) {
+            toast({ variant: 'destructive', title: 'Authentication Required', description: 'You must be logged in to upload files.' });
+        }
+        return;
+    };
     setIsUploading(true);
     setUploadProgress(0);
 
@@ -105,7 +110,14 @@ export default function AdminFilesPage() {
   };
 
   const handleDelete = async (filePath: string) => {
-    if (!storage || !confirm('Are you sure you want to delete this file?')) return;
+    if (!storage || !user) {
+        if (!user) {
+            toast({ variant: 'destructive', title: 'Authentication Required', description: 'You must be logged in to delete files.' });
+        }
+        return
+    };
+
+    if (!confirm('Are you sure you want to delete this file?')) return;
     
     const fileRef = ref(storage, filePath);
     try {
@@ -121,7 +133,7 @@ export default function AdminFilesPage() {
   return (
     <div className="space-y-8">
       <div className="flex items-center gap-4">
-        <Shield className="h-8 w-8 text-primary" />
+        <FolderKey className="h-8 w-8 text-primary" />
         <div>
             <h1 className="text-3xl font-bold tracking-tight">Admin File Management</h1>
             <p className="text-muted-foreground mt-1">Upload, view, and delete shared administrative files.</p>
@@ -130,12 +142,12 @@ export default function AdminFilesPage() {
       <Card>
         <CardHeader>
           <CardTitle>Upload New File</CardTitle>
-          <CardDescription>Select a file from an external source to upload. Max file size: {MAX_FILE_SIZE_MB}MB.</CardDescription>
+          <CardDescription>Select a file to upload. Max file size: {MAX_FILE_SIZE_MB}MB. You must be logged in to upload.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex flex-col sm:flex-row gap-4">
             <Input type="file" onChange={handleFileChange} className="max-w-xs" />
-            <Button onClick={handleUpload} disabled={!selectedFile || isUploading}>
+            <Button onClick={handleUpload} disabled={!selectedFile || isUploading || !user}>
               <UploadCloud className="mr-2 h-4 w-4" />
               {isUploading ? `Uploading...` : 'Upload File'}
             </Button>
@@ -174,7 +186,7 @@ export default function AdminFilesPage() {
                       <Button variant="ghost" size="icon" asChild>
                         <a href={file.url} target="_blank" rel="noopener noreferrer"><Download className="h-4 w-4" /></a>
                       </Button>
-                      <Button variant="ghost" size="icon" onClick={() => handleDelete(file.fullPath)}>
+                      <Button variant="ghost" size="icon" onClick={() => handleDelete(file.fullPath)} disabled={!user}>
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
                     </TableCell>
@@ -198,5 +210,3 @@ export default function AdminFilesPage() {
     </div>
   );
 }
-
-    

@@ -2,7 +2,7 @@
 'use client';
 
 import { useUser } from "@/firebase";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, ShieldAlert } from "lucide-react";
@@ -14,7 +14,14 @@ export default function AdminLayout({
 }) {
   const { profile, isUserLoading } = useUser();
   const router = useRouter();
+  const pathname = usePathname();
 
+  // If we're on the files page, don't apply any protection.
+  if (pathname === '/dashboard/admin/files') {
+    return <>{children}</>;
+  }
+
+  // Existing protection logic for other admin pages (like /users)
   useEffect(() => {
     if (!isUserLoading && profile?.role !== 'Admin') {
       router.replace('/dashboard');
@@ -49,5 +56,3 @@ export default function AdminLayout({
 
   return <>{children}</>;
 }
-
-    
