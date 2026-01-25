@@ -215,7 +215,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               )}
-              {profile?.role === 'Admin' && (
+              {user && (
                 <>
                   <div className="px-2 my-2">
                       <div className="h-px w-full bg-sidebar-border" />
