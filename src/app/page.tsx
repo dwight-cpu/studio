@@ -27,8 +27,9 @@ function ServiceImage({ service }: { service: Service }) {
       <Image
         src={url}
         alt={service.title}
-        fill
-        className="object-contain p-4"
+        width={240}
+        height={160}
+        className="object-contain p-4 h-full w-full"
       />
     </div>
   );
@@ -152,5 +153,3 @@ export default function HomePage() {
     </div>
   );
 }
-
-    

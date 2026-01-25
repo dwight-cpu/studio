@@ -62,7 +62,9 @@ service cloud.firestore {
 
       // Documents subcollection for a user
       match /documents/{docId} {
-        allow read, list, create, delete: if isOwner(userId) && request.auth.uid == request.resource.data.ownerUid;
+        allow list, read: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.ownerUid == userId;
+        allow delete: if isOwner(userId);
       }
     }
     
@@ -138,5 +140,3 @@ service cloud.firestore {
     }
   }
 }
-
-    

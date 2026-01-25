@@ -24,7 +24,8 @@ function ServiceLogo({ path, name }: { path: string, name: string }) {
         <Image
             src={url}
             alt={name}
-            fill
+            width={200}
+            height={100}
             className="rounded-md object-contain"
         />
     );
@@ -138,5 +139,3 @@ export default function ComparePage() {
         </Suspense>
     )
 }
-
-    

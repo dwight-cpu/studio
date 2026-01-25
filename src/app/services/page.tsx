@@ -1,3 +1,4 @@
+
 'use client';
 
 import Image from "next/image";
@@ -117,7 +118,8 @@ function ProviderAvatar({ provider }: { provider: User }) {
             <Image
                 src={url}
                 alt={provider.name}
-                fill
+                width={48}
+                height={48}
                 className="rounded-md border object-contain bg-white p-1"
             />
         </div>
