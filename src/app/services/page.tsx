@@ -16,7 +16,6 @@ import { Button } from "@/components/ui/button";
 import { Star, Search, ArrowRight, ChevronDown, PlusCircle, MinusCircle, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import React, { useState, useMemo, useEffect } from 'react';
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
@@ -108,11 +107,20 @@ function ServiceCard({
 
 function ProviderAvatar({ provider }: { provider: User }) {
     const url = useStorageUrl(provider.avatarPath);
+
+    if (!url) {
+        return <Skeleton className="h-12 w-12 rounded-md mr-4" />
+    }
+
     return (
-        <Avatar className="h-12 w-12 mr-4 border">
-            <AvatarImage src={url || undefined} alt={provider.name} />
-            <AvatarFallback>{getInitials(provider.name)}</AvatarFallback>
-        </Avatar>
+        <div className="relative h-12 w-12 mr-4 flex-shrink-0">
+            <Image
+                src={url}
+                alt={provider.name}
+                fill
+                className="rounded-md border object-contain bg-white p-1"
+            />
+        </div>
     );
 }
 
