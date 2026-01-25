@@ -17,11 +17,10 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { currentUser, users } from '@/lib/data';
+import { currentUser, allTransactions } from '@/lib/data';
 import type { Transaction } from '@/lib/types';
 import { ShoppingCart, Activity, Users as UsersIcon, Sparkles } from 'lucide-react';
 import { useUser } from '@/firebase';
-import { allGeneratedServices } from '@/lib/providers';
 
 const statusVariant: { [key: string]: 'default' | 'secondary' | 'destructive' } = {
   'In Progress': 'secondary',
@@ -38,25 +37,6 @@ const getInitials = (name: string) => {
     }
     return name.substring(0, 1).toUpperCase();
 };
-
-// Generate transactions outside the component to ensure it's the same on server and client
-const generateTransactions = () => {
-    const services = allGeneratedServices || [];
-    const userAlex = users.find(u => u.id === 'user-11');
-    const userMike = users.find(u => u.id === 'user-12');
-
-    return [
-        { id: 'tran-1', service: services.find(s => s.id === 'mdr-crowdstrike')!, buyer: userAlex!, status: 'Completed', date: '2023-10-15', amount: 1500 },
-        { id: 'tran-2', service: services.find(s => s.id === 'voip-ringcentral')!, buyer: userMike!, status: 'In Progress', date: '2023-11-01', amount: 12000 },
-        { id: 'tran-3', service: services.find(s => s.id === 'mdr-redcanary')!, buyer: currentUser, status: 'In Progress', date: '2023-11-05', amount: 3200 },
-        { id: 'tran-4', service: services.find(s => s.id === 'cc-nice')!, buyer: userAlex!, status: 'Completed', date: '2023-09-20', amount: 3500 },
-        { id: 'tran-5', service: services.find(s => s.id === 'cc-genesys')!, buyer: currentUser, status: 'Completed', date: '2023-10-28', amount: 500 },
-        { id: 'tran-6', service: services.find(s => s.id === 'voip-ringcentral')!, buyer: userMike!, status: 'Initiated', date: '2023-11-10', amount: 12000 },
-        { id: 'tran-7', service: services.find(s => s.id === 'cloudsec-zscaler')!, buyer: currentUser, status: 'Cancelled', date: '2023-08-12', amount: 1500 },
-    ].filter(t => t.service && t.buyer) as Transaction[]; // Ensure service and buyer are not undefined
-};
-
-const allTransactions = generateTransactions();
 
 export default function DashboardPage() {
   const { user } = useUser();

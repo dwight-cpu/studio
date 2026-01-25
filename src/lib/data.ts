@@ -28,7 +28,23 @@ export const users: User[] = [
 
 export const allServices: Service[] = allGeneratedServices;
 
-export const transactions: Transaction[] = [];
+const generateTransactions = () => {
+    const services = allGeneratedServices || [];
+    const userAlex = users.find(u => u.id === 'user-11');
+    const userMike = users.find(u => u.id === 'user-12');
+
+    return [
+        { id: 'tran-1', service: services.find(s => s.id === 'mdr-crowdstrike')!, buyer: userAlex!, status: 'Completed', date: '2023-10-15', amount: 1500 },
+        { id: 'tran-2', service: services.find(s => s.id === 'voip-ringcentral')!, buyer: userMike!, status: 'In Progress', date: '2023-11-01', amount: 12000 },
+        { id: 'tran-3', service: services.find(s => s.id === 'mdr-redcanary')!, buyer: currentUser, status: 'In Progress', date: '2023-11-05', amount: 3200 },
+        { id: 'tran-4', service: services.find(s => s.id === 'cc-nice')!, buyer: userAlex!, status: 'Completed', date: '2023-09-20', amount: 3500 },
+        { id: 'tran-5', service: services.find(s => s.id === 'cc-genesys')!, buyer: currentUser, status: 'Completed', date: '2023-10-28', amount: 500 },
+        { id: 'tran-6', service: services.find(s => s.id === 'voip-ringcentral')!, buyer: userMike!, status: 'Initiated', date: '2023-11-10', amount: 12000 },
+        { id: 'tran-7', service: services.find(s => s.id === 'cloudsec-zscaler')!, buyer: currentUser, status: 'Cancelled', date: '2023-08-12', amount: 1500 },
+    ].filter(t => t.service && t.buyer) as Transaction[]; // Ensure service and buyer are not undefined
+};
+
+export const allTransactions: Transaction[] = generateTransactions();
 
 
 export const conversations: Conversation[] = [

@@ -19,8 +19,10 @@ export default function DocumentsPage() {
   
   const [files, setFiles] = useState<Document[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
+    setIsClient(true);
     if (!isUserLoading) {
       if (user) {
         // In a real app, you'd fetch user-specific documents.
@@ -113,7 +115,7 @@ export default function DocumentsPage() {
                                         {file.fileName}
                                     </TableCell>
                                     <TableCell>{file.fileSize}</TableCell>
-                                    <TableCell>{format(new Date(file.uploadedAt), 'PP')}</TableCell>
+                                    <TableCell>{isClient ? format(new Date(file.uploadedAt), 'PP') : null}</TableCell>
                                     <TableCell className="text-right">
                                         {isPlaceholderUrl ? (
                                             <TooltipProvider>

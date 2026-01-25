@@ -1,5 +1,6 @@
 
 'use client';
+import { useState, useEffect } from 'react';
 import {
   Card,
   CardContent,
@@ -31,6 +32,11 @@ const statusVariant: { [key: string]: 'default' | 'secondary' | 'destructive' } 
 
 export default function OrdersDashboardPage() {
   const transactions = allTransactions;
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   return (
     <div className="flex flex-col gap-8">
@@ -77,7 +83,7 @@ export default function OrdersDashboardPage() {
                         {transaction.status}
                       </Badge>
                     </TableCell>
-                    <TableCell>{format(new Date(transaction.date), 'PP')}</TableCell>
+                    <TableCell>{isClient ? format(new Date(transaction.date), 'PP') : null}</TableCell>
                     <TableCell className="text-right">${transaction.amount.toFixed(2)}</TableCell>
                   </TableRow>
                 );
