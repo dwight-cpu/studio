@@ -13,11 +13,10 @@ service firebase.storage {
       allow read, write, delete: if request.auth != null && request.auth.uid == userId;
     }
     
-    // Admin files: Only users with the 'Admin' role can read or write here.
+    // Admin files: Public read, but only Admins can write or delete.
     match /admin_files/{allPaths=**} {
-      allow read, write: if isAdmin();
+      allow read: if true;
+      allow write, delete: if isAdmin();
     }
   }
 }
-
-    
