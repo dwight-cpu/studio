@@ -3,7 +3,7 @@
 
 import React, { DependencyList, createContext, useContext, ReactNode, useMemo, useState, useEffect } from 'react';
 import { FirebaseApp } from 'firebase/app';
-import { Firestore, doc, getDoc } from 'firebase/firestore';
+import { Firestore, doc, getDoc, setDoc } from 'firebase/firestore';
 import { Storage } from 'firebase/storage';
 import { Auth, User, onAuthStateChanged } from 'firebase/auth';
 import { FirebaseErrorListener } from '@/components/FirebaseErrorListener'
@@ -91,7 +91,19 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
           try {
             const docSnap = await getDoc(userDocRef);
             if (docSnap.exists()) {
-              setUserAuthState({ user: firebaseUser, profile: docSnap.data() as UserProfile, isUserLoading: false, userError: null });
+              const profileData = docSnap.data() as UserProfile;
+
+              // Bootstrap admin role if user is the designated admin but has no role yet.
+              if (firebaseUser.email?.toLowerCase() === 'dwight@volicron.com' && !profileData.role) {
+                  profileData.role = 'Admin';
+                  // Write the role back to Firestore to make it permanent.
+                  // This is non-blocking so it doesn't delay the UI.
+                  setDoc(userDocRef, { role: 'Admin' }, { merge: true }).catch(e => {
+                      console.error("Failed to bootstrap admin role:", e);
+                  });
+              }
+              
+              setUserAuthState({ user: firebaseUser, profile: profileData, isUserLoading: false, userError: null });
             } else {
               // Handle case where user exists in Auth but not in Firestore
               setUserAuthState({ user: firebaseUser, profile: null, isUserLoading: false, userError: null });
@@ -202,5 +214,3 @@ export const useUser = (): UserHookResult => {
   const { user, profile, isUserLoading, userError } = context;
   return { user, profile, isUserLoading, userError };
 };
-
-    
