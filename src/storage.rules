@@ -10,7 +10,7 @@ service firebase.storage {
 
     // Default user files: Users can only manage files in their own folder.
     match /users/{userId}/{allPaths=**} {
-      allow read, write, delete: if request.auth != null && request.auth.uid == userId;
+      allow read, write, list, delete: if request.auth != null && request.auth.uid == userId;
     }
     
     // Admin files: Only Admins can access.
