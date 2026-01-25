@@ -32,7 +32,7 @@ export const highestRatedProviders = [
                 { id: 'bband-comcast-600', name: 'Business Internet 600', price: 200, description: '600 Mbps broadband internet.' },
               ]}
             },
-            { id: 'fwa-tmobile', name: 'T-Mobile Business', url: 'https://www.t-mobile.com/', imageUrl: 'https://picsum.photos/seed/t-mobile/100/100',
+            { id: 'fwa-tmobile', name: 'T-Mobile Business', url: 'https://www.t-mobile.com/', imageUrl: 'https://picsum.photos/seed/t-mobile-fwa/100/100',
               pricing: { model: 'feature', tiers: [
                 { id: 'fwa-tmobile-unlimited', name: '5G Business Unlimited', price: 50, description: 'Unlimited 5G business internet.' },
                 { id: 'fwa-tmobile-ultra', name: '5G Business Ultra', price: 70, description: 'Ultra-fast 5G business internet.' },
@@ -68,7 +68,7 @@ export const highestRatedProviders = [
         ]
     },
     {
-        categoryName: "Cloud Hosting Services (IaaS & PaaS)",
+        categoryName: "Cloud Solutions",
         categoryIcon: "Cloud",
         providers: [
             { id: 'cloud-aws', name: 'Amazon Web Services', url: 'https://aws.amazon.com/', imageUrl: 'https://picsum.photos/seed/aws.amazon.com-cloud/100/100',
@@ -99,7 +99,7 @@ export const highestRatedProviders = [
                 { id: 'cloud-linode-dedicated', name: 'Dedicated CPU', price: 36, description: 'Starting at $36/mo' },
               ]}
             },
-             { id: 'cloud-vultr', name: 'Vultr', url: 'https://www.vultr.com/', imageUrl: 'https://picsum.photos/seed/vultr/100/100',
+             { id: 'cloud-vultr', name: 'Vultr', url: 'https://www.vultr.com/', imageUrl: 'https://picsum.photos/seed/vultr-cloud/100/100',
               pricing: { model: 'feature', tiers: [
                 { id: 'cloud-vultr-compute', name: 'Cloud Compute', price: 6, description: 'Starting at $6/mo' },
                 { id: 'cloud-vultr-bare-metal', name: 'Bare Metal', price: 120, description: 'Starting at $120/mo' },
@@ -111,7 +111,7 @@ export const highestRatedProviders = [
         categoryName: "Cloud Security Services (SSE)",
         categoryIcon: "Shield",
         providers: [
-            { id: 'cloudsec-zscaler', name: 'Zscaler', url: 'https://www.zscaler.com/', imageUrl: 'https://picsum.photos/seed/zscaler/100/100',
+            { id: 'cloudsec-zscaler', name: 'Zscaler', url: 'https://www.zscaler.com/', imageUrl: 'https://picsum.photos/seed/zscaler-sse/100/100',
               pricing: { model: 'per-user', tiers: [
                 { id: 'cs-zscaler-pro', name: 'Professional', price: 50, description: 'Professional cloud security service.' },
                 { id: 'cs-zscaler-bus', name: 'Business', price: 75, description: 'Business cloud security service.' },
@@ -152,7 +152,7 @@ export const highestRatedProviders = [
         categoryName: "Contact Center",
         categoryIcon: "Headset",
         providers: [
-            { id: 'cc-nice', name: 'NICE', url: 'https://www.nice.com/', imageUrl: 'https://picsum.photos/seed/nice/100/100',
+            { id: 'cc-nice', name: 'NICE', url: 'https://www.nice.com/', imageUrl: 'https://picsum.photos/seed/nice-cc/100/100',
               pricing: { model: 'per-user', tiers: [
                 { id: 'cc-nice-essentials', name: 'Essentials', price: 90, description: 'Essentials contact center solution.' },
                 { id: 'cc-nice-advanced', name: 'Advanced', price: 110, description: 'Advanced contact center solution.' },
@@ -225,7 +225,7 @@ export const highestRatedProviders = [
             { id: 'cpe-aruba', name: 'Aruba (HPE)', url: 'https://www.arubanetworks.com/', imageUrl: 'https://picsum.photos/seed/arubanetworks-cpe/100/100',
               pricing: { model: 'quote-based', tiers: [{ id: 'cpe-aruba-quote', name: 'Hardware Quote', description: 'Contact for pricing on access points and switches.' }] }
             },
-            { id: 'cpe-versa', name: 'Versa Networks', url: 'https://versa-networks.com/', imageUrl: 'https://picsum.photos/seed/versa-networks/100/100',
+            { id: 'cpe-versa', name: 'Versa Networks', url: 'https://versa-networks.com/', imageUrl: 'https://picsum.photos/seed/versa-networks-cpe/100/100',
               pricing: { model: 'quote-based', tiers: [{ id: 'cpe-versa-quote', name: 'Versa CSG', description: 'Contact for pricing on Secure SD-WAN gateways.' }] }
             },
             { id: 'cpe-cradlepoint', name: 'Cradlepoint', url: 'https://cradlepoint.com/', imageUrl: 'https://picsum.photos/seed/cradlepoint/100/100',
@@ -340,7 +340,7 @@ export const highestRatedProviders = [
         categoryName: "Data Center Services",
         categoryIcon: "Server",
         providers: [
-            { id: 'dc-equinix', name: 'Equinix', url: 'https://www.equinix.com/', imageUrl: 'https://picsum.photos/seed/equinix/100/100',
+            { id: 'dc-equinix', name: 'Equinix', url: 'https://www.equinix.com/', imageUrl: 'https://picsum.photos/seed/equinix-dc/100/100',
               pricing: { model: 'quote-based', tiers: [{ id: 'dc-equinix-quote', name: 'Custom Quote', description: 'Contact for pricing on rack space, power, and connectivity.' }] }
             },
             { id: 'dc-digital-realty', name: 'Digital Realty', url: 'https://www.digitalrealty.com/', imageUrl: 'https://picsum.photos/seed/digitalrealty/100/100',
@@ -856,7 +856,7 @@ export const highestRatedProviders = [
             { id: 'mdm-aspis', name: 'Aspis Cyber Security', url: 'https://aspiscyber.com/', imageUrl: 'https://picsum.photos/seed/aspiscyber/100/100',
               pricing: { model: 'quote-based', tiers: [{ id: 'mdm-aspis-quote', name: 'Managed MDM', description: 'Contact for secure mobile device management services.' }] }
             },
-            { id: 'mdm-vmware-ws1', name: 'VMware Workspace ONE', url: 'https://www.vmware.com/', imageUrl: 'https://picsum.photos/seed/vmware/100/100',
+            { id: 'mdm-vmware-ws1', name: 'VMware Workspace ONE', url: 'https://www.vmware.com/', imageUrl: 'https://picsum.photos/seed/vmware-mdm/100/100',
               pricing: { model: 'per-device', tiers: [
                   { id: 'mdm-ws1-standard', name: 'Standard', price: 5, description: 'Standard MDM service.' },
                   { id: 'mdm-ws1-advanced', name: 'Advanced', price: 8, description: 'Advanced MDM service.' },
@@ -917,7 +917,7 @@ export const highestRatedProviders = [
                 { id: 'mobs-att-standard', name: 'Unlimited Standard', price: 40, description: 'Unlimited Standard mobile plan.' },
               ]}
             },
-            { id: 'mobs-tmobile', name: 'T-Mobile for Business', url: 'https://www.t-mobile.com/', imageUrl: 'https://picsum.photos/seed/t-mobile/100/100',
+            { id: 'mobs-tmobile', name: 'T-Mobile for Business', url: 'https://www.t-mobile.com/', imageUrl: 'https://picsum.photos/seed/t-mobile-mobs/100/100',
               pricing: { model: 'per-user', tiers: [
                 { id: 'mobs-tmo-go5g', name: 'Go5G Business Plus', price: 40, description: 'Go5G Business Plus mobile plan.' },
                 { id: 'mobs-tmo-essentials', name: 'Business Unlimited Essentials', price: 25, description: 'Business Unlimited Essentials mobile plan.' },
@@ -946,19 +946,19 @@ export const highestRatedProviders = [
         categoryName: "Neo Cloud Providers",
         categoryIcon: "Database",
         providers: [
-            { id: 'neoc-vultr', name: 'Vultr', url: 'https://www.vultr.com/', imageUrl: 'https://picsum.photos/seed/vultr/100/100',
+            { id: 'neoc-vultr', name: 'Vultr', url: 'https://www.vultr.com/', imageUrl: 'https://picsum.photos/seed/vultr-neoc/100/100',
               pricing: { model: 'feature', tiers: [
                   { id: 'neoc-vultr-cloud', name: 'Cloud Compute', price: 5, description: 'Starting at $5/mo' },
                   { id: 'neoc-vultr-bare', name: 'Bare Metal', price: 120, description: 'Starting at $120/mo' },
               ]}
             },
-            { id: 'neoc-digitalocean', name: 'DigitalOcean', url: 'https://www.digitalocean.com/', imageUrl: 'https://picsum.photos/seed/digitalocean/100/100',
+            { id: 'neoc-digitalocean', name: 'DigitalOcean', url: 'https://www.digitalocean.com/', imageUrl: 'https://picsum.photos/seed/digitalocean-neoc/100/100',
               pricing: { model: 'feature', tiers: [
                   { id: 'neoc-do-droplet', name: 'Droplets', price: 4, description: 'Starting at $4/mo' },
                   { id: 'neoc-do-k8s', name: 'Kubernetes', price: 12, description: 'Starting at $12/mo per node' },
               ]}
             },
-            { id: 'neoc-linode', name: 'Linode (Akamai)', url: 'https://www.linode.com/', imageUrl: 'https://picsum.photos/seed/linode/100/100',
+            { id: 'neoc-linode', name: 'Linode (Akamai)', url: 'https://www.linode.com/', imageUrl: 'https://picsum.photos/seed/linode-neoc/100/100',
               pricing: { model: 'feature', tiers: [
                   { id: 'neoc-linode-shared', name: 'Shared CPU', price: 5, description: 'Starting at $5/mo' },
                   { id: 'neoc-linode-dedicated', name: 'Dedicated CPU', price: 30, description: 'Starting at $30/mo' },
@@ -997,14 +997,14 @@ export const highestRatedProviders = [
                 { id: 'sdwan-paloalto-500', name: '500+ Users', price: 140, description: 'Service for 500+ users.' },
               ]}
             },
-            { id: 'sdwan-vmware', name: 'VMware', url: 'https://www.vmware.com/', imageUrl: 'https://picsum.photos/seed/vmware/100/100',
+            { id: 'sdwan-vmware', name: 'VMware', url: 'https://www.vmware.com/', imageUrl: 'https://picsum.photos/seed/vmware-sdwan/100/100',
                pricing: { model: 'per-user', tiers: [
                 { id: 'sdwan-vmware-50', name: 'Up to 50 Users', price: 145, description: 'Service for up to 50 users.' },
                 { id: 'sdwan-vmware-100', name: 'Up to 100 Users', price: 135, description: 'Service for up to 100 users.' },
                 { id: 'sdwan-vmware-500', name: '500+ Users', price: 125, description: 'Service for 500+ users.' },
               ]}
             },
-            { id: 'sdwan-versa', name: 'Versa Networks', url: 'https://versa-networks.com/', imageUrl: 'https://picsum.photos/seed/versa-networks/100/100',
+            { id: 'sdwan-versa', name: 'Versa Networks', url: 'https://versa-networks.com/', imageUrl: 'https://picsum.photos/seed/versa-networks-sdwan/100/100',
               pricing: { model: 'per-user', tiers: [
                 { id: 'sdwan-versa-50', name: 'Up to 50 Users', price: 140, description: 'Service for up to 50 users.' },
                 { id: 'sdwan-versa-100', name: 'Up to 100 Users', price: 130, description: 'Service for up to 100 users.' },
