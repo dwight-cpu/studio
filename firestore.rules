@@ -35,13 +35,12 @@ service cloud.firestore {
      * This function is safe to use in `list` rules as it doesn't perform `get` calls.
      */
     function isSuperAdmin() {
-      // Using UID for a more direct and reliable check.
       return isSignedIn() && request.auth.uid == 'PQXg3gsHbZYmWM01t1ZAaKUnR953';
     }
 
     /**
      * Checks if the user has the 'Admin' role, either via DB role or super-admin status.
-     * IMPORTANT: Do NOT use this function in a `list` rule for the `/users` collection,
+     * IMPORTANT: Do NOT use this function in a `list` rule for any collection,
      * as it performs a `get()` call which is not allowed in that context.
      */
     function isAdmin() {
@@ -50,7 +49,6 @@ service cloud.firestore {
         return true;
       }
       // As a fallback, check for the 'Admin' role in the user's document.
-      // This is only safe for non-list operations on /users.
       return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Admin';
     }
 
@@ -77,14 +75,10 @@ service cloud.firestore {
     /**
      * @description Users can manage their own profile. Admins can manage any user profile.
      * @path /users/{userId}
-     * @allow (get) User 'user_123' reading their own profile at /users/user_123.
-     * @allow (list) An Admin listing all users.
-     * @allow (update) An Admin changing the 'role' field on any user document.
-     * @deny (list) A non-admin user trying to list all users.
      */
     match /users/{userId} {
       allow get: if isOwner(userId) || isAdmin();
-      // IMPORTANT: `list` uses `isSuperAdmin` to avoid disallowed `get` calls on the same collection.
+      // `list` must use `isSuperAdmin` to avoid disallowed `get` calls.
       allow list: if isSuperAdmin();
       allow write: if isOwner(userId) || isAdmin();
       allow delete: if isAdmin();
@@ -92,7 +86,8 @@ service cloud.firestore {
 
     match /sellers/{sellerId} {
       allow get: if isOwner(sellerId) || isAdmin();
-      allow list: if isAdmin();
+      // `list` must use `isSuperAdmin` to avoid disallowed `get` calls.
+      allow list: if isSuperAdmin();
       allow create: if isOwner(sellerId) && request.resource.data.userId == sellerId;
       allow update: if isExistingOwner(sellerId) || isAdmin();
       allow delete: if isExistingOwner(sellerId) || isAdmin();
@@ -100,7 +95,8 @@ service cloud.firestore {
 
     match /buyers/{buyerId} {
       allow get: if isOwner(buyerId) || isAdmin();
-      allow list: if isAdmin();
+      // `list` must use `isSuperAdmin` to avoid disallowed `get` calls.
+      allow list: if isSuperAdmin();
       allow create: if isOwner(buyerId) && request.resource.data.userId == buyerId;
       allow update: if isExistingOwner(buyerId) || isAdmin();
       allow delete: if isExistingOwner(buyerId) || isAdmin();
@@ -128,7 +124,8 @@ service cloud.firestore {
 
       match /messages/{messageId} {
         allow get: if isSignedIn() && (isServiceRequestParticipant(serviceRequestId) || isAdmin());
-        allow list: if isSignedIn() && (isServiceRequestParticipant(serviceRequestId) || isAdmin());
+        // `list` can use `isSuperAdmin` to avoid disallowed get() calls.
+        allow list: if isSignedIn() && (isServiceRequestParticipant(serviceRequestId) || isSuperAdmin());
         allow create: if isSignedIn() && isServiceRequestParticipant(serviceRequestId) && request.resource.data.senderId == request.auth.uid;
         allow update: if isExistingOwner(resource.data.senderId);
         allow delete: if isExistingOwner(resource.data.senderId) || isAdmin();
@@ -152,5 +149,3 @@ service cloud.firestore {
     }
   }
 }
-
-    
