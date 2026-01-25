@@ -59,6 +59,12 @@ service cloud.firestore {
       allow list: if request.auth.uid == 'PQXg3gsHbZYmWM01t1ZAaKUnR953';
       allow write: if isOwner(userId) || isAdmin();
       allow delete: if isAdmin();
+
+      // Documents subcollection for a user
+      match /documents/{docId} {
+        allow read, list, delete: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.ownerUid == userId;
+      }
     }
 
     match /sellers/{sellerId} {
@@ -87,9 +93,10 @@ service cloud.firestore {
       allow delete: if (resource != null && isOwner(resource.data.sellerId)) || isAdmin();
     }
     
+    // This top-level /files collection is now deprecated in favor of user-specific subcollections.
+    // Kept for reference but should not be used for new functionality.
     match /files/{fileId} {
-      allow read, write: if request.auth != null && request.resource.data.uploaderId == request.auth.uid;
-      allow delete: if request.auth != null && resource.data.uploaderId == request.auth.uid;
+      allow read, write: if false; 
     }
     
     match /serviceRequests/{serviceRequestId} {
@@ -127,3 +134,5 @@ service cloud.firestore {
     }
   }
 }
+
+    

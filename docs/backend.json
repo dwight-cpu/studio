@@ -314,56 +314,23 @@
         "paymentInformation"
       ]
     },
-    "FileMetadata": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "FileMetadata",
+    "UserDocument": {
+      "title": "UserDocument",
       "type": "object",
-      "description": "Metadata for an uploaded file.",
+      "description": "Metadata for a document uploaded by a user.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the file."
-        },
-        "fileUrl": {
-          "type": "string",
-          "description": "Public URL of the file in Cloud Storage.",
-          "format": "uri"
-        },
-        "storagePath": {
-          "type": "string",
-          "description": "The full path to the file in Firebase Storage."
-        },
-        "fileName": {
-          "type": "string",
-          "description": "Original name of the uploaded file."
-        },
-        "fileType": {
-          "type": "string",
-          "description": "MIME type of the file."
-        },
-        "fileSize": {
-          "type": "number",
-          "description": "Size of the file in bytes."
-        },
-        "uploadedAt": {
-          "type": "string",
-          "description": "Timestamp of when the file was uploaded.",
-          "format": "date-time"
-        },
-        "uploaderId": {
-          "type": "string",
-          "description": "UID of the user who uploaded the file."
-        }
+        "uploadId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "storagePath": { "type": "string" },
+        "downloadURL": { "type": "string", "format": "uri" },
+        "originalName": { "type": "string" },
+        "fileName": { "type": "string" },
+        "contentType": { "type": "string" },
+        "sizeBytes": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": [
-        "id",
-        "fileUrl",
-        "storagePath",
-        "fileName",
-        "fileType",
-        "fileSize",
-        "uploadedAt",
-        "uploaderId"
+        "uploadId", "ownerUid", "storagePath", "downloadURL", "originalName", "fileName", "contentType", "sizeBytes"
       ]
     },
     "AiRecommendation": {
@@ -423,6 +390,18 @@
               "name": "userId",
               "description": "The unique identifier for the user."
             }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/documents/{documentId}",
+        "definition": {
+          "entityName": "UserDocument",
+          "schema": { "$ref": "#/entities/UserDocument" },
+          "description": "Stores metadata for documents uploaded by a specific user.",
+          "params": [
+            { "name": "userId", "description": "The unique identifier for the user." },
+            { "name": "documentId", "description": "The unique identifier for the document." }
           ]
         }
       },
@@ -527,22 +506,6 @@
         }
       },
       {
-        "path": "/files/{fileId}",
-        "definition": {
-          "entityName": "FileMetadata",
-          "schema": {
-            "$ref": "#/backend/entities/FileMetadata"
-          },
-          "description": "Stores metadata about uploaded files, linked from other documents.",
-          "params": [
-            {
-              "name": "fileId",
-              "description": "The unique identifier for the file."
-            }
-          ]
-        }
-      },
-      {
         "path": "/aiRecommendations/{aiRecommendationId}",
         "definition": {
           "entityName": "AiRecommendation",
@@ -559,7 +522,7 @@
         }
       }
     ],
-    "reasoning": "The Firestore structure is designed to support a service marketplace, TechConnect Marketplace, connecting buyers and sellers of IT services. The design prioritizes Authorization Independence, QAPs, and overall rule simplicity through strategic denormalization and structural segregation.  User data is stored under `/users/{userId}`. Seller and Buyer profiles are stored in separate collections (`/sellers/{sellerId}`, `/buyers/{buyerId}`) and linked to user profiles via `userId`.  Service listings are stored under `/serviceListings/{serviceListingId}`, enabling efficient browsing and search. Service requests are managed under `/serviceRequests/{serviceRequestId}`.  Messages are stored under `/serviceRequests/{serviceRequestId}/messages/{messageId}`, nested under the related service request. Transactions are stored under `/transactions/{transactionId}`, referencing the corresponding service request. AI recommendations are stored under `/aiRecommendations/{aiRecommendationId}`, linking to both buyers and service listings.\\n\\n**Authorization Independence (CRITICAL):**\\n*   Service Listings: The `sellerId` is directly stored in the `serviceListings` document, thus authorization rules can directly reference `request.auth.uid == resource.data.sellerId` without needing a `get()` call.\\n*   Service Requests: The `buyerId` is directly stored in the `serviceRequests` document, enabling rules to validate `request.auth.uid == resource.data.buyerId` directly.\\n*   Messages: The `senderId` and `recipientId` are stored directly in the message, enabling rule-based authorization on send and read based on `request.auth.uid`.\\n\\n**QAPs (Rules are not Filters):**\\n*   The structure supports secure `list` operations by segregating data with different access needs into different collections (e.g., public service listings vs. private user data).  Path-based ownership (e.g., `/users/{userId}/...`) ensures that listing and reading data is controlled by the user ID."
+    "reasoning": "The Firestore structure is designed to support a service marketplace, TechConnect Marketplace, connecting buyers and sellers of IT services. The design prioritizes Authorization Independence, QAPs, and overall rule simplicity through strategic denormalization and structural segregation.  User data is stored under `/users/{userId}`. Seller and Buyer profiles are stored in separate collections (`/sellers/{sellerId}`, `/buyers/{buyerId}`) and linked to user profiles via `userId`.  Service listings are stored under `/serviceListings/{serviceListingId}`, enabling efficient browsing and search. Service requests are managed under `/serviceRequests/{serviceRequestId}`.  Messages are stored under `/serviceRequests/{serviceRequestId}/messages/{messageId}`, nested under the related service request. Transactions are stored under `/transactions/{transactionId}`, referencing the corresponding service request. AI recommendations are stored under `/aiRecommendations/{aiRecommendationId}`, linking to both buyers and service listings. A subcollection for user documents has been added at `/users/{userId}/documents/{documentId}` to store metadata for user-uploaded files.\\n\\n**Authorization Independence (CRITICAL):**\\n*   Service Listings: The `sellerId` is directly stored in the `serviceListings` document, thus authorization rules can directly reference `request.auth.uid == resource.data.sellerId` without needing a `get()` call.\\n*   Service Requests: The `buyerId` is directly stored in the `serviceRequests` document, enabling rules to validate `request.auth.uid == resource.data.buyerId` directly.\\n*   Messages: The `senderId` and `recipientId` are stored directly in the message, enabling rule-based authorization on send and read based on `request.auth.uid`.\\n\\n**QAPs (Rules are not Filters):**\\n*   The structure supports secure `list` operations by segregating data with different access needs into different collections (e.g., public service listings vs. private user data).  Path-based ownership (e.g., `/users/{userId}/...`) ensures that listing and reading data is controlled by the user ID."
   }
 }
 

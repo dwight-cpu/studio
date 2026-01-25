@@ -19,6 +19,19 @@ export type UserProfile = {
   address?: string;
 }
 
+export type Document = {
+  id: string; // from doc.id
+  uploadId: string;
+  ownerUid: string;
+  storagePath: string;
+  downloadURL: string;
+  originalName: string;
+  fileName: string;
+  contentType: string;
+  sizeBytes: number;
+  createdAt: any; // Firestore Timestamp
+};
+
 
 export type ServiceCategory = 
   | 'SD-WAN'

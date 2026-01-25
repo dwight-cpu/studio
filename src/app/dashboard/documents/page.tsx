@@ -1,89 +1,79 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
-import { FileText, Download, Trash2, LogIn, Loader2, UploadCloud, HardDriveUpload } from 'lucide-react';
+import { FileText, Download, Trash2, LogIn, Loader2, UploadCloud, HardDriveUpload, AlertCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useUser, useStorage } from '@/firebase';
-import { ref, uploadBytesResumable, getDownloadURL, listAll, deleteObject, UploadTaskSnapshot } from 'firebase/storage';
+import { useUser, useFirestore, useStorage, useMemoFirebase } from '@/firebase';
+import { ref, uploadBytesResumable, getDownloadURL, deleteObject, type UploadTaskSnapshot } from 'firebase/storage';
+import { doc, setDoc, collection, serverTimestamp, deleteDoc } from 'firebase/firestore';
 import Link from 'next/link';
+import { useCollection } from '@/firebase/firestore/use-collection';
+import type { Document } from '@/lib/types';
+import { format } from 'date-fns';
 
-const MAX_FILE_SIZE_MB = 20;
-const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
+const MAX_MB = 20;
+const MAX_FILE_SIZE_BYTES = MAX_MB * 1024 * 1024;
 
-interface StorageFile {
-  name: string;
-  url: string;
-  fullPath: string;
+// from user's code
+function safeFileName(name: string) {
+  return name.replace(/[^a-zA-Z0-9._-]/g, "_");
 }
 
 export default function DocumentsPage() {
   const { user, isUserLoading } = useUser();
+  const firestore = useFirestore();
   const storage = useStorage();
   const { toast } = useToast();
   
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [isUploading, setIsUploading] = useState(false);
-  const [uploadedFiles, setUploadedFiles] = useState<StorageFile[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchFiles = async () => {
-      if (!storage || !user) return;
-      
-      const filesRef = ref(storage, `users/${user.uid}/documents`);
-      try {
-        const res = await listAll(filesRef);
-        const filesWithUrls = await Promise.all(
-          res.items.map(async (itemRef) => {
-            const url = await getDownloadURL(itemRef);
-            return { name: itemRef.name, url, fullPath: itemRef.fullPath };
-          })
-        );
-        setUploadedFiles(filesWithUrls);
-      } catch (error) {
-        console.error("Error listing files:", error);
-        toast({ variant: 'destructive', title: 'Error', description: 'Failed to load your files.' });
-      } finally {
-        setIsLoading(false);
-      }
-    };
+  // --- Data Fetching ---
+  const documentsCollection = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return collection(firestore, 'users', user.uid, 'documents');
+  }, [firestore, user]);
 
-    if (user && storage) {
-      fetchFiles();
-    } else if (!isUserLoading) {
-        setIsLoading(false);
-    }
-  }, [user, storage, isUserLoading, toast]);
+  const { data: uploadedFiles, isLoading: isLoadingFiles, error: filesError } = useCollection<Document>(documentsCollection);
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] || null;
-    if (file && file.size > MAX_FILE_SIZE_BYTES) {
-        toast({
-            variant: 'destructive',
-            title: 'File Too Large',
-            description: `File size cannot exceed ${MAX_FILE_SIZE_MB}MB.`
-        });
-        setSelectedFile(null);
-        event.target.value = '';
-    } else {
-        setSelectedFile(file);
+    if (file) {
+      if (file.size > MAX_FILE_SIZE_BYTES) {
+          toast({
+              variant: 'destructive',
+              title: 'File Too Large',
+              description: `File size cannot exceed ${MAX_MB}MB.`
+          });
+          setSelectedFile(null);
+          event.target.value = '';
+      } else {
+          setSelectedFile(file);
+      }
     }
   };
 
   const handleUpload = () => {
-    if (!selectedFile || !storage || !user) return;
+    if (!selectedFile || !storage || !user || !firestore) {
+      toast({ variant: 'destructive', title: 'Error', description: 'User or Firebase services not available.'});
+      return;
+    }
 
     setIsUploading(true);
     setUploadProgress(0);
 
-    const storageRef = ref(storage, `users/${user.uid}/documents/${selectedFile.name}`);
-    const uploadTask = uploadBytesResumable(storageRef, selectedFile);
+    const uploadId = crypto.randomUUID();
+    const cleanName = safeFileName(selectedFile.name);
+    const storagePath = `users/${user.uid}/documents/${uploadId}/${cleanName}`;
+    const storageRef = ref(storage, storagePath);
+
+    const uploadTask = uploadBytesResumable(storageRef, selectedFile, { contentType: selectedFile.type });
 
     uploadTask.on('state_changed',
       (snapshot: UploadTaskSnapshot) => {
@@ -98,34 +88,59 @@ export default function DocumentsPage() {
       },
       async () => {
         const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-        setUploadedFiles(prev => [...prev, { name: selectedFile.name, url: downloadURL, fullPath: uploadTask.snapshot.ref.fullPath }]);
+
+        const docRef = doc(firestore, "users", user.uid, "documents", uploadId);
+        await setDoc(docRef, {
+          uploadId,
+          ownerUid: user.uid,
+          storagePath,
+          downloadURL,
+          originalName: selectedFile.name,
+          fileName: cleanName,
+          contentType: selectedFile.type,
+          sizeBytes: selectedFile.size,
+          createdAt: serverTimestamp(),
+        });
+        
         toast({ title: 'Upload Successful', description: `${selectedFile.name} has been uploaded.` });
         setIsUploading(false);
         setUploadProgress(null);
         setSelectedFile(null);
-        // Clear file input
         const fileInput = document.getElementById('file-input') as HTMLInputElement;
         if(fileInput) fileInput.value = '';
       }
     );
   };
 
-  const handleDelete = async (filePath: string) => {
-    if (!storage || !user) return;
-    if (!confirm('Are you sure you want to delete this file?')) return;
+  const handleDelete = async (document: Document) => {
+    if (!firestore || !storage || !user) {
+      toast({ variant: 'destructive', title: 'Error', description: 'User or Firebase services not available.'});
+      return;
+    };
+    if (!confirm(`Are you sure you want to delete "${document.originalName}"?`)) return;
     
-    const fileRef = ref(storage, filePath);
+    // Delete file from Storage
+    const fileRef = ref(storage, document.storagePath);
     try {
-        await deleteObject(fileRef);
-        setUploadedFiles(prev => prev.filter(f => f.fullPath !== filePath));
+      await deleteObject(fileRef);
+    } catch (error: any) {
+        console.error("Storage Delete error:", error);
+        toast({ variant: 'destructive', title: 'Storage Delete Failed', description: error.message });
+        // Still try to delete firestore doc
+    }
+
+    // Delete doc from Firestore
+    const docRef = doc(firestore, 'users', user.uid, 'documents', document.id);
+    try {
+        await deleteDoc(docRef);
         toast({ title: 'File Deleted', description: 'The file has been permanently deleted.' });
     } catch (error: any) {
-        console.error("Delete error:", error);
-        toast({ variant: 'destructive', title: 'Delete Failed', description: error.message });
+        console.error("Firestore Delete error:", error);
+        toast({ variant: 'destructive', title: 'Firestore Delete Failed', description: error.message });
     }
   };
 
-  if (isLoading || isUserLoading) {
+  if (isUserLoading) {
     return (
       <div className="flex h-64 items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin" />
@@ -154,6 +169,15 @@ export default function DocumentsPage() {
     );
   }
 
+  const formatBytes = (bytes: number, decimals = 2) => {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const dm = decimals < 0 ? 0 : decimals;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+  }
+
   return (
     <div className="flex flex-col gap-8 max-w-6xl mx-auto">
         <div className="flex items-center gap-4">
@@ -169,7 +193,7 @@ export default function DocumentsPage() {
          <Card>
             <CardHeader>
             <CardTitle>Upload New Document</CardTitle>
-            <CardDescription>Select a file to upload to your secure storage. Max file size: {MAX_FILE_SIZE_MB}MB.</CardDescription>
+            <CardDescription>Select a file to upload to your secure storage. Max file size: {MAX_MB}MB.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
             <div className="flex flex-col sm:flex-row gap-4">
@@ -192,7 +216,7 @@ export default function DocumentsPage() {
             <CardHeader>
                 <CardTitle>My Documents</CardTitle>
                 <CardDescription>
-                    You have {uploadedFiles.length} documents in your private storage.
+                    You have {uploadedFiles?.length || 0} documents in your private storage.
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -201,26 +225,37 @@ export default function DocumentsPage() {
                     <TableHeader>
                         <TableRow>
                             <TableHead>File Name</TableHead>
+                            <TableHead>Size</TableHead>
+                            <TableHead>Uploaded</TableHead>
                             <TableHead className="text-right">Actions</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {isLoading ? (
-                            <TableRow><TableCell colSpan={2} className="h-24 text-center">Loading files...</TableCell></TableRow>
-                        ) : uploadedFiles.length > 0 ? (
+                        {isLoadingFiles ? (
+                            <TableRow><TableCell colSpan={4} className="h-24 text-center">Loading files...</TableCell></TableRow>
+                        ) : filesError ? (
+                             <TableRow><TableCell colSpan={4} className="h-24 text-center text-destructive">
+                                <div className="flex flex-col items-center gap-2">
+                                    <AlertCircle />
+                                    <span>Error loading documents: {filesError.message}</span>
+                                </div>
+                             </TableCell></TableRow>
+                        ) : uploadedFiles && uploadedFiles.length > 0 ? (
                             uploadedFiles.map((file) => (
-                                <TableRow key={file.fullPath}>
+                                <TableRow key={file.id}>
                                     <TableCell className="font-medium flex items-center gap-2">
                                         <FileText className="h-5 w-5 text-muted-foreground" />
-                                        {file.name}
+                                        {file.originalName}
                                     </TableCell>
+                                    <TableCell>{formatBytes(file.sizeBytes)}</TableCell>
+                                    <TableCell>{file.createdAt ? format(file.createdAt.toDate(), 'PP') : 'N/A'}</TableCell>
                                     <TableCell className="text-right">
                                         <Button variant="ghost" size="icon" className="mr-2" asChild>
-                                            <a href={file.url} target="_blank" rel="noopener noreferrer">
+                                            <a href={file.downloadURL} target="_blank" rel="noopener noreferrer">
                                                 <Download className="h-4 w-4" />
                                             </a>
                                         </Button>
-                                        <Button variant="ghost" size="icon" onClick={() => handleDelete(file.fullPath)}>
+                                        <Button variant="ghost" size="icon" onClick={() => handleDelete(file)}>
                                             <Trash2 className="h-4 w-4 text-destructive" />
                                         </Button>
                                     </TableCell>
@@ -228,7 +263,7 @@ export default function DocumentsPage() {
                             ))
                         ) : (
                           <TableRow>
-                            <TableCell colSpan={2} className="h-48 text-center">
+                            <TableCell colSpan={4} className="h-48 text-center">
                                 <div className="flex flex-col items-center gap-4">
                                     <HardDriveUpload className="h-16 w-16 text-muted-foreground/30" />
                                     <h3 className="text-xl font-semibold">No Documents Found</h3>
@@ -245,3 +280,5 @@ export default function DocumentsPage() {
     </div>
   );
 }
+
+    
