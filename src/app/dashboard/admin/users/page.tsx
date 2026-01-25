@@ -1,15 +1,18 @@
 
+
 'use client';
 
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection } from "firebase/firestore";
+import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { UserCog } from "lucide-react";
+import { UserCog, UserPlus } from "lucide-react";
 import { UserProfile } from "@/lib/types";
 import { RoleBadge } from "@/components/admin/role-badge";
 import { UserActions } from "@/components/admin/user-actions";
+import { Button } from "@/components/ui/button";
 
 const getInitials = (name: string | null | undefined): string => {
     if (!name) return '';
@@ -27,12 +30,20 @@ export default function UserManagementPage() {
 
     return (
         <div className="space-y-8">
-             <div className="flex items-center gap-4">
-                <UserCog className="h-8 w-8 text-primary" />
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight">User Management</h1>
-                    <p className="text-muted-foreground mt-1">Assign roles and manage users in the application.</p>
+             <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-4">
+                    <UserCog className="h-8 w-8 text-primary" />
+                    <div>
+                        <h1 className="text-3xl font-bold tracking-tight">User Management</h1>
+                        <p className="text-muted-foreground mt-1">Assign roles and manage users in the application.</p>
+                    </div>
                 </div>
+                <Button asChild>
+                    <Link href="/register">
+                        <UserPlus className="mr-2 h-4 w-4" />
+                        Add User
+                    </Link>
+                </Button>
             </div>
             <Card>
                 <CardHeader>
