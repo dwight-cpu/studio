@@ -1,9 +1,8 @@
 
 'use client';
 
-import { useFirestore, useCollection } from "@/firebase";
+import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection } from "firebase/firestore";
-import { useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -23,7 +22,7 @@ const getInitials = (name: string | null | undefined): string => {
 
 export default function UserManagementPage() {
     const firestore = useFirestore();
-    const usersCollection = useMemo(() => firestore ? collection(firestore, 'users') : null, [firestore]);
+    const usersCollection = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
     const { data: users, isLoading } = useCollection<UserProfile>(usersCollection);
 
     return (
@@ -95,5 +94,3 @@ export default function UserManagementPage() {
         </div>
     )
 }
-
-    
