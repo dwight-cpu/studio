@@ -1233,6 +1233,10 @@ const simpleHash = (str: string) => {
   return hash;
 };
 
+const getCategoryHint = (category: string) => {
+    return category.split(' ')[0].toLowerCase().replace(/[^a-z]/g, '');
+}
+
 export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(category => {
     const processProvider = (provider: any) => {
         
@@ -1353,6 +1357,8 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
                         reviews: reviews,
                         features: getFeatures(serviceId),
                         benefits: getBenefits(serviceId),
+                        imageUrl: `https://picsum.photos/seed/${slugify(serviceId)}/600/400`,
+                        imageHint: getCategoryHint(category.categoryName),
                     };
                 })
             );
@@ -1375,6 +1381,8 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
                     reviews: reviews,
                     features: getFeatures(serviceId),
                     benefits: getBenefits(serviceId),
+                    imageUrl: `https://picsum.photos/seed/${slugify(serviceId)}/600/400`,
+                    imageHint: getCategoryHint(category.categoryName),
                 };
             });
         }
@@ -1392,11 +1400,11 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
             reviews: reviews,
             features: getFeatures(provider.id),
             benefits: getBenefits(provider.id),
+            imageUrl: `https://picsum.photos/seed/${slugify(provider.id)}/600/400`,
+            imageHint: getCategoryHint(category.categoryName),
         };
     };
     
     return category.providers.flatMap(processProvider);
 
 }).sort((a, b) => a.title.localeCompare(b.title));
-
-    

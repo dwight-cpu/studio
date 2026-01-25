@@ -272,8 +272,8 @@ export function MatchForm() {
                         provider: service.seller.name,
                         price: service.price,
                         quantity: 1,
-                        imageUrl: service.imageUrl,
-                        imageHint: service.imageHint,
+                        logoPath: service.logoPath,
+                        logoHint: service.logoHint,
                     };
                     const isSelected = selectedServices.some(s => s.id === service.id);
                     

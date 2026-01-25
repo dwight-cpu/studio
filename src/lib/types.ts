@@ -78,6 +78,8 @@ export type Service = {
   keywords: string[];
   features: string[];
   benefits: string;
+  imageUrl: string;
+  imageHint: string;
 };
 
 export type Transaction = {
@@ -117,5 +119,3 @@ export interface AssistantMessage {
     };
   }>;
 }
-
-    
