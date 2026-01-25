@@ -31,23 +31,26 @@ service cloud.firestore {
     }
 
     /**
-     * Checks if the requesting user has the 'Admin' role.
-     * This is determined either by the user's document having role == 'Admin',
-     * or by their email being the designated super-admin email.
-     * NOTE: The `get()` operation has cost and performance implications.
+     * Checks if the user is the designated super-admin by email.
+     * This function is safe to use in `list` rules as it doesn't perform `get` calls.
+     */
+    function isSuperAdmin() {
+      return isSignedIn() && request.auth.token.email == 'dwight@volicron.com';
+    }
+
+    /**
+     * Checks if the user has the 'Admin' role, either via DB role or super-admin status.
+     * IMPORTANT: Do NOT use this function in a `list` rule for the `/users` collection,
+     * as it performs a `get()` call which is not allowed in that context.
      */
     function isAdmin() {
-      if (!isSignedIn()) {
-        return false;
+      // Check for super-admin first (fast, no cost).
+      if (isSuperAdmin()) {
+        return true;
       }
-      // Grant admin access directly to the super-admin email.
-      let isDesignatedAdmin = request.auth.token.email == 'dwight@volicron.com';
-      
       // As a fallback, check for the 'Admin' role in the user's document.
-      // This may fail if the document doesn't exist, so we check for the designated admin first.
-      let hasAdminRole = get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Admin';
-      
-      return isDesignatedAdmin || hasAdminRole;
+      // This is only safe for non-list operations on /users.
+      return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Admin';
     }
 
     function isExistingDoc() {
@@ -80,8 +83,8 @@ service cloud.firestore {
      */
     match /users/{userId} {
       allow get: if isOwner(userId) || isAdmin();
-      allow list: if isAdmin();
-      // Allow create for any new user. Allow update for owner or admin.
+      // IMPORTANT: `list` uses `isSuperAdmin` to avoid disallowed `get` calls on the same collection.
+      allow list: if isSuperAdmin();
       allow write: if isOwner(userId) || isAdmin();
       allow delete: if isAdmin();
     }
