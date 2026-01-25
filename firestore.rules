@@ -31,11 +31,12 @@ service cloud.firestore {
     }
 
     /**
-     * Checks if the user is the designated super-admin by email.
+     * Checks if the user is the designated super-admin by their unique ID.
      * This function is safe to use in `list` rules as it doesn't perform `get` calls.
      */
     function isSuperAdmin() {
-      return isSignedIn() && request.auth.token.email == 'dwight@volicron.com';
+      // Using UID for a more direct and reliable check.
+      return isSignedIn() && request.auth.uid == 'PQXg3gsHbZYmWM01t1ZAaKUnR953';
     }
 
     /**
@@ -114,11 +115,8 @@ service cloud.firestore {
     }
     
     match /files/{fileId} {
-      allow get: if true;
-      allow list: if isSignedIn();
-      allow create: if isSignedIn() && request.resource.data.uploaderId == request.auth.uid;
-      allow update: if false; // Metadata should be immutable from client
-      allow delete: if isExistingOwner(resource.data.uploaderId) || isAdmin();
+      allow read, write: if request.auth != null && request.resource.data.uploaderId == request.auth.uid;
+      allow delete: if request.auth != null && resource.data.uploaderId == request.auth.uid;
     }
     
     match /serviceRequests/{serviceRequestId} {
@@ -154,3 +152,5 @@ service cloud.firestore {
     }
   }
 }
+
+    
