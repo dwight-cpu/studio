@@ -33,35 +33,34 @@ export default function DocumentsPage() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    const fetchFiles = async () => {
+      if (!storage || !user) return;
+      
+      const filesRef = ref(storage, `users/${user.uid}/documents`);
+      try {
+        const res = await listAll(filesRef);
+        const filesWithUrls = await Promise.all(
+          res.items.map(async (itemRef) => {
+            const url = await getDownloadURL(itemRef);
+            return { name: itemRef.name, url, fullPath: itemRef.fullPath };
+          })
+        );
+        setUploadedFiles(filesWithUrls);
+      } catch (error) {
+        console.error("Error listing files:", error);
+        toast({ variant: 'destructive', title: 'Error', description: 'Failed to load your files.' });
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
     if (user && storage) {
       fetchFiles();
     } else if (!isUserLoading) {
         setIsLoading(false);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, storage, isUserLoading]);
+  }, [user, storage, isUserLoading, toast]);
 
-  const fetchFiles = async () => {
-    if (!storage || !user) return;
-    setIsLoading(true);
-    const filesRef = ref(storage, `users/${user.uid}/documents`);
-    try {
-      const res = await listAll(filesRef);
-      const filesWithUrls = await Promise.all(
-        res.items.map(async (itemRef) => {
-          const url = await getDownloadURL(itemRef);
-          return { name: itemRef.name, url, fullPath: itemRef.fullPath };
-        })
-      );
-      setUploadedFiles(filesWithUrls);
-    } catch (error) {
-      console.error("Error listing files:", error);
-      toast({ variant: 'destructive', title: 'Error', description: 'Failed to load your files.' });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-  
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] || null;
     if (file && file.size > MAX_FILE_SIZE_BYTES) {

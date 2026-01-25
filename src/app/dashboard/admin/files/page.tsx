@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -33,31 +32,29 @@ export default function AdminFilesPage() {
   const [uploadedFiles, setUploadedFiles] = useState<StorageFile[]>([]);
   const [isLoadingFiles, setIsLoadingFiles] = useState(true);
 
-  const fetchFiles = async () => {
-    if (!storage) return;
-    setIsLoadingFiles(true);
-    const filesRef = ref(storage, 'admin_files');
-    try {
-      const res = await listAll(filesRef);
-      const filesWithUrls = await Promise.all(
-        res.items.map(async (itemRef) => {
-          const url = await getDownloadURL(itemRef);
-          return { name: itemRef.name, url, fullPath: itemRef.fullPath };
-        })
-      );
-      setUploadedFiles(filesWithUrls);
-    } catch (error) {
-      console.error("Error listing files:", error);
-      toast({ variant: 'destructive', title: 'Error', description: 'Failed to load files.' });
-    } finally {
-      setIsLoadingFiles(false);
-    }
-  };
-
   useEffect(() => {
+    const fetchFiles = async () => {
+      if (!storage) return;
+      setIsLoadingFiles(true);
+      const filesRef = ref(storage, 'admin_files');
+      try {
+        const res = await listAll(filesRef);
+        const filesWithUrls = await Promise.all(
+          res.items.map(async (itemRef) => {
+            const url = await getDownloadURL(itemRef);
+            return { name: itemRef.name, url, fullPath: itemRef.fullPath };
+          })
+        );
+        setUploadedFiles(filesWithUrls);
+      } catch (error) {
+        console.error("Error listing files:", error);
+        toast({ variant: 'destructive', title: 'Error', description: 'Failed to load files.' });
+      } finally {
+        setIsLoadingFiles(false);
+      }
+    };
     fetchFiles();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [storage]);
+  }, [storage, toast]);
   
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] || null;
