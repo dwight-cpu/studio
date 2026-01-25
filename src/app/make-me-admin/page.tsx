@@ -1,23 +1,22 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useUser, useFirestore } from '@/firebase';
-import { doc, setDoc } from 'firebase/firestore';
+import { useUser } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { Loader2, ShieldCheck, ShieldAlert } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
+import { updateUserRole } from '@/app/actions/admin-actions';
 
 export default function MakeAdminPage() {
   const { user, isUserLoading } = useUser();
-  const firestore = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
   const [status, setStatus] = useState<'loading' | 'promoting' | 'success' | 'denied' | 'error'>('loading');
   const [errorMessage, setErrorMessage] = useState('');
 
   useEffect(() => {
-    if (isUserLoading || !firestore) {
+    if (isUserLoading) {
       return;
     }
 
@@ -28,27 +27,37 @@ export default function MakeAdminPage() {
 
     if (user.email?.toLowerCase() === 'dwight@volicron.com') {
       setStatus('promoting');
-      const userDocRef = doc(firestore, 'users', user.uid);
       
-      setDoc(userDocRef, { role: 'Admin' }, { merge: true })
-        .then(() => {
-          setStatus('success');
-          toast({
-            title: 'Success!',
-            description: 'You have been promoted to Admin.',
-          });
-          setTimeout(() => router.push('/dashboard/admin/users'), 2000);
-        })
-        .catch((err) => {
-          console.error("Failed to promote to admin:", err);
-          setErrorMessage(err.message);
-          setStatus('error');
-        });
+      const promoteUser = async () => {
+        const result = await updateUserRole(user.uid, 'Admin');
+        if (result.success) {
+            // It can take a few seconds for the custom claim to propagate to the user's ID token.
+            // We need to force a refresh of the token for the new permissions to take effect on the client.
+            await user.getIdToken(true);
+            setStatus('success');
+            toast({
+              title: 'Success!',
+              description: 'You have been promoted to Admin.',
+            });
+            setTimeout(() => router.push('/dashboard/admin/files'), 2000);
+        } else {
+            setErrorMessage(result.error || 'Unknown error');
+            setStatus('error');
+            toast({
+                variant: 'destructive',
+                title: 'Promotion Failed',
+                description: result.error || 'An unexpected error occurred while setting your permissions.',
+            })
+        }
+      };
+
+      promoteUser();
+
     } else {
       setStatus('denied');
     }
 
-  }, [user, isUserLoading, firestore, router, toast]);
+  }, [user, isUserLoading, router, toast]);
 
   const renderContent = () => {
     switch (status) {
