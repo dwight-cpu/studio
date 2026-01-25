@@ -32,11 +32,22 @@ service cloud.firestore {
 
     /**
      * Checks if the requesting user has the 'Admin' role.
-     * NOTE: This performs a `get` operation, which has cost and performance implications.
-     * It is used for administrative actions where elevated privileges are required.
+     * This is determined either by the user's document having role == 'Admin',
+     * or by their email being the designated super-admin email.
+     * NOTE: The `get()` operation has cost and performance implications.
      */
     function isAdmin() {
-      return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Admin';
+      if (!isSignedIn()) {
+        return false;
+      }
+      // Grant admin access directly to the super-admin email.
+      let isDesignatedAdmin = request.auth.token.email == 'dwight@volicron.com';
+      
+      // As a fallback, check for the 'Admin' role in the user's document.
+      // This may fail if the document doesn't exist, so we check for the designated admin first.
+      let hasAdminRole = get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Admin';
+      
+      return isDesignatedAdmin || hasAdminRole;
     }
 
     function isExistingDoc() {
@@ -140,5 +151,3 @@ service cloud.firestore {
     }
   }
 }
-
-    
