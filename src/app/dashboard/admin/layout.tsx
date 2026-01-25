@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useUser } from "@/firebase";
@@ -16,12 +15,6 @@ export default function AdminLayout({
   const router = useRouter();
   const pathname = usePathname();
 
-  // If we're on the files page, don't apply any protection.
-  if (pathname === '/dashboard/admin/files') {
-    return <>{children}</>;
-  }
-
-  // Existing protection logic for other admin pages (like /users)
   useEffect(() => {
     if (!isUserLoading && profile?.role !== 'Admin') {
       router.replace('/dashboard');

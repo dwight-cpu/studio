@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from 'react';
@@ -56,11 +55,11 @@ const navItems = [
   { href: '/commerce', label: 'Commerce Space', icon: ShoppingCart },
   { href: '/contact', label: 'Contact Sales', icon: Mail },
   { href: '/dashboard/documents', label: 'Documents', icon: FileText },
-  { href: '/dashboard/admin/files', label: 'Admin Files', icon: Shield },
 ];
 
 const adminNavItems = [
     { href: '/dashboard/admin/users', label: 'User Management', icon: UserCog },
+    { href: '/dashboard/admin/files', label: 'Admin Files', icon: Shield },
 ];
 
 const publicNavItems = [
