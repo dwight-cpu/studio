@@ -30,11 +30,15 @@ service cloud.firestore {
       return request.auth.uid == userId;
     }
     
+    function hasAdminClaim() {
+      // Use this for list rules as it doesn't perform a 'get()'
+      return request.auth.token.admin == true;
+    }
+
     /**
-     * Checks if the user has the 'Admin' role.
-     * IMPORTANT: Do NOT use this function in a `list` rule for any collection that requires it,
-     * as it performs a `get()` call which is not allowed in that context.
-     * A direct UID check should be used for super-admin list access.
+     * Checks if the user has the 'Admin' role using a 'get' call.
+     * IMPORTANT: Do NOT use this function in a `list` rule for any collection that requires it.
+     * Use hasAdminClaim() instead for list rules.
      */
     function isAdmin() {
       // The super-admin UID is checked first to bypass the 'get' call.
@@ -55,16 +59,16 @@ service cloud.firestore {
 
     match /users/{userId} {
       allow get: if isOwner(userId) || isAdmin();
-      // Allow list ONLY for the designated super-admin UID to avoid disallowed `get` calls in rules.
-      allow list: if request.auth.uid == 'PQXg3gsHbZYmWM01t1ZAaKUnR953';
+      // Allow list ONLY for admins to avoid disallowed `get` calls in rules for other users.
+      allow list: if hasAdminClaim();
       allow write: if isOwner(userId) || isAdmin();
       allow delete: if isAdmin();
 
       // Documents subcollection for a user
       match /documents/{docId} {
-        allow list, read: if isOwner(userId);
+        allow list, read: if isOwner(userId) || hasAdminClaim();
         allow create: if isOwner(userId) && request.resource.data.ownerUid == userId;
-        allow delete: if isOwner(userId);
+        allow delete: if isOwner(userId) || hasAdminClaim();
       }
     }
     
@@ -75,8 +79,7 @@ service cloud.firestore {
 
     match /sellers/{sellerId} {
       allow get: if isOwner(sellerId) || isAdmin();
-      // Allow list ONLY for the designated super-admin UID.
-      allow list: if request.auth.uid == 'PQXg3gsHbZYmWM01t1ZAaKUnR953';
+      allow list: if hasAdminClaim();
       allow create: if isOwner(sellerId) && request.resource.data.userId == sellerId;
       allow update: if (resource != null && isOwner(resource.data.userId)) || isAdmin();
       allow delete: if (resource != null && isOwner(resource.data.userId)) || isAdmin();
@@ -84,8 +87,7 @@ service cloud.firestore {
 
     match /buyers/{buyerId} {
       allow get: if isOwner(buyerId) || isAdmin();
-      // Allow list ONLY for the designated super-admin UID.
-      allow list: if request.auth.uid == 'PQXg3gsHbZYmWM01t1ZAaKUnR953';
+      allow list: if hasAdminClaim();
       allow create: if isOwner(buyerId) && request.resource.data.userId == buyerId;
       allow update: if (resource != null && isOwner(resource.data.userId)) || isAdmin();
       allow delete: if (resource != null && isOwner(resource.data.userId)) || isAdmin();
@@ -114,9 +116,11 @@ service cloud.firestore {
 
       match /messages/{messageId} {
         allow get: if isSignedIn() && (isServiceRequestParticipant(serviceRequestId) || isAdmin());
-        // List is allowed for participants of the specific request, or the super-admin.
-        // `isServiceRequestParticipant` is safe here because serviceRequestId is bound from the path.
-        allow list: if isSignedIn() && (isServiceRequestParticipant(serviceRequestId) || request.auth.uid == 'PQXg3gsHbZYmWM01t1ZAaKUnR953');
+        // `isServiceRequestParticipant` is not safe for list rules because it uses `get()`.
+        // A user should only be able to list messages for a request they are part of.
+        // This requires denormalizing participant IDs onto the messages or querying with user ID.
+        // For now, only admins can list messages to avoid complex rules.
+        allow list: if hasAdminClaim();
         allow create: if isSignedIn() && isServiceRequestParticipant(serviceRequestId) && request.resource.data.senderId == request.auth.uid;
         allow update: if (resource != null && isOwner(resource.data.senderId));
         allow delete: if (resource != null && isOwner(resource.data.senderId)) || isAdmin();
