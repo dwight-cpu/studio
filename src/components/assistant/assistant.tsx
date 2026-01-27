@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useRef, useEffect, useTransition } from 'react';
@@ -60,9 +59,25 @@ export function AssistantChatWindow() {
   const { user } = useUser();
   const { toast } = useToast();
   const audioRef = useRef<HTMLAudioElement>(null);
+  const [isAudioUnlocked, setIsAudioUnlocked] = useState(false);
 
   const [isRecording, setIsRecording] = useState(false);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
+
+  // Mobile browsers often block programmatic audio playback until a user interaction has occurred.
+  // This function plays a tiny silent audio clip, which "unlocks" the ability to play audio later.
+  const unlockAudio = () => {
+    if (!isAudioUnlocked && audioRef.current) {
+        // A silent 1-second WAV file encoded in Base64
+        const silentAudio = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+        audioRef.current.src = silentAudio;
+        audioRef.current.play().then(() => {
+            setIsAudioUnlocked(true);
+        }).catch(e => {
+            console.warn("Audio unlock failed. Voice responses may not play automatically on this browser.", e);
+        });
+    }
+  };
 
   useEffect(() => {
     // Check for SpeechRecognition API on the client
@@ -125,6 +140,7 @@ export function AssistantChatWindow() {
   }, [toast]);
 
   const handleToggleRecording = () => {
+    unlockAudio();
     if (!recognitionRef.current) {
          toast({
             variant: 'destructive',
@@ -171,6 +187,7 @@ export function AssistantChatWindow() {
   const handleSend = () => {
     if (!input.trim()) return;
 
+    unlockAudio();
     const userMessage: AssistantMessage = {
       role: 'user',
       content: [{ text: input }],
