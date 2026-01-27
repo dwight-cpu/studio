@@ -1,3 +1,4 @@
+
 'use client';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -81,7 +82,7 @@ export default function HomePage() {
                 </div>
             </div>
             <div className="relative h-64 md:h-full w-full rounded-lg overflow-hidden min-h-[250px]">
-                 <Image src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?q=80&w=1287&auto=format&fit=crop" alt="Business team collaborating" fill className="object-cover" data-ai-hint="business team" />
+                 <Image src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?q=80&w=1784&auto=format&fit=crop" alt="Business team collaborating" fill className="object-cover" data-ai-hint="business team women" />
             </div>
         </div>
       </section>
