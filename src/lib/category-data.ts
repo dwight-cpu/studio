@@ -115,5 +115,9 @@ export const categoryDetails: Record<string, { keywords: string[]; expertise: st
     "Managed PBX": {
         keywords: ["Hosted PBX", "Cloud PBX", "Virtual PBX", "Business Phones", "UCaaS"],
         expertise: ["Call Flow Design", "Device Provisioning", "Number Porting", "System Integration", "Network Assessment"]
+    },
+    "POTS Solutions": {
+        keywords: ["POTS Replacement", "Analog Line", "Copper Retirement", "LTE Failover", "5G Failover", "Alarm Lines", "Elevator Lines", "Fax Lines", "Point of Sale (POS)"],
+        expertise: ["Wireless WAN", "LTE/5G Solutions", "Project Management", "FCC Compliance", "Multi-site Deployment"]
     }
 };

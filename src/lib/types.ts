@@ -62,7 +62,8 @@ export type ServiceCategory =
   | 'Tax and Audit'
   | 'Telecom Expense Management'
   | 'Audio Visual'
-  | 'Managed PBX';
+  | 'Managed PBX'
+  | 'POTS Solutions';
 
 export type Service = {
   id: string;

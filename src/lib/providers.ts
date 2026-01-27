@@ -975,6 +975,84 @@ export const highestRatedProviders = [
         ]
     },
     {
+        categoryName: "POTS Solutions",
+        categoryIcon: "Phone",
+        providers: [
+            {
+                id: 'pots-granite',
+                name: 'Granite Telecommunications',
+                url: 'https://www.granitenet.com/',
+                logoPath: 'companies/granite-telecommunications/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'pots-granite-quote', name: 'POTS Replacement', description: 'Contact for custom multi-site solutions.' }] }
+            },
+            {
+                id: 'pots-mach-networks',
+                name: 'MACH Networks',
+                url: 'https://machnetworks.com/',
+                logoPath: 'companies/mach-networks/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'pots-mach-quote', name: 'Wireless POTS Replacement', description: 'Contact for LTE/5G POTS replacement hardware and service.' }] }
+            },
+            {
+                id: 'pots-ooma',
+                name: 'Ooma AirDial',
+                url: 'https://www.ooma.com/business/airdial/',
+                logoPath: 'companies/ooma/logo.png',
+                pricing: { model: 'per-device', tiers: [
+                    { id: 'pots-ooma-airdial', name: 'AirDial POTS Replacement', price: 39.99, description: 'Per line/month. Hardware separate.' }
+                ]}
+            },
+            {
+                id: 'pots-mettel',
+                name: 'MetTel',
+                url: 'https://www.mettel.net/',
+                logoPath: 'companies/mettel/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'pots-mettel-quote', name: 'POTS Transformation', description: 'Contact for a custom POTS replacement plan.' }] }
+            },
+            {
+                id: 'pots-verizon',
+                name: 'Verizon Business',
+                url: 'https://www.verizon.com/business/',
+                logoPath: 'companies/verizon-business/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'pots-verizon-quote', name: 'POTS Replacement', description: 'Contact for wireless POTS replacement options.' }] }
+            },
+            {
+                id: 'pots-att',
+                name: 'AT&T Business',
+                url: 'https://www.business.att.com/',
+                logoPath: 'companies/att-business/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'pots-att-quote', name: 'Phone Lines for Business', description: 'Contact for traditional and replacement line options.' }] }
+            },
+            {
+                id: 'pots-dataremote',
+                name: 'DataRemote',
+                url: 'https://www.dataremote.com/',
+                logoPath: 'companies/dataremote/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'pots-dataremote-quote', name: 'POTS-in-a-Box', description: 'Contact for pricing on hardware solutions.' }] }
+            },
+            {
+                id: 'pots-cradlepoint',
+                name: 'Cradlepoint',
+                url: 'https://cradlepoint.com/',
+                logoPath: 'companies/cradlepoint/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'pots-cradlepoint-quote', name: 'Wireless WAN for POTS', description: 'Contact for router and service plan pricing.' }] }
+            },
+            {
+                id: 'pots-digi',
+                name: 'Digi',
+                url: 'https://www.digi.com/',
+                logoPath: 'companies/digi/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'pots-digi-quote', name: 'IoT Connectivity for POTS', description: 'Contact for cellular router and gateway pricing.' }] }
+            },
+            {
+                id: 'pots-acc-business',
+                name: 'ACC Business',
+                url: 'https://www.accbusiness.com/',
+                logoPath: 'companies/acc-business/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'pots-acc-business-quote', name: 'Analog Line Replacement', description: 'Contact for AT&T network-based solutions.' }] }
+            },
+        ]
+    },
+    {
         categoryName: "SD-WAN",
         categoryIcon: "Globe",
         providers: [
