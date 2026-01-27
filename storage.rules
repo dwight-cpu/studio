@@ -1,4 +1,3 @@
-
 rules_version = '2';
 
 service firebase.storage {
@@ -29,7 +28,7 @@ service firebase.storage {
     // Public files: Anyone can read, but only admins can write/delete.
     match /public_files/{allPaths=**} {
       allow read: if true;
-      allow list, write, delete: if hasAdminClaim();
+      allow write, list, delete: if hasAdminClaim();
     }
   }
 }
