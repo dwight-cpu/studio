@@ -59,8 +59,8 @@ service cloud.firestore {
 
     match /users/{userId} {
       allow get: if isOwner(userId) || isAdmin();
-      // Allow list ONLY for admins to avoid disallowed `get` calls in rules for other users.
-      allow list: if hasAdminClaim();
+      // Allow list for the super-admin UID or any user with an admin claim.
+      allow list: if request.auth.uid == 'PQXg3gsHbZYmWM01t1ZAaKUnR953' || hasAdminClaim();
       allow write: if isOwner(userId) || isAdmin();
       allow delete: if isAdmin();
 
