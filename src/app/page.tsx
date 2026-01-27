@@ -81,7 +81,7 @@ export default function HomePage() {
                 </div>
             </div>
             <div className="relative h-64 md:h-full w-full rounded-lg overflow-hidden min-h-[250px]">
-                 <Image src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?q=80&w=1770&auto=format&fit=crop" alt="Business team collaborating" fill className="object-cover" data-ai-hint="team meeting" />
+                 <Image src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?q=80&w=1932&auto=format&fit=crop" alt="Business team collaborating" fill className="object-cover" data-ai-hint="team collaboration" />
             </div>
         </div>
       </section>
