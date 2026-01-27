@@ -1,3 +1,4 @@
+
 'use server';
 
 import { allGeneratedServices } from '@/lib/providers';
@@ -18,47 +19,39 @@ function searchInternalServices(query: string) {
   console.log(`[Local Search] Searching internal services for: ${query}`);
   const lowercasedQuery = query.toLowerCase();
 
-  // Create a set of unique, significant keywords from the user's query.
-  const queryWords = new Set(lowercasedQuery.split(' ').filter(k => k.length > 2));
+  const queryWords = [...new Set(lowercasedQuery.split(' ').filter(k => k.length > 2))];
   
-  if (queryWords.size === 0) {
+  if (queryWords.length === 0) {
       return [];
   }
 
+  const queryRegexes = queryWords.map(word => new RegExp(`\\b${word}\\b`));
+
   const results = allGeneratedServices
     .map(service => {
-      // Create a searchable text block for each service.
-      const searchableText = [
-        service.title.toLowerCase(),
-        service.description.toLowerCase(),
-        service.category.toLowerCase(),
-        service.seller.name.toLowerCase(),
-        ...service.keywords.map(k => k.toLowerCase())
-      ].join(' ');
-      
-      // Prioritize matches in title and category.
-      const titleCategoryText = `${service.title.toLowerCase()} ${service.category.toLowerCase()}`;
-
       let score = 0;
-      queryWords.forEach(word => {
-        // Use regex with word boundaries `\b` for more precise matching.
-        const wordRegex = new RegExp(`\\b${word}\\b`);
-        if (wordRegex.test(titleCategoryText)) {
-            score += 2; // Higher score for matches in title or category.
-        } else if (wordRegex.test(searchableText)) {
-            score += 1;
-        }
-      });
+      const titleText = service.title.toLowerCase();
+      const categoryText = service.category.toLowerCase();
+      const descriptionText = service.description.toLowerCase();
+      const sellerText = service.seller.name.toLowerCase();
+      const keywordsText = service.keywords.map(k => k.toLowerCase()).join(' ');
+
+      for (const regex of queryRegexes) {
+          if (regex.test(titleText)) score += 5; // Highest weight
+          if (regex.test(categoryText)) score += 3;
+          if (regex.test(keywordsText)) score += 2;
+          if (regex.test(descriptionText)) score += 1;
+          if (regex.test(sellerText)) score += 1;
+      }
       
       return { service, score };
     })
-    .filter(item => item.score > 0) // Only include items that have at least one match.
-    .sort((a, b) => b.score - a.score) // Sort by the calculated score.
-    .map(item => item.service) // Extract the original service object.
-    .slice(0, 3); // Limit to the top 3 results.
+    .filter(item => item.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3);
   
   console.log(`[Local Search] Found ${results.length} internal services.`);
-  return results.map(({ id, title, category, description, price }) => ({ id, title, category, description, price }));
+  return results.map(({ id, title, category, description, price }) => ({ id, title, category, description, price: price }));
 }
 
 
