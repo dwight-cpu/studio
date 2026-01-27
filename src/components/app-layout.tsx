@@ -1,9 +1,10 @@
+
 "use client";
 
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Briefcase, Sparkles, ListPlus, LogOut, User, ShoppingCart, UserPlus, LogIn, Home, Bot, Mail, Users as UsersIcon, LayoutGrid, FileText, Shield, UserCog } from 'lucide-react';
+import { LayoutDashboard, Briefcase, Sparkles, ListPlus, LogOut, User, ShoppingCart, UserPlus, LogIn, Home, Bot, Mail, Users as UsersIcon, LayoutGrid, FileText, Shield, UserCog, FolderUp } from 'lucide-react';
 import {
   SidebarProvider,
   Sidebar,
@@ -60,6 +61,7 @@ const navItems = [
 const adminNavItems = [
     { href: '/dashboard/admin/users', label: 'User Management', icon: UserCog },
     { href: '/dashboard/admin/files', label: 'Admin Files', icon: Shield },
+    { href: '/dashboard/admin/public-files', label: 'Public Files', icon: FolderUp },
 ];
 
 const publicNavItems = [

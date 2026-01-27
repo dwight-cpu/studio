@@ -25,7 +25,11 @@ service firebase.storage {
     match /admin_files/{allPaths=**} {
       allow read, list, write, delete: if hasAdminClaim();
     }
+
+    // Public files: Anyone can read, but only admins can write/delete.
+    match /public_files/{allPaths=**} {
+      allow read: if true;
+      allow list, write, delete: if hasAdminClaim();
+    }
   }
 }
-
-    
