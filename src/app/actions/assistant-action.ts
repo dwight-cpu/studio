@@ -4,6 +4,7 @@
 import { allGeneratedServices } from '@/lib/providers';
 import type { AssistantMessage, Service } from '@/lib/types';
 import { categoryDetails } from '@/lib/category-data';
+import { textToSpeech } from '@/ai/flows/text-to-speech-flow';
 
 interface AssistantFlowInput {
   history: AssistantMessage[];
@@ -88,101 +89,126 @@ function createNavigationTool(url: string, description: string) {
     };
 }
 
+function getTtsText(content: AssistantMessage['content']): string {
+  return content
+    .filter((part) => !!part.text)
+    .map((part) => part.text)
+    .join(' \n ');
+}
+
 
 export async function runAssistant(
   input: AssistantFlowInput
 ): Promise<AssistantMessage> {
     const { prompt } = input;
+    let message: AssistantMessage | null = null;
+  
+    // The original function logic, but assigning to `message` instead of returning
     const lowercasedPrompt = prompt.toLowerCase();
     const comparisonKeywords = ['compare', 'vs', 'versus', 'or', 'difference'];
     const isComparison = comparisonKeywords.some(kw => lowercasedPrompt.includes(kw));
-
+  
     // Specific MDR vs XDR Comparison
-    if (isComparison && lowercasedPrompt.includes('mdr') && lowercasedPrompt.includes('xdr')) {
-        return {
-            role: 'model',
-            content: [
-                { text: "Excellent question! Here’s a detailed comparison of MDR and XDR to help clarify the difference." },
-                { text: `### High-Level Summary\n**MDR (Managed Detection and Response)** is a service where a security provider manages your endpoint security for you, focusing on threat hunting and incident response. **XDR (Extended Detection and Response)** is a technology platform that unifies security data from multiple sources (endpoints, cloud, network) to provide a more comprehensive view of threats.` },
-                { text: `### Point-by-Point Comparison\n- **Scope**: **MDR** is focused primarily on endpoints. **XDR** is much broader, ingesting data from endpoints, cloud workloads, email, identity, and more.\n- **Primary Goal**: **MDR**'s goal is to offload the human effort of security operations. **XDR**'s goal is to provide a unified platform for your own team to see and stop threats more effectively.\n- **Data Sources**: **MDR** relies on the specific EDR (Endpoint Detection and Response) tool they manage. **XDR** integrates data from a wide array of security tools.\n- **Human Element**: **MDR** *is* the human element—it's a service provided by experts. **XDR** is a tool that empowers your *own* security experts.` },
-                { text: `### Analogy\nThink of **MDR** as hiring a specialized security team to guard your house. Think of **XDR** as installing a city-wide surveillance system that connects all the cameras from your house, your neighbors' houses, and street corners into a single command center.` },
-                { text: `### Recommendation\n- Choose **MDR** if you have a small security team and want to outsource threat hunting and response.\n- Choose **XDR** if you have an internal security team and want to empower them with a more powerful, unified tool.` },
-                createNavigationTool('/services', 'Browse MDR Services'),
-                createNavigationTool('/services', 'Browse XDR Services'),
-            ]
-        };
-    }
-
-    // Is the user asking to buy something?
-    if (lowercasedPrompt.includes('buy') || lowercasedPrompt.includes('purchase')) {
-        const services = searchInternalServices(prompt);
-        if (services.length > 0) {
-            const service = services[0];
-            const contractUrl = `/contract?id=${service.id}&name=${encodeURIComponent(service.title)}&provider=${encodeURIComponent(allGeneratedServices.find(s=>s.id === service.id)?.seller.name || '')}&price=${service.price}&quantity=1`;
-            return {
-                role: 'model',
-                content: [
-                    { text: `It sounds like you're ready to proceed with ${service.title}. You can start the service request process now.` },
-                    {
-                         toolResponse: {
-                            name: 'initiateContract',
-                            output: `Contract initiation process started. The user will be redirected to: ${contractUrl}`
-                        }
-                    }
-                ]
-            };
-        }
-    }
-    
-    // Does the user want to compare services?
-    if (isComparison) {
-        const mentionedCategories = Object.keys(categoryDetails).filter(cat => 
-            lowercasedPrompt.includes(cat.toLowerCase())
-        );
-
-        if (mentionedCategories.length >= 2) {
-            const topServices = mentionedCategories
-                .map(getTopRatedServiceForCategory)
-                .filter((s): s is Service => s !== undefined);
-            
-            if (topServices.length > 1) {
-                 let content: any[] = [{ text: `Here's a comparison of top-rated services for the categories you mentioned:` }];
-                 topServices.forEach(service => {
-                    content.push({ text: `**${service.category}: ${service.title}**\n*Provider: ${service.seller.name}*\n*Rating: ${service.rating}/5.0*\n\n**Primary Goal:** ${service.benefits.split('.')[0]}.` });
-                    content.push(createNavigationTool(`/services/${service.id}`, `View ${service.title}`));
-                });
-
-                const [serviceA, serviceB] = topServices;
-                content.push({text: `### Key Differentiators\n- **${serviceA.category}** typically focuses on ${serviceA.keywords.slice(0,2).join(', ')}, while **${serviceB.category}** is more geared towards ${serviceB.keywords.slice(0,2).join(', ')}.\n- **Scope**: ${serviceA.title} is ideal for ${serviceA.features[0].toLowerCase()}, whereas ${serviceB.title} excels at ${serviceB.features[0].toLowerCase()}.`});
-                content.push({text: `### Recommendation\nChoose **${serviceA.category}** if your priority is ${serviceA.keywords[0]}. Opt for **${serviceB.category}** if you need stronger capabilities in ${serviceB.keywords[1]}.`});
-                
-                return { role: 'model', content };
-            }
-        }
-    }
-
-
-    const results = searchInternalServices(prompt);
-
-    if (results.length > 0) {
-        let content: any[] = [{ text: "I found a few services that might match what you're looking for:" }];
-        
-        results.forEach(service => {
-            content.push({ text: `**${service.title}**: ${service.description.substring(0, 100)}...` });
-            content.push(createNavigationTool(`/services/${service.id}`, `View ${service.title}`));
-        });
-
-        content.push({text: "You can also browse all options in the commerce space."});
-        content.push(createNavigationTool('/commerce', 'Go to Commerce Space'));
-
-        return {
-            role: 'model',
-            content: content
-        };
-    }
-
-    return {
+    if (!message && isComparison && lowercasedPrompt.includes('mdr') && lowercasedPrompt.includes('xdr')) {
+      message = {
         role: 'model',
-        content: [{ text: "I couldn't find any specific services matching your request. Could you try rephrasing or using different keywords? You can also browse all available services." }, createNavigationTool('/services', 'Browse All Services')]
-    };
+        content: [
+          { text: "Excellent question! Here’s a detailed comparison of MDR and XDR to help clarify the difference." },
+          { text: `### High-Level Summary\n**MDR (Managed Detection and Response)** is a service where a security provider manages your endpoint security for you, focusing on threat hunting and incident response. **XDR (Extended Detection and Response)** is a technology platform that unifies security data from multiple sources (endpoints, cloud, network) to provide a more comprehensive view of threats.` },
+          { text: `### Point-by-Point Comparison\n- **Scope**: **MDR** is focused primarily on endpoints. **XDR** is much broader, ingesting data from endpoints, cloud workloads, email, identity, and more.\n- **Primary Goal**: **MDR**'s goal is to offload the human effort of security operations. **XDR**'s goal is to provide a unified platform for your own team to see and stop threats more effectively.\n- **Data Sources**: **MDR** relies on the specific EDR (Endpoint Detection and Response) tool they manage. **XDR** integrates data from a wide array of security tools.\n- **Human Element**: **MDR** *is* the human element—it's a service provided by experts. **XDR** is a tool that empowers your *own* security experts.` },
+          { text: `### Analogy\nThink of **MDR** as hiring a specialized security team to guard your house. Think of **XDR** as installing a city-wide surveillance system that connects all the cameras from your house, your neighbors' houses, and street corners into a single command center.` },
+          { text: `### Recommendation\n- Choose **MDR** if you have a small security team and want to outsource threat hunting and response.\n- Choose **XDR** if you have an internal security team and want to empower them with a more powerful, unified tool.` },
+          createNavigationTool('/services', 'Browse MDR Services'),
+          createNavigationTool('/services', 'Browse XDR Services'),
+        ]
+      };
+    }
+  
+    // Is the user asking to buy something?
+    if (!message && (lowercasedPrompt.includes('buy') || lowercasedPrompt.includes('purchase'))) {
+      const services = searchInternalServices(prompt);
+      if (services.length > 0) {
+        const service = services[0];
+        const contractUrl = `/contract?id=${service.id}&name=${encodeURIComponent(service.title)}&provider=${encodeURIComponent(allGeneratedServices.find(s => s.id === service.id)?.seller.name || '')}&price=${service.price}&quantity=1`;
+        message = {
+          role: 'model',
+          content: [
+            { text: `It sounds like you're ready to proceed with ${service.title}. You can start the service request process now.` },
+            {
+              toolResponse: {
+                name: 'initiateContract',
+                output: `Contract initiation process started. The user will be redirected to: ${contractUrl}`
+              }
+            }
+          ]
+        };
+      }
+    }
+  
+    // Does the user want to compare services?
+    if (!message && isComparison) {
+      const mentionedCategories = Object.keys(categoryDetails).filter(cat =>
+        lowercasedPrompt.includes(cat.toLowerCase())
+      );
+  
+      if (mentionedCategories.length >= 2) {
+        const topServices = mentionedCategories
+          .map(getTopRatedServiceForCategory)
+          .filter((s): s is Service => s !== undefined);
+  
+        if (topServices.length > 1) {
+          let content: any[] = [{ text: `Here's a comparison of top-rated services for the categories you mentioned:` }];
+          topServices.forEach(service => {
+            content.push({ text: `**${service.category}: ${service.title}**\n*Provider: ${service.seller.name}*\n*Rating: ${service.rating}/5.0*\n\n**Primary Goal:** ${service.benefits.split('.')[0]}.` });
+            content.push(createNavigationTool(`/services/${service.id}`, `View ${service.title}`));
+          });
+  
+          const [serviceA, serviceB] = topServices;
+          content.push({ text: `### Key Differentiators\n- **${serviceA.category}** typically focuses on ${serviceA.keywords.slice(0, 2).join(', ')}, while **${serviceB.category}** is more geared towards ${serviceB.keywords.slice(0, 2).join(', ')}.\n- **Scope**: ${serviceA.title} is ideal for ${serviceA.features[0].toLowerCase()}, whereas ${serviceB.title} excels at ${serviceB.features[0].toLowerCase()}.` });
+          content.push({ text: `### Recommendation\nChoose **${serviceA.category}** if your priority is ${serviceA.keywords[0]}. Opt for **${serviceB.category}** if you need stronger capabilities in ${serviceB.keywords[1]}.` });
+  
+          message = { role: 'model', content };
+        }
+      }
+    }
+  
+    // Fallback to general search
+    if (!message) {
+      const results = searchInternalServices(prompt);
+      if (results.length > 0) {
+        let content: any[] = [{ text: "I found a few services that might match what you're looking for:" }];
+  
+        results.forEach(service => {
+          content.push({ text: `**${service.title}**: ${service.description.substring(0, 100)}...` });
+          content.push(createNavigationTool(`/services/${service.id}`, `View ${service.title}`));
+        });
+  
+        content.push({ text: "You can also browse all options in the commerce space." });
+        content.push(createNavigationTool('/commerce', 'Go to Commerce Space'));
+  
+        message = {
+          role: 'model',
+          content: content
+        };
+      } else {
+        message = {
+          role: 'model',
+          content: [{ text: "I couldn't find any specific services matching your request. Could you try rephrasing or using different keywords? You can also browse all available services." }, createNavigationTool('/services', 'Browse All Services')]
+        };
+      }
+    }
+  
+    const textForSpeech = getTtsText(message.content);
+  
+    if (textForSpeech) {
+      try {
+        const { audio } = await textToSpeech(textForSpeech);
+        message.audio = audio;
+      } catch (e) {
+        console.error("TTS generation failed:", e);
+        // Fail gracefully, response will just not have audio
+      }
+    }
+  
+    return message;
 }

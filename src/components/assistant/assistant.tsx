@@ -59,6 +59,7 @@ export function AssistantChatWindow() {
   const router = useRouter();
   const { user } = useUser();
   const { toast } = useToast();
+  const audioRef = useRef<HTMLAudioElement>(null);
 
   const [isRecording, setIsRecording] = useState(false);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
@@ -196,111 +197,122 @@ export function AssistantChatWindow() {
     }
   }, [messages]);
 
+  useEffect(() => {
+    const lastMessage = messages[messages.length - 1];
+    if (lastMessage?.role === 'model' && lastMessage.audio && audioRef.current) {
+        audioRef.current.src = lastMessage.audio;
+        audioRef.current.play().catch(e => console.error("Audio playback failed:", e));
+    }
+  }, [messages]);
+
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 20 }}
-          transition={{ duration: 0.2 }}
-          className={cn(
-            "fixed bottom-6 right-6 z-50 transition-all duration-300",
-            isExpanded ? "w-[90vw] max-w-[800px] h-[80vh]" : "w-full max-w-md h-[70vh] max-h-[600px]"
-          )}
-        >
-          <Card className="w-full h-full flex flex-col shadow-2xl">
-            <CardHeader className="flex-row items-center justify-between">
-              <div className="flex items-center gap-3">
-                  <Bot className="h-8 w-8 text-primary" />
-                  <div>
-                    <CardTitle>Letnix Assistant</CardTitle>
-                    <CardDescription className="text-sm">Your AI guide to the IT Marketplace</CardDescription>
-                  </div>
-              </div>
-               <div className="flex items-center gap-2">
-                  <Button variant="ghost" size="icon" onClick={handleToggleExpand} className="h-8 w-8">
-                      {isExpanded ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}
-                  </Button>
-                  <Button variant="ghost" size="icon" onClick={handleClose} className="h-8 w-8">
-                      <X className="h-5 w-5" />
-                  </Button>
-               </div>
-            </CardHeader>
-            <CardContent className="flex-1 overflow-hidden p-0">
-              <ScrollArea className="h-full" ref={scrollAreaRef}>
-                <div className="p-4 space-y-4">
-                   <div className={cn('flex items-start gap-3', 'justify-start')}>
-                     <AvatarIcon><Bot className="h-5 w-5" /></AvatarIcon>
-                     <div className={cn('rounded-lg px-3 py-2 max-w-[85%]', 'prose prose-sm max-w-full break-words', 'bg-muted')}>
-                        <ReactMarkdown>Welcome to the Letnix IT Marketplace! How can I help you find or compare services today?</ReactMarkdown>
-                     </div>
-                   </div>
-                  {messages.map((msg, index) => (
-                    <div key={index} className={cn('flex items-start gap-3', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
-                      {msg.role === 'model' && <AvatarIcon><Bot className="h-5 w-5" /></AvatarIcon>}
-                      <div className={cn(
-                        'rounded-lg px-3 py-2 max-w-[85%]',
-                        'prose prose-sm max-w-full break-words',
-                        msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'
-                      )}>
-                        {msg.content.map((part, partIndex) => (
-                          <div key={partIndex} className="break-words">
-                            {part.text && <ReactMarkdown className="break-words">{part.text}</ReactMarkdown>}
-                            {part.toolRequest && <ToolButton toolRequest={part.toolRequest} onAction={handleAction} />}
-                            {(part.toolResponse && (part.toolResponse.name === 'initiateContract' || part.toolResponse.name === 'initiateServiceRequest')) && (
-                              <ToolButton toolRequest={part.toolResponse} onAction={handleAction} />
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                      {msg.role === 'user' && <AvatarIcon><User className="h-5 w-5" /></AvatarIcon>}
+    <>
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            transition={{ duration: 0.2 }}
+            className={cn(
+              "fixed bottom-6 right-6 z-50 transition-all duration-300",
+              isExpanded ? "w-[90vw] max-w-[800px] h-[80vh]" : "w-full max-w-md h-[70vh] max-h-[600px]"
+            )}
+          >
+            <Card className="w-full h-full flex flex-col shadow-2xl">
+              <CardHeader className="flex-row items-center justify-between">
+                <div className="flex items-center gap-3">
+                    <Bot className="h-8 w-8 text-primary" />
+                    <div>
+                      <CardTitle>Letnix Assistant</CardTitle>
+                      <CardDescription className="text-sm">Your AI guide to the IT Marketplace</CardDescription>
                     </div>
-                  ))}
-                  {isPending && (
-                      <div className="flex gap-3 justify-start">
-                           <AvatarIcon><Bot className="h-5 w-5" /></AvatarIcon>
-                           <div className="rounded-lg px-3 py-2 bg-muted flex items-center">
-                              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-                           </div>
-                      </div>
-                  )}
                 </div>
-              </ScrollArea>
-            </CardContent>
-            <CardFooter>
-              <div className="relative w-full flex items-center gap-2">
-                <Input
-                  placeholder="Ask about a service or to compare categories..."
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-                  disabled={isPending}
-                  className="h-11"
-                />
-                <Button
-                  size="icon"
-                  className="h-8 w-8"
-                  onClick={handleToggleRecording}
-                  disabled={isPending}
-                  variant={isRecording ? 'destructive' : 'ghost'}
-                >
-                  {isRecording ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-                </Button>
-                <Button
-                  size="icon"
-                  className="h-8 w-8"
-                  onClick={handleSend}
-                  disabled={isPending || !input.trim()}
-                >
-                  <Send className="h-4 w-4" />
-                </Button>
-              </div>
-            </CardFooter>
-          </Card>
-        </motion.div>
-      )}
-    </AnimatePresence>
+                 <div className="flex items-center gap-2">
+                    <Button variant="ghost" size="icon" onClick={handleToggleExpand} className="h-8 w-8">
+                        {isExpanded ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}
+                    </Button>
+                    <Button variant="ghost" size="icon" onClick={handleClose} className="h-8 w-8">
+                        <X className="h-5 w-5" />
+                    </Button>
+                 </div>
+              </CardHeader>
+              <CardContent className="flex-1 overflow-hidden p-0">
+                <ScrollArea className="h-full" ref={scrollAreaRef}>
+                  <div className="p-4 space-y-4">
+                     <div className={cn('flex items-start gap-3', 'justify-start')}>
+                       <AvatarIcon><Bot className="h-5 w-5" /></AvatarIcon>
+                       <div className={cn('rounded-lg px-3 py-2 max-w-[85%]', 'prose prose-sm max-w-full break-words', 'bg-muted')}>
+                          <ReactMarkdown>Welcome to the Letnix IT Marketplace! How can I help you find or compare services today?</ReactMarkdown>
+                       </div>
+                     </div>
+                    {messages.map((msg, index) => (
+                      <div key={index} className={cn('flex items-start gap-3', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
+                        {msg.role === 'model' && <AvatarIcon><Bot className="h-5 w-5" /></AvatarIcon>}
+                        <div className={cn(
+                          'rounded-lg px-3 py-2 max-w-[85%]',
+                          'prose prose-sm max-w-full break-words',
+                          msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'
+                        )}>
+                          {msg.content.map((part, partIndex) => (
+                            <div key={partIndex} className="break-words">
+                              {part.text && <ReactMarkdown className="break-words">{part.text}</ReactMarkdown>}
+                              {part.toolRequest && <ToolButton toolRequest={part.toolRequest} onAction={handleAction} />}
+                              {(part.toolResponse && (part.toolResponse.name === 'initiateContract' || part.toolResponse.name === 'initiateServiceRequest')) && (
+                                <ToolButton toolRequest={part.toolResponse} onAction={handleAction} />
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                        {msg.role === 'user' && <AvatarIcon><User className="h-5 w-5" /></AvatarIcon>}
+                      </div>
+                    ))}
+                    {isPending && (
+                        <div className="flex gap-3 justify-start">
+                             <AvatarIcon><Bot className="h-5 w-5" /></AvatarIcon>
+                             <div className="rounded-lg px-3 py-2 bg-muted flex items-center">
+                                <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                             </div>
+                        </div>
+                    )}
+                  </div>
+                </ScrollArea>
+              </CardContent>
+              <CardFooter>
+                <div className="relative w-full flex items-center gap-2">
+                  <Input
+                    placeholder="Ask about a service or to compare categories..."
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+                    disabled={isPending}
+                    className="h-11"
+                  />
+                  <Button
+                    size="icon"
+                    className="h-8 w-8"
+                    onClick={handleToggleRecording}
+                    disabled={isPending}
+                    variant={isRecording ? 'destructive' : 'ghost'}
+                  >
+                    {isRecording ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                  </Button>
+                  <Button
+                    size="icon"
+                    className="h-8 w-8"
+                    onClick={handleSend}
+                    disabled={isPending || !input.trim()}
+                  >
+                    <Send className="h-4 w-4" />
+                  </Button>
+                </div>
+              </CardFooter>
+            </Card>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <audio ref={audioRef} className="hidden" />
+    </>
   );
 }
 
