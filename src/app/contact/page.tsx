@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -175,7 +176,7 @@ export default function ContactPage() {
                     </CardHeader>
                     <CardContent className="flex gap-4">
                         <Button asChild variant="outline" size="icon">
-                            <Link href="https://www.linkedin.com/company/letnix/?viewAsMember=true" target="_blank" aria-label="LinkedIn"><Linkedin className="h-5 w-5" /></Link>
+                            <Link href="https://www.linkedin.com/company/volicron/?viewAsMember=true" target="_blank" aria-label="LinkedIn"><Linkedin className="h-5 w-5" /></Link>
                         </Button>
                          <Button asChild variant="outline" size="icon">
                             <Link href="#" target="_blank" aria-label="Facebook"><Facebook className="h-5 w-5" /></Link>
