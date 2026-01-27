@@ -32,11 +32,11 @@ export default function CompanyLogo() {
 
         <div className="relative flex flex-col group-data-[collapsible=icon]:hidden overflow-hidden rounded-md px-2 py-1">
             <Image
-              src="https://images.unsplash.com/photo-1550745165-9bc0b252726a?q=80&w=400&auto=format&fit=crop"
+              src="https://images.unsplash.com/photo-1605379399642-870262d3d051?q=80&w=800&auto=format&fit=crop"
               alt="Abstract technology background"
               fill
-              className="object-cover opacity-20"
-              data-ai-hint="abstract network"
+              className="object-cover opacity-15"
+              data-ai-hint="developer network"
             />
             <span className="font-bold text-lg whitespace-nowrap z-10">letnix</span>
             <span className="text-sm text-sidebar-foreground/80 whitespace-nowrap z-10">Intelligence that connects</span>
