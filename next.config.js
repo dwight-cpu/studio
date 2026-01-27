@@ -47,6 +47,9 @@ const nextConfig = {
       }
     ],
   },
+  serverActions: {
+    bodySizeLimit: '25mb',
+  },
 };
 
 module.exports = nextConfig;
