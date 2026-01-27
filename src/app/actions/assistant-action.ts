@@ -1,4 +1,3 @@
-
 'use server';
 
 import { allGeneratedServices } from '@/lib/providers';
@@ -118,8 +117,8 @@ export async function runAssistant(
           { text: `### Point-by-Point Comparison\n- **Scope**: **MDR** is focused primarily on endpoints. **XDR** is much broader, ingesting data from endpoints, cloud workloads, email, identity, and more.\n- **Primary Goal**: **MDR**'s goal is to offload the human effort of security operations. **XDR**'s goal is to provide a unified platform for your own team to see and stop threats more effectively.\n- **Data Sources**: **MDR** relies on the specific EDR (Endpoint Detection and Response) tool they manage. **XDR** integrates data from a wide array of security tools.\n- **Human Element**: **MDR** *is* the human element—it's a service provided by experts. **XDR** is a tool that empowers your *own* security experts.` },
           { text: `### Analogy\nThink of **MDR** as hiring a specialized security team to guard your house. Think of **XDR** as installing a city-wide surveillance system that connects all the cameras from your house, your neighbors' houses, and street corners into a single command center.` },
           { text: `### Recommendation\n- Choose **MDR** if you have a small security team and want to outsource threat hunting and response.\n- Choose **XDR** if you have an internal security team and want to empower them with a more powerful, unified tool.` },
-          createNavigationTool('/services', 'Browse MDR Services'),
-          createNavigationTool('/services', 'Browse XDR Services'),
+          createNavigationTool('/services?category=Managed%20Detection%20and%20Response', 'Browse MDR Services'),
+          createNavigationTool('/services?category=Extended%20Detection%20and%20Response', 'Browse XDR Services'),
         ]
       };
     }

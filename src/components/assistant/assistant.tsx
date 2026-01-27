@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { X, Send, Bot, User, ArrowRight, Loader2, Maximize, Minimize, Mic, MicOff } from 'lucide-react';
+import { X, Send, Bot, User, ArrowRight, Loader2, Maximize, Minimize, Mic, MicOff, Share2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { runAssistant } from '@/app/actions/assistant-action';
 import type { AssistantMessage } from '@/lib/types';
@@ -58,26 +58,9 @@ export function AssistantChatWindow() {
   const router = useRouter();
   const { user } = useUser();
   const { toast } = useToast();
-  const audioRef = useRef<HTMLAudioElement>(null);
-  const [isAudioUnlocked, setIsAudioUnlocked] = useState(false);
 
   const [isRecording, setIsRecording] = useState(false);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
-
-  // Mobile browsers often block programmatic audio playback until a user interaction has occurred.
-  // This function plays a tiny silent audio clip, which "unlocks" the ability to play audio later.
-  const unlockAudio = () => {
-    if (!isAudioUnlocked && audioRef.current) {
-        // A silent 1-second WAV file encoded in Base64
-        const silentAudio = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
-        audioRef.current.src = silentAudio;
-        audioRef.current.play().then(() => {
-            setIsAudioUnlocked(true);
-        }).catch(e => {
-            console.warn("Audio unlock failed. Voice responses may not play automatically on this browser.", e);
-        });
-    }
-  };
 
   useEffect(() => {
     // Check for SpeechRecognition API on the client
@@ -140,7 +123,6 @@ export function AssistantChatWindow() {
   }, [toast]);
 
   const handleToggleRecording = () => {
-    unlockAudio();
     if (!recognitionRef.current) {
          toast({
             variant: 'destructive',
@@ -183,11 +165,39 @@ export function AssistantChatWindow() {
     }
     setOpen(false);
   };
+
+  const handleShare = () => {
+    const subject = "Letnix Assistant Chat Summary";
+    let body = "Here is a summary of my conversation with the Letnix AI Assistant:\n\n";
+
+    messages.forEach(msg => {
+        const prefix = msg.role === 'model' ? 'Assistant: ' : 'You: ';
+        const textContent = msg.content
+            .filter(part => part.text)
+            .map(part => part.text)
+            .join('\n');
+        body += `${prefix}${textContent}\n\n`;
+    });
+
+    const mailtoLink = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    
+    if (navigator.share) {
+        navigator.share({
+            title: subject,
+            text: body,
+        }).catch((error) => {
+            console.log('Error sharing:', error);
+            // Fallback to mailto link if sharing fails
+            window.location.href = mailtoLink;
+        });
+    } else {
+        window.location.href = mailtoLink;
+    }
+  };
   
   const handleSend = () => {
     if (!input.trim()) return;
 
-    unlockAudio();
     const userMessage: AssistantMessage = {
       role: 'user',
       content: [{ text: input }],
@@ -211,14 +221,6 @@ export function AssistantChatWindow() {
         top: scrollAreaRef.current.scrollHeight,
         behavior: 'smooth',
       });
-    }
-  }, [messages]);
-
-  useEffect(() => {
-    const lastMessage = messages[messages.length - 1];
-    if (lastMessage?.role === 'model' && lastMessage.audio && audioRef.current) {
-        audioRef.current.src = lastMessage.audio;
-        audioRef.current.play().catch(e => console.error("Audio playback failed:", e));
     }
   }, [messages]);
 
@@ -246,6 +248,9 @@ export function AssistantChatWindow() {
                     </div>
                 </div>
                  <div className="flex items-center gap-2">
+                    <Button variant="ghost" size="icon" onClick={handleShare} className="h-8 w-8">
+                        <Share2 className="h-5 w-5" />
+                    </Button>
                     <Button variant="ghost" size="icon" onClick={handleToggleExpand} className="h-8 w-8">
                         {isExpanded ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}
                     </Button>
@@ -259,27 +264,34 @@ export function AssistantChatWindow() {
                   <div className="p-4 space-y-4">
                      <div className={cn('flex items-start gap-3', 'justify-start')}>
                        <AvatarIcon><Bot className="h-5 w-5" /></AvatarIcon>
-                       <div className={cn('rounded-lg px-3 py-2 max-w-[85%]', 'prose prose-sm max-w-full break-words', 'bg-muted')}>
-                          <ReactMarkdown>Welcome to the Letnix IT Marketplace! How can I help you find or compare services today?</ReactMarkdown>
-                       </div>
+                       <div className="flex flex-col gap-2 max-w-[85%]">
+                          <div className={cn('rounded-lg px-3 py-2', 'prose prose-sm max-w-full break-words', 'bg-muted')}>
+                            <ReactMarkdown>Welcome to the Letnix IT Marketplace! How can I help you find or compare services today?</ReactMarkdown>
+                          </div>
+                        </div>
                      </div>
                     {messages.map((msg, index) => (
-                      <div key={index} className={cn('flex items-start gap-3', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
+                      <div key={index} className={cn('flex w-full items-start gap-3', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
                         {msg.role === 'model' && <AvatarIcon><Bot className="h-5 w-5" /></AvatarIcon>}
-                        <div className={cn(
-                          'rounded-lg px-3 py-2 max-w-[85%]',
-                          'prose prose-sm max-w-full break-words',
-                          msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'
-                        )}>
-                          {msg.content.map((part, partIndex) => (
-                            <div key={partIndex} className="break-words">
-                              {part.text && <ReactMarkdown className="break-words">{part.text}</ReactMarkdown>}
-                              {part.toolRequest && <ToolButton toolRequest={part.toolRequest} onAction={handleAction} />}
-                              {(part.toolResponse && (part.toolResponse.name === 'initiateContract' || part.toolResponse.name === 'initiateServiceRequest')) && (
-                                <ToolButton toolRequest={part.toolResponse} onAction={handleAction} />
-                              )}
-                            </div>
-                          ))}
+                        <div className="flex flex-col gap-2 max-w-[85%]">
+                          <div className={cn(
+                            'rounded-lg px-3 py-2',
+                            'prose prose-sm max-w-full break-words',
+                            msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'
+                          )}>
+                            {msg.content.map((part, partIndex) => (
+                              <div key={partIndex} className="break-words">
+                                {part.text && <ReactMarkdown className="break-words">{part.text}</ReactMarkdown>}
+                                {part.toolRequest && <ToolButton toolRequest={part.toolRequest} onAction={handleAction} />}
+                                {(part.toolResponse && (part.toolResponse.name === 'initiateContract' || part.toolResponse.name === 'initiateServiceRequest')) && (
+                                  <ToolButton toolRequest={part.toolResponse} onAction={handleAction} />
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                          {msg.role === 'model' && msg.audio && (
+                            <audio src={msg.audio} controls className="w-full h-8" />
+                          )}
                         </div>
                         {msg.role === 'user' && <AvatarIcon><User className="h-5 w-5" /></AvatarIcon>}
                       </div>
@@ -328,7 +340,6 @@ export function AssistantChatWindow() {
           </motion.div>
         )}
       </AnimatePresence>
-      <audio ref={audioRef} className="hidden" />
     </>
   );
 }
