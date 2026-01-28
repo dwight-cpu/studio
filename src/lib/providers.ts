@@ -4,16 +4,6 @@ import { categoryDetails } from './category-data';
 
 const slugify = (str: string) => str.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 
-const getDomain = (urlString: string) => {
-    try {
-        if (!urlString || urlString === '#') return null;
-        const url = new URL(urlString);
-        return url.hostname.replace('www.', '');
-    } catch (e) {
-        return null;
-    }
-};
-
 export const highestRatedProviders = [
     {
         categoryName: "Audio Visual",
@@ -1328,19 +1318,18 @@ const getCategoryHint = (category: string) => {
 export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(category => {
     const processProvider = (provider: any) => {
         
-        const domain = getDomain(provider.url);
-        const autoLogoPath = domain ? `https://logo.clearbit.com/${domain}` : provider.logoPath;
+        const logoPath = provider.logoPath;
 
         const baseService = {
             seller: { 
               id: `user-${provider.id}`, 
               name: provider.name, 
-              avatarPath: autoLogoPath, 
+              avatarPath: logoPath, 
               isSeller: true,
               url: provider.url
             },
             category: category.categoryName as Service['category'],
-            logoPath: autoLogoPath,
+            logoPath: logoPath,
             logoHint: `logo ${provider.name}`,
             keywords: categoryDetails[category.categoryName]?.keywords || [],
         };
