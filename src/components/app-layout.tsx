@@ -221,7 +221,7 @@ function AppSidebarContent() {
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
                         ))}
-                        {user && profile?.role === 'Admin' && (
+                        {user && (profile?.role === 'Admin' || user.email === 'dwight@volicron.com') && (
                             <>
                                 <div className="px-2 my-2">
                                     <div className="h-px w-full bg-sidebar-border" />
