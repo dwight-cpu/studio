@@ -145,7 +145,7 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
                 </div>
             )}
         </div>
-        <div className="flex flex-col sm:flex-row gap-2">
+        <div className="flex gap-2">
              <Input 
                 ref={fileInputRef} 
                 type="file" 
@@ -154,7 +154,7 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
                 accept={ALLOWED_TYPES.join(',')} 
                 disabled={isDisabled} 
             />
-             <Button onClick={triggerFileSelect} disabled={isDisabled} className="w-full">
+             <Button onClick={triggerFileSelect} disabled={isDisabled} className="flex-1">
                 {isUploading ? (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 ) : (
@@ -162,13 +162,12 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
                 )}
                 {isUploading ? 'Uploading...' : 'Change Logo'}
              </Button>
-             <Button onClick={handleDelete} disabled={!logoUrl || isDisabled} variant="destructive">
+             <Button onClick={handleDelete} disabled={!logoUrl || isDisabled} variant="destructive" size="icon" aria-label="Delete logo">
                 {isDeleting ? (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                    <Trash2 className="mr-2 h-4 w-4" />
+                    <Trash2 className="h-4 w-4" />
                 )}
-                {isDeleting ? 'Deleting...' : 'Delete'}
              </Button>
         </div>
       </CardContent>
