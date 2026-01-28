@@ -2,12 +2,12 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useStorage, useUser } from '@/firebase';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Building, Image as ImageIcon, UploadCloud, Loader2 } from 'lucide-react';
+import { Building, Image as ImageIcon, UploadCloud, Loader2, Trash2 } from 'lucide-react';
 import { highestRatedProviders } from '@/lib/providers';
 import { useStorageUrl } from '@/hooks/use-storage-url';
 import Image from 'next/image';
@@ -35,9 +35,10 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
   
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   
   const initialLogoUrl = useStorageUrl(provider.logoPath);
-  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [logoUrl, setLogoUrl] = useState<string | null | undefined>(undefined);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -74,7 +75,7 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
 
   const handleUpload = async () => {
     if (!selectedFile || !storage || !user) {
-        toast({ variant: 'destructive', title: 'Error', description: 'Cannot upload file. Please ensure you are logged in.'});
+        toast({ variant: 'destructive', title: 'Error', description: 'Cannot upload file. Please ensure you are logged in and the file is selected.'});
         return;
     };
     
@@ -82,10 +83,12 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
 
     try {
         const storageRef = ref(storage, provider.logoPath);
+        // Using uploadBytes for a simpler, non-resumable upload
         const snapshot = await uploadBytes(storageRef, selectedFile, { contentType: selectedFile.type });
         const downloadURL = await getDownloadURL(snapshot.ref);
         
-        setLogoUrl(downloadURL);
+        // Force a cache-busting refresh by adding a timestamp
+        setLogoUrl(`${downloadURL}?t=${new Date().getTime()}`);
         toast({ title: 'Upload Successful', description: `${provider.name} logo has been updated.` });
 
     } catch (error: any) {
@@ -100,6 +103,36 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
     }
   };
 
+  const handleDelete = async () => {
+      if (!storage || !user) {
+          toast({ variant: 'destructive', title: 'Not authorized', description: 'You must be logged in to delete logos.'});
+          return;
+      }
+      if (!confirm(`Are you sure you want to delete the logo for ${provider.name}?`)) {
+          return;
+      }
+
+      setIsDeleting(true);
+      try {
+          const storageRef = ref(storage, provider.logoPath);
+          await deleteObject(storageRef);
+          setLogoUrl(null);
+          toast({ title: 'Logo Deleted', description: `${provider.name}'s logo has been removed.` });
+      } catch (error: any) {
+          if (error.code === 'storage/object-not-found') {
+              setLogoUrl(null);
+              toast({ title: 'No logo to delete', description: 'The logo was not found in storage.' });
+          } else {
+              console.error("Delete error:", error);
+              toast({ variant: 'destructive', title: 'Delete Failed', description: error.message });
+          }
+      } finally {
+          setIsDeleting(false);
+      }
+  };
+  
+  const isDisabled = isUploading || isDeleting || !user;
+
   return (
     <Card>
       <CardHeader>
@@ -107,10 +140,10 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex justify-center items-center h-24 w-full bg-muted/30 rounded-md p-2">
-            {logoUrl === null && provider.logoPath ? (
+            {logoUrl === undefined ? (
                  <Skeleton className="h-full w-full" />
             ) : logoUrl ? (
-                 <Image src={logoUrl} alt={`${provider.name} logo`} width={120} height={80} className="object-contain" />
+                 <Image src={logoUrl} alt={`${provider.name} logo`} width={120} height={80} className="object-contain" unoptimized />
             ) : (
                 <div className="flex flex-col items-center text-muted-foreground">
                     <ImageIcon className="h-8 w-8" />
@@ -118,16 +151,26 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
                 </div>
             )}
         </div>
-        <div className="flex flex-col sm:flex-row gap-2">
-          <Input ref={fileInputRef} type="file" onChange={handleFileChange} className="max-w-xs h-9" accept={ALLOWED_TYPES.join(',')} />
-          <Button onClick={handleUpload} disabled={!selectedFile || isUploading || !user} size="sm">
-            {isUploading ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-                <UploadCloud className="mr-2 h-4 w-4" />
-            )}
-            {isUploading ? `Uploading...` : 'Upload'}
-          </Button>
+        <div className="space-y-2">
+            <div className="flex flex-col sm:flex-row gap-2">
+              <Input ref={fileInputRef} type="file" onChange={handleFileChange} className="max-w-xs h-9" accept={ALLOWED_TYPES.join(',')} disabled={isDisabled} />
+              <Button onClick={handleUpload} disabled={!selectedFile || isDisabled} size="sm">
+                {isUploading ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                    <UploadCloud className="mr-2 h-4 w-4" />
+                )}
+                {isUploading ? `Uploading...` : 'Upload'}
+              </Button>
+            </div>
+             <Button onClick={handleDelete} disabled={!logoUrl || isDisabled} size="sm" variant="destructive" className="w-full sm:w-auto">
+                {isDeleting ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                    <Trash2 className="mr-2 h-4 w-4" />
+                )}
+                {isDeleting ? 'Deleting...' : 'Delete'}
+             </Button>
         </div>
       </CardContent>
     </Card>
