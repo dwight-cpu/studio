@@ -60,6 +60,7 @@ const navItems = [
 ];
 
 const adminNavItems = [
+    { href: '/dashboard/orders', label: 'Orders', icon: LayoutGrid },
     { href: '/dashboard/admin/users', label: 'User Management', icon: UserCog },
     { href: '/dashboard/admin/files', label: 'Admin Files', icon: Shield },
     { href: '/dashboard/admin/public-files', label: 'Public Files', icon: FolderUp },
@@ -220,21 +221,6 @@ function AppSidebarContent() {
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
                         ))}
-                        {user?.displayName === 'Letnix' && (
-                            <SidebarMenuItem>
-                                <SidebarMenuButton
-                                    asChild
-                                    isActive={pathname.startsWith('/dashboard/orders')}
-                                    tooltip="Orders"
-                                    onClick={handleLinkClick}
-                                >
-                                    <Link href="/dashboard/orders">
-                                        <LayoutGrid />
-                                        <span>Orders</span>
-                                    </Link>
-                                </SidebarMenuButton>
-                            </SidebarMenuItem>
-                        )}
                         {user && profile?.role === 'Admin' && (
                             <>
                                 <div className="px-2 my-2">
