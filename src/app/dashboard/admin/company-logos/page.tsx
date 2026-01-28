@@ -2,13 +2,12 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useStorage, useUser } from '@/firebase';
-import { ref, uploadBytesResumable, getDownloadURL, type UploadTaskSnapshot } from 'firebase/storage';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
-import { Building, Image as ImageIcon, UploadCloud } from 'lucide-react';
+import { Building, Image as ImageIcon, UploadCloud, Loader2 } from 'lucide-react';
 import { highestRatedProviders } from '@/lib/providers';
 import { useStorageUrl } from '@/hooks/use-storage-url';
 import Image from 'next/image';
@@ -35,7 +34,6 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
   const { toast } = useToast();
   
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   
   const initialLogoUrl = useStorageUrl(provider.logoPath);
@@ -43,8 +41,6 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    // This effect syncs our local state with the URL fetched by the hook.
-    // It's primarily for the initial load. After an upload, we set the state directly.
     setLogoUrl(initialLogoUrl);
   }, [initialLogoUrl]);
 
@@ -76,43 +72,32 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
     }
   };
 
-  const handleUpload = () => {
+  const handleUpload = async () => {
     if (!selectedFile || !storage || !user) {
         toast({ variant: 'destructive', title: 'Error', description: 'Cannot upload file. Please ensure you are logged in.'});
         return;
     };
     
     setIsUploading(true);
-    setUploadProgress(0);
 
-    const storageRef = ref(storage, provider.logoPath);
-    const uploadTask = uploadBytesResumable(storageRef, selectedFile, { contentType: selectedFile.type });
+    try {
+        const storageRef = ref(storage, provider.logoPath);
+        const snapshot = await uploadBytes(storageRef, selectedFile, { contentType: selectedFile.type });
+        const downloadURL = await getDownloadURL(snapshot.ref);
+        
+        setLogoUrl(downloadURL);
+        toast({ title: 'Upload Successful', description: `${provider.name} logo has been updated.` });
 
-    uploadTask.on('state_changed',
-      (snapshot: UploadTaskSnapshot) => {
-        const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-        setUploadProgress(progress);
-      },
-      (error) => {
+    } catch (error: any) {
         console.error("Upload error:", error);
         toast({ variant: 'destructive', title: 'Upload Failed', description: error.message });
+    } finally {
         setIsUploading(false);
-        setUploadProgress(null);
-      },
-      async () => {
-        // On success, get the URL and update the state directly for instant feedback.
-        const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-        setLogoUrl(downloadURL);
-
-        toast({ title: 'Upload Successful', description: `${provider.name} logo has been updated.` });
-        setIsUploading(false);
-        setUploadProgress(null);
         setSelectedFile(null);
         if (fileInputRef.current) {
           fileInputRef.current.value = '';
         }
-      }
-    );
+    }
   };
 
   return (
@@ -136,16 +121,14 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
         <div className="flex flex-col sm:flex-row gap-2">
           <Input ref={fileInputRef} type="file" onChange={handleFileChange} className="max-w-xs h-9" accept={ALLOWED_TYPES.join(',')} />
           <Button onClick={handleUpload} disabled={!selectedFile || isUploading || !user} size="sm">
-            <UploadCloud className="mr-2 h-4 w-4" />
+            {isUploading ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+                <UploadCloud className="mr-2 h-4 w-4" />
+            )}
             {isUploading ? `Uploading...` : 'Upload'}
           </Button>
         </div>
-         {isUploading && uploadProgress !== null && (
-            <div className="space-y-1">
-                <Progress value={uploadProgress} className="h-2" />
-                <p className="text-xs text-muted-foreground">{Math.round(uploadProgress)}% complete</p>
-            </div>
-          )}
       </CardContent>
     </Card>
   )
