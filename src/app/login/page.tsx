@@ -80,7 +80,7 @@ export default function LoginPage() {
         <div className="space-y-2">
             <div className="flex items-center gap-4">
                 <div className="flex flex-col">
-                    <CompanyLogo />
+                    <CompanyLogo subtitleClassName="text-muted-foreground" />
                     <h1 className="text-3xl font-bold tracking-tight">Login</h1>
                     <p className="text-muted-foreground mt-1">
                         Access your Letnix IT Marketplace account.

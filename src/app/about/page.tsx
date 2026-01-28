@@ -54,7 +54,7 @@ export default function AboutPage() {
             <div className="grid md:grid-cols-2 gap-8 items-center">
                 <div className="text-center md:text-left">
                     <div className="inline-block">
-                      <CompanyLogo />
+                      <CompanyLogo subtitleClassName="text-muted-foreground" />
                     </div>
                     <h1 className="text-4xl md:text-5xl font-extrabold tracking-tighter text-foreground">
                         Your Trusted Partner in Technology Solutions

@@ -125,7 +125,7 @@ export default function RegisterPage() {
         <div className="space-y-2">
             <div className="flex items-center gap-4">
                 <div>
-                    <CompanyLogo />
+                    <CompanyLogo subtitleClassName="text-muted-foreground" />
                     <h1 className="text-3xl font-bold tracking-tight">Create an Account</h1>
                     <p className="text-muted-foreground mt-1">
                       Join the Letnix IT Marketplace to buy and sell services.
@@ -292,5 +292,3 @@ export default function RegisterPage() {
     </div>
   );
 }
-
-    

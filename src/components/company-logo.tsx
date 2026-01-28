@@ -1,7 +1,8 @@
-
 'use client';
 
-export default function CompanyLogo() {
+import { cn } from "@/lib/utils";
+
+export default function CompanyLogo({ subtitleClassName }: { subtitleClassName?: string }) {
   return (
     <div className="flex items-center justify-center p-2">
       <div className="flex items-center gap-3">
@@ -30,7 +31,7 @@ export default function CompanyLogo() {
 
         <div className="flex flex-col group-data-[collapsible=icon]:hidden px-2 py-1">
             <span className="font-bold text-lg whitespace-nowrap">letnix</span>
-            <span className="text-sm text-sidebar-foreground/80 whitespace-nowrap">Intelligence that connects</span>
+            <span className={cn("text-sm text-sidebar-foreground/80 whitespace-nowrap", subtitleClassName)}>Intelligence that connects</span>
         </div>
       </div>
     </div>
