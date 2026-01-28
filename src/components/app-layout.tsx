@@ -5,7 +5,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Briefcase, Sparkles, ListPlus, LogOut, User, ShoppingCart, UserPlus, LogIn, Home, Bot, Mail, Users as UsersIcon, LayoutGrid, FileText, Shield, UserCog, FolderUp } from 'lucide-react';
+import { LayoutDashboard, Briefcase, Sparkles, ListPlus, LogOut, User, ShoppingCart, UserPlus, LogIn, Home, Bot, Mail, Users as UsersIcon, LayoutGrid, FileText, Shield, UserCog, FolderUp, Building } from 'lucide-react';
 import {
   SidebarProvider,
   Sidebar,
@@ -63,6 +63,7 @@ const adminNavItems = [
     { href: '/dashboard/admin/users', label: 'User Management', icon: UserCog },
     { href: '/dashboard/admin/files', label: 'Admin Files', icon: Shield },
     { href: '/dashboard/admin/public-files', label: 'Public Files', icon: FolderUp },
+    { href: '/dashboard/admin/company-logos', label: 'Company Logos', icon: Building },
 ];
 
 const publicNavItems = [
@@ -194,7 +195,7 @@ function AppSidebarContent() {
                   src="https://images.unsplash.com/photo-1542831371-29b0f74f9713?q=80&w=800&auto=format&fit=crop"
                   alt="Abstract code background"
                   fill
-                  className="object-cover opacity-40"
+                  className="object-cover opacity-60"
                   data-ai-hint="code programming"
                 />
                 <div className="relative p-4 hidden md:flex justify-center">
@@ -234,7 +235,7 @@ function AppSidebarContent() {
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
                         )}
-                        {user && (
+                        {user && profile?.role === 'Admin' && (
                             <>
                                 <div className="px-2 my-2">
                                     <div className="h-px w-full bg-sidebar-border" />

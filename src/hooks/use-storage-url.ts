@@ -14,8 +14,18 @@ export function useStorageUrl(storagePath: string | null | undefined): string | 
     // Reset state when path changes
     setUrl(null);
     setError(null);
+
+    if (!storagePath) {
+        return;
+    }
+
+    // If the path is already a full URL, just use it.
+    if (storagePath.startsWith('http')) {
+        setUrl(storagePath);
+        return;
+    }
     
-    if (storage && storagePath) {
+    if (storage) {
       let isMounted = true;
       
       const storageRef = ref(storage, storagePath);
@@ -46,5 +56,3 @@ export function useStorageUrl(storagePath: string | null | undefined): string | 
   // Components can then decide to show a skeleton, a fallback, or nothing.
   return url;
 }
-
-    
