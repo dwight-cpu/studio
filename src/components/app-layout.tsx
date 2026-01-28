@@ -3,6 +3,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { LayoutDashboard, Briefcase, Sparkles, ListPlus, LogOut, User, ShoppingCart, UserPlus, LogIn, Home, Bot, Mail, Users as UsersIcon, LayoutGrid, FileText, Shield, UserCog, FolderUp } from 'lucide-react';
 import {
@@ -188,8 +189,15 @@ function AppSidebarContent() {
 
     return (
         <>
-            <SidebarHeader>
-                <div className="p-4 hidden md:flex justify-center">
+            <SidebarHeader className="relative overflow-hidden">
+                <Image
+                  src="https://images.unsplash.com/photo-1605379399642-870262d3d051?q=80&w=800&auto=format&fit=crop"
+                  alt="Abstract technology background"
+                  fill
+                  className="object-cover opacity-20"
+                  data-ai-hint="developer network"
+                />
+                <div className="relative p-4 hidden md:flex justify-center">
                     <CompanyLogo />
                 </div>
             </SidebarHeader>
