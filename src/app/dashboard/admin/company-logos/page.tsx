@@ -33,7 +33,6 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
   const storage = useStorage();
   const { toast } = useToast();
   
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   
@@ -45,37 +44,34 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
     setLogoUrl(initialLogoUrl);
   }, [initialLogoUrl]);
 
-
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileSelectAndUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] || null;
-    if (file) {
-        if (!ALLOWED_TYPES.includes(file.type)) {
-            toast({
-                variant: 'destructive',
-                title: 'Invalid File Type',
-                description: `Please select a valid image file (JPEG, PNG, WEBP, SVG).`
-            });
-            setSelectedFile(null);
-            if (fileInputRef.current) fileInputRef.current.value = '';
-            return;
-        }
-        if (file.size > MAX_FILE_SIZE_BYTES) {
-            toast({
-                variant: 'destructive',
-                title: 'File Too Large',
-                description: `File size cannot exceed ${MAX_FILE_SIZE_MB}MB.`
-            });
-            setSelectedFile(null);
-            if (fileInputRef.current) fileInputRef.current.value = '';
-        } else {
-            setSelectedFile(file);
-        }
+    
+    if (event.target) {
+        event.target.value = '';
     }
-  };
 
-  const handleUpload = async () => {
-    if (!selectedFile || !storage || !user) {
-        toast({ variant: 'destructive', title: 'Error', description: 'Cannot upload file. Please ensure you are logged in and the file is selected.'});
+    if (!file) return;
+
+    if (!ALLOWED_TYPES.includes(file.type)) {
+        toast({
+            variant: 'destructive',
+            title: 'Invalid File Type',
+            description: `Please select a valid image file (JPEG, PNG, WEBP, SVG).`
+        });
+        return;
+    }
+    if (file.size > MAX_FILE_SIZE_BYTES) {
+        toast({
+            variant: 'destructive',
+            title: 'File Too Large',
+            description: `File size cannot exceed ${MAX_FILE_SIZE_MB}MB.`
+        });
+        return;
+    }
+
+    if (!storage || !user) {
+        toast({ variant: 'destructive', title: 'Error', description: 'Cannot upload file. Please ensure you are logged in.'});
         return;
     };
     
@@ -83,11 +79,9 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
 
     try {
         const storageRef = ref(storage, provider.logoPath);
-        // Using uploadBytes for a simpler, non-resumable upload
-        const snapshot = await uploadBytes(storageRef, selectedFile, { contentType: selectedFile.type });
+        const snapshot = await uploadBytes(storageRef, file, { contentType: file.type });
         const downloadURL = await getDownloadURL(snapshot.ref);
         
-        // Force a cache-busting refresh by adding a timestamp
         setLogoUrl(`${downloadURL}?t=${new Date().getTime()}`);
         toast({ title: 'Upload Successful', description: `${provider.name} logo has been updated.` });
 
@@ -96,10 +90,6 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
         toast({ variant: 'destructive', title: 'Upload Failed', description: error.message });
     } finally {
         setIsUploading(false);
-        setSelectedFile(null);
-        if (fileInputRef.current) {
-          fileInputRef.current.value = '';
-        }
     }
   };
 
@@ -130,6 +120,10 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
           setIsDeleting(false);
       }
   };
+
+  const triggerFileSelect = () => {
+      fileInputRef.current?.click();
+  }
   
   const isDisabled = isUploading || isDeleting || !user;
 
@@ -151,19 +145,24 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
                 </div>
             )}
         </div>
-        <div className="space-y-2">
-            <div className="flex flex-col sm:flex-row gap-2">
-              <Input ref={fileInputRef} type="file" onChange={handleFileChange} className="max-w-xs h-9" accept={ALLOWED_TYPES.join(',')} disabled={isDisabled} />
-              <Button onClick={handleUpload} disabled={!selectedFile || isDisabled} size="sm">
+        <div className="flex flex-col sm:flex-row gap-2">
+             <Input 
+                ref={fileInputRef} 
+                type="file" 
+                onChange={handleFileSelectAndUpload} 
+                className="hidden" 
+                accept={ALLOWED_TYPES.join(',')} 
+                disabled={isDisabled} 
+            />
+             <Button onClick={triggerFileSelect} disabled={isDisabled} className="w-full">
                 {isUploading ? (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 ) : (
                     <UploadCloud className="mr-2 h-4 w-4" />
                 )}
-                {isUploading ? `Uploading...` : 'Upload'}
-              </Button>
-            </div>
-             <Button onClick={handleDelete} disabled={!logoUrl || isDisabled} size="sm" variant="destructive" className="w-full sm:w-auto">
+                {isUploading ? 'Uploading...' : 'Change Logo'}
+             </Button>
+             <Button onClick={handleDelete} disabled={!logoUrl || isDisabled} variant="destructive">
                 {isDeleting ? (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 ) : (
