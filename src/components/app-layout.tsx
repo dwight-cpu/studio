@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from 'react';
@@ -190,11 +191,11 @@ function AppSidebarContent() {
         <>
             <SidebarHeader className="relative overflow-hidden">
                 <Image
-                  src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?q=80&w=800&auto=format&fit=crop"
-                  alt="Digital matrix background"
+                  src="https://images.unsplash.com/photo-1542831371-29b0f74f9713?q=80&w=800&auto=format&fit=crop"
+                  alt="Abstract code background"
                   fill
-                  className="object-cover opacity-30"
-                  data-ai-hint="digital matrix"
+                  className="object-cover opacity-40"
+                  data-ai-hint="code programming"
                 />
                 <div className="relative p-4 hidden md:flex justify-center">
                     <CompanyLogo />
