@@ -1,3 +1,4 @@
+
 'use client';
 
 import { cn } from "@/lib/utils";
@@ -30,8 +31,8 @@ export default function CompanyLogo({ subtitleClassName }: { subtitleClassName?:
         </svg>
 
         <div className="flex flex-col group-data-[collapsible=icon]:hidden px-2 py-1">
-            <span className="font-bold text-lg whitespace-nowrap">letnix</span>
-            <span className={cn("text-sm text-sidebar-foreground/80 whitespace-nowrap", subtitleClassName)}>Intelligence that connects</span>
+            <span className="font-bold text-lg whitespace-nowrap">Letnix</span>
+            <span className={cn("text-sm font-semibold text-sidebar-foreground/80 whitespace-nowrap", subtitleClassName)}>Intelligence that connects</span>
         </div>
       </div>
     </div>
