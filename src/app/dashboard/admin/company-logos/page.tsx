@@ -1,7 +1,6 @@
-
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useStorage, useUser } from '@/firebase';
 import { ref, uploadBytesResumable, getDownloadURL, type UploadTaskSnapshot } from 'firebase/storage';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -38,9 +37,17 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [isUploading, setIsUploading] = useState(false);
-  const [key, setKey] = useState(Date.now()); // Used to force re-render of useStorageUrl
+  
+  const initialLogoUrl = useStorageUrl(provider.logoPath);
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const currentLogoUrl = useStorageUrl(`${provider.logoPath}?key=${key}`);
+  useEffect(() => {
+    // This effect syncs our local state with the URL fetched by the hook.
+    // It's primarily for the initial load. After an upload, we set the state directly.
+    setLogoUrl(initialLogoUrl);
+  }, [initialLogoUrl]);
+
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] || null;
@@ -52,7 +59,7 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
                 description: `Please select a valid image file (JPEG, PNG, WEBP, SVG).`
             });
             setSelectedFile(null);
-            event.target.value = '';
+            if (fileInputRef.current) fileInputRef.current.value = '';
             return;
         }
         if (file.size > MAX_FILE_SIZE_BYTES) {
@@ -62,7 +69,7 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
                 description: `File size cannot exceed ${MAX_FILE_SIZE_MB}MB.`
             });
             setSelectedFile(null);
-            event.target.value = '';
+            if (fileInputRef.current) fileInputRef.current.value = '';
         } else {
             setSelectedFile(file);
         }
@@ -92,12 +99,18 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
         setIsUploading(false);
         setUploadProgress(null);
       },
-      () => {
+      async () => {
+        // On success, get the URL and update the state directly for instant feedback.
+        const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+        setLogoUrl(downloadURL);
+
         toast({ title: 'Upload Successful', description: `${provider.name} logo has been updated.` });
         setIsUploading(false);
         setUploadProgress(null);
         setSelectedFile(null);
-        setKey(Date.now()); // Force refresh of the image
+        if (fileInputRef.current) {
+          fileInputRef.current.value = '';
+        }
       }
     );
   };
@@ -109,8 +122,10 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex justify-center items-center h-24 w-full bg-muted/30 rounded-md p-2">
-            {currentLogoUrl ? (
-                 <Image src={currentLogoUrl} alt={`${provider.name} logo`} width={120} height={80} className="object-contain" />
+            {logoUrl === null && provider.logoPath ? (
+                 <Skeleton className="h-full w-full" />
+            ) : logoUrl ? (
+                 <Image src={logoUrl} alt={`${provider.name} logo`} width={120} height={80} className="object-contain" />
             ) : (
                 <div className="flex flex-col items-center text-muted-foreground">
                     <ImageIcon className="h-8 w-8" />
@@ -119,7 +134,7 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
             )}
         </div>
         <div className="flex flex-col sm:flex-row gap-2">
-          <Input type="file" onChange={handleFileChange} className="max-w-xs h-9" accept={ALLOWED_TYPES.join(',')} />
+          <Input ref={fileInputRef} type="file" onChange={handleFileChange} className="max-w-xs h-9" accept={ALLOWED_TYPES.join(',')} />
           <Button onClick={handleUpload} disabled={!selectedFile || isUploading || !user} size="sm">
             <UploadCloud className="mr-2 h-4 w-4" />
             {isUploading ? `Uploading...` : 'Upload'}
