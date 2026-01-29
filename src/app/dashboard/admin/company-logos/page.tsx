@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useStorage, useUser } from '@/firebase';
-import { ref, uploadBytesResumable, getDownloadURL, deleteObject } from 'firebase/storage';
+import { ref, uploadBytesResumable, getDownloadURL, deleteObject, UploadTaskSnapshot } from 'firebase/storage';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,10 +11,10 @@ import { Building, Image as ImageIcon, UploadCloud, Loader2, Trash2 } from 'luci
 import { highestRatedProviders } from '@/lib/providers';
 import Image from 'next/image';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Progress } from '@/components/ui/progress';
 
-const allProviders = highestRatedProviders.flatMap(category => category.providers);
-// This corrected logic ensures each company is truly unique based on its logo path.
-const uniqueProviders = [...new Map(allProviders.map(p => [p.logoPath, p])).values()].sort((a, b) => a.name.localeCompare(b.name));
+// This corrected logic ensures each company is truly unique based on its name.
+const uniqueProviders = [...new Map(highestRatedProviders.flatMap(c => c.providers).map(p => [p.name, p])).values()].sort((a, b) => a.name.localeCompare(b.name));
 
 const MAX_FILE_SIZE_MB = 5;
 const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
@@ -32,8 +32,7 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
   const storage = useStorage();
   const { toast } = useToast();
   
-  const [isUploading, setIsUploading] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [upload, setUpload] = useState<{ progress: number | null; state: 'pending' | 'uploading' | 'deleting' | 'success' | 'error' }>({ progress: null, state: 'pending' });
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [isLoadingLogo, setIsLoadingLogo] = useState(true);
   const [successSound, setSuccessSound] = useState<HTMLAudioElement | null>(null);
@@ -61,12 +60,10 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
           setLogoUrl(url);
         }
       } catch (error: any) {
-        if (isMounted) {
-            if (error.code !== 'storage/object-not-found') {
-                console.error(`Error fetching logo for ${provider.name}:`, error);
-            }
-            setLogoUrl(null);
+        if (isMounted && error.code !== 'storage/object-not-found') {
+          console.error(`Error fetching logo for ${provider.name}:`, error);
         }
+        setLogoUrl(null);
       } finally {
         if (isMounted) {
           setIsLoadingLogo(false);
@@ -76,51 +73,42 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
 
     fetchLogoUrl();
     
-    return () => {
-      isMounted = false;
-    };
+    return () => { isMounted = false; };
   }, [storage, provider.logoPath, provider.name]);
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] || null;
-    if (event.target) {
-        event.target.value = '';
-    }
+    if (event.target) event.target.value = '';
     if (!file) return;
 
     if (!ALLOWED_TYPES.includes(file.type)) {
-        toast({
-            variant: 'destructive',
-            title: 'Invalid File Type',
-            description: `Please select a valid image file (JPEG, PNG, WEBP, SVG).`
-        });
-        return;
+      toast({ variant: 'destructive', title: 'Invalid File Type', description: 'Please select a valid image file (JPEG, PNG, WEBP, SVG).' });
+      return;
     }
     if (file.size > MAX_FILE_SIZE_BYTES) {
-        toast({
-            variant: 'destructive',
-            title: 'File Too Large',
-            description: `File size cannot exceed ${MAX_FILE_SIZE_MB}MB.`
-        });
-        return;
+      toast({ variant: 'destructive', title: 'File Too Large', description: `File size cannot exceed ${MAX_FILE_SIZE_MB}MB.` });
+      return;
     }
 
     if (!storage || !user) {
-        toast({ variant: 'destructive', title: 'Error', description: 'Cannot upload file. Please ensure you are logged in.'});
-        return;
+      toast({ variant: 'destructive', title: 'Error', description: 'Cannot upload file. Please ensure you are logged in.'});
+      return;
     };
     
-    setIsUploading(true);
+    setUpload({ progress: 0, state: 'uploading' });
     const storageRef = ref(storage, provider.logoPath);
     const uploadTask = uploadBytesResumable(storageRef, file, { contentType: file.type });
 
     uploadTask.on('state_changed',
-      (snapshot) => { /* Progress can be monitored here if needed */ },
+      (snapshot: UploadTaskSnapshot) => {
+        const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+        setUpload(prev => ({ ...prev, progress }));
+      },
       (error) => {
         console.error("Upload error:", error);
         toast({ variant: 'destructive', title: 'Upload Failed', description: error.message });
         errorSound?.play();
-        setIsUploading(false);
+        setUpload({ progress: null, state: 'error' });
       },
       async () => {
         try {
@@ -129,12 +117,12 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
             setLogoUrl(urlWithCacheBust);
             toast({ title: 'Upload Successful', description: `${provider.name} logo has been updated.` });
             successSound?.play();
+            setUpload({ progress: 100, state: 'success' });
         } catch (urlError: any) {
             console.error("URL fetch error:", urlError);
             toast({ variant: 'destructive', title: 'Upload OK, but URL fetch failed', description: urlError.message });
             errorSound?.play();
-        } finally {
-            setIsUploading(false);
+            setUpload({ progress: null, state: 'error' });
         }
       }
     );
@@ -145,37 +133,31 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
           toast({ variant: 'destructive', title: 'Not authorized', description: 'You must be logged in to delete logos.'});
           return;
       }
-      if (!confirm(`Are you sure you want to delete the logo for ${provider.name}?`)) {
-          return;
-      }
+      if (!confirm(`Are you sure you want to delete the logo for ${provider.name}?`)) return;
 
-      setIsDeleting(true);
+      setUpload({ progress: null, state: 'deleting' });
       try {
           const storageRef = ref(storage, provider.logoPath);
           await deleteObject(storageRef);
           setLogoUrl(null);
           toast({ title: 'Logo Deleted', description: `${provider.name}'s logo has been removed.` });
           successSound?.play();
+          setUpload({ progress: null, state: 'pending' });
       } catch (error: any) {
-          if (error.code === 'storage/object-not-found') {
-              setLogoUrl(null);
-              toast({ title: 'No logo to delete', description: 'The logo was not found in storage.' });
-          } else {
+          if (error.code !== 'storage/object-not-found') {
               console.error("Delete error:", error);
               toast({ variant: 'destructive', title: 'Delete Failed', description: error.message });
               errorSound?.play();
           }
-      } finally {
-          setIsDeleting(false);
+          setUpload({ progress: null, state: 'error' });
       }
   };
 
-  const triggerFileSelect = () => {
-      fileInputRef.current?.click();
-  }
+  const triggerFileSelect = () => fileInputRef.current?.click();
   
   const isUserAdmin = profile?.role === 'Admin' || user?.email === 'dwight@volicron.com';
-  const isDisabled = isUploading || isDeleting || !isUserAdmin;
+  const isActionInProgress = upload.state === 'uploading' || upload.state === 'deleting';
+  const isDisabled = isActionInProgress || !isUserAdmin;
 
   return (
     <Card>
@@ -195,29 +177,17 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
                 </div>
             )}
         </div>
+        {upload.state === 'uploading' && upload.progress !== null && (
+            <Progress value={upload.progress} className="w-full h-2" />
+        )}
         <div className="flex gap-2">
-             <Input 
-                ref={fileInputRef} 
-                type="file" 
-                onChange={handleFileSelect} 
-                className="hidden" 
-                accept={ALLOWED_TYPES.join(',')} 
-                disabled={isDisabled} 
-            />
+             <Input ref={fileInputRef} type="file" onChange={handleFileSelect} className="hidden" accept={ALLOWED_TYPES.join(',')} disabled={isDisabled} />
              <Button onClick={triggerFileSelect} disabled={isDisabled} className="flex-1">
-                {isUploading ? (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : (
-                    <UploadCloud className="mr-2 h-4 w-4" />
-                )}
-                {isUploading ? 'Uploading...' : 'Change Logo'}
+                {upload.state === 'uploading' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <UploadCloud className="mr-2 h-4 w-4" />}
+                {upload.state === 'uploading' ? `Uploading... ${Math.round(upload.progress || 0)}%` : 'Change Logo'}
              </Button>
              <Button onClick={handleDelete} disabled={!logoUrl || isDisabled} variant="destructive" size="icon" aria-label="Delete logo">
-                {isDeleting ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                    <Trash2 className="h-4 w-4" />
-                )}
+                {upload.state === 'deleting' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
              </Button>
         </div>
       </CardContent>
@@ -239,7 +209,7 @@ export default function CompanyLogosPage() {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {uniqueProviders.map(provider => (
-                    <ProviderLogoUploader key={provider.logoPath} provider={provider} />
+                    <ProviderLogoUploader key={provider.id} provider={provider} />
                 ))}
             </div>
         </div>
