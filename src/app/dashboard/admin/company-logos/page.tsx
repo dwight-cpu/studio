@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
@@ -38,7 +39,16 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [isLoadingLogo, setIsLoadingLogo] = useState(true);
 
+  const [successSound, setSuccessSound] = useState<HTMLAudioElement | null>(null);
+  const [errorSound, setErrorSound] = useState<HTMLAudioElement | null>(null);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    // Sounds are initialized once on the client when the component mounts
+    setSuccessSound(new Audio('https://actions.google.com/sounds/v1/positive/success.ogg'));
+    setErrorSound(new Audio('https://actions.google.com/sounds/v1/emergency/beeper_emergency_call.ogg'));
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -123,6 +133,7 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
       (error) => {
         console.error("Upload error:", error);
         toast({ variant: 'destructive', title: 'Upload Failed', description: error.message });
+        errorSound?.play();
         setIsUploading(false);
       },
       async () => {
@@ -132,9 +143,11 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
           const urlWithCacheBust = `${downloadURL}?t=${new Date().getTime()}`;
           setLogoUrl(urlWithCacheBust);
           toast({ title: 'Upload Successful', description: `${provider.name} logo has been updated.` });
+          successSound?.play();
         } catch (error: any) {
           console.error("Get Download URL error:", error);
           toast({ variant: 'destructive', title: 'Upload Failed', description: 'Could not retrieve URL after upload.' });
+          errorSound?.play();
         } finally {
           setIsUploading(false);
         }
@@ -157,6 +170,7 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
           await deleteObject(storageRef);
           setLogoUrl(null);
           toast({ title: 'Logo Deleted', description: `${provider.name}'s logo has been removed.` });
+          successSound?.play();
       } catch (error: any) {
           if (error.code === 'storage/object-not-found') {
               setLogoUrl(null);
@@ -164,6 +178,7 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
           } else {
               console.error("Delete error:", error);
               toast({ variant: 'destructive', title: 'Delete Failed', description: error.message });
+              errorSound?.play();
           }
       } finally {
           setIsDeleting(false);
