@@ -1,8 +1,9 @@
+
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
 import { useStorage, useUser } from '@/firebase';
-import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
+import { ref, uploadBytesResumable, getDownloadURL, deleteObject, type UploadTaskSnapshot } from 'firebase/storage';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,6 +13,7 @@ import { highestRatedProviders } from '@/lib/providers';
 import { useStorageUrl } from '@/hooks/use-storage-url';
 import Image from 'next/image';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Progress } from '@/components/ui/progress';
 
 const allProviders = highestRatedProviders.flatMap(category => category.providers);
 // Create a unique list of providers by their ID
@@ -33,7 +35,11 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
   const storage = useStorage();
   const { toast } = useToast();
   
-  const [isUploading, setIsUploading] = useState(false);
+  const [uploadState, setUploadState] = useState<{
+    status: 'idle' | 'uploading' | 'success' | 'error';
+    progress: number;
+  }>({ status: 'idle', progress: 0 });
+
   const [isDeleting, setIsDeleting] = useState(false);
   
   const initialLogoUrl = useStorageUrl(provider.logoPath);
@@ -44,7 +50,7 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
     setLogoUrl(initialLogoUrl);
   }, [initialLogoUrl]);
 
-  const handleFileSelectAndUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] || null;
     
     if (event.target) {
@@ -75,22 +81,47 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
         return;
     };
     
-    setIsUploading(true);
+    const storageRef = ref(storage, provider.logoPath);
+    const uploadTask = uploadBytesResumable(storageRef, file, { contentType: file.type });
 
-    try {
-        const storageRef = ref(storage, provider.logoPath);
-        const snapshot = await uploadBytes(storageRef, file, { contentType: file.type });
-        const downloadURL = await getDownloadURL(snapshot.ref);
-        
-        setLogoUrl(`${downloadURL}?t=${new Date().getTime()}`);
-        toast({ title: 'Upload Successful', description: `${provider.name} logo has been updated.` });
+    const timeoutId = setTimeout(() => {
+        uploadTask.cancel();
+        toast({
+            variant: 'destructive',
+            title: 'Upload Timed Out',
+            description: 'The upload took too long and was canceled. Please check your network and try again.'
+        });
+        setUploadState({ status: 'idle', progress: 0 });
+    }, 30000); // 30 second timeout
 
-    } catch (error: any) {
-        console.error("Upload error:", error);
-        toast({ variant: 'destructive', title: 'Upload Failed', description: error.message });
-    } finally {
-        setIsUploading(false);
-    }
+
+    uploadTask.on('state_changed',
+      (snapshot: UploadTaskSnapshot) => {
+        const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+        setUploadState({ status: 'uploading', progress });
+      },
+      (error) => {
+        clearTimeout(timeoutId);
+        if (error.code !== 'storage/canceled') {
+            console.error("Upload error:", error);
+            toast({ variant: 'destructive', title: 'Upload Failed', description: error.message });
+        }
+        setUploadState({ status: 'idle', progress: 0 });
+      },
+      async () => {
+        clearTimeout(timeoutId);
+        try {
+            const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+            setLogoUrl(`${downloadURL}?t=${new Date().getTime()}`);
+            toast({ title: 'Upload Successful', description: `${provider.name} logo has been updated.` });
+            setUploadState({ status: 'success', progress: 100 });
+            setTimeout(() => setUploadState({ status: 'idle', progress: 0 }), 1500);
+        } catch (error: any) {
+            toast({ variant: 'destructive', title: 'Upload Failed', description: 'Could not retrieve download URL.' });
+            setUploadState({ status: 'idle', progress: 0 });
+        }
+      }
+    );
   };
 
   const handleDelete = async () => {
@@ -125,6 +156,7 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
       fileInputRef.current?.click();
   }
   
+  const isUploading = uploadState.status === 'uploading';
   const isDisabled = isUploading || isDeleting || !user;
 
   return (
@@ -145,11 +177,14 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
                 </div>
             )}
         </div>
+        {isUploading && (
+          <Progress value={uploadState.progress} className="h-2 w-full" />
+        )}
         <div className="flex gap-2">
              <Input 
                 ref={fileInputRef} 
                 type="file" 
-                onChange={handleFileSelectAndUpload} 
+                onChange={handleFileSelect} 
                 className="hidden" 
                 accept={ALLOWED_TYPES.join(',')} 
                 disabled={isDisabled} 
@@ -160,7 +195,7 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
                 ) : (
                     <UploadCloud className="mr-2 h-4 w-4" />
                 )}
-                {isUploading ? 'Uploading...' : 'Change Logo'}
+                {isUploading ? `Uploading ${Math.round(uploadState.progress)}%` : 'Change Logo'}
              </Button>
              <Button onClick={handleDelete} disabled={!logoUrl || isDisabled} variant="destructive" size="icon" aria-label="Delete logo">
                 {isDeleting ? (
