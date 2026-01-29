@@ -1,9 +1,8 @@
-
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
 import { useStorage, useUser } from '@/firebase';
-import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
+import { ref, uploadBytesResumable, getDownloadURL, deleteObject, UploadTaskSnapshot } from 'firebase/storage';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -31,18 +30,11 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
   const storage = useStorage();
   const { toast } = useToast();
   
-  const [uploadState, setUploadState] = useState<'pending' | 'uploading' | 'deleting' | 'success' | 'error'>('pending');
+  const [uploadState, setUploadState] = useState<'idle' | 'uploading' | 'deleting' | 'success' | 'error'>('idle');
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [isLoadingLogo, setIsLoadingLogo] = useState(true);
-  const [successSound, setSuccessSound] = useState<HTMLAudioElement | null>(null);
-  const [errorSound, setErrorSound] = useState<HTMLAudioElement | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    setSuccessSound(new Audio('https://actions.google.com/sounds/v1/positive/success.ogg'));
-    setErrorSound(new Audio('https://actions.google.com/sounds/v1/emergency/beeper_emergency_call.ogg'));
-  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -77,9 +69,8 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
     return () => { isMounted = false; };
   }, [storage, provider.logoPath, provider.name]);
 
-  const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0] || null;
-    if (event.target) event.target.value = '';
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
     if (!file) return;
 
     if (!ALLOWED_TYPES.includes(file.type)) {
@@ -91,32 +82,44 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
       return;
     }
 
+    handleUpload(file);
+    
+    // Reset file input
+    if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+    }
+  };
+
+  const handleUpload = (file: File) => {
     if (!storage || !user) {
       toast({ variant: 'destructive', title: 'Error', description: 'Cannot upload file. Please ensure you are logged in.'});
       return;
     };
     
     setUploadState('uploading');
-    try {
-        const storageRef = ref(storage, provider.logoPath);
-        const uploadResult = await uploadBytes(storageRef, file, { contentType: file.type });
-        const downloadURL = await getDownloadURL(uploadResult.ref);
+    
+    const storageRef = ref(storage, provider.logoPath);
+    const uploadTask = uploadBytesResumable(storageRef, file, { contentType: file.type });
 
-        const urlWithCacheBust = `${downloadURL}?t=${new Date().getTime()}`;
-        setLogoUrl(urlWithCacheBust);
-        toast({ title: 'Upload Successful', description: `${provider.name} logo has been updated.` });
-        successSound?.play();
-        setUploadState('success');
-
-    } catch (error: any) {
-        console.error("Upload error:", error);
-        toast({ variant: 'destructive', title: 'Upload Failed', description: error.message });
-        errorSound?.play();
-        setUploadState('error');
-    } finally {
-        setTimeout(() => setUploadState('pending'), 2000);
-    }
+    uploadTask.on('state_changed', 
+        (snapshot) => { /* Progress can be handled here if needed */ },
+        (error) => {
+            console.error("Upload error:", error);
+            toast({ variant: 'destructive', title: 'Upload Failed', description: error.message });
+            setUploadState('error');
+            setTimeout(() => setUploadState('idle'), 3000);
+        },
+        async () => {
+            const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+            const urlWithCacheBust = `${downloadURL}?t=${new Date().getTime()}`;
+            setLogoUrl(urlWithCacheBust);
+            toast({ title: 'Upload Successful', description: `${provider.name} logo has been updated.` });
+            setUploadState('success');
+            setTimeout(() => setUploadState('idle'), 3000);
+        }
+    );
   };
+
 
   const handleDelete = async () => {
       if (!storage || !user) {
@@ -131,18 +134,16 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
           await deleteObject(storageRef);
           setLogoUrl(null);
           toast({ title: 'Logo Deleted', description: `${provider.name}'s logo has been removed.` });
-          successSound?.play();
       } catch (error: any) {
           if (error.code !== 'storage/object-not-found') {
               console.error("Delete error:", error);
               toast({ variant: 'destructive', title: 'Delete Failed', description: error.message });
-              errorSound?.play();
           } else {
             setLogoUrl(null);
             toast({ title: 'Logo Removed', description: `Logo for ${provider.name} was already empty or has been removed.` });
           }
       } finally {
-        setUploadState('pending');
+        setUploadState('idle');
       }
   };
 
@@ -153,12 +154,12 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
   const isDisabled = isActionInProgress || !isUserAdmin;
 
   return (
-    <Card>
+    <Card className="flex flex-col">
       <CardHeader>
         <CardTitle className="text-lg truncate">{provider.name}</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="flex justify-center items-center h-24 w-full bg-muted/30 rounded-md p-2">
+      <CardContent className="flex flex-col flex-grow space-y-4">
+        <div className="flex justify-center items-center h-24 w-full bg-muted/30 rounded-md p-2 flex-grow">
             {isLoadingLogo ? (
                  <Skeleton className="h-full w-full" />
             ) : logoUrl ? (
