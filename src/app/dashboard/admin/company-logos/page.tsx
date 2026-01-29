@@ -1,9 +1,8 @@
-
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
 import { useStorage, useUser } from '@/firebase';
-import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
+import { ref, uploadBytesResumable, getDownloadURL, deleteObject, type UploadTaskSnapshot } from 'firebase/storage';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -81,7 +80,7 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
     };
   }, [storage, provider.logoPath, provider.name, toast]);
 
-  const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] || null;
     
     if (event.target) {
@@ -113,20 +112,34 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
     };
     
     setIsUploading(true);
-    try {
-        const storageRef = ref(storage, provider.logoPath);
-        const snapshot = await uploadBytes(storageRef, file, { contentType: file.type });
-        const downloadURL = await getDownloadURL(snapshot.ref);
+    
+    const storageRef = ref(storage, provider.logoPath);
+    const uploadTask = uploadBytesResumable(storageRef, file, { contentType: file.type });
 
-        setLogoUrl(downloadURL);
-        toast({ title: 'Upload Successful', description: `${provider.name} logo has been updated.` });
-
-    } catch (error: any) {
+    uploadTask.on('state_changed',
+      (snapshot: UploadTaskSnapshot) => {
+        // Can be used to update progress, but for now we just handle completion states
+      },
+      (error) => {
         console.error("Upload error:", error);
         toast({ variant: 'destructive', title: 'Upload Failed', description: error.message });
-    } finally {
         setIsUploading(false);
-    }
+      },
+      async () => {
+        try {
+          const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+          // Add a cache-busting query parameter
+          const urlWithCacheBust = `${downloadURL}?t=${new Date().getTime()}`;
+          setLogoUrl(urlWithCacheBust);
+          toast({ title: 'Upload Successful', description: `${provider.name} logo has been updated.` });
+        } catch (error: any) {
+          console.error("Get Download URL error:", error);
+          toast({ variant: 'destructive', title: 'Upload Failed', description: 'Could not retrieve URL after upload.' });
+        } finally {
+          setIsUploading(false);
+        }
+      }
+    );
   };
 
   const handleDelete = async () => {
