@@ -31,7 +31,7 @@ interface Provider {
 }
 
 function ProviderLogoUploader({ provider }: { provider: Provider }) {
-  const { user } = useUser();
+  const { user, profile } = useUser();
   const storage = useStorage();
   const { toast } = useToast();
   
@@ -156,8 +156,9 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
       fileInputRef.current?.click();
   }
   
+  const isUserAdmin = profile?.role === 'Admin';
   const isUploading = uploadState.status === 'uploading';
-  const isDisabled = isUploading || isDeleting || !user;
+  const isDisabled = isUploading || isDeleting || !isUserAdmin;
 
   return (
     <Card>
