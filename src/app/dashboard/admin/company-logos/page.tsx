@@ -13,8 +13,8 @@ import Image from 'next/image';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Progress } from '@/components/ui/progress';
 
-// This corrected logic ensures each company is truly unique based on its name.
-const uniqueProviders = [...new Map(highestRatedProviders.flatMap(c => c.providers).map(p => [p.name, p])).values()].sort((a, b) => a.name.localeCompare(b.name));
+// This corrected logic ensures each company is truly unique based on its logo path.
+const uniqueProviders = [...new Map(highestRatedProviders.flatMap(c => c.providers).map(p => [p.logoPath, p])).values()].sort((a, b) => a.name.localeCompare(b.name));
 
 const MAX_FILE_SIZE_MB = 5;
 const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
@@ -63,7 +63,9 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
         if (isMounted && error.code !== 'storage/object-not-found') {
           console.error(`Error fetching logo for ${provider.name}:`, error);
         }
-        setLogoUrl(null);
+        if (isMounted) {
+            setLogoUrl(null);
+        }
       } finally {
         if (isMounted) {
           setIsLoadingLogo(false);
@@ -148,8 +150,12 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
               console.error("Delete error:", error);
               toast({ variant: 'destructive', title: 'Delete Failed', description: error.message });
               errorSound?.play();
+          } else {
+            // If the file didn't exist in the first place, it's a success from the user's perspective.
+            setLogoUrl(null);
+            toast({ title: 'Logo Removed', description: `Logo for ${provider.name} was already empty or has been removed.` });
+            setUpload({ progress: null, state: 'pending' });
           }
-          setUpload({ progress: null, state: 'error' });
       }
   };
 
@@ -162,14 +168,14 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-lg">{provider.name}</CardTitle>
+        <CardTitle className="text-lg truncate">{provider.name}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex justify-center items-center h-24 w-full bg-muted/30 rounded-md p-2">
             {isLoadingLogo ? (
                  <Skeleton className="h-full w-full" />
             ) : logoUrl ? (
-                 <Image src={logoUrl} alt={`${provider.name} logo`} width={120} height={80} className="object-contain" unoptimized />
+                 <Image src={logoUrl} alt={`${provider.name} logo`} width={120} height={80} className="object-contain max-h-full max-w-full" unoptimized />
             ) : (
                 <div className="flex flex-col items-center text-muted-foreground">
                     <ImageIcon className="h-8 w-8" />
@@ -209,7 +215,7 @@ export default function CompanyLogosPage() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
                 {uniqueProviders.map(provider => (
-                    <ProviderLogoUploader key={provider.id} provider={provider} />
+                    <ProviderLogoUploader key={provider.logoPath} provider={provider} />
                 ))}
             </div>
         </div>
