@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useStorage, useUser } from '@/firebase';
 import { ref, uploadBytesResumable, getDownloadURL, deleteObject } from 'firebase/storage';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
@@ -13,9 +13,7 @@ import Image from 'next/image';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const allProviders = highestRatedProviders.flatMap(category => category.providers);
-// The issue is that a company can appear multiple times with different IDs (e.g., 'cpe-cisco', 'fw-cisco').
-// We need to create a list that is unique by the company itself, not its service offerings.
-// The `logoPath` is a good candidate for a unique key.
+// This corrected logic ensures each company is truly unique based on its logo path.
 const uniqueProviders = [...new Map(allProviders.map(p => [p.logoPath, p])).values()].sort((a, b) => a.name.localeCompare(b.name));
 
 const MAX_FILE_SIZE_MB = 5;
@@ -36,17 +34,14 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
   
   const [isUploading, setIsUploading] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [isLoadingLogo, setIsLoadingLogo] = useState(true);
-
   const [successSound, setSuccessSound] = useState<HTMLAudioElement | null>(null);
   const [errorSound, setErrorSound] = useState<HTMLAudioElement | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    // Sounds are initialized once on the client when the component mounts
     setSuccessSound(new Audio('https://actions.google.com/sounds/v1/positive/success.ogg'));
     setErrorSound(new Audio('https://actions.google.com/sounds/v1/emergency/beeper_emergency_call.ogg'));
   }, []);
@@ -69,11 +64,6 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
         if (isMounted) {
             if (error.code !== 'storage/object-not-found') {
                 console.error(`Error fetching logo for ${provider.name}:`, error);
-                toast({
-                    variant: 'destructive',
-                    title: 'Could not load logo',
-                    description: `Failed to fetch logo for ${provider.name}.`,
-                });
             }
             setLogoUrl(null);
         }
@@ -89,15 +79,13 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
     return () => {
       isMounted = false;
     };
-  }, [storage, provider.logoPath, provider.name, toast]);
+  }, [storage, provider.logoPath, provider.name]);
 
-  const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] || null;
-    
     if (event.target) {
         event.target.value = '';
     }
-
     if (!file) return;
 
     if (!ALLOWED_TYPES.includes(file.type)) {
@@ -123,27 +111,33 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
     };
     
     setIsUploading(true);
-    
-    try {
-        const storageRef = ref(storage, provider.logoPath);
-        
-        // Use await on the upload task promise
-        const uploadTask = await uploadBytesResumable(storageRef, file, { contentType: file.type });
+    const storageRef = ref(storage, provider.logoPath);
+    const uploadTask = uploadBytesResumable(storageRef, file, { contentType: file.type });
 
-        const downloadURL = await getDownloadURL(uploadTask.ref);
-        const urlWithCacheBust = `${downloadURL}?t=${new Date().getTime()}`;
-        setLogoUrl(urlWithCacheBust);
-        
-        toast({ title: 'Upload Successful', description: `${provider.name} logo has been updated.` });
-        successSound?.play();
-        
-    } catch (error: any) {
+    uploadTask.on('state_changed',
+      (snapshot) => { /* Progress can be monitored here if needed */ },
+      (error) => {
         console.error("Upload error:", error);
         toast({ variant: 'destructive', title: 'Upload Failed', description: error.message });
         errorSound?.play();
-    } finally {
         setIsUploading(false);
-    }
+      },
+      async () => {
+        try {
+            const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+            const urlWithCacheBust = `${downloadURL}?t=${new Date().getTime()}`;
+            setLogoUrl(urlWithCacheBust);
+            toast({ title: 'Upload Successful', description: `${provider.name} logo has been updated.` });
+            successSound?.play();
+        } catch (urlError: any) {
+            console.error("URL fetch error:", urlError);
+            toast({ variant: 'destructive', title: 'Upload OK, but URL fetch failed', description: urlError.message });
+            errorSound?.play();
+        } finally {
+            setIsUploading(false);
+        }
+      }
+    );
   };
 
   const handleDelete = async () => {
@@ -245,7 +239,7 @@ export default function CompanyLogosPage() {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {uniqueProviders.map(provider => (
-                    <ProviderLogoUploader key={provider.id} provider={provider} />
+                    <ProviderLogoUploader key={provider.logoPath} provider={provider} />
                 ))}
             </div>
         </div>
