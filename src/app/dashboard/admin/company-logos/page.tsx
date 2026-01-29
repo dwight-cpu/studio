@@ -156,7 +156,7 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
       fileInputRef.current?.click();
   }
   
-  const isUserAdmin = profile?.role === 'Admin';
+  const isUserAdmin = profile?.role === 'Admin' || user?.email === 'dwight@volicron.com';
   const isUploading = uploadState.status === 'uploading';
   const isDisabled = isUploading || isDeleting || !isUserAdmin;
 
