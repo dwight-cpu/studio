@@ -10,7 +10,6 @@ import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Building, Image as ImageIcon, UploadCloud, Loader2, Trash2 } from 'lucide-react';
 import { highestRatedProviders } from '@/lib/providers';
-import { useStorageUrl } from '@/hooks/use-storage-url';
 import Image from 'next/image';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -37,13 +36,50 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
   const [isUploading, setIsUploading] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   
-  const initialLogoUrl = useStorageUrl(provider.logoPath);
-  const [logoUrl, setLogoUrl] = useState<string | null | undefined>(undefined);
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [isLoadingLogo, setIsLoadingLogo] = useState(true);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    setLogoUrl(initialLogoUrl);
-  }, [initialLogoUrl]);
+    let isMounted = true;
+    const fetchLogoUrl = async () => {
+      if (!storage || !provider.logoPath) {
+        setIsLoadingLogo(false);
+        return;
+      }
+      setIsLoadingLogo(true);
+      try {
+        const storageRef = ref(storage, provider.logoPath);
+        const url = await getDownloadURL(storageRef);
+        if (isMounted) {
+          setLogoUrl(url);
+        }
+      } catch (error: any) {
+        if (isMounted) {
+            if (error.code !== 'storage/object-not-found') {
+                console.error(`Error fetching logo for ${provider.name}:`, error);
+                toast({
+                    variant: 'destructive',
+                    title: 'Could not load logo',
+                    description: `Failed to fetch logo for ${provider.name}.`,
+                });
+            }
+            setLogoUrl(null);
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoadingLogo(false);
+        }
+      }
+    };
+
+    fetchLogoUrl();
+    
+    return () => {
+      isMounted = false;
+    };
+  }, [storage, provider.logoPath, provider.name, toast]);
 
   const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] || null;
@@ -82,7 +118,7 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
         const snapshot = await uploadBytes(storageRef, file, { contentType: file.type });
         const downloadURL = await getDownloadURL(snapshot.ref);
 
-        setLogoUrl(`${downloadURL}?t=${new Date().getTime()}`);
+        setLogoUrl(downloadURL);
         toast({ title: 'Upload Successful', description: `${provider.name} logo has been updated.` });
 
     } catch (error: any) {
@@ -135,7 +171,7 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex justify-center items-center h-24 w-full bg-muted/30 rounded-md p-2">
-            {logoUrl === undefined ? (
+            {isLoadingLogo ? (
                  <Skeleton className="h-full w-full" />
             ) : logoUrl ? (
                  <Image src={logoUrl} alt={`${provider.name} logo`} width={120} height={80} className="object-contain" unoptimized />
