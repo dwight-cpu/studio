@@ -14,6 +14,7 @@ interface FirebaseProviderProps {
   firebaseApp: FirebaseApp;
   firestore: Firestore;
   auth: Auth;
+  storage: Storage;
 }
 
 interface UserAuthState {
@@ -28,6 +29,7 @@ export interface FirebaseContextState {
   firebaseApp: FirebaseApp | null;
   firestore: Firestore | null;
   auth: Auth | null;
+  storage: Storage | null;
   user: User | null;
   profile: UserProfile | null;
   isUserLoading: boolean;
@@ -38,6 +40,7 @@ export interface FirebaseServicesAndUser {
   firebaseApp: FirebaseApp;
   firestore: Firestore;
   auth: Auth;
+  storage: Storage;
   user: User | null;
   profile: UserProfile | null;
   isUserLoading: boolean;
@@ -58,6 +61,7 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
   firebaseApp,
   firestore,
   auth,
+  storage,
 }) => {
   const [userAuthState, setUserAuthState] = useState<UserAuthState>({
     user: null,
@@ -111,15 +115,16 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
   }, [auth, firestore]);
 
   const contextValue = useMemo((): FirebaseContextState => {
-    const servicesAvailable = !!(firebaseApp && firestore && auth);
+    const servicesAvailable = !!(firebaseApp && firestore && auth && storage);
     return {
       areServicesAvailable: servicesAvailable,
       firebaseApp: servicesAvailable ? firebaseApp : null,
       firestore: servicesAvailable ? firestore : null,
       auth: servicesAvailable ? auth : null,
+      storage: servicesAvailable ? storage : null,
       ...userAuthState,
     };
-  }, [firebaseApp, firestore, auth, userAuthState]);
+  }, [firebaseApp, firestore, auth, storage, userAuthState]);
 
   return (
     <FirebaseContext.Provider value={contextValue}>
@@ -136,7 +141,7 @@ export const useFirebase = (): FirebaseServicesAndUser => {
     throw new Error('useFirebase must be used within a FirebaseProvider.');
   }
 
-  if (!context.areServicesAvailable || !context.firebaseApp || !context.firestore || !context.auth) {
+  if (!context.areServicesAvailable || !context.firebaseApp || !context.firestore || !context.auth || !context.storage) {
     throw new Error('Firebase core services not available. Check FirebaseProvider props.');
   }
 
@@ -144,6 +149,7 @@ export const useFirebase = (): FirebaseServicesAndUser => {
     firebaseApp: context.firebaseApp,
     firestore: context.firestore,
     auth: context.auth,
+    storage: context.storage,
     user: context.user,
     profile: context.profile,
     isUserLoading: context.isUserLoading,
@@ -166,28 +172,9 @@ export const useFirebaseApp = (): FirebaseApp | null => {
   return context?.firebaseApp ?? null;
 };
 
-
-let storageInstance: Storage | null = null;
-/**
- * Hook to get an initialized Firebase Storage instance.
- * It initializes storage on-demand and caches the instance.
- */
 export const useStorage = (): Storage | null => {
-  const app = useFirebaseApp(); // Get the initialized app from the main context
-  
-  // If we already have an instance, return it.
-  if (storageInstance) {
-    return storageInstance;
-  }
-  
-  // If we have the Firebase app instance but not storage yet, initialize it.
-  if (app) {
-    storageInstance = getStorage(app);
-    return storageInstance;
-  }
-
-  // Return null if the app isn't ready yet.
-  return null;
+  const context = useContext(FirebaseContext);
+  return context?.storage ?? null;
 };
 
 
