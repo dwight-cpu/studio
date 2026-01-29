@@ -18,9 +18,8 @@ service firebase.storage {
     // Public read for company logos
     match /companies/{companyId}/{allPaths=**} {
       allow read: if true;
-      // Temporarily allow any authenticated user to write for debugging purposes.
-      // This will be reverted once the root cause of the upload issue is identified.
-      allow write: if request.auth != null;
+      // Only admins can write to the companies folder.
+      allow write: if hasAdminClaim();
     }
     
     // --- Admin Files ---
