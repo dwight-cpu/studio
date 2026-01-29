@@ -14,8 +14,10 @@ import Image from 'next/image';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const allProviders = highestRatedProviders.flatMap(category => category.providers);
-// Create a unique list of providers by their ID
-const uniqueProviders = [...new Map(allProviders.map(p => [p.id, p])).values()].sort((a, b) => a.name.localeCompare(b.name));
+// The issue is that a company can appear multiple times with different IDs (e.g., 'cpe-cisco', 'fw-cisco').
+// We need to create a list that is unique by the company itself, not its service offerings.
+// The `logoPath` is a good candidate for a unique key.
+const uniqueProviders = [...new Map(allProviders.map(p => [p.logoPath, p])).values()].sort((a, b) => a.name.localeCompare(b.name));
 
 const MAX_FILE_SIZE_MB = 5;
 const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
@@ -254,7 +256,7 @@ export default function CompanyLogosPage() {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {uniqueProviders.map(provider => (
-                    <ProviderLogoUploader key={provider.id} provider={provider} />
+                    <ProviderLogoUploader key={provider.logoPath} provider={provider} />
                 ))}
             </div>
         </div>
