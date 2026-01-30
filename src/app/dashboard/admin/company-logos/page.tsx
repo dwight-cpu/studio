@@ -1,18 +1,19 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useRef } from 'react';
 import { useUser, useStorage } from '@/firebase';
-import { ref, uploadBytesResumable, getDownloadURL, deleteObject, UploadTaskSnapshot } from 'firebase/storage';
+import { ref, uploadBytes, deleteObject } from 'firebase/storage';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
-import { Building, Image as ImageIcon, UploadCloud, Loader2, Trash2 } from 'lucide-react';
+import { Building, Image as ImageIcon, UploadCloud, Loader2, Trash2, ShieldAlert } from 'lucide-react';
 import { highestRatedProviders } from '@/lib/providers';
 import Image from 'next/image';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useStorageUrl } from '@/hooks/use-storage-url';
+import { cn } from '@/lib/utils';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 const uniqueProviders = [...new Map(highestRatedProviders.flatMap(c => c.providers).map(p => [p.logoPath, p])).values()].sort((a, b) => a.name.localeCompare(b.name));
 
@@ -28,25 +29,17 @@ interface Provider {
 }
 
 function ProviderLogoUploader({ provider }: { provider: Provider }) {
-  const { user, profile } = useUser();
+  const { user, profile, isUserLoading } = useUser();
   const storage = useStorage();
   const { toast } = useToast();
   
   const logoUrl = useStorageUrl(provider.logoPath);
-  const [isLoading, setIsLoading] = useState(true);
-
-  const [uploadState, setUploadState] = useState<'idle' | 'uploading' | 'deleting'>('idle');
-  const [uploadProgress, setUploadProgress] = useState(0);
-
+  
+  const [isUploading, setIsUploading] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    // useStorageUrl provides the loading state implicitly.
-    // If url is null and path is valid, it's loading. If url is null and path is invalid/not found, it's done.
-    setIsLoading(!logoUrl && !!provider.logoPath);
-  }, [logoUrl, provider.logoPath]);
-
-  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileSelectAndUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
@@ -66,39 +59,25 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
     }
   };
 
-  const handleUpload = (file: File) => {
+  const handleUpload = async (file: File) => {
     if (!storage || !user) {
       toast({ variant: 'destructive', title: 'Error', description: 'Cannot upload file. Please ensure you are logged in and the storage service is available.'});
       return;
     };
     
-    setUploadState('uploading');
-    setUploadProgress(0);
+    setIsUploading(true);
     
-    const storageRef = ref(storage, provider.logoPath);
-    const uploadTask = uploadBytesResumable(storageRef, file, { contentType: file.type });
-
-    uploadTask.on('state_changed', 
-        (snapshot) => {
-            const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-            setUploadProgress(progress);
-        },
-        (error) => {
-            console.error("Upload error:", error);
-            toast({ variant: 'destructive', title: 'Upload Failed', description: error.message });
-            setUploadState('idle');
-            setUploadProgress(0);
-        },
-        () => {
-            getDownloadURL(uploadTask.snapshot.ref).then(() => {
-                // The useStorageUrl hook will automatically update the image.
-                // No need to manually set the URL here.
-                toast({ title: 'Upload Successful', description: `${provider.name} logo has been updated.` });
-                setUploadState('idle');
-                setUploadProgress(0);
-            });
-        }
-    );
+    try {
+        const storageRef = ref(storage, provider.logoPath);
+        await uploadBytes(storageRef, file, { contentType: file.type });
+        // useStorageUrl will automatically refresh the image.
+        toast({ title: 'Upload Successful', description: `${provider.name} logo has been updated.` });
+    } catch (error: any) {
+        console.error("Upload error:", error);
+        toast({ variant: 'destructive', title: 'Upload Failed', description: error.message });
+    } finally {
+        setIsUploading(false);
+    }
   };
 
   const handleDelete = async () => {
@@ -108,11 +87,10 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
       }
       if (!confirm(`Are you sure you want to delete the logo for ${provider.name}?`)) return;
 
-      setUploadState('deleting');
+      setIsDeleting(true);
       try {
           const storageRef = ref(storage, provider.logoPath);
           await deleteObject(storageRef);
-          // The useStorageUrl hook will automatically update to null.
           toast({ title: 'Logo Deleted', description: `${provider.name}'s logo has been removed.` });
       } catch (error: any) {
           if (error.code !== 'storage/object-not-found') {
@@ -122,24 +100,33 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
             toast({ title: 'Logo Removed', description: `Logo for ${provider.name} was not found.` });
           }
       } finally {
-        setUploadState('idle');
+        setIsDeleting(false);
       }
   };
 
   const triggerFileSelect = () => fileInputRef.current?.click();
   
-  const isUserAdmin = profile?.role === 'Admin';
-  const isActionInProgress = uploadState === 'uploading' || uploadState === 'deleting';
-  const isDisabled = isActionInProgress || !isUserAdmin;
+  const canManage = profile?.role === 'Admin';
+  const isActionInProgress = isUploading || isDeleting;
+  const isDisabled = isUserLoading || isActionInProgress || !canManage;
+  const showIsLoading = useStorageUrl(provider.logoPath) === null && provider.logoPath.startsWith('companies/');
 
   return (
     <Card className="flex flex-col">
-      <CardHeader>
-        <CardTitle className="text-lg truncate">{provider.name}</CardTitle>
+      <CardHeader className="flex-row items-start justify-between">
+        <CardTitle className="text-lg leading-tight truncate">{provider.name}</CardTitle>
+        {!canManage && !isUserLoading && (
+             <Tooltip>
+                <TooltipTrigger>
+                    <ShieldAlert className="h-4 w-4 text-destructive"/>
+                </TooltipTrigger>
+                <TooltipContent>Admin role required</TooltipContent>
+            </Tooltip>
+        )}
       </CardHeader>
-      <CardContent className="flex flex-col flex-grow items-center space-y-4">
+      <CardContent className="flex flex-col flex-grow items-center justify-center space-y-4">
         <div className="flex justify-center items-center h-24 w-full bg-muted/30 rounded-md p-2">
-            {isLoading ? (
+            {showIsLoading ? (
                  <Skeleton className="h-full w-full" />
             ) : logoUrl ? (
                  <Image src={logoUrl} alt={`${provider.name} logo`} width={120} height={80} className="object-contain max-h-full max-w-full" unoptimized />
@@ -150,25 +137,28 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
                 </div>
             )}
         </div>
-        {uploadState === 'uploading' && (
-             <div className="w-full">
-                <Progress value={uploadProgress} className="h-2" />
-                <p className="text-xs text-center text-muted-foreground mt-1">{Math.round(uploadProgress)}%</p>
-             </div>
-        )}
       </CardContent>
       <CardFooter className="p-2 pt-0">
-        <div className="flex w-full gap-2">
-             <Input ref={fileInputRef} type="file" onChange={handleFileSelect} className="hidden" accept={ALLOWED_TYPES.join(',')} disabled={isDisabled} />
-             <Button onClick={triggerFileSelect} disabled={isDisabled} className="flex-1" size="sm">
-                {uploadState === 'uploading' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <UploadCloud className="mr-2 h-4 w-4" />}
-                <span>{uploadState === 'uploading' ? `Uploading` : 'Change'}</span>
+         <div className="grid grid-cols-2 gap-2 w-full">
+             <Input ref={fileInputRef} type="file" onChange={handleFileSelectAndUpload} className="hidden" accept={ALLOWED_TYPES.join(',')} disabled={isDisabled} />
+             <Button onClick={triggerFileSelect} disabled={isDisabled} className="w-full" size="sm">
+                {isUploading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <UploadCloud className="mr-2 h-4 w-4" />}
+                <span>{isUploading ? 'Uploading' : 'Change'}</span>
              </Button>
-             <Button onClick={handleDelete} disabled={!logoUrl || isDisabled} variant="destructive" size="icon" aria-label="Delete logo">
-                {uploadState === 'deleting' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+             <Button onClick={handleDelete} disabled={!logoUrl || isDisabled} variant="destructive" size="sm" className="w-full">
+                {isDeleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Trash2 className="mr-2 h-4 w-4" />}
+                <span>Delete</span>
              </Button>
-        </div>
+         </div>
       </CardFooter>
+      {isUserLoading && (
+        <div className="absolute inset-0 bg-background/80 flex items-center justify-center rounded-lg">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span>Verifying permissions...</span>
+            </div>
+        </div>
+      )}
     </Card>
   )
 }
