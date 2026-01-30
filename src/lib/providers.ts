@@ -209,6 +209,33 @@ export const highestRatedProviders = [
         ]
     },
     {
+        categoryName: "Contact Center AI",
+        categoryIcon: "Bot",
+        providers: [
+            {
+                id: 'cc-ai-yellow-ai',
+                name: 'Yellow.ai',
+                url: 'https://yellow.ai/',
+                logoPath: 'companies/yellow-ai/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'cc-ai-yellow-quote', name: 'Enterprise Conversational AI', description: 'End-to-end customer and employee experience automation platform powered by generative AI. Contact for a custom enterprise quote.' }] }
+            },
+            {
+                id: 'cc-ai-observe-ai',
+                name: 'Observe.AI',
+                url: 'https://www.observe.ai/',
+                logoPath: 'companies/observe-ai/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'cc-ai-observe-quote', name: 'AI-Powered Conversation Intelligence', description: 'Conversation intelligence platform for contact centers to improve agent performance, compliance, and customer experience. Contact for pricing.' }] }
+            },
+            {
+                id: 'cc-ai-kore-ai',
+                name: 'Kore.ai',
+                url: 'https://kore.ai/',
+                logoPath: 'companies/kore-ai/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'cc-ai-kore-quote', name: 'Experience Optimization Platform', description: 'Enterprise-grade conversational AI platform for building and deploying intelligent virtual assistants for customers and employees. Contact for a quote.' }] }
+            },
+        ]
+    },
+    {
         categoryName: "CPE",
         categoryIcon: "Router",
         providers: [
@@ -1081,7 +1108,7 @@ export const highestRatedProviders = [
                pricing: { model: 'per-user', tiers: [
                 { id: 'sdwan-vmware-50', name: 'Up to 50 Users', price: 145, description: 'VMware SD-WAN for small deployments, featuring dynamic multi-path optimization and a network of cloud gateways for reliable cloud access.' },
                 { id: 'sdwan-vmware-100', name: 'Up to 100 Users', price: 135, description: 'A robust SD-WAN solution for mid-sized businesses, simplifying branch networking and ensuring application performance.' },
-                { id: 'sdwan-vmware-500', name: '500+ Users', price: 125, description: 'Enterprise SD-WAN providing massive scale, intrinsic security, and automated operations for global networks.' },
+                { id: 'sdwan-vmware-500', name: '500+ Users', price: 125, description: 'Enterprise-scale SD-WAN providing massive scale, intrinsic security, and automated operations for global networks.' },
               ]}
             },
             { id: 'sdwan-versa', name: 'Versa Networks', url: 'https://versa-networks.com/', logoPath: 'companies/versa-networks/logo.png',

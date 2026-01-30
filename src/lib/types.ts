@@ -63,7 +63,8 @@ export type ServiceCategory =
   | 'Telecom Expense Management'
   | 'Audio Visual'
   | 'Managed PBX'
-  | 'POTS Solutions';
+  | 'POTS Solutions'
+  | 'Contact Center AI';
 
 export type Service = {
   id: string;

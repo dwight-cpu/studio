@@ -28,6 +28,10 @@ export const categoryDetails: Record<string, { keywords: string[]; expertise: st
         keywords: ["CCaaS", "Omnichannel", "IVR", "Workforce Optimization", "AI Chatbots"],
         expertise: ["CRM Integration", "IVR Scripting", "Agent Training", "Reporting & Analytics", "Compliance (PCI/HIPAA)"]
     },
+    "Contact Center AI": {
+        keywords: ["Conversational AI", "AI Chatbots", "Voice AI", "Agent Assist", "Sentiment Analysis", "Real-time Transcription"],
+        expertise: ["Natural Language Processing (NLP)", "Bot Development", "CRM Integration", "Contact Center Analytics", "Speech Recognition", "Workflow Automation"]
+    },
     "Cloud Security Services (SSE)": {
         keywords: ["SASE", "Zero Trust (ZTNA)", "CASB", "SWG", "Firewall as a Service"],
         expertise: ["Security Architecture", "Policy Enforcement", "Data Loss Prevention (DLP)", "Threat Intelligence", "Identity and Access Management"]
