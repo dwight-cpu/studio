@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
-import { useStorage, useUser } from '@/firebase';
-import { ref, uploadBytesResumable, getDownloadURL, deleteObject, UploadTaskSnapshot } from 'firebase/storage';
+import { useState, useEffect, useRef, useMemo } from 'react';
+import { useUser, useFirebaseApp } from '@/firebase';
+import { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject, UploadTaskSnapshot } from 'firebase/storage';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,7 +27,8 @@ interface Provider {
 
 function ProviderLogoUploader({ provider }: { provider: Provider }) {
   const { user, profile } = useUser();
-  const storage = useStorage();
+  const app = useFirebaseApp();
+  const storage = useMemo(() => (app ? getStorage(app) : null), [app]);
   const { toast } = useToast();
   
   const [uploadState, setUploadState] = useState<'idle' | 'uploading' | 'deleting' | 'success' | 'error'>('idle');
@@ -84,7 +85,6 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
 
     handleUpload(file);
     
-    // Reset file input
     if (fileInputRef.current) {
         fileInputRef.current.value = '';
     }
@@ -171,11 +171,11 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
                 </div>
             )}
         </div>
-        <div className="flex gap-2">
+        <div className="flex w-full gap-2">
              <Input ref={fileInputRef} type="file" onChange={handleFileSelect} className="hidden" accept={ALLOWED_TYPES.join(',')} disabled={isDisabled} />
-             <Button onClick={triggerFileSelect} disabled={isDisabled} className="flex-1">
+             <Button onClick={triggerFileSelect} disabled={isDisabled} className="flex-1" size="sm">
                 {uploadState === 'uploading' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <UploadCloud className="mr-2 h-4 w-4" />}
-                {uploadState === 'uploading' ? `Uploading...` : 'Change Logo'}
+                <span>{uploadState === 'uploading' ? `Uploading...` : 'Change'}</span>
              </Button>
              <Button onClick={handleDelete} disabled={!logoUrl || isDisabled} variant="destructive" size="icon" aria-label="Delete logo">
                 {uploadState === 'deleting' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
