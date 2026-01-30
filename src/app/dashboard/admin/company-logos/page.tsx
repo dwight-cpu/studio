@@ -1,11 +1,12 @@
 'use client';
 
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { useUser, useFirebaseApp } from '@/firebase';
+import { useUser, useStorage } from '@/firebase';
 import { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject, UploadTaskSnapshot } from 'firebase/storage';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 import { Building, Image as ImageIcon, UploadCloud, Loader2, Trash2 } from 'lucide-react';
 import { highestRatedProviders } from '@/lib/providers';
@@ -27,13 +28,13 @@ interface Provider {
 
 function ProviderLogoUploader({ provider }: { provider: Provider }) {
   const { user, profile } = useUser();
-  const app = useFirebaseApp();
-  const storage = useMemo(() => (app ? getStorage(app) : null), [app]);
+  const storage = useStorage();
   const { toast } = useToast();
   
-  const [uploadState, setUploadState] = useState<'idle' | 'uploading' | 'deleting' | 'success' | 'error'>('idle');
+  const [uploadState, setUploadState] = useState<'idle' | 'uploading' | 'deleting'>('idle');
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [isLoadingLogo, setIsLoadingLogo] = useState(true);
+  const [uploadProgress, setUploadProgress] = useState(0);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -41,7 +42,7 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
     let isMounted = true;
     const fetchLogoUrl = async () => {
       if (!storage || !provider.logoPath) {
-        setIsLoadingLogo(false);
+        if (isMounted) setIsLoadingLogo(false);
         return;
       }
       setIsLoadingLogo(true);
@@ -97,29 +98,33 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
     };
     
     setUploadState('uploading');
+    setUploadProgress(0);
     
     const storageRef = ref(storage, provider.logoPath);
     const uploadTask = uploadBytesResumable(storageRef, file, { contentType: file.type });
 
     uploadTask.on('state_changed', 
-        (snapshot) => { /* Progress can be handled here if needed */ },
+        (snapshot) => {
+            const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+            setUploadProgress(progress);
+        },
         (error) => {
             console.error("Upload error:", error);
             toast({ variant: 'destructive', title: 'Upload Failed', description: error.message });
-            setUploadState('error');
-            setTimeout(() => setUploadState('idle'), 3000);
+            setUploadState('idle');
+            setUploadProgress(0);
         },
         async () => {
             const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+            // Force browser to reload the image if the URL is the same
             const urlWithCacheBust = `${downloadURL}?t=${new Date().getTime()}`;
             setLogoUrl(urlWithCacheBust);
             toast({ title: 'Upload Successful', description: `${provider.name} logo has been updated.` });
-            setUploadState('success');
-            setTimeout(() => setUploadState('idle'), 3000);
+            setUploadState('idle');
+            setUploadProgress(0);
         }
     );
   };
-
 
   const handleDelete = async () => {
       if (!storage || !user) {
@@ -139,8 +144,8 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
               console.error("Delete error:", error);
               toast({ variant: 'destructive', title: 'Delete Failed', description: error.message });
           } else {
-            setLogoUrl(null);
-            toast({ title: 'Logo Removed', description: `Logo for ${provider.name} was already empty or has been removed.` });
+            setLogoUrl(null); // Already deleted or never existed
+            toast({ title: 'Logo Removed', description: `Logo for ${provider.name} was not found.` });
           }
       } finally {
         setUploadState('idle');
@@ -158,8 +163,8 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
       <CardHeader>
         <CardTitle className="text-lg truncate">{provider.name}</CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-col flex-grow space-y-4">
-        <div className="flex justify-center items-center h-24 w-full bg-muted/30 rounded-md p-2 flex-grow">
+      <CardContent className="flex flex-col flex-grow items-center space-y-4">
+        <div className="flex justify-center items-center h-24 w-full bg-muted/30 rounded-md p-2">
             {isLoadingLogo ? (
                  <Skeleton className="h-full w-full" />
             ) : logoUrl ? (
@@ -171,17 +176,25 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
                 </div>
             )}
         </div>
+        {uploadState === 'uploading' && (
+             <div className="w-full">
+                <Progress value={uploadProgress} className="h-2" />
+                <p className="text-xs text-center text-muted-foreground mt-1">{Math.round(uploadProgress)}%</p>
+             </div>
+        )}
+      </CardContent>
+      <CardFooter className="p-2 pt-0">
         <div className="flex w-full gap-2">
              <Input ref={fileInputRef} type="file" onChange={handleFileSelect} className="hidden" accept={ALLOWED_TYPES.join(',')} disabled={isDisabled} />
              <Button onClick={triggerFileSelect} disabled={isDisabled} className="flex-1" size="sm">
                 {uploadState === 'uploading' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <UploadCloud className="mr-2 h-4 w-4" />}
-                <span>{uploadState === 'uploading' ? `Uploading...` : 'Change'}</span>
+                <span>{uploadState === 'uploading' ? `Uploading` : 'Change'}</span>
              </Button>
              <Button onClick={handleDelete} disabled={!logoUrl || isDisabled} variant="destructive" size="icon" aria-label="Delete logo">
                 {uploadState === 'deleting' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
              </Button>
         </div>
-      </CardContent>
+      </CardFooter>
     </Card>
   )
 }
@@ -198,7 +211,7 @@ export default function CompanyLogosPage() {
                     </p>
                 </div>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                 {uniqueProviders.map(provider => (
                     <ProviderLogoUploader key={provider.id} provider={provider} />
                 ))}
