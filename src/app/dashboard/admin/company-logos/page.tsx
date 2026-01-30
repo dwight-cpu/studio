@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useUser, useStorage } from '@/firebase';
-import { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject, UploadTaskSnapshot } from 'firebase/storage';
+import { ref, uploadBytesResumable, getDownloadURL, deleteObject, UploadTaskSnapshot } from 'firebase/storage';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,8 +12,9 @@ import { Building, Image as ImageIcon, UploadCloud, Loader2, Trash2 } from 'luci
 import { highestRatedProviders } from '@/lib/providers';
 import Image from 'next/image';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useStorageUrl } from '@/hooks/use-storage-url';
 
-const uniqueProviders = [...new Map(highestRatedProviders.flatMap(c => c.providers).map(p => [p.id, p])).values()].sort((a, b) => a.name.localeCompare(b.name));
+const uniqueProviders = [...new Map(highestRatedProviders.flatMap(c => c.providers).map(p => [p.logoPath, p])).values()].sort((a, b) => a.name.localeCompare(b.name));
 
 const MAX_FILE_SIZE_MB = 5;
 const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
@@ -31,45 +32,19 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
   const storage = useStorage();
   const { toast } = useToast();
   
+  const logoUrl = useStorageUrl(provider.logoPath);
+  const [isLoading, setIsLoading] = useState(true);
+
   const [uploadState, setUploadState] = useState<'idle' | 'uploading' | 'deleting'>('idle');
-  const [logoUrl, setLogoUrl] = useState<string | null>(null);
-  const [isLoadingLogo, setIsLoadingLogo] = useState(true);
   const [uploadProgress, setUploadProgress] = useState(0);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    let isMounted = true;
-    const fetchLogoUrl = async () => {
-      if (!storage || !provider.logoPath) {
-        if (isMounted) setIsLoadingLogo(false);
-        return;
-      }
-      setIsLoadingLogo(true);
-      try {
-        const storageRef = ref(storage, provider.logoPath);
-        const url = await getDownloadURL(storageRef);
-        if (isMounted) {
-          setLogoUrl(url);
-        }
-      } catch (error: any) {
-        if (isMounted && error.code !== 'storage/object-not-found') {
-          console.error(`Error fetching logo for ${provider.name}:`, error);
-        }
-        if (isMounted) {
-            setLogoUrl(null);
-        }
-      } finally {
-        if (isMounted) {
-          setIsLoadingLogo(false);
-        }
-      }
-    };
-
-    fetchLogoUrl();
-    
-    return () => { isMounted = false; };
-  }, [storage, provider.logoPath, provider.name]);
+    // useStorageUrl provides the loading state implicitly.
+    // If url is null and path is valid, it's loading. If url is null and path is invalid/not found, it's done.
+    setIsLoading(!logoUrl && !!provider.logoPath);
+  }, [logoUrl, provider.logoPath]);
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -93,7 +68,7 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
 
   const handleUpload = (file: File) => {
     if (!storage || !user) {
-      toast({ variant: 'destructive', title: 'Error', description: 'Cannot upload file. Please ensure you are logged in.'});
+      toast({ variant: 'destructive', title: 'Error', description: 'Cannot upload file. Please ensure you are logged in and the storage service is available.'});
       return;
     };
     
@@ -114,21 +89,21 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
             setUploadState('idle');
             setUploadProgress(0);
         },
-        async () => {
-            const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-            // Force browser to reload the image if the URL is the same
-            const urlWithCacheBust = `${downloadURL}?t=${new Date().getTime()}`;
-            setLogoUrl(urlWithCacheBust);
-            toast({ title: 'Upload Successful', description: `${provider.name} logo has been updated.` });
-            setUploadState('idle');
-            setUploadProgress(0);
+        () => {
+            getDownloadURL(uploadTask.snapshot.ref).then(() => {
+                // The useStorageUrl hook will automatically update the image.
+                // No need to manually set the URL here.
+                toast({ title: 'Upload Successful', description: `${provider.name} logo has been updated.` });
+                setUploadState('idle');
+                setUploadProgress(0);
+            });
         }
     );
   };
 
   const handleDelete = async () => {
-      if (!storage || !user) {
-          toast({ variant: 'destructive', title: 'Not authorized', description: 'You must be logged in to delete logos.'});
+      if (!storage || !user || !logoUrl) {
+          toast({ variant: 'destructive', title: 'Not authorized or no logo to delete', description: 'You must be logged in to delete logos.'});
           return;
       }
       if (!confirm(`Are you sure you want to delete the logo for ${provider.name}?`)) return;
@@ -137,14 +112,13 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
       try {
           const storageRef = ref(storage, provider.logoPath);
           await deleteObject(storageRef);
-          setLogoUrl(null);
+          // The useStorageUrl hook will automatically update to null.
           toast({ title: 'Logo Deleted', description: `${provider.name}'s logo has been removed.` });
       } catch (error: any) {
           if (error.code !== 'storage/object-not-found') {
               console.error("Delete error:", error);
               toast({ variant: 'destructive', title: 'Delete Failed', description: error.message });
           } else {
-            setLogoUrl(null); // Already deleted or never existed
             toast({ title: 'Logo Removed', description: `Logo for ${provider.name} was not found.` });
           }
       } finally {
@@ -154,7 +128,7 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
 
   const triggerFileSelect = () => fileInputRef.current?.click();
   
-  const isUserAdmin = profile?.role === 'Admin' || user?.email === 'dwight@volicron.com';
+  const isUserAdmin = profile?.role === 'Admin';
   const isActionInProgress = uploadState === 'uploading' || uploadState === 'deleting';
   const isDisabled = isActionInProgress || !isUserAdmin;
 
@@ -165,7 +139,7 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
       </CardHeader>
       <CardContent className="flex flex-col flex-grow items-center space-y-4">
         <div className="flex justify-center items-center h-24 w-full bg-muted/30 rounded-md p-2">
-            {isLoadingLogo ? (
+            {isLoading ? (
                  <Skeleton className="h-full w-full" />
             ) : logoUrl ? (
                  <Image src={logoUrl} alt={`${provider.name} logo`} width={120} height={80} className="object-contain max-h-full max-w-full" unoptimized />
