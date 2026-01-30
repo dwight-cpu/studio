@@ -1,0 +1,1 @@
+This is a test file to confirm that basic downloads from the web server are working. If you can download this file, it suggests the problem is specific to the Firebase Storage connection.

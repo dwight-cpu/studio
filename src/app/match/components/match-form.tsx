@@ -14,7 +14,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Loader2, ArrowRight, Star, AlertCircle, Sparkles } from 'lucide-react';
+import { Loader2, ArrowRight, Star, AlertCircle, Sparkles, SlidersHorizontal } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { categoryDetails } from '@/lib/category-data';
 import { findMatchingProviders, type RecommendedService } from '../action';
@@ -25,6 +25,7 @@ import { ComparisonToolbar } from '@/components/comparison-toolbar';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
+import { cn } from '@/lib/utils';
 
 const formSchema = z.object({
   projectDescription: z.string().optional(),
@@ -61,6 +62,7 @@ export function MatchForm() {
   const [results, setResults] = useState<RecommendedService[]>([]);
   const [selectedServices, setSelectedServices] = useState<RecommendedService[]>([]);
   const [displayCount, setDisplayCount] = useState(4);
+  const [showForm, setShowForm] = useState(true);
   const router = useRouter();
   const { toast } = useToast();
 
@@ -92,10 +94,13 @@ export function MatchForm() {
 
     if (response.error) {
       setError(response.error);
+      setShowForm(true);
     } else if (response.recommendations) {
       setResults(response.recommendations);
+      setShowForm(false); // Hide form on mobile after a successful search
     } else {
        setError('An unknown error occurred. The server returned an empty response.');
+       setShowForm(true);
     }
     
     setIsLoading(false);
@@ -138,7 +143,7 @@ export function MatchForm() {
   return (
     <>
     <div className="grid md:grid-cols-3 gap-8">
-      <div className="md:col-span-1">
+      <div className={cn("md:col-span-1", !showForm && "hidden md:block")}>
         <Card className="sticky top-24">
           <CardHeader>
             <CardTitle>Describe Your Project</CardTitle>
@@ -237,7 +242,17 @@ export function MatchForm() {
       </div>
 
       <div className="md:col-span-2 space-y-6 pb-24">
-        <h2 className="text-2xl font-bold">AI-Powered Recommendations</h2>
+        {results.length > 0 && (
+          <div className="flex flex-col gap-4">
+              <div className="flex justify-between items-center">
+                  <h2 className="text-2xl font-bold">AI-Powered Recommendations</h2>
+                   <Button variant="outline" className="md:hidden" onClick={() => setShowForm(true)}>
+                    <SlidersHorizontal className="mr-2 h-4 w-4" />
+                    Refine Search
+                </Button>
+              </div>
+          </div>
+        )}
         {isLoading && (
             <div className="grid sm:grid-cols-2 gap-6">
                 <ResultSkeleton />

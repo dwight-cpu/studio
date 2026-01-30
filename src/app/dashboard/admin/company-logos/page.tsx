@@ -114,16 +114,18 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
 
   return (
     <Card className="flex flex-col">
-      <CardHeader className="flex-row items-start justify-between">
-        <CardTitle className="text-lg leading-tight truncate">{provider.name}</CardTitle>
-        {!canManage && !isUserLoading && (
-             <Tooltip>
-                <TooltipTrigger>
-                    <ShieldAlert className="h-4 w-4 text-destructive"/>
-                </TooltipTrigger>
-                <TooltipContent>Admin role required</TooltipContent>
-            </Tooltip>
-        )}
+      <CardHeader>
+        <CardTitle className="text-lg leading-tight truncate h-10 flex items-center justify-between">
+            <span className="truncate">{provider.name}</span>
+            {!canManage && !isUserLoading && (
+                <Tooltip>
+                    <TooltipTrigger>
+                        <ShieldAlert className="h-4 w-4 text-destructive flex-shrink-0"/>
+                    </TooltipTrigger>
+                    <TooltipContent>Admin role required</TooltipContent>
+                </Tooltip>
+            )}
+        </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col flex-grow items-center justify-center space-y-4">
         <div className="flex justify-center items-center h-24 w-full bg-muted/30 rounded-md p-2">
@@ -139,17 +141,17 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
             )}
         </div>
       </CardContent>
-      <CardFooter className="p-2 pt-0">
-         <div className="flex items-center justify-center gap-2 w-full">
-             <Input ref={fileInputRef} type="file" onChange={handleFileSelectAndUpload} className="hidden" accept={ALLOWED_TYPES.join(',')} disabled={isDisabled} />
-             <Button onClick={triggerFileSelect} disabled={isDisabled} size="sm" className="flex-grow">
+      <CardFooter className="p-4 pt-0">
+         <div className="flex w-full items-center justify-center gap-2">
+            <Input ref={fileInputRef} type="file" onChange={handleFileSelectAndUpload} className="hidden" accept={ALLOWED_TYPES.join(',')} disabled={isDisabled} />
+            <Button onClick={triggerFileSelect} disabled={isDisabled} size="sm" className="flex-1">
                 {isUploading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <UploadCloud className="mr-2 h-4 w-4" />}
                 <span>Change</span>
-             </Button>
-             <Button onClick={handleDelete} disabled={!logoUrl || isDisabled} variant="destructive" size="icon">
+            </Button>
+            <Button onClick={handleDelete} disabled={!logoUrl || isDisabled} variant="destructive" size="icon" className="flex-shrink-0">
                 {isDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                 <span className="sr-only">Delete</span>
-             </Button>
+            </Button>
          </div>
       </CardFooter>
       {isUserLoading && (
