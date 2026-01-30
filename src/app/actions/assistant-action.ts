@@ -51,7 +51,7 @@ function searchInternalServices(query: string) {
     .slice(0, 3);
   
   console.log(`[Local Search] Found ${results.length} internal services.`);
-  return results.map(({ id, title, category, description, price }) => ({ id, title, category, description, price: price }));
+  return results.map(({ service }) => ({ id: service.id, title: service.title, category: service.category, description: service.description, price: service.price }));
 }
 
 
