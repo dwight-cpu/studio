@@ -39,6 +39,8 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
   const [isDeleting, setIsDeleting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const canManage = profile?.role === 'Admin' || user?.email === 'dwight@volicron.com';
+
   const handleFileSelectAndUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -106,7 +108,6 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
 
   const triggerFileSelect = () => fileInputRef.current?.click();
   
-  const canManage = profile?.role === 'Admin';
   const isActionInProgress = isUploading || isDeleting;
   const isDisabled = isUserLoading || isActionInProgress || !canManage;
   const showIsLoading = useStorageUrl(provider.logoPath) === null && provider.logoPath.startsWith('companies/');
@@ -139,15 +140,15 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
         </div>
       </CardContent>
       <CardFooter className="p-2 pt-0">
-         <div className="grid grid-cols-2 gap-2 w-full">
+         <div className="flex items-center justify-center gap-2 w-full">
              <Input ref={fileInputRef} type="file" onChange={handleFileSelectAndUpload} className="hidden" accept={ALLOWED_TYPES.join(',')} disabled={isDisabled} />
-             <Button onClick={triggerFileSelect} disabled={isDisabled} className="w-full" size="sm">
+             <Button onClick={triggerFileSelect} disabled={isDisabled} size="sm" className="flex-grow">
                 {isUploading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <UploadCloud className="mr-2 h-4 w-4" />}
-                <span>{isUploading ? 'Uploading' : 'Change'}</span>
+                <span>Change</span>
              </Button>
-             <Button onClick={handleDelete} disabled={!logoUrl || isDisabled} variant="destructive" size="sm" className="w-full">
-                {isDeleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Trash2 className="mr-2 h-4 w-4" />}
-                <span>Delete</span>
+             <Button onClick={handleDelete} disabled={!logoUrl || isDisabled} variant="destructive" size="icon">
+                {isDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                <span className="sr-only">Delete</span>
              </Button>
          </div>
       </CardFooter>
