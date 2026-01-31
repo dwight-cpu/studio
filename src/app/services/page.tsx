@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Star, Search, ArrowRight, ChevronDown } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import React, { useState, useMemo, Suspense } from 'react';
+import React, { useState, useMemo, Suspense, useEffect } from 'react';
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -180,13 +180,20 @@ function ServicesPageContent() {
   const [sortOrder, setSortOrder] = useState('provider');
   const [selectedServices, setSelectedServices] = useState<Service[]>([]);
   const { toast } = useToast();
+  
+  const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || 'all');
 
-  const selectedCategory = searchParams.get('category') || 'all';
+  useEffect(() => {
+    const categoryFromUrl = searchParams.get('category') || 'all';
+    if (categoryFromUrl !== selectedCategory) {
+      setSelectedCategory(categoryFromUrl);
+    }
+  }, [searchParams, selectedCategory]);
 
   const services = useMemo(() => allGeneratedServices, []);
 
   const handleCategoryChange = (category: string) => {
-    const current = new URLSearchParams(Array.from(searchParams.entries()));
+    const current = new URLSearchParams(searchParams.toString());
 
     if (category === 'all') {
         current.delete('category');
