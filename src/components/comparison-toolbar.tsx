@@ -40,11 +40,12 @@ export function ComparisonToolbar({ selectedServices, onCompare, onClear }: {
                 initial={{ y: 100, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: 100, opacity: 0 }}
-                className="fixed bottom-4 left-1/2 -translate-x-1/2 w-[90vw] max-w-xl z-50"
+                className="fixed bottom-4 left-0 right-0 z-50 flex justify-center px-4"
             >
-                <Card className="p-2 sm:p-3 flex items-center shadow-lg border-primary gap-2">
-                    <div className="flex items-center gap-2 mr-auto">
-                        <div className="font-bold text-xs sm:text-sm whitespace-nowrap">
+                <Card className="p-2 flex items-center justify-between shadow-lg border-primary gap-3 w-auto">
+                    {/* Left section */}
+                    <div className="flex items-center gap-2">
+                        <div className="font-bold text-xs whitespace-nowrap">
                             {serviceCount} selected
                         </div>
                         <div className="hidden sm:flex items-center -space-x-2">
@@ -53,9 +54,10 @@ export function ComparisonToolbar({ selectedServices, onCompare, onClear }: {
                             ))}
                         </div>
                     </div>
-                    <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
-                        <Button variant="ghost" onClick={onClear} size="sm" className="text-xs px-2 h-8 sm:px-3">Clear</Button>
-                        <Button onClick={onCompare} disabled={serviceCount < 2} size="sm" className="text-xs px-2 h-8 sm:px-3">
+                    {/* Right section */}
+                    <div className="flex items-center gap-1 flex-shrink-0">
+                        <Button variant="ghost" onClick={onClear} size="sm" className="text-xs px-2 h-8">Clear</Button>
+                        <Button onClick={onCompare} disabled={serviceCount < 2} size="sm" className="text-xs px-2 h-8">
                             Compare ({serviceCount})
                         </Button>
                     </div>
