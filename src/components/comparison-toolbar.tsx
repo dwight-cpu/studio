@@ -43,23 +43,25 @@ export function ComparisonToolbar({ selectedServices, onCompare, onClear }: {
                 exit={{ y: 100, opacity: 0 }}
                 className="fixed bottom-4 left-1/2 -translate-x-1/2 w-[90vw] max-w-2xl z-50"
             >
-                <Card className="p-3 flex items-center shadow-lg border-primary gap-2">
-                    <div className="font-bold text-base whitespace-nowrap">
-                        {serviceCount} selected
-                    </div>
-                    
-                    <div className="hidden sm:flex items-center -space-x-2">
-                        {selectedServices.map(service => (
-                            <ToolbarAvatar key={service.id} service={service} />
-                        ))}
+                <Card className="p-3 flex items-center justify-between shadow-lg border-primary gap-3">
+                    <div className="flex items-center gap-2">
+                        <div className="font-bold text-sm sm:text-base whitespace-nowrap">
+                            {serviceCount} selected
+                        </div>
+                        
+                        <div className="hidden sm:flex items-center -space-x-2">
+                            {selectedServices.map(service => (
+                                <ToolbarAvatar key={service.id} service={service} />
+                            ))}
+                        </div>
                     </div>
 
-                    <div className="flex-grow"></div>
-
-                    <Button variant="ghost" onClick={onClear} size="sm" className="flex-shrink-0">Clear</Button>
-                    <Button onClick={onCompare} disabled={serviceCount < 2} size="sm" className="flex-shrink-0">
-                        Compare ({serviceCount})
-                    </Button>
+                    <div className="flex items-center gap-2 flex-shrink-0">
+                        <Button variant="ghost" onClick={onClear} size="sm">Clear</Button>
+                        <Button onClick={onCompare} disabled={serviceCount < 2} size="sm">
+                            Compare ({serviceCount})
+                        </Button>
+                    </div>
                 </Card>
             </motion.div>
         )}
