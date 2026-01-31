@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Star, Search, ArrowRight, ChevronDown } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import React, { useState, useMemo, useEffect, Suspense } from 'react';
+import React, { useState, useMemo, Suspense } from 'react';
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -174,29 +174,35 @@ function ProviderServiceCard({ provider, services, selectedServices, onSelect, s
 function ServicesPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const categoryFromUrl = searchParams.get('category');
-  
+
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearchTerm] = useDebounce(searchTerm, 300);
-  const [selectedCategory, setSelectedCategory] = useState(categoryFromUrl || 'all');
   const [sortOrder, setSortOrder] = useState('provider');
-  const [services, setServices] = useState<Service[]>([]);
   const [selectedServices, setSelectedServices] = useState<Service[]>([]);
   const { toast } = useToast();
 
-  useEffect(() => {
-    setServices(allGeneratedServices);
-    // Sync state with URL param on initial load and on change
-    const newCategory = searchParams.get('category') || 'all';
-    if (newCategory !== selectedCategory) {
-      setSelectedCategory(newCategory);
+  const selectedCategory = searchParams.get('category') || 'all';
+
+  const services = useMemo(() => allGeneratedServices, []);
+
+  const handleCategoryChange = (category: string) => {
+    const current = new URLSearchParams(Array.from(searchParams.entries()));
+
+    if (category === 'all') {
+        current.delete('category');
+    } else {
+        current.set('category', category);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams]);
+
+    const search = current.toString();
+    const query = search ? `?${search}` : '';
+
+    router.push(`/services${query}`);
+  };
 
   const categories = useMemo(() => {
-    return [...new Set(allGeneratedServices.map(s => s.category))].sort((a, b) => a.localeCompare(b));
-  }, []);
+    return [...new Set(services.map(s => s.category))].sort((a, b) => a.localeCompare(b));
+  }, [services]);
 
   const filteredAndSortedServices = useMemo(() => {
     let filtered = services;
@@ -298,7 +304,7 @@ function ServicesPageContent() {
                 onChange={(e) => setSearchTerm(e.target.value)}
             />
             </div>
-            <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+            <Select value={selectedCategory} onValueChange={handleCategoryChange}>
             <SelectTrigger className="w-full sm:w-[200px] h-11 text-base">
                 <SelectValue placeholder="All Categories" />
             </SelectTrigger>
