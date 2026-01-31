@@ -1,1 +1,1 @@
-This is a test file for diagnosing download issues. If you can download this file successfully, it confirms that basic file serving from the application is working correctly.
+This is a test file to verify download functionality. If you can download this file, it means basic file serving is working correctly.
