@@ -106,12 +106,18 @@ function Header() {
             <CompanyLogo />
         </div>
       </div>
-      <div className="flex w-full items-center justify-end gap-2">
-        <Button asChild variant="ghost" size="icon" className="relative">
+      <div className="flex w-full items-center justify-end gap-1">
+        <Button asChild variant="ghost" size="icon" className="md:hidden h-8 w-8">
+            <Link href="/">
+                <Home className="h-5 w-5" />
+                <span className="sr-only">Home</span>
+            </Link>
+        </Button>
+        <Button asChild variant="ghost" size="icon" className="relative h-8 w-8">
             <Link href="/commerce/summary">
-                <ShoppingCart className="h-6 w-6" />
+                <ShoppingCart className="h-5 w-5" />
                 {cartItems.length > 0 && (
-                    <span className="absolute top-0 right-0 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                    <span className="absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
                         {cartItems.reduce((acc, item) => acc + item.quantity, 0)}
                     </span>
                 )}
@@ -153,14 +159,22 @@ function Header() {
             </DropdownMenuContent>
             </DropdownMenu>
         ) : (
-            <div className="hidden md:flex items-center gap-2">
-                 <Button asChild>
-                    <Link href="/login">Login</Link>
+            <>
+                <Button asChild variant="ghost" size="icon" className="md:hidden h-8 w-8">
+                    <Link href="/login">
+                        <LogIn className="h-5 w-5" />
+                        <span className="sr-only">Login</span>
+                    </Link>
                 </Button>
-                <Button asChild variant="secondary">
-                    <Link href="/register">Register</Link>
-                </Button>
-            </div>
+                <div className="hidden md:flex items-center gap-2">
+                    <Button asChild>
+                        <Link href="/login">Login</Link>
+                    </Button>
+                    <Button asChild variant="secondary">
+                        <Link href="/register">Register</Link>
+                    </Button>
+                </div>
+            </>
         )}
       </div>
     </header>

@@ -40,10 +40,10 @@ export function ComparisonToolbar({ selectedServices, onCompare, onClear }: {
                 initial={{ y: 100, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: 100, opacity: 0 }}
-                className="fixed bottom-4 left-1/2 -translate-x-1/2 w-[90vw] max-w-2xl z-50"
+                className="fixed bottom-4 left-1/2 -translate-x-1/2 w-[90vw] max-w-xl z-50"
             >
-                <Card className="p-2 sm:p-3 flex items-center justify-between shadow-lg border-primary gap-2">
-                    <div className="flex items-center gap-2">
+                <Card className="p-2 sm:p-3 flex items-center shadow-lg border-primary gap-2">
+                    <div className="flex items-center gap-2 mr-auto">
                         <div className="font-bold text-xs sm:text-sm whitespace-nowrap">
                             {serviceCount} selected
                         </div>
