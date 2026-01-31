@@ -84,7 +84,7 @@ function ServiceCard({
                                 id={`compare-${service.id}`} 
                                 onCheckedChange={() => onSelect(service)}
                                 checked={isSelected}
-                                disabled={selectionDisabled && !isSelected}
+                                disabled={selectionDisabled}
                             />
                             <label
                                 htmlFor={`compare-${service.id}`}
