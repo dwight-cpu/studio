@@ -1,47 +1,40 @@
-
 rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
     
+    // Helper function to check for admin custom claim.
     function hasAdminClaim() {
-      // Check for a custom claim set on the user's token by a trusted backend.
       return request.auth != null && request.auth.token.admin == true;
     }
 
-    // User can read and write to their own folder.
-    // This allows them to upload, download, list, and delete their own files.
-    match /users/{userId}/{allPaths=**} {
+    // --- User-Specific Files ---
+    // Users can read and write ANY file within their own designated folder.
+    // This single rule grants permission to get, list, create, update, and delete.
+    match /users/{userId}/{path=**} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
 
-    // Public read for company logos
-    match /companies/{companyId}/{allPaths=**} {
+    // --- Company Logos ---
+    // Anyone can read company logos (for public display).
+    // Only admins can upload or delete them.
+    match /companies/{path=**} {
       allow read: if true;
-      // Only admins can write to the companies folder.
       allow write: if hasAdminClaim();
     }
     
-    // --- Admin Files ---
-    match /admin_files {
-      // Allow admins to LIST the contents of the admin_files directory.
-      allow list: if hasAdminClaim();
-    }
-    match /admin_files/{allPaths=**} {
-      // Allow admins to READ, WRITE, and DELETE individual files within admin_files.
-      allow read, write, delete: if hasAdminClaim();
+    // --- Admin-Only Files ---
+    // Only users with an admin claim can read or write files here.
+    match /admin_files/{path=**} {
+      allow read, write: if hasAdminClaim();
     }
 
-    // --- Public Files ---
-    match /public_files {
-      // Allow ANYONE to LIST the contents of the public_files directory.
-      allow list: if true;
-    }
-    match /public_files/{allPaths=**} {
-      // Allow ANYONE to READ individual files.
+    // --- Publicly Readable Files ---
+    // Anyone can read files in this directory.
+    // Only admins can write (upload, update, delete) files.
+    match /public_files/{path=**} {
       allow read: if true;
-      // Only allow admins to WRITE or DELETE files.
-      allow write, delete: if hasAdminClaim();
+      allow write: if hasAdminClaim();
     }
   }
 }
