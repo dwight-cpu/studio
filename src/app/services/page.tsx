@@ -17,12 +17,12 @@ import { Button } from "@/components/ui/button";
 import { Star, Search, ArrowRight, ChevronDown } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, Suspense } from 'react';
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useDebounce } from "use-debounce";
 import { useCart, type CartItem } from "@/context/cart-context";
 import { CartControls } from "@/components/cart-controls";
@@ -171,20 +171,28 @@ function ProviderServiceCard({ provider, services, selectedServices, onSelect, s
     )
 }
 
-export default function ServicesPage() {
+function ServicesPageContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const categoryFromUrl = searchParams.get('category');
+  
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearchTerm] = useDebounce(searchTerm, 300);
-  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedCategory, setSelectedCategory] = useState(categoryFromUrl || 'all');
   const [sortOrder, setSortOrder] = useState('provider');
   const [services, setServices] = useState<Service[]>([]);
   const [selectedServices, setSelectedServices] = useState<Service[]>([]);
   const { toast } = useToast();
-  const router = useRouter();
-
 
   useEffect(() => {
     setServices(allGeneratedServices);
-  }, []);
+    // Sync state with URL param on initial load and on change
+    const newCategory = searchParams.get('category') || 'all';
+    if (newCategory !== selectedCategory) {
+      setSelectedCategory(newCategory);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   const categories = useMemo(() => {
     return [...new Set(allGeneratedServices.map(s => s.category))].sort((a, b) => a.localeCompare(b));
@@ -341,4 +349,12 @@ export default function ServicesPage() {
       />
     </div>
   );
+}
+
+export default function ServicesPage() {
+    return (
+        <Suspense fallback={<div className="text-center p-8">Loading services...</div>}>
+            <ServicesPageContent />
+        </Suspense>
+    )
 }
