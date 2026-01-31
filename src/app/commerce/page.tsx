@@ -105,7 +105,7 @@ function ProviderLogo({ name, logoPath }: { name: string, logoPath: string }) {
 }
 
 function ProviderGroupCard({ providerGroup }: { providerGroup: { providerName: string, logoPath: string, services: any[] } }) {
-    const [isOpen, setIsOpen] = useState(true);
+    const [isOpen, setIsOpen] = useState(false);
 
     return (
         <Collapsible open={isOpen} onOpenChange={setIsOpen} className="w-full">
@@ -127,7 +127,7 @@ function ProviderGroupCard({ providerGroup }: { providerGroup: { providerName: s
                     </div>
                 </CollapsibleTrigger>
                 <CollapsibleContent>
-                    <div className="bg-accent/50 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div className="bg-accent/50 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                         {providerGroup.services.map(service => (
                              <ServiceCard key={service.id} service={service} />
                         ))}
