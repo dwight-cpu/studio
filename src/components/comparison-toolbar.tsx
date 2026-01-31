@@ -1,4 +1,3 @@
-
 'use client';
 
 import { AnimatePresence, motion } from "framer-motion";
@@ -6,10 +5,25 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { Service } from "@/lib/types";
+import { useStorageUrl } from "@/hooks/use-storage-url";
+import { Skeleton } from "./ui/skeleton";
 
 const getInitials = (name: string) => {
     if (!name) return '';
     return name.split(' ').map(n => n[0]).join('');
+}
+
+function ToolbarAvatar({ service }: { service: Service }) {
+    const url = useStorageUrl(service.seller.avatarPath);
+    if (!url) {
+        return <Skeleton className="h-8 w-8 rounded-full border-2 border-background" />
+    }
+    return (
+        <Avatar className="h-8 w-8 border-2 border-background">
+            <AvatarImage src={url} alt={service.seller.name} />
+            <AvatarFallback>{getInitials(service.seller.name)}</AvatarFallback>
+        </Avatar>
+    )
 }
 
 export function ComparisonToolbar({ selectedServices, onCompare, onClear }: {
@@ -28,21 +42,20 @@ export function ComparisonToolbar({ selectedServices, onCompare, onClear }: {
                 exit={{ y: 100, opacity: 0 }}
                 className="fixed bottom-4 left-1/2 -translate-x-1/2 w-[90vw] max-w-2xl z-50"
             >
-                <Card className="p-4 flex justify-between items-center shadow-lg border-primary">
-                    <div className="flex items-center gap-4">
-                        <div className="font-bold text-lg">{serviceCount} {serviceCount > 1 ? 'services' : 'service'} selected</div>
-                        <div className="flex items-center -space-x-2">
+                <Card className="p-3 sm:p-4 flex justify-between items-center shadow-lg border-primary">
+                    <div className="flex items-center gap-3">
+                        <div className="font-bold text-base sm:text-lg whitespace-nowrap">
+                            {serviceCount} selected
+                        </div>
+                        <div className="hidden sm:flex items-center -space-x-2">
                             {selectedServices.map(service => (
-                                <Avatar key={service.id} className="h-8 w-8 border-2 border-background">
-                                    <AvatarImage src={service.seller.avatarUrl} alt={service.seller.name} />
-                                    <AvatarFallback>{getInitials(service.seller.name)}</AvatarFallback>
-                                </Avatar>
+                                <ToolbarAvatar key={service.id} service={service} />
                             ))}
                         </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                        <Button variant="ghost" onClick={onClear}>Clear</Button>
-                        <Button onClick={onCompare} disabled={serviceCount < 2}>
+                    <div className="flex items-center gap-2 flex-shrink-0">
+                        <Button variant="ghost" onClick={onClear} size="sm">Clear</Button>
+                        <Button onClick={onCompare} disabled={serviceCount < 2} size="sm">
                             Compare ({serviceCount})
                         </Button>
                     </div>
