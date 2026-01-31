@@ -13,7 +13,7 @@ import { Mail, Phone, MapPin, Loader2, Linkedin, Facebook, Instagram, Twitter, L
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
-import { sendContactEmail } from './action';
+import { sendContactEmail } from '../actions/send-contact-email';
 
 const formSchema = z.object({
   fullName: z.string().min(2, "Full name must be at least 2 characters."),
@@ -156,7 +156,7 @@ export default function ContactPage() {
                         </div>
                          <div className="flex items-center gap-4">
                             <Mail className="h-5 w-5 text-primary"/>
-                            <a href="mailto:contactus@volicron.com" className="text-muted-foreground hover:text-primary">contactus@volicron.com</a>
+                            <a href="mailto:contact@letnix.com" className="text-muted-foreground hover:text-primary">contact@letnix.com</a>
                         </div>
                         <div className="flex items-center gap-4">
                             <LinkIcon className="h-5 w-5 text-primary"/>
