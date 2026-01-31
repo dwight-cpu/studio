@@ -157,7 +157,7 @@ function Header() {
             </DropdownMenuContent>
             </DropdownMenu>
         ) : (
-            <div className="flex items-center gap-2">
+            <div className="hidden md:flex items-center gap-2">
                  <Button asChild>
                     <Link href="/login">Login</Link>
                 </Button>
@@ -300,13 +300,32 @@ function AppSidebarContent() {
                             <span>AI Assistant</span>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
-                    {user && (
+                    {user ? (
                         <SidebarMenuItem>
                             <SidebarMenuButton onClick={handleLogout}>
                                 <LogOut />
                                 <span>Log Out</span>
                             </SidebarMenuButton>
                         </SidebarMenuItem>
+                    ) : (
+                        <>
+                            <SidebarMenuItem>
+                                <SidebarMenuButton asChild onClick={handleLinkClick} tooltip="Login">
+                                    <Link href="/login">
+                                        <LogIn />
+                                        <span>Login</span>
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                            <SidebarMenuItem>
+                                <SidebarMenuButton asChild onClick={handleLinkClick} tooltip="Register">
+                                    <Link href="/register">
+                                        <UserPlus />
+                                        <span>Register</span>
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                        </>
                     )}
                 </SidebarMenu>
             </SidebarFooter>
