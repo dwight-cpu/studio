@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { ShoppingCart, Search, DollarSign } from 'lucide-react';
+import { ShoppingCart, Search, ChevronDown } from 'lucide-react';
 import { useUser } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { useCart, type CartItem } from "@/context/cart-context";
@@ -25,6 +25,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useDebounce } from 'use-debounce';
 import { BackButton } from "@/components/back-button";
 import { CartControls } from "@/components/cart-controls";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { cn } from "@/lib/utils";
 
 function ServiceCard({ service }: { service: any }) {
     const { providerLogo, providerName, name, categoryName, price, priceModel, id } = service;
@@ -80,6 +82,60 @@ function ServiceCard({ service }: { service: any }) {
             </CardFooter>
         </Card>
     );
+}
+
+function ProviderLogo({ name, logoPath }: { name: string, logoPath: string }) {
+    const logoUrl = useStorageUrl(logoPath);
+
+    return (
+        <div className="relative h-24 w-24 mr-6 flex-shrink-0">
+            {logoUrl ? (
+                 <Image
+                    src={logoUrl}
+                    alt={name}
+                    width={96}
+                    height={96}
+                    className="rounded-md border-2 border-border object-contain bg-white p-2"
+                />
+            ) : (
+                <Skeleton className="h-24 w-24 rounded-md" />
+            )}
+        </div>
+    );
+}
+
+function ProviderGroupCard({ providerGroup }: { providerGroup: { providerName: string, logoPath: string, services: any[] } }) {
+    const [isOpen, setIsOpen] = useState(true);
+
+    return (
+        <Collapsible open={isOpen} onOpenChange={setIsOpen} className="w-full">
+            <Card className="overflow-hidden">
+                 <CollapsibleTrigger asChild>
+                    <div className="flex items-center p-4 cursor-pointer hover:bg-accent h-full">
+                        <ProviderLogo name={providerGroup.providerName} logoPath={providerGroup.logoPath} />
+                        <div className="flex-1">
+                            <h3 className="text-xl font-bold">{providerGroup.providerName}</h3>
+                            <CardDescription className="mt-1">
+                                A leading provider in the IT space, offering a robust suite of solutions.
+                            </CardDescription>
+                            <p className="text-primary text-sm font-semibold mt-2">{providerGroup.services.length} services available</p>
+                        </div>
+                        <Button variant="ghost" size="sm">
+                            <span className="mr-2">{isOpen ? "Hide" : "Show"} Services</span>
+                            <ChevronDown className={cn("h-4 w-4 transition-transform", isOpen && "rotate-180")} />
+                        </Button>
+                    </div>
+                </CollapsibleTrigger>
+                <CollapsibleContent>
+                    <div className="bg-accent/50 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {providerGroup.services.map(service => (
+                             <ServiceCard key={service.id} service={service} />
+                        ))}
+                    </div>
+                </CollapsibleContent>
+            </Card>
+        </Collapsible>
+    )
 }
 
 function CommercePageContent() {
@@ -140,6 +196,23 @@ function CommercePageContent() {
     });
   }, [allServiceTiers, debouncedSearchTerm, selectedCategory, selectedProvider]);
   
+  const servicesByProvider = useMemo(() => {
+    return filteredServices.reduce((acc, service) => {
+      const providerName = service.providerName;
+      if (!acc[providerName]) {
+        acc[providerName] = {
+          providerName: service.providerName,
+          logoPath: service.logoPath,
+          services: [],
+        };
+      }
+      acc[providerName].services.push(service);
+      return acc;
+    }, {} as Record<string, { providerName: string, logoPath: string, services: any[] }>);
+  }, [filteredServices]);
+
+  const providers = useMemo(() => Object.values(servicesByProvider), [servicesByProvider]);
+  
   const tax = total * 0.08;
   const finalTotal = total + tax;
 
@@ -175,7 +248,7 @@ function CommercePageContent() {
             <Card>
               <CardHeader>
                 <CardTitle>Service Catalog</CardTitle>
-                <CardDescription>Found {filteredServices.length} matching services.</CardDescription>
+                <CardDescription>Found {filteredServices.length} matching services across {providers.length} providers.</CardDescription>
               </CardHeader>
               <CardContent className="flex flex-col sm:flex-row gap-4">
                   <div className="relative flex-grow">
@@ -193,12 +266,12 @@ function CommercePageContent() {
               </CardContent>
             </Card>
             
-            {filteredServices.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                    {filteredServices.map(service => (
-                        <ServiceCard key={service.id} service={service} />
+            {providers.length > 0 ? (
+                 <div className="space-y-6">
+                    {providers.map(providerGroup => (
+                        <ProviderGroupCard key={providerGroup.providerName} providerGroup={providerGroup} />
                     ))}
-                </div>
+                 </div>
             ) : (
                 <Card className="text-center p-8 min-h-[200px] flex flex-col justify-center items-center">
                     <CardTitle>No Services Found</CardTitle>
