@@ -29,6 +29,7 @@ import { CartControls } from "@/components/cart-controls";
 import { ComparisonToolbar } from "@/components/comparison-toolbar";
 import { useStorageUrl } from "@/hooks/use-storage-url";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 
 const getInitials = (name: string) => {
@@ -174,6 +175,7 @@ function ProviderServiceCard({ provider, services, selectedServices, onSelect, s
 function ServicesPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const isMobile = useIsMobile();
 
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearchTerm] = useDebounce(searchTerm, 300);
@@ -336,22 +338,43 @@ function ServicesPageContent() {
       </Card>
 
       <div className="space-y-6">
-        {providers.length > 0 ? (
-          providers.map(({ provider, services }) => (
-            <ProviderServiceCard 
-                key={`${provider.id}-${services[0]?.category || ''}`} 
-                provider={provider} 
-                services={services}
-                selectedServices={selectedServices}
-                onSelect={handleSelectService}
-                selectionDisabled={selectionDisabled || (selectedServices.length > 0 && selectedServices[0].category !== services[0].category)}
-            />
-          ))
+        {isMobile ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {filteredAndSortedServices.length > 0 ? (
+                filteredAndSortedServices.map(service => (
+                    <ServiceCard 
+                    key={service.id}
+                    service={service} 
+                    onSelect={handleSelectService}
+                    isSelected={selectedServices.some(s => s.id === service.id)}
+                    selectionDisabled={selectionDisabled || (selectedServices.length > 0 && selectedServices[0].category !== service.category)}
+                    />
+                ))
+                ) : (
+                <Card className="text-center p-8 col-span-full">
+                    <CardTitle>No Services Found</CardTitle>
+                    <CardDescription>Try adjusting your search or filter criteria.</CardDescription>
+                </Card>
+                )}
+            </div>
         ) : (
-          <Card className="text-center p-8">
-            <CardTitle>No Services Found</CardTitle>
-            <CardDescription>Try adjusting your search or filter criteria.</CardDescription>
-          </Card>
+            providers.length > 0 ? (
+                providers.map(({ provider, services }) => (
+                    <ProviderServiceCard 
+                        key={`${provider.id}-${services[0]?.category || ''}`} 
+                        provider={provider} 
+                        services={services}
+                        selectedServices={selectedServices}
+                        onSelect={handleSelectService}
+                        selectionDisabled={selectionDisabled || (selectedServices.length > 0 && selectedServices[0].category !== services[0].category)}
+                    />
+                ))
+            ) : (
+                <Card className="text-center p-8">
+                <CardTitle>No Services Found</CardTitle>
+                <CardDescription>Try adjusting your search or filter criteria.</CardDescription>
+                </Card>
+            )
         )}
       </div>
 
