@@ -1,3 +1,4 @@
+
 'use server';
 
 import { Resend } from 'resend';
@@ -19,7 +20,7 @@ export async function sendRegistrationEmail(userInfo: RegistrationInfo) {
     try {
         const { data, error } = await resend.emails.send({
             from: 'Letnix IT Marketplace <noreply@letnix.com>',
-            to: ['contactus@volicron.com'],
+            to: ['contactus@letnix.com'],
             subject: 'New User Registration on Letnix',
             html: `
                 <p>A new user has registered on the Letnix platform.</p>

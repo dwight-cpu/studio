@@ -26,7 +26,7 @@ export async function sendContactEmail(formData: ContactFormValues) {
     try {
         const { data, error } = await resend.emails.send({
             from: 'Letnix Contact Form <noreply@letnix.com>',
-            to: ['contactus@volicron.com'],
+            to: ['contactus@letnix.com'],
             reply_to: formData.email,
             subject: formData.subject ? `Contact Form: ${formData.subject}` : 'New Message from Contact Form',
             html: `
