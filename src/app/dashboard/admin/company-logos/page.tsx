@@ -144,7 +144,7 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
       <CardFooter className="p-4 pt-0">
          <div className="flex w-full items-center justify-center gap-2">
             <Input ref={fileInputRef} type="file" onChange={handleFileSelectAndUpload} className="hidden" accept={ALLOWED_TYPES.join(',')} disabled={isDisabled} />
-            <Button onClick={triggerFileSelect} disabled={isDisabled} size="sm" className="flex-1">
+            <Button onClick={triggerFileSelect} disabled={isDisabled} size="sm">
                 {isUploading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <UploadCloud className="mr-2 h-4 w-4" />}
                 <span>Change</span>
             </Button>
