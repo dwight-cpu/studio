@@ -50,13 +50,14 @@ const getInitials = (name: string) => {
 };
 
 const marketplaceNavItems = [
+  { href: '/', label: 'Home', icon: Home },
   { href: '/services', label: 'Browse Technology Services', icon: Briefcase },
   { href: '/match', label: 'Find Technology Providers', icon: Sparkles },
   { href: '/commerce', label: 'Commerce Space', icon: ShoppingCart },
 ];
 
 const dashboardNavItems = [
-  { href: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/dashboard/documents', label: 'Documents', icon: FileText },
 ];
 
@@ -71,11 +72,6 @@ const adminNavItems = [
     { href: '/dashboard/admin/files', label: 'Admin Files', icon: Shield },
     { href: '/dashboard/admin/public-files', label: 'Public Files', icon: FolderUp },
     { href: '/dashboard/admin/company-logos', label: 'Company Logos', icon: Building },
-];
-
-const publicNavItems = [
-    { href: '/login', label: 'Login', icon: LogIn },
-    { href: '/register', label: 'Register', icon: UserPlus },
 ];
 
 function Header() {
@@ -122,7 +118,7 @@ function Header() {
                 <span className="sr-only">View Cart</span>
             </Link>
         </Button>
-        {user ? (
+        {user && !user.isAnonymous ? (
             <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="relative h-10 w-10 rounded-full">
@@ -191,7 +187,7 @@ function AppSidebarContent() {
         handleLinkClick();
     };
     
-    const isUserAdmin = user && (profile?.role === 'Admin' || user.email === 'dwight@volicron.com');
+    const isUserAdmin = user && !user.isAnonymous && (profile?.role === 'Admin' || user.email === 'dwight@volicron.com');
 
     return (
         <>
@@ -208,7 +204,7 @@ function AppSidebarContent() {
                             <SidebarMenuItem key={item.href}>
                                 <SidebarMenuButton
                                     asChild
-                                    isActive={pathname.startsWith(item.href)}
+                                    isActive={item.href === '/' ? pathname === item.href : pathname.startsWith(item.href)}
                                     tooltip={item.label}
                                     onClick={handleLinkClick}
                                 >
@@ -222,14 +218,14 @@ function AppSidebarContent() {
                         <div className="px-2 my-2">
                             <div className="h-px w-full bg-sidebar-border" />
                         </div>
-                        {user && (
+                        {user && !user.isAnonymous && (
                             <>
                                 <p className="px-4 text-xs text-sidebar-foreground/50 font-semibold tracking-wider uppercase mb-2 group-data-[collapsible=icon]:hidden">My Account</p>
                                 {dashboardNavItems.map((item) => (
                                     <SidebarMenuItem key={item.href}>
                                         <SidebarMenuButton
                                             asChild
-                                            isActive={item.href === '/' ? pathname === '/' : pathname.startsWith(item.href)}
+                                            isActive={pathname.startsWith(item.href)}
                                             tooltip={item.label}
                                             onClick={handleLinkClick}
                                         >
@@ -300,7 +296,7 @@ function AppSidebarContent() {
                             <span>AI Assistant</span>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
-                    {user ? (
+                    {user && !user.isAnonymous ? (
                         <SidebarMenuItem>
                             <SidebarMenuButton onClick={handleLogout}>
                                 <LogOut />
