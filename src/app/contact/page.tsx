@@ -156,7 +156,7 @@ export default function ContactPage() {
                         </div>
                          <div className="flex items-center gap-4">
                             <Mail className="h-5 w-5 text-primary"/>
-                            <a href="mailto:contact@letnix.com" className="text-muted-foreground hover:text-primary">contact@letnix.com</a>
+                            <span className="text-muted-foreground">contactus@volicron.com</span>
                         </div>
                         <div className="flex items-center gap-4">
                             <LinkIcon className="h-5 w-5 text-primary"/>
