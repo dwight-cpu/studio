@@ -21,6 +21,7 @@ import Image from 'next/image';
 import { BackButton } from '@/components/back-button';
 import CompanyLogo from '@/components/company-logo';
 import type { UserProfile } from '@/lib/types';
+import { sendRegistrationEmail } from '../actions/send-registration-email';
 
 const formSchema = z.object({
   displayName: z.string().min(2, "Full name must be at least 2 characters."),
@@ -96,6 +97,13 @@ export default function RegisterPage() {
         };
 
         await setDoc(userDocRef, profileData);
+
+        // Send registration notification email to admin
+        await sendRegistrationEmail({
+          displayName: values.displayName,
+          email: values.email,
+          companyName: values.companyName,
+        });
       }
 
       toast({
