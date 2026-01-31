@@ -386,7 +386,7 @@ function AdminDashboard() {
 // --- Main Page Component ---
 
 export default function DashboardPage() {
-  const { profile, isUserLoading } = useUser();
+  const { user, profile, isUserLoading } = useUser();
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
@@ -402,7 +402,7 @@ export default function DashboardPage() {
     );
   }
 
-  if (profile?.role === 'Admin') {
+  if (profile?.role === 'Admin' || user?.email === 'dwight@volicron.com') {
     return <AdminDashboard />;
   }
 
