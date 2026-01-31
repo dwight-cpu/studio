@@ -108,6 +108,7 @@ export type Conversation = {
 
 // Type for the new local assistant
 export interface AssistantMessage {
+  id: string;
   role: 'user' | 'model';
   content: Array<{
     text?: string;

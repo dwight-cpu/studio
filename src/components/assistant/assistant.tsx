@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useRef, useEffect, useTransition } from 'react';
@@ -8,6 +9,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { X, Send, Bot, User, ArrowRight, Loader2, Maximize, Minimize, Mic, MicOff, Share2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { runAssistant } from '@/app/actions/assistant-action';
+import { textToSpeech } from '@/ai/flows/text-to-speech-flow';
 import type { AssistantMessage } from '@/lib/types';
 import ReactMarkdown from 'react-markdown';
 import { useRouter } from 'next/navigation';
@@ -47,6 +49,13 @@ function ToolButton({ toolRequest, onAction }: { toolRequest: any; onAction: (ur
   return null;
 }
 
+function getTtsText(content: AssistantMessage['content']): string {
+  return content
+    .filter((part) => !!part.text)
+    .map((part) => part.text)
+    .join(' \n ');
+}
+
 
 export function AssistantChatWindow() {
   const { isOpen, setOpen } = useAssistant();
@@ -54,6 +63,7 @@ export function AssistantChatWindow() {
   const [messages, setMessages] = useState<AssistantMessage[]>([]);
   const [input, setInput] = useState('');
   const [isPending, startTransition] = useTransition();
+  const [isAudioPending, startAudioTransition] = useTransition();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const { user } = useUser();
@@ -63,7 +73,6 @@ export function AssistantChatWindow() {
   const recognitionRef = useRef<SpeechRecognition | null>(null);
 
   useEffect(() => {
-    // Check for SpeechRecognition API on the client
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SpeechRecognition) {
       const recognition = new SpeechRecognition();
@@ -187,7 +196,6 @@ export function AssistantChatWindow() {
             text: body,
         }).catch((error) => {
             console.log('Error sharing:', error);
-            // Fallback to mailto link if sharing fails
             window.location.href = mailtoLink;
         });
     } else {
@@ -199,6 +207,7 @@ export function AssistantChatWindow() {
     if (!input.trim()) return;
 
     const userMessage: AssistantMessage = {
+      id: crypto.randomUUID(),
       role: 'user',
       content: [{ text: input }],
     };
@@ -211,7 +220,12 @@ export function AssistantChatWindow() {
         history: newMessages,
         prompt: input,
       });
-      setMessages((prev) => [...prev, response]);
+
+      const modelMessage: AssistantMessage = {
+          id: crypto.randomUUID(),
+          ...response,
+      }
+      setMessages((prev) => [...prev, modelMessage]);
     });
   };
 
@@ -222,7 +236,25 @@ export function AssistantChatWindow() {
         behavior: 'smooth',
       });
     }
-  }, [messages]);
+
+    const lastMessage = messages[messages.length - 1];
+    if (lastMessage?.role === 'model' && !lastMessage.audio && !isAudioPending) {
+        const textForSpeech = getTtsText(lastMessage.content);
+        if (textForSpeech) {
+            startAudioTransition(async () => {
+                try {
+                    const { audio } = await textToSpeech(textForSpeech);
+                    setMessages(prev => prev.map(msg => 
+                        msg.id === lastMessage.id ? { ...msg, audio } : msg
+                    ));
+                } catch (e) {
+                    console.error("TTS generation failed:", e);
+                    // Fail gracefully, audio will just not be available
+                }
+            });
+        }
+    }
+  }, [messages, isAudioPending]);
 
   return (
     <>
@@ -270,10 +302,13 @@ export function AssistantChatWindow() {
                           </div>
                         </div>
                      </div>
-                    {messages.map((msg, index) => (
-                      <div key={index} className={cn('flex w-full items-start gap-3', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
+                    {messages.map((msg) => (
+                      <div key={msg.id} className={cn('flex w-full items-start gap-3', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
                         {msg.role === 'model' && <AvatarIcon><Bot className="h-5 w-5" /></AvatarIcon>}
                         <div className="flex flex-col gap-2 max-w-[85%]">
+                           {msg.role === 'model' && msg.audio && (
+                            <audio src={msg.audio} controls className="w-full h-8" />
+                          )}
                           <div className={cn(
                             'rounded-lg px-3 py-2',
                             'prose prose-sm max-w-full break-words',
@@ -289,9 +324,6 @@ export function AssistantChatWindow() {
                               </div>
                             ))}
                           </div>
-                          {msg.role === 'model' && msg.audio && (
-                            <audio src={msg.audio} controls className="w-full h-8" />
-                          )}
                         </div>
                         {msg.role === 'user' && <AvatarIcon><User className="h-5 w-5" /></AvatarIcon>}
                       </div>
