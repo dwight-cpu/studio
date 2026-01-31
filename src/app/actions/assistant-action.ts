@@ -1,4 +1,3 @@
-
 'use server';
 
 import { allGeneratedServices } from '@/lib/providers';
@@ -159,8 +158,17 @@ export async function runAssistant(
           content.push(createNavigationTool(`/services/${service.id}`, `View ${service.title}`));
         });
   
-        content.push({ text: "You can also browse all options in the commerce space." });
-        content.push(createNavigationTool('/commerce', 'Go to Commerce Space'));
+        // Check if all results share the same category
+        const firstCategory = results[0].category;
+        const allSameCategory = results.every(r => r.category === firstCategory);
+
+        if (allSameCategory) {
+          content.push({ text: `You can also browse all services in the "${firstCategory}" category.` });
+          content.push(createNavigationTool(`/services?category=${encodeURIComponent(firstCategory)}`, `Browse more ${firstCategory} services`));
+        } else {
+          content.push({ text: "You can also browse all available services." });
+          content.push(createNavigationTool('/services', 'Browse All Services'));
+        }
   
         messageContent = content;
       } else {
