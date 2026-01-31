@@ -5,7 +5,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Briefcase, Sparkles, ListPlus, LogOut, User, ShoppingCart, UserPlus, LogIn, Home, Bot, Mail, Users as UsersIcon, LayoutGrid, FileText, Shield, UserCog, FolderUp, Building } from 'lucide-react';
+import { LayoutDashboard, Briefcase, Sparkles, LogOut, User, ShoppingCart, UserPlus, LogIn, Home, Bot, Mail, Users as UsersIcon, LayoutGrid, FileText, Shield, UserCog, FolderUp, Building, LifeBuoy } from 'lucide-react';
 import {
   SidebarProvider,
   Sidebar,
@@ -49,14 +49,20 @@ const getInitials = (name: string) => {
     return 'V';
 };
 
-const navItems = [
-  { href: '/', label: 'Home', icon: LayoutDashboard },
-  { href: '/about', label: 'About Us', icon: UsersIcon },
+const marketplaceNavItems = [
   { href: '/services', label: 'Browse Technology Services', icon: Briefcase },
   { href: '/match', label: 'Find Technology Providers', icon: Sparkles },
   { href: '/commerce', label: 'Commerce Space', icon: ShoppingCart },
-  { href: '/contact', label: 'Contact Sales', icon: Mail },
+];
+
+const dashboardNavItems = [
+  { href: '/', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/dashboard/documents', label: 'Documents', icon: FileText },
+];
+
+const companyNavItems = [
+  { href: '/about', label: 'About Us', icon: UsersIcon },
+  { href: '/contact', label: 'Contact Sales', icon: Mail },
 ];
 
 const adminNavItems = [
@@ -70,7 +76,6 @@ const adminNavItems = [
 const publicNavItems = [
     { href: '/login', label: 'Login', icon: LogIn },
     { href: '/register', label: 'Register', icon: UserPlus },
-    { href: '/listings/create', label: 'Become a Partner', icon: ListPlus },
 ];
 
 function Header() {
@@ -98,7 +103,7 @@ function Header() {
     }
 
   return (
-    <header className="flex h-16 items-center gap-4 border-b bg-card px-4 md:px-6 sticky top-0 z-30 md:h-20">
+    <header className="flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6 sticky top-0 z-30 md:h-20">
       <div className="flex items-center gap-4">
         <SidebarTrigger className="md:hidden" />
         <div className="md:hidden">
@@ -153,13 +158,10 @@ function Header() {
             </DropdownMenu>
         ) : (
             <div className="flex items-center gap-2">
-                 <Button asChild variant={'link'} className="text-black">
-                    <Link href="/"><Home className="mr-2 h-4 w-4" /> Home</Link>
-                </Button>
-                 <Button asChild variant={'ghost'}>
+                 <Button asChild>
                     <Link href="/login">Login</Link>
                 </Button>
-                <Button asChild>
+                <Button asChild variant="secondary">
                     <Link href="/register">Register</Link>
                 </Button>
             </div>
@@ -188,29 +190,25 @@ function AppSidebarContent() {
         }
         handleLinkClick();
     };
+    
+    const isUserAdmin = user && (profile?.role === 'Admin' || user.email === 'dwight@volicron.com');
 
     return (
         <>
-            <SidebarHeader className="relative overflow-hidden">
-                <Image
-                  src="https://images.unsplash.com/photo-1542831371-29b0f74f9713?q=80&w=800&auto=format&fit=crop"
-                  alt="Abstract code background"
-                  fill
-                  className="object-cover opacity-60"
-                  data-ai-hint="code programming"
-                />
-                <div className="relative p-4 hidden md:flex justify-center">
-                    <CompanyLogo />
+            <SidebarHeader>
+                 <div className="p-4 flex justify-center">
+                    <CompanyLogo subtitleClassName="text-muted-foreground" />
                 </div>
             </SidebarHeader>
             <SidebarContent>
                 <ScrollArea>
                     <SidebarMenu>
-                        {navItems.map((item) => (
+                        <p className="px-4 text-xs text-sidebar-foreground/50 font-semibold tracking-wider uppercase mb-2 group-data-[collapsible=icon]:hidden">Marketplace</p>
+                        {marketplaceNavItems.map((item) => (
                             <SidebarMenuItem key={item.href}>
                                 <SidebarMenuButton
                                     asChild
-                                    isActive={item.href === '/' ? pathname === '/' : pathname.startsWith(item.href)}
+                                    isActive={pathname.startsWith(item.href)}
                                     tooltip={item.label}
                                     onClick={handleLinkClick}
                                 >
@@ -221,12 +219,32 @@ function AppSidebarContent() {
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
                         ))}
-                        {user && (profile?.role === 'Admin' || user.email === 'dwight@volicron.com') && (
+                        <div className="px-2 my-2">
+                            <div className="h-px w-full bg-sidebar-border" />
+                        </div>
+                        {user && (
                             <>
-                                <div className="px-2 my-2">
-                                    <div className="h-px w-full bg-sidebar-border" />
-                                </div>
-                                <p className="px-4 text-xs text-sidebar-foreground/50 font-semibold tracking-wider uppercase mb-2 group-data-[collapsible=icon]:hidden">Admin</p>
+                                <p className="px-4 text-xs text-sidebar-foreground/50 font-semibold tracking-wider uppercase mb-2 group-data-[collapsible=icon]:hidden">My Account</p>
+                                {dashboardNavItems.map((item) => (
+                                    <SidebarMenuItem key={item.href}>
+                                        <SidebarMenuButton
+                                            asChild
+                                            isActive={item.href === '/' ? pathname === '/' : pathname.startsWith(item.href)}
+                                            tooltip={item.label}
+                                            onClick={handleLinkClick}
+                                        >
+                                            <Link href={item.href}>
+                                                <item.icon />
+                                                <span>{item.label}</span>
+                                            </Link>
+                                        </SidebarMenuButton>
+                                    </SidebarMenuItem>
+                                ))}
+                            </>
+                        )}
+                        {isUserAdmin && (
+                            <>
+                                <p className="px-4 mt-4 text-xs text-sidebar-foreground/50 font-semibold tracking-wider uppercase mb-2 group-data-[collapsible=icon]:hidden">Admin</p>
                                 {adminNavItems.map((item) => (
                                     <SidebarMenuItem key={item.href}>
                                         <SidebarMenuButton
@@ -247,48 +265,50 @@ function AppSidebarContent() {
                         <div className="px-2 my-2">
                             <div className="h-px w-full bg-sidebar-border" />
                         </div>
-                        <SidebarMenuItem>
-                            <SidebarMenuButton onClick={() => { setOpen(true); handleLinkClick(); }} tooltip="AI Assistant">
-                                <Bot />
-                                <span>AI Assistant</span>
+                        <p className="px-4 text-xs text-sidebar-foreground/50 font-semibold tracking-wider uppercase mb-2 group-data-[collapsible=icon]:hidden">Company</p>
+                        {companyNavItems.map((item) => (
+                             <SidebarMenuItem key={item.href}>
+                                <SidebarMenuButton
+                                    asChild
+                                    isActive={pathname.startsWith(item.href)}
+                                    tooltip={item.label}
+                                    onClick={handleLinkClick}
+                                >
+                                    <Link href={item.href}>
+                                        <item.icon />
+                                        <span>{item.label}</span>
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                        ))}
+                         <SidebarMenuItem>
+                            <SidebarMenuButton asChild tooltip="Become a Partner" onClick={handleLinkClick}>
+                                <Link href="/listings/create">
+                                    <UserPlus />
+                                    <span>Become a Partner</span>
+                                </Link>
                             </SidebarMenuButton>
                         </SidebarMenuItem>
-                        {!user && (
-                            <>
-                                <div className="px-2 my-2">
-                                    <div className="h-px w-full bg-sidebar-border" />
-                                </div>
-                                {publicNavItems.map((item) => (
-                                    <SidebarMenuItem key={item.href}>
-                                        <SidebarMenuButton
-                                            asChild
-                                            isActive={pathname.startsWith(item.href)}
-                                            tooltip={item.label}
-                                            onClick={handleLinkClick}
-                                        >
-                                            <Link href={item.href}>
-                                                <item.icon />
-                                                <span>{item.label}</span>
-                                            </Link>
-                                        </SidebarMenuButton>
-                                    </SidebarMenuItem>
-                                ))}
-                            </>
-                        )}
                     </SidebarMenu>
                 </ScrollArea>
             </SidebarContent>
             <SidebarFooter>
-                {user && (
-                    <SidebarMenu>
+                <SidebarMenu>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton onClick={() => { setOpen(true); handleLinkClick(); }} tooltip="AI Assistant">
+                            <Bot />
+                            <span>AI Assistant</span>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    {user && (
                         <SidebarMenuItem>
                             <SidebarMenuButton onClick={handleLogout}>
                                 <LogOut />
                                 <span>Log Out</span>
                             </SidebarMenuButton>
                         </SidebarMenuItem>
-                    </SidebarMenu>
-                )}
+                    )}
+                </SidebarMenu>
             </SidebarFooter>
         </>
     );

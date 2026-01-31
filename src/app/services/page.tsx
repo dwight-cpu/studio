@@ -14,7 +14,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Star, Search, ArrowRight, ChevronDown, PlusCircle, MinusCircle, Trash2 } from "lucide-react";
+import { Star, Search, ArrowRight, ChevronDown } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import React, { useState, useMemo, useEffect } from 'react';
@@ -47,7 +47,6 @@ function ServiceCard({
     isSelected: boolean,
     selectionDisabled: boolean
 }) {
-  const { addToCart } = useCart();
   const serviceAsCartItem: CartItem = {
       id: service.id,
       name: service.title,
@@ -60,25 +59,25 @@ function ServiceCard({
 
   return (
     <Card className={cn(
-        "flex flex-col overflow-hidden transition-all duration-300 ease-in-out hover:shadow-lg w-full bg-background",
+        "flex flex-col overflow-hidden transition-all duration-300 ease-in-out hover:shadow-lg w-full bg-background/50 hover:bg-accent",
         isSelected && "ring-2 ring-primary",
         selectionDisabled && !isSelected && "opacity-50"
     )}>
         <div className="flex flex-col p-4 w-full h-full">
             <p className="text-sm text-primary font-semibold">{service.category}</p>
-            <CardTitle className="mt-1 text-lg font-bold line-clamp-2">{service.title}</CardTitle>
-            <p className="mt-2 text-sm text-muted-foreground line-clamp-2 flex-grow">{service.description}</p>
+            <CardTitle className="mt-1 text-base font-bold line-clamp-2">{service.title}</CardTitle>
+            <p className="mt-2 text-xs text-muted-foreground line-clamp-2 flex-grow">{service.description}</p>
             
             <div className="mt-auto pt-4 space-y-3">
-                <div className="flex items-center gap-1">
-                    <Star className="w-5 h-5 text-primary fill-primary" />
+                <div className="flex items-center gap-1 text-xs">
+                    <Star className="w-4 h-4 text-primary fill-primary" />
                     <span className="font-bold">{service.rating.toFixed(1)}</span>
-                    <span className="text-sm text-muted-foreground">({service.reviews})</span>
+                    <span className="text-muted-foreground">({service.reviews})</span>
                 </div>
 
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-2">
+                <div className="flex flex-col items-center justify-between gap-2">
                     <CartControls item={serviceAsCartItem} size="sm" />
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 mt-2">
                         <div className="flex items-center space-x-2">
                             <Checkbox 
                                 id={`compare-${service.id}`} 
@@ -88,14 +87,14 @@ function ServiceCard({
                             />
                             <label
                                 htmlFor={`compare-${service.id}`}
-                                className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                                className="text-xs font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                             >
                                 Compare
                             </label>
                         </div>
                         <Link href={`/services/${service.id}`} passHref>
-                            <Button variant="secondary" size="sm">
-                                View <ArrowRight className="ml-2 h-4 w-4" />
+                            <Button variant="outline" size="sm" className="text-xs">
+                                View <ArrowRight className="ml-2 h-3 w-3" />
                             </Button>
                         </Link>
                     </div>
@@ -110,17 +109,17 @@ function ProviderAvatar({ provider }: { provider: User }) {
     const url = useStorageUrl(provider.avatarPath);
 
     if (!url) {
-        return <Skeleton className="h-12 w-12 rounded-md mr-4" />
+        return <Skeleton className="h-24 w-24 rounded-md mr-4" />
     }
 
     return (
-        <div className="relative h-12 w-12 mr-4 flex-shrink-0">
+        <div className="relative h-24 w-24 mr-6 flex-shrink-0">
             <Image
                 src={url}
                 alt={provider.name}
-                width={48}
-                height={48}
-                className="rounded-md border object-contain bg-white p-1"
+                width={96}
+                height={96}
+                className="rounded-md border-2 border-border object-contain bg-white p-2"
             />
         </div>
     );
@@ -138,25 +137,24 @@ function ProviderServiceCard({ provider, services, selectedServices, onSelect, s
     return (
         <Collapsible open={isOpen} onOpenChange={setIsOpen} className="w-full">
             <Card className="overflow-hidden">
-                 <div className="grid md:grid-cols-3">
-                    <div className="md:col-span-3">
-                        <CollapsibleTrigger asChild>
-                            <div className="flex items-center p-4 cursor-pointer hover:bg-muted/50 h-full">
-                                <ProviderAvatar provider={provider} />
-                                <div className="flex-1">
-                                    <h3 className="text-xl font-bold">{provider.name}</h3>
-                                    <p className="text-muted-foreground text-sm">{services.length} services available</p>
-                                </div>
-                                <Button variant="ghost" size="sm">
-                                    <span className="mr-2">{isOpen ? "Hide" : "Show"} Services</span>
-                                    <ChevronDown className={cn("h-4 w-4 transition-transform", isOpen && "rotate-180")} />
-                                </Button>
-                            </div>
-                        </CollapsibleTrigger>
+                 <CollapsibleTrigger asChild>
+                    <div className="flex items-center p-4 cursor-pointer hover:bg-accent h-full">
+                        <ProviderAvatar provider={provider} />
+                        <div className="flex-1">
+                            <h3 className="text-xl font-bold">{provider.name}</h3>
+                            <CardDescription className="mt-1">
+                                A leading provider in the IT space, offering a robust suite of solutions tailored for enterprise and growing businesses. Known for reliability and cutting-edge technology.
+                            </CardDescription>
+                            <p className="text-primary text-sm font-semibold mt-2">{services.length} services available</p>
+                        </div>
+                        <Button variant="ghost" size="sm">
+                            <span className="mr-2">{isOpen ? "Hide" : "Show"} Services</span>
+                            <ChevronDown className={cn("h-4 w-4 transition-transform", isOpen && "rotate-180")} />
+                        </Button>
                     </div>
-                </div>
+                </CollapsibleTrigger>
                 <CollapsibleContent>
-                    <div className="bg-muted/30 p-4 space-y-4">
+                    <div className="bg-accent/50 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                         {services.map(service => (
                              <ServiceCard 
                                 key={service.id} 
