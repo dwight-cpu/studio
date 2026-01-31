@@ -24,12 +24,14 @@ import {
   Tooltip,
   Legend,
   ResponsiveContainer,
+  LineChart,
+  Line,
 } from 'recharts';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { currentUser, allTransactions, users } from '@/lib/data';
 import type { Transaction, User } from '@/lib/types';
-import { ShoppingCart, Activity, Users as UsersIcon, Sparkles, DollarSign, Loader2 } from 'lucide-react';
+import { ShoppingCart, Activity, Users as UsersIcon, Sparkles, DollarSign, Loader2, Clock, Eye } from 'lucide-react';
 import { useUser } from '@/firebase';
 import { useStorageUrl } from '@/hooks/use-storage-url';
 import { format, parseISO } from 'date-fns';
@@ -179,26 +181,55 @@ function UserDashboard() {
 
 // --- Admin Dashboard ---
 function AdminDashboard() {
+    // --- Data Processing ---
     const totalRevenue = allTransactions.reduce((acc, t) => acc + t.amount, 0);
     const totalUsers = users.length;
     const servicesSold = allTransactions.length;
     const activeProjects = allTransactions.filter(t => t.status === 'In Progress').length;
-    
+
+    // Monthly revenue for chart
     const monthlyRevenue = allTransactions.reduce((acc, transaction) => {
         const month = format(parseISO(transaction.date), 'MMM');
         acc[month] = (acc[month] || 0) + transaction.amount;
         return acc;
     }, {} as Record<string, number>);
 
-    const chartData = Object.keys(monthlyRevenue).map(month => ({
+    const revenueChartData = Object.keys(monthlyRevenue).map(month => ({
         month,
         revenue: monthlyRevenue[month],
     })).sort((a,b) => new Date(`1 ${a.month} 2023`) > new Date(`1 ${b.month} 2023`) ? 1 : -1);
 
+    // Sales by category for chart
+    const salesByCategory = allTransactions.reduce((acc, transaction) => {
+        const category = transaction.service.category;
+        acc[category] = (acc[category] || 0) + transaction.amount;
+        return acc;
+    }, {} as Record<string, number>);
+    
+    const categoryChartData = Object.keys(salesByCategory).map(category => ({
+        category,
+        revenue: salesByCategory[category]
+    })).sort((a, b) => b.revenue - a.revenue);
+
+    // Mock data for new charts
+    const visitsData = [
+        { month: 'Jun', visits: 8241 },
+        { month: 'Jul', visits: 9523 },
+        { month: 'Aug', visits: 11042 },
+        { month: 'Sep', visits: 10588 },
+        { month: 'Oct', visits: 12492 },
+        { month: 'Nov', visits: 13015 },
+    ];
+    const totalSiteVisits = visitsData.reduce((acc, data) => acc + data.visits, 0);
+    const avgSessionDuration = '8m 21s';
+
+
     return (
         <div className="flex flex-col gap-8">
             <h1 className="text-3xl font-bold tracking-tight">Admin Dashboard</h1>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            
+            {/* KPI Cards */}
+            <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
                  <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
@@ -239,17 +270,38 @@ function AdminDashboard() {
                         <p className="text-xs text-muted-foreground">Currently in progress</p>
                     </CardContent>
                 </Card>
+                 <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Total Site Visits</CardTitle>
+                        <Eye className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{totalSiteVisits.toLocaleString()}</div>
+                        <p className="text-xs text-muted-foreground">Last 6 months</p>
+                    </CardContent>
+                </Card>
+                 <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Avg. Session Duration</CardTitle>
+                        <Clock className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{avgSessionDuration}</div>
+                        <p className="text-xs text-muted-foreground">Average across all users</p>
+                    </CardContent>
+                </Card>
             </div>
             
-            <div className="grid grid-cols-1 lg:grid-cols-7 gap-4">
-                <Card className="lg:col-span-4">
+            {/* Charts Grid */}
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                <Card>
                     <CardHeader>
                         <CardTitle>Revenue Over Time</CardTitle>
                         <CardDescription>Monthly revenue from all transactions.</CardDescription>
                     </CardHeader>
                     <CardContent className="pl-2">
                         <ResponsiveContainer width="100%" height={350}>
-                            <BarChart data={chartData}>
+                            <BarChart data={revenueChartData}>
                                 <CartesianGrid strokeDasharray="3 3" />
                                 <XAxis dataKey="month" stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
                                 <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `$${value/1000}k`} />
@@ -260,7 +312,46 @@ function AdminDashboard() {
                         </ResponsiveContainer>
                     </CardContent>
                 </Card>
-                <Card className="lg:col-span-3">
+
+                 <Card>
+                    <CardHeader>
+                        <CardTitle>Sales by Category</CardTitle>
+                        <CardDescription>Total revenue generated per service category.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="pl-2">
+                        <ResponsiveContainer width="100%" height={350}>
+                             <BarChart data={categoryChartData} layout="vertical">
+                                <CartesianGrid strokeDasharray="3 3" />
+                                <XAxis type="number" stroke="#888888" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `$${value/1000}k`} />
+                                <YAxis type="category" dataKey="category" stroke="#888888" fontSize={10} tickLine={false} axisLine={false} width={120} />
+                                <Tooltip formatter={(value: number) => `$${value.toLocaleString()}`} />
+                                <Legend />
+                                <Bar dataKey="revenue" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} />
+                            </BarChart>
+                        </ResponsiveContainer>
+                    </CardContent>
+                </Card>
+                
+                 <Card>
+                    <CardHeader>
+                        <CardTitle>Site Visits Over Time</CardTitle>
+                        <CardDescription>Monthly site visits for the last 6 months.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="pl-2">
+                        <ResponsiveContainer width="100%" height={350}>
+                           <LineChart data={visitsData}>
+                                <CartesianGrid strokeDasharray="3 3" />
+                                <XAxis dataKey="month" stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
+                                <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `${value/1000}k`} />
+                                <Tooltip formatter={(value: number) => value.toLocaleString()} />
+                                <Legend />
+                                <Line type="monotone" dataKey="visits" stroke="hsl(var(--primary))" strokeWidth={2} dot={{ r: 4, fill: "hsl(var(--primary))" }} activeDot={{ r: 8 }} />
+                           </LineChart>
+                        </ResponsiveContainer>
+                    </CardContent>
+                </Card>
+
+                <Card>
                     <CardHeader>
                         <CardTitle>Recent Sales</CardTitle>
                         <CardDescription>The last 5 transactions on the platform.</CardDescription>
