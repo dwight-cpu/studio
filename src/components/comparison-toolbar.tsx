@@ -1,4 +1,3 @@
-
 'use client';
 
 import { AnimatePresence, motion } from "framer-motion";
@@ -43,22 +42,20 @@ export function ComparisonToolbar({ selectedServices, onCompare, onClear }: {
                 exit={{ y: 100, opacity: 0 }}
                 className="fixed bottom-4 left-1/2 -translate-x-1/2 w-[90vw] max-w-2xl z-50"
             >
-                <Card className="p-3 flex items-center justify-between shadow-lg border-primary gap-3">
+                <Card className="p-2 sm:p-3 flex items-center justify-between shadow-lg border-primary gap-2">
                     <div className="flex items-center gap-2">
-                        <div className="font-bold text-sm sm:text-base whitespace-nowrap">
+                        <div className="font-bold text-xs sm:text-sm whitespace-nowrap">
                             {serviceCount} selected
                         </div>
-                        
                         <div className="hidden sm:flex items-center -space-x-2">
                             {selectedServices.map(service => (
                                 <ToolbarAvatar key={service.id} service={service} />
                             ))}
                         </div>
                     </div>
-
-                    <div className="flex items-center gap-2 flex-shrink-0">
-                        <Button variant="ghost" onClick={onClear} size="sm">Clear</Button>
-                        <Button onClick={onCompare} disabled={serviceCount < 2} size="sm">
+                    <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
+                        <Button variant="ghost" onClick={onClear} size="sm" className="text-xs px-2 h-8 sm:px-3">Clear</Button>
+                        <Button onClick={onCompare} disabled={serviceCount < 2} size="sm" className="text-xs px-2 h-8 sm:px-3">
                             Compare ({serviceCount})
                         </Button>
                     </div>
