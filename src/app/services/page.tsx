@@ -148,7 +148,7 @@ function ProviderServiceCard({ provider, services, selectedServices, onSelect, s
                             </CardDescription>
                             <p className="text-primary text-sm font-semibold mt-2">{services.length} services available</p>
                         </div>
-                        <Button variant="ghost" size="sm">
+                        <Button variant="link" size="sm">
                             <span className="mr-2">{isOpen ? "Hide" : "Show"} Services</span>
                             <ChevronDown className={cn("h-4 w-4 transition-transform", isOpen && "rotate-180")} />
                         </Button>

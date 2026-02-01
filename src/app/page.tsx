@@ -1,3 +1,4 @@
+
 'use client';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -51,7 +52,7 @@ export default function HomePage() {
               <Sparkles className="mr-2" /> Find a Provider
             </Link>
           </Button>
-          <Button asChild size="lg" variant="secondary">
+          <Button asChild size="lg">
             <Link href="/services">
               <Briefcase className="mr-2" /> Browse Services
             </Link>
