@@ -148,7 +148,7 @@ function ProviderServiceCard({ provider, services, selectedServices, onSelect, s
                             </CardDescription>
                             <p className="text-primary text-sm font-semibold mt-2">{services.length} services available</p>
                         </div>
-                        <Button variant="link" size="sm" className="text-primary">
+                        <Button variant="link" size="sm" className="text-destructive">
                             <span className="mr-2">{isOpen ? "Hide" : "Show"} Services</span>
                             <ChevronDown className={cn("h-4 w-4 transition-transform", isOpen && "rotate-180")} />
                         </Button>
@@ -359,7 +359,7 @@ function ServicesPageContent() {
             </div>
         ) : (
             providers.length > 0 ? (
-                <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                <div className="space-y-6">
                     {providers.map(({ provider, services }) => (
                         <ProviderServiceCard 
                             key={`${provider.id}-${services[0]?.category || ''}`} 
