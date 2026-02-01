@@ -359,16 +359,18 @@ function ServicesPageContent() {
             </div>
         ) : (
             providers.length > 0 ? (
-                providers.map(({ provider, services }) => (
-                    <ProviderServiceCard 
-                        key={`${provider.id}-${services[0]?.category || ''}`} 
-                        provider={provider} 
-                        services={services}
-                        selectedServices={selectedServices}
-                        onSelect={handleSelectService}
-                        selectionDisabled={selectionDisabled || (selectedServices.length > 0 && selectedServices[0].category !== services[0].category)}
-                    />
-                ))
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                    {providers.map(({ provider, services }) => (
+                        <ProviderServiceCard 
+                            key={`${provider.id}-${services[0]?.category || ''}`} 
+                            provider={provider} 
+                            services={services}
+                            selectedServices={selectedServices}
+                            onSelect={handleSelectService}
+                            selectionDisabled={selectionDisabled || (selectedServices.length > 0 && selectedServices[0].category !== services[0].category)}
+                        />
+                    ))}
+                </div>
             ) : (
                 <Card className="text-center p-8">
                 <CardTitle>No Services Found</CardTitle>
