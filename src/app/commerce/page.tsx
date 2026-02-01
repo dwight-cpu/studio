@@ -120,7 +120,7 @@ function ProviderGroupCard({ providerGroup }: { providerGroup: { providerName: s
                             </CardDescription>
                             <p className="text-primary text-sm font-semibold mt-2">{providerGroup.services.length} services available</p>
                         </div>
-                        <Button variant="link" size="sm">
+                        <Button variant="link" size="sm" className="text-destructive">
                             <span className="mr-2">{isOpen ? "Hide" : "Show"} Services</span>
                             <ChevronDown className={cn("h-4 w-4 transition-transform", isOpen && "rotate-180")} />
                         </Button>
