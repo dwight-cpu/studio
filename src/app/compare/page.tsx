@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { Suspense } from 'react';
+import React from 'react';
 import Image from "next/image";
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -176,9 +176,5 @@ function ComparePageContent() {
 
 
 export default function ComparePage() {
-    return (
-        <Suspense fallback={<div>Loading comparison...</div>}>
-            <ComparePageContent />
-        </Suspense>
-    )
+    return <ComparePageContent />;
 }
