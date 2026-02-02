@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowRight, Briefcase, Handshake, Search, Sparkles, Globe, Shield, Headset, ShieldAlert, Server, Phone, UserPlus } from 'lucide-react';
+import { ArrowRight, Briefcase, Handshake, Search, Sparkles, Globe, Shield, Headset, ShieldAlert, Server, Phone, UserPlus, ShoppingCart } from 'lucide-react';
 import { categoryIconMap } from '@/lib/category-icons';
 import { categoryDetails } from '@/lib/category-data';
 
@@ -48,13 +48,18 @@ export default function HomePage() {
         </p>
         <div className="mt-8 flex flex-col sm:flex-row justify-center gap-4">
           <Button asChild size="lg">
+            <Link href="/services">
+              <Briefcase className="mr-2" /> Browse Services
+            </Link>
+          </Button>
+          <Button asChild size="lg">
             <Link href="/match">
               <Sparkles className="mr-2" /> Find a Provider
             </Link>
           </Button>
           <Button asChild size="lg">
-            <Link href="/services">
-              <Briefcase className="mr-2" /> Browse Services
+            <Link href="/commerce">
+              <ShoppingCart className="mr-2" /> Commerce Space
             </Link>
           </Button>
         </div>
