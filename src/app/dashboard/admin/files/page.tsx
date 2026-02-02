@@ -1,68 +1,59 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useStorage, useUser } from '@/firebase';
-import { ref, uploadBytesResumable, getDownloadURL, listAll, deleteObject, UploadTaskSnapshot } from 'firebase/storage';
+import { useState, useRef } from 'react';
+import { useStorage, useUser, useFirestore, useMemoFirebase } from '@/firebase';
+import { ref, uploadBytesResumable, getDownloadURL, deleteObject, type UploadTaskSnapshot } from 'firebase/storage';
+import { collection, doc, setDoc, deleteDoc, serverTimestamp, query, orderBy } from 'firebase/firestore';
+import { useCollection } from '@/firebase/firestore/use-collection';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { FileText, UploadCloud, Trash2, Download, HardDriveUpload, FolderUp } from 'lucide-react';
+import { FileText, UploadCloud, Trash2, Download, HardDriveUpload, FolderUp, AlertCircle } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { format } from 'date-fns';
+import type { Document as SharedFileDocument } from '@/lib/types';
 
 const MAX_FILE_SIZE_MB = 20;
 const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 const STORAGE_PATH = 'shared_files';
-
-interface StorageFile {
-  name: string;
-  url: string;
-  fullPath: string;
-}
+const COLLECTION_PATH = 'sharedFiles';
 
 export default function SharedFilesPage() {
   const { user, profile } = useUser();
   const storage = useStorage();
+  const firestore = useFirestore();
   const { toast } = useToast();
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [isUploading, setIsUploading] = useState(false);
-  const [uploadedFiles, setUploadedFiles] = useState<StorageFile[]>([]);
-  const [isLoadingFiles, setIsLoadingFiles] = useState(true);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const canManage = profile?.role === 'Admin';
 
-  useEffect(() => {
-    const fetchFiles = async () => {
-      if (!storage) return;
-      setIsLoadingFiles(true);
-      const filesRef = ref(storage, STORAGE_PATH);
-      try {
-        const res = await listAll(filesRef);
-        const filesWithUrls = await Promise.all(
-          res.items.map(async (itemRef) => {
-            const url = await getDownloadURL(itemRef);
-            return { name: itemRef.name, url, fullPath: itemRef.fullPath };
-          })
-        );
-        setUploadedFiles(filesWithUrls);
-      } catch (error: any) {
-        console.error("Error listing files:", error);
-        toast({ 
-          variant: 'destructive', 
-          title: 'Failed to Load Files', 
-          description: 'Could not list shared files. This may be due to a CORS policy or App Check configuration in your Firebase project.' 
-        });
-      } finally {
-        setIsLoadingFiles(false);
-      }
-    };
-    fetchFiles();
-  }, [storage, toast]);
+  const sharedFilesCollection = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, COLLECTION_PATH), orderBy('createdAt', 'desc'));
+  }, [firestore]);
+
+  const { data: uploadedFiles, isLoading: isLoadingFiles, error: filesError } = useCollection<SharedFileDocument>(sharedFilesCollection);
+
+  const formatBytes = (bytes: number, decimals = 2) => {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const dm = decimals < 0 ? 0 : decimals;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+  };
+
+  const safeFileName = (name: string) => {
+    return name.replace(/[^a-zA-Z0-9._-]/g, "_");
+  };
   
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] || null;
@@ -73,29 +64,26 @@ export default function SharedFilesPage() {
             description: `File size cannot exceed ${MAX_FILE_SIZE_MB}MB.`
         });
         setSelectedFile(null);
-        event.target.value = ''; // Clear the input
+        if (fileInputRef.current) fileInputRef.current.value = '';
     } else {
         setSelectedFile(file);
     }
   };
 
   const handleUpload = () => {
-    if (!selectedFile || !storage || !user) {
-        if (!user) {
-            toast({ variant: 'destructive', title: 'Authentication Required', description: 'You must be logged in to upload files.' });
-        }
-        return;
-    };
-    if (!canManage) {
-        toast({ variant: 'destructive', title: 'Permission Denied', description: 'You do not have permission to upload files.' });
-        return;
+    if (!selectedFile || !storage || !firestore || !user || !canManage) {
+      toast({ variant: 'destructive', title: 'Permission Denied', description: 'You must be an admin and logged in to upload files.' });
+      return;
     }
 
     setIsUploading(true);
     setUploadProgress(0);
-
-    const storageRef = ref(storage, `${STORAGE_PATH}/${selectedFile.name}`);
-    const uploadTask = uploadBytesResumable(storageRef, selectedFile);
+    
+    const uploadId = doc(collection(firestore, '_')).id;
+    const cleanName = safeFileName(selectedFile.name);
+    const storagePath = `${STORAGE_PATH}/${uploadId}/${cleanName}`;
+    const storageRef = ref(storage, storagePath);
+    const uploadTask = uploadBytesResumable(storageRef, selectedFile, { contentType: selectedFile.type });
 
     uploadTask.on('state_changed',
       (snapshot: UploadTaskSnapshot) => {
@@ -114,47 +102,67 @@ export default function SharedFilesPage() {
       },
       async () => {
         const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-        setUploadedFiles(prev => [...prev, { name: selectedFile.name, url: downloadURL, fullPath: uploadTask.snapshot.ref.fullPath }].sort((a, b) => a.name.localeCompare(b.name)));
+        const docRef = doc(firestore, COLLECTION_PATH, uploadId);
+
+        const fileMetadata: Omit<SharedFileDocument, 'id'> = {
+            uploadId,
+            ownerUid: user.uid,
+            storagePath,
+            downloadURL,
+            originalName: selectedFile.name,
+            fileName: cleanName,
+            contentType: selectedFile.type,
+            sizeBytes: selectedFile.size,
+            createdAt: serverTimestamp(),
+        };
+
+        await setDoc(docRef, fileMetadata);
+        
         toast({ title: 'Upload Successful', description: `${selectedFile.name} has been uploaded.` });
         setIsUploading(false);
         setUploadProgress(null);
         setSelectedFile(null);
-        const input = document.getElementById('file-input') as HTMLInputElement;
-        if(input) input.value = '';
+        if (fileInputRef.current) fileInputRef.current.value = '';
       }
     );
   };
 
-  const handleDelete = async (filePath: string) => {
-    if (!storage || !user) {
-        toast({ variant: 'destructive', title: 'Authentication Required', description: 'You must be logged in to delete files.' });
-        return;
-    }
-    if (!canManage) {
-        toast({ variant: 'destructive', title: 'Permission Denied', description: 'You do not have permission to delete files.' });
-        return;
+  const handleDelete = async (file: SharedFileDocument) => {
+    if (!firestore || !storage || !canManage) {
+      toast({ variant: 'destructive', title: 'Permission Denied', description: 'You do not have permission to delete files.' });
+      return;
     }
 
-    if (!confirm('Are you sure you want to delete this file? This action is permanent.')) return;
+    if (!confirm(`Are you sure you want to delete "${file.originalName}"? This action is permanent.`)) return;
     
-    const fileRef = ref(storage, filePath);
     try {
+        const fileRef = ref(storage, file.storagePath);
         await deleteObject(fileRef);
-        setUploadedFiles(prev => prev.filter(f => f.fullPath !== filePath));
+    } catch (error: any) {
+        if (error.code !== 'storage/object-not-found') {
+            console.error("Storage Delete error:", error);
+            toast({ variant: 'destructive', title: 'Storage Delete Failed', description: error.message });
+            return;
+        }
+    }
+    
+    try {
+        const docRef = doc(firestore, COLLECTION_PATH, file.id);
+        await deleteDoc(docRef);
         toast({ title: 'File Deleted', description: 'The file has been permanently deleted.' });
     } catch (error: any) {
-        console.error("Delete error:", error);
-        toast({ variant: 'destructive', title: 'Delete Failed', description: error.message });
+         console.error("Firestore Delete error:", error);
+         toast({ variant: 'destructive', title: 'Firestore Delete Failed', description: error.message });
     }
   };
 
   return (
     <div className="space-y-8">
-       <Alert variant="destructive">
+      <Alert variant="destructive">
         <UploadCloud className="h-4 w-4" />
         <AlertTitle>Experiencing Upload/Download Issues?</AlertTitle>
         <AlertDescription>
-          If you are unable to upload or download files, please verify your Firebase Storage **CORS configuration**. This is the most common root cause for storage failures in a web app. Ensure your domain is allowed for GET and POST methods.
+          If you are unable to upload or download files, please verify your Firebase Storage **CORS configuration**. This is a common root cause for storage failures in web apps. Ensure your domain is allowed for GET, POST, PUT, and DELETE methods.
         </AlertDescription>
       </Alert>
       <div className="flex items-center gap-4">
@@ -171,7 +179,7 @@ export default function SharedFilesPage() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex flex-col sm:flex-row gap-4">
-            <Input id="file-input" type="file" onChange={handleFileChange} className="max-w-xs" />
+            <Input ref={fileInputRef} id="file-input" type="file" onChange={handleFileChange} className="max-w-xs" disabled={!canManage || isUploading} />
             <Button onClick={handleUpload} disabled={!selectedFile || isUploading || !canManage}>
               <UploadCloud className="mr-2 h-4 w-4" />
               {isUploading ? `Uploading...` : 'Upload File'}
@@ -194,24 +202,37 @@ export default function SharedFilesPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>File Name</TableHead>
+                <TableHead>Size</TableHead>
+                <TableHead>Uploaded</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoadingFiles ? (
-                <TableRow><TableCell colSpan={2} className="h-24 text-center">Loading files...</TableCell></TableRow>
-              ) : uploadedFiles.length > 0 ? (
+                <TableRow><TableCell colSpan={4} className="h-24 text-center">Loading files...</TableCell></TableRow>
+              ) : filesError ? (
+                <TableRow>
+                  <TableCell colSpan={4} className="h-24 text-center text-destructive">
+                    <div className="flex flex-col items-center gap-2">
+                        <AlertCircle />
+                        <span>Error loading files: {filesError.message}</span>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ) : uploadedFiles && uploadedFiles.length > 0 ? (
                 uploadedFiles.map((file) => (
-                  <TableRow key={file.fullPath}>
+                  <TableRow key={file.id}>
                     <TableCell className="font-medium flex items-center gap-2">
                         <FileText className="h-5 w-5 text-muted-foreground" />
-                        {file.name}
+                        {file.originalName}
                     </TableCell>
+                    <TableCell>{formatBytes(file.sizeBytes)}</TableCell>
+                    <TableCell>{file.createdAt ? format(file.createdAt.toDate(), 'PP') : 'N/A'}</TableCell>
                     <TableCell className="text-right">
                       <Button variant="ghost" size="icon" asChild>
-                        <a href={file.url} target="_blank" rel="noopener noreferrer"><Download className="h-4 w-4" /></a>
+                        <a href={file.downloadURL} target="_blank" rel="noopener noreferrer"><Download className="h-4 w-4" /></a>
                       </Button>
-                      <Button variant="ghost" size="icon" onClick={() => handleDelete(file.fullPath)} disabled={!canManage}>
+                      <Button variant="ghost" size="icon" onClick={() => handleDelete(file)} disabled={!canManage}>
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
                     </TableCell>
@@ -219,7 +240,7 @@ export default function SharedFilesPage() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={2} className="h-48 text-center">
+                  <TableCell colSpan={4} className="h-48 text-center">
                     <div className="flex flex-col items-center gap-4">
                         <HardDriveUpload className="h-16 w-16 text-muted-foreground/30" />
                         <h3 className="text-xl font-semibold">No Shared Files Yet</h3>
@@ -235,3 +256,5 @@ export default function SharedFilesPage() {
     </div>
   );
 }
+
+    

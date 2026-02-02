@@ -24,11 +24,15 @@ service firebase.storage {
     }
     
     // --- Shared Files ---
-    // Anyone can read files in this directory.
+    // Anyone with a download URL can get a file.
+    // Listing the contents of the directory is not allowed from the client.
     // Only admins can write (upload, update, delete) files.
     match /shared_files/{path=**} {
-      allow read: if true;
+      allow get: if true;
+      allow list: if false;
       allow write: if hasAdminClaim();
     }
   }
 }
+
+    

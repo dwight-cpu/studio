@@ -77,6 +77,11 @@ service cloud.firestore {
       allow write: if request.auth != null; // Allow any authenticated user to write
     }
 
+    match /sharedFiles/{fileId} {
+        allow read: if true;
+        allow write: if hasAdminClaim();
+    }
+
     match /sellers/{sellerId} {
       allow get: if isOwner(sellerId) || isAdmin();
       allow list: if hasAdminClaim();
@@ -144,3 +149,5 @@ service cloud.firestore {
     }
   }
 }
+
+    

@@ -333,6 +333,25 @@
         "uploadId", "ownerUid", "storagePath", "downloadURL", "originalName", "fileName", "contentType", "sizeBytes"
       ]
     },
+     "SharedFile": {
+      "title": "SharedFile",
+      "type": "object",
+      "description": "Metadata for a file in the shared directory.",
+      "properties": {
+        "uploadId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "storagePath": { "type": "string" },
+        "downloadURL": { "type": "string", "format": "uri" },
+        "originalName": { "type": "string" },
+        "fileName": { "type": "string" },
+        "contentType": { "type": "string" },
+        "sizeBytes": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uploadId", "ownerUid", "storagePath", "downloadURL", "originalName", "fileName", "contentType", "sizeBytes"
+      ]
+    },
      "Company": {
       "title": "Company",
       "type": "object",
@@ -426,6 +445,17 @@
           "params": [
             { "name": "userId", "description": "The unique identifier for the user." },
             { "name": "documentId", "description": "The unique identifier for the document." }
+          ]
+        }
+      },
+        {
+        "path": "/sharedFiles/{fileId}",
+        "definition": {
+          "entityName": "SharedFile",
+          "schema": { "$ref": "#/entities/SharedFile" },
+          "description": "Stores metadata for globally shared files accessible by the organization.",
+          "params": [
+            { "name": "fileId", "description": "The unique identifier for the shared file." }
           ]
         }
       },
