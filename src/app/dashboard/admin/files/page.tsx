@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -9,11 +10,12 @@ import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { FileText, UploadCloud, Trash2, Download, HardDriveUpload, FolderKey } from 'lucide-react';
-import { format } from 'date-fns';
+import { FileText, UploadCloud, Trash2, Download, HardDriveUpload, FolderUp } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const MAX_FILE_SIZE_MB = 20;
 const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
+const STORAGE_PATH = 'shared_files';
 
 interface StorageFile {
   name: string;
@@ -21,8 +23,8 @@ interface StorageFile {
   fullPath: string;
 }
 
-export default function AdminFilesPage() {
-  const { user } = useUser();
+export default function SharedFilesPage() {
+  const { user, profile } = useUser();
   const storage = useStorage();
   const { toast } = useToast();
 
@@ -32,11 +34,13 @@ export default function AdminFilesPage() {
   const [uploadedFiles, setUploadedFiles] = useState<StorageFile[]>([]);
   const [isLoadingFiles, setIsLoadingFiles] = useState(true);
 
+  const canManage = profile?.role === 'Admin';
+
   useEffect(() => {
     const fetchFiles = async () => {
       if (!storage) return;
       setIsLoadingFiles(true);
-      const filesRef = ref(storage, 'admin_files');
+      const filesRef = ref(storage, STORAGE_PATH);
       try {
         const res = await listAll(filesRef);
         const filesWithUrls = await Promise.all(
@@ -46,9 +50,13 @@ export default function AdminFilesPage() {
           })
         );
         setUploadedFiles(filesWithUrls);
-      } catch (error) {
+      } catch (error: any) {
         console.error("Error listing files:", error);
-        toast({ variant: 'destructive', title: 'Error', description: 'Failed to load files.' });
+        toast({ 
+          variant: 'destructive', 
+          title: 'Failed to Load Files', 
+          description: 'Could not list shared files. This may be due to a CORS policy or App Check configuration in your Firebase project.' 
+        });
       } finally {
         setIsLoadingFiles(false);
       }
@@ -78,10 +86,15 @@ export default function AdminFilesPage() {
         }
         return;
     };
+    if (!canManage) {
+        toast({ variant: 'destructive', title: 'Permission Denied', description: 'You do not have permission to upload files.' });
+        return;
+    }
+
     setIsUploading(true);
     setUploadProgress(0);
 
-    const storageRef = ref(storage, `admin_files/${selectedFile.name}`);
+    const storageRef = ref(storage, `${STORAGE_PATH}/${selectedFile.name}`);
     const uploadTask = uploadBytesResumable(storageRef, selectedFile);
 
     uploadTask.on('state_changed',
@@ -91,30 +104,38 @@ export default function AdminFilesPage() {
       },
       (error) => {
         console.error("Upload error:", error);
-        toast({ variant: 'destructive', title: 'Upload Failed', description: error.message });
+        toast({ 
+          variant: 'destructive', 
+          title: 'Upload Failed', 
+          description: error.message || 'Check browser console and Firebase configuration (CORS, App Check).' 
+        });
         setIsUploading(false);
         setUploadProgress(null);
       },
       async () => {
         const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-        setUploadedFiles(prev => [...prev, { name: selectedFile.name, url: downloadURL, fullPath: uploadTask.snapshot.ref.fullPath }]);
+        setUploadedFiles(prev => [...prev, { name: selectedFile.name, url: downloadURL, fullPath: uploadTask.snapshot.ref.fullPath }].sort((a, b) => a.name.localeCompare(b.name)));
         toast({ title: 'Upload Successful', description: `${selectedFile.name} has been uploaded.` });
         setIsUploading(false);
         setUploadProgress(null);
         setSelectedFile(null);
+        const input = document.getElementById('file-input') as HTMLInputElement;
+        if(input) input.value = '';
       }
     );
   };
 
   const handleDelete = async (filePath: string) => {
     if (!storage || !user) {
-        if (!user) {
-            toast({ variant: 'destructive', title: 'Authentication Required', description: 'You must be logged in to delete files.' });
-        }
-        return
-    };
+        toast({ variant: 'destructive', title: 'Authentication Required', description: 'You must be logged in to delete files.' });
+        return;
+    }
+    if (!canManage) {
+        toast({ variant: 'destructive', title: 'Permission Denied', description: 'You do not have permission to delete files.' });
+        return;
+    }
 
-    if (!confirm('Are you sure you want to delete this file?')) return;
+    if (!confirm('Are you sure you want to delete this file? This action is permanent.')) return;
     
     const fileRef = ref(storage, filePath);
     try {
@@ -129,22 +150,29 @@ export default function AdminFilesPage() {
 
   return (
     <div className="space-y-8">
+       <Alert variant="destructive">
+        <UploadCloud className="h-4 w-4" />
+        <AlertTitle>Experiencing Upload/Download Issues?</AlertTitle>
+        <AlertDescription>
+          If you are unable to upload or download files, please verify your Firebase Storage **CORS configuration**. This is the most common root cause for storage failures in a web app. Ensure your domain is allowed for GET and POST methods.
+        </AlertDescription>
+      </Alert>
       <div className="flex items-center gap-4">
-        <FolderKey className="h-8 w-8 text-primary" />
+        <FolderUp className="h-8 w-8 text-primary" />
         <div>
-            <h1 className="text-3xl font-bold tracking-tight">Admin File Management</h1>
-            <p className="text-muted-foreground mt-1">Upload, view, and delete shared administrative files.</p>
+            <h1 className="text-3xl font-bold tracking-tight">Shared File Management</h1>
+            <p className="text-muted-foreground mt-1">Upload, view, and delete files accessible to your organization.</p>
         </div>
       </div>
       <Card>
         <CardHeader>
           <CardTitle>Upload New File</CardTitle>
-          <CardDescription>Select a file to upload. Max file size: {MAX_FILE_SIZE_MB}MB. You must be logged in to upload.</CardDescription>
+          <CardDescription>Select a file to upload to shared storage. Max file size: {MAX_FILE_SIZE_MB}MB. Only admins can upload/delete.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex flex-col sm:flex-row gap-4">
-            <Input type="file" onChange={handleFileChange} className="max-w-xs" />
-            <Button onClick={handleUpload} disabled={!selectedFile || isUploading || !user}>
+            <Input id="file-input" type="file" onChange={handleFileChange} className="max-w-xs" />
+            <Button onClick={handleUpload} disabled={!selectedFile || isUploading || !canManage}>
               <UploadCloud className="mr-2 h-4 w-4" />
               {isUploading ? `Uploading...` : 'Upload File'}
             </Button>
@@ -159,7 +187,7 @@ export default function AdminFilesPage() {
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle>Uploaded Files</CardTitle>
+          <CardTitle>Shared Files</CardTitle>
         </CardHeader>
         <CardContent>
           <Table>
@@ -183,7 +211,7 @@ export default function AdminFilesPage() {
                       <Button variant="ghost" size="icon" asChild>
                         <a href={file.url} target="_blank" rel="noopener noreferrer"><Download className="h-4 w-4" /></a>
                       </Button>
-                      <Button variant="ghost" size="icon" onClick={() => handleDelete(file.fullPath)} disabled={!user}>
+                      <Button variant="ghost" size="icon" onClick={() => handleDelete(file.fullPath)} disabled={!canManage}>
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
                     </TableCell>
@@ -194,7 +222,7 @@ export default function AdminFilesPage() {
                   <TableCell colSpan={2} className="h-48 text-center">
                     <div className="flex flex-col items-center gap-4">
                         <HardDriveUpload className="h-16 w-16 text-muted-foreground/30" />
-                        <h3 className="text-xl font-semibold">No Admin Files Yet</h3>
+                        <h3 className="text-xl font-semibold">No Shared Files Yet</h3>
                         <p className="text-muted-foreground">Uploaded files will appear here.</p>
                     </div>
                   </TableCell>

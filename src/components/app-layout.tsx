@@ -69,8 +69,7 @@ const companyNavItems = [
 const adminNavItems = [
     { href: '/dashboard/orders', label: 'Orders', icon: LayoutGrid },
     { href: '/dashboard/admin/users', label: 'User Management', icon: UserCog },
-    { href: '/dashboard/admin/files', label: 'Admin Files', icon: Shield },
-    { href: '/dashboard/admin/public-files', label: 'Public Files', icon: FolderUp },
+    { href: '/dashboard/admin/files', label: 'Shared Files', icon: FolderUp },
     { href: '/dashboard/admin/company-logos', label: 'Company Logos', icon: Building },
 ];
 
