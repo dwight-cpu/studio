@@ -146,7 +146,7 @@ function ProviderServiceCard({ provider, services, selectedServices, onSelect, s
                             <CardDescription className="mt-1">
                                 A leading provider in the IT space, offering a robust suite of solutions tailored for enterprise and growing businesses. Known for reliability and cutting-edge technology.
                             </CardDescription>
-                            <p className="text-primary text-sm font-semibold mt-2">{services.length} services available</p>
+                            <p className="text-destructive text-sm font-semibold mt-2">{services.length} services available</p>
                         </div>
                         <Button variant="link" size="sm" className="text-destructive">
                             <span className="mr-2">{isOpen ? "Hide" : "Show"} Services</span>
@@ -359,7 +359,7 @@ function ServicesPageContent() {
             </div>
         ) : (
             providers.length > 0 ? (
-                <div className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                     {providers.map(({ provider, services }) => (
                         <ProviderServiceCard 
                             key={`${provider.id}-${services[0]?.category || ''}`} 
