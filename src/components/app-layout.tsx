@@ -356,9 +356,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <main className="p-4 md:p-6 lg:p-8 flex-1 overflow-x-hidden">
           {children}
         </main>
-        {!isOpen && <FloatingWidgetButton />}
-        <AssistantChatWindow />
       </SidebarInset>
+      {!isOpen && <FloatingWidgetButton />}
+      <AssistantChatWindow />
     </SidebarProvider>
   );
 }
