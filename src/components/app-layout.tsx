@@ -343,8 +343,6 @@ function AppSidebarContent() {
 }
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
-  const { isOpen } = useAssistant();
-
   return (
     <SidebarProvider>
       <Sidebar>
@@ -356,7 +354,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           {children}
         </main>
       </SidebarInset>
-      {!isOpen && <FloatingWidgetButton />}
+      <FloatingWidgetButton />
       <AssistantChatWindow />
     </SidebarProvider>
   );

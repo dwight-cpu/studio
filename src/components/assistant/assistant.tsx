@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useRef, useEffect, useTransition } from 'react';
@@ -382,7 +383,7 @@ const AvatarIcon = ({ children }: { children: React.ReactNode }) => (
 );
 
 export function FloatingWidgetButton() {
-  const { setOpen } = useAssistant();
+  const { isOpen, setOpen } = useAssistant();
   const constraintsRef = useRef(null);
 
   return (
@@ -390,23 +391,28 @@ export function FloatingWidgetButton() {
       {/* This invisible div defines the boundaries for dragging. */}
       <div ref={constraintsRef} className="fixed inset-0 pointer-events-none z-40" />
       
-      <motion.div
-        drag
-        dragConstraints={constraintsRef}
-        dragMomentum={false} // This makes the button stop right where you drop it.
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.3 }}
-        className="fixed bottom-6 right-6 z-50 cursor-grab active:cursor-grabbing"
-      >
-        <Button
-          size="icon"
-          className="rounded-full w-14 h-14 shadow-lg"
-          onClick={() => setOpen(true)}
-        >
-          <Bot className="h-7 w-7" />
-        </Button>
-      </motion.div>
+      <AnimatePresence>
+        {!isOpen && (
+          <motion.div
+            drag
+            dragConstraints={constraintsRef}
+            dragMomentum={false}
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.8 }}
+            transition={{ duration: 0.3 }}
+            className="fixed bottom-6 right-6 z-50 cursor-grab active:cursor-grabbing"
+          >
+            <Button
+              size="icon"
+              className="rounded-full w-14 h-14 shadow-lg"
+              onClick={() => setOpen(true)}
+            >
+              <Bot className="h-7 w-7" />
+            </Button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }
