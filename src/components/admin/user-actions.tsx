@@ -25,7 +25,7 @@ interface UserActionsProps {
   user: UserProfile;
 }
 
-const roles: UserProfile['role'][] = ['Admin', 'Seller', 'Buyer', 'Support'];
+const roles: NonNullable<UserProfile['role']>[] = ['Admin', 'Seller', 'Buyer', 'Support'];
 
 export function UserActions({ user }: UserActionsProps) {
   const [isPending, setIsPending] = useState(false);

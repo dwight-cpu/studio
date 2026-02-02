@@ -14,7 +14,7 @@ export type UserProfile = {
   firstName?: string;
   lastName?: string;
   email: string;
-  role: 'Admin' | 'Seller' | 'Buyer' | 'Support';
+  role?: 'Admin' | 'Seller' | 'Buyer' | 'Support';
   title?: string;
   companyName?: string;
   phoneNumber?: string;

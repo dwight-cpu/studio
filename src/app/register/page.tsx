@@ -97,8 +97,8 @@ export default function RegisterPage() {
             role: userRole,
             title: values.title,
             companyName: values.companyName,
-            phoneNumber: values.phoneNumber,
-            address: values.address,
+            phoneNumber: values.phoneNumber || undefined,
+            address: values.address || undefined,
         };
 
         await setDoc(userDocRef, profileData);
