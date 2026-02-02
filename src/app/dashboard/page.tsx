@@ -78,7 +78,9 @@ function UserDashboard() {
     )
   }
 
-  const userTransactions = allTransactions.filter(t => t.buyer.id === currentUser.id || t.service.seller.id === currentUser.id);
+  const userTransactions = allTransactions
+    .filter(t => t.buyer.id === currentUser.id || t.service.seller.id === currentUser.id)
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   return (
     <div className="flex flex-col gap-8">
@@ -135,7 +137,7 @@ function UserDashboard() {
       </div>
       <Card>
         <CardHeader>
-          <CardTitle>My Recent Transactions</CardTitle>
+          <CardTitle>My Latest Transaction</CardTitle>
         </CardHeader>
         <CardContent>
           <Table>
@@ -148,7 +150,7 @@ function UserDashboard() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {userTransactions.slice(0, 5).map((transaction: Transaction) => {
+              {userTransactions.slice(0, 1).map((transaction: Transaction) => {
                 const partner = transaction.buyer.id === currentUser.id ? transaction.service.seller : transaction.buyer;
                 return (
                   <TableRow key={transaction.id}>

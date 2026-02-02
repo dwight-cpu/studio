@@ -17,8 +17,8 @@ export default function CompanyLogo({ subtitleClassName }: { subtitleClassName?:
         >
           <defs>
             <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" style={{ stopColor: '#e85c5c', stopOpacity: 1 }} />
-              <stop offset="100%" style={{ stopColor: '#d13b3b', stopOpacity: 1 }} />
+              <stop offset="0%" style={{ stopColor: 'hsl(348, 83%, 47%)', stopOpacity: 1 }} />
+              <stop offset="100%" style={{ stopColor: 'hsl(348, 83%, 37%)', stopOpacity: 1 }} />
             </linearGradient>
           </defs>
           <path
