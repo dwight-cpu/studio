@@ -11,6 +11,8 @@ export type User = {
 export type UserProfile = {
   id: string;
   displayName: string;
+  firstName?: string;
+  lastName?: string;
   email: string;
   role: 'Admin' | 'Seller' | 'Buyer' | 'Support';
   title?: string;

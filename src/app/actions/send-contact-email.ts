@@ -7,8 +7,10 @@ import { z } from 'zod';
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 const formSchema = z.object({
-  fullName: z.string(),
+  firstName: z.string(),
+  lastName: z.string(),
   email: z.string().email(),
+  phoneNumber: z.string().optional(),
   subject: z.string().optional(),
   message: z.string(),
 });
@@ -16,6 +18,7 @@ const formSchema = z.object({
 type ContactFormValues = z.infer<typeof formSchema>;
 
 export async function sendContactEmail(formData: ContactFormValues) {
+    const fullName = `${formData.firstName} ${formData.lastName}`;
 
     if (!process.env.RESEND_API_KEY) {
         console.warn("RESEND_API_KEY is not set. Skipping email sending. This is expected for local development without an API key.");
@@ -31,8 +34,9 @@ export async function sendContactEmail(formData: ContactFormValues) {
             subject: formData.subject ? `Contact Form: ${formData.subject}` : 'New Message from Contact Form',
             html: `
                 <p>You have received a new message from the Letnix contact form.</p>
-                <p><strong>Name:</strong> ${formData.fullName}</p>
+                <p><strong>Name:</strong> ${fullName}</p>
                 <p><strong>Email:</strong> ${formData.email}</p>
+                <p><strong>Phone:</strong> ${formData.phoneNumber || 'N/A'}</p>
                 <p><strong>Subject:</strong> ${formData.subject || 'N/A'}</p>
                 <hr>
                 <p><strong>Message:</strong></p>
