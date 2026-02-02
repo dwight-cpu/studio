@@ -383,26 +383,31 @@ const AvatarIcon = ({ children }: { children: React.ReactNode }) => (
 );
 
 export function FloatingWidgetButton() {
-    const { setOpen } = useAssistant();
+  const { setOpen } = useAssistant();
+  const constraintsRef = useRef(null);
 
-    const handleClick = () => {
-        setOpen(true);
-    };
-
-    return (
-        <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.3 }}
-            className="fixed bottom-6 right-6 z-40"
+  return (
+    <>
+      {/* This invisible div defines the boundaries for dragging. */}
+      <div ref={constraintsRef} className="fixed inset-0 pointer-events-none z-40" />
+      
+      <motion.div
+        drag
+        dragConstraints={constraintsRef}
+        dragMomentum={false} // This makes the button stop right where you drop it.
+        initial={{ opacity: 0, scale: 0.8 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.3 }}
+        className="fixed bottom-6 right-6 z-50 cursor-grab active:cursor-grabbing"
+      >
+        <Button
+          size="icon"
+          className="rounded-full w-14 h-14 shadow-lg"
+          onClick={() => setOpen(true)}
         >
-            <Button
-                size="icon"
-                className="rounded-full w-14 h-14 shadow-lg"
-                onClick={handleClick}
-            >
-                <Bot className="h-7 w-7" />
-            </Button>
-        </motion.div>
-    );
+          <Bot className="h-7 w-7" />
+        </Button>
+      </motion.div>
+    </>
+  );
 }
