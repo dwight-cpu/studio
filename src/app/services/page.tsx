@@ -76,9 +76,9 @@ function ServiceCard({
                     <span className="text-muted-foreground">({service.reviews})</span>
                 </div>
 
-                <div className="flex flex-col items-center justify-between gap-2">
+                <div className="flex flex-col items-center gap-2">
                     <CartControls item={serviceAsCartItem} size="sm" />
-                    <div className="flex items-center gap-2 mt-2">
+                    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 mt-2">
                         <div className="flex items-center space-x-2">
                             <Checkbox 
                                 id={`compare-${service.id}`} 
@@ -94,8 +94,8 @@ function ServiceCard({
                             </label>
                         </div>
                         <Link href={`/services/${service.id}`} passHref>
-                            <Button variant="outline" size="sm" className="text-xs">
-                                View <ArrowRight className="ml-2 h-3 w-3" />
+                            <Button variant="outline" size="sm" className="text-xs h-8 px-2">
+                                View <ArrowRight className="ml-1 h-3 w-3" />
                             </Button>
                         </Link>
                     </div>
@@ -358,25 +358,18 @@ function ServicesPageContent() {
                 )}
             </div>
         ) : (
-            providers.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                    {providers.map(({ provider, services }) => (
-                        <ProviderServiceCard 
-                            key={`${provider.id}-${services[0]?.category || ''}`} 
-                            provider={provider} 
-                            services={services}
-                            selectedServices={selectedServices}
-                            onSelect={handleSelectService}
-                            selectionDisabled={selectionDisabled || (selectedServices.length > 0 && selectedServices[0].category !== services[0].category)}
-                        />
-                    ))}
-                </div>
-            ) : (
-                <Card className="text-center p-8">
-                <CardTitle>No Services Found</CardTitle>
-                <CardDescription>Try adjusting your search or filter criteria.</CardDescription>
-                </Card>
-            )
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                {providers.map(({ provider, services }) => (
+                    <ProviderServiceCard 
+                        key={`${provider.id}-${services[0]?.category || ''}`} 
+                        provider={provider} 
+                        services={services}
+                        selectedServices={selectedServices}
+                        onSelect={handleSelectService}
+                        selectionDisabled={selectionDisabled || (selectedServices.length > 0 && selectedServices[0].category !== services[0].category)}
+                    />
+                ))}
+            </div>
         )}
       </div>
 
