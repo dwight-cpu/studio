@@ -1,4 +1,3 @@
-
 'use client';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -46,18 +45,18 @@ export default function HomePage() {
           Your dedicated marketplace for sourcing and providing high-quality technology solutions.
           Connect with experts and grow your business.
         </p>
-        <div className="mt-8 flex flex-col sm:flex-row justify-center gap-4">
-          <Button asChild size="lg">
+        <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto">
+          <Button asChild size="lg" className="w-full">
             <Link href="/services">
               <Briefcase className="mr-2" /> Browse Services
             </Link>
           </Button>
-          <Button asChild size="lg">
+          <Button asChild size="lg" className="w-full">
             <Link href="/match">
               <Sparkles className="mr-2" /> Find a Provider
             </Link>
           </Button>
-          <Button asChild size="lg">
+          <Button asChild size="lg" className="w-full">
             <Link href="/commerce">
               <ShoppingCart className="mr-2" /> Commerce Space
             </Link>
