@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription }
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { X, Send, Bot, User, ArrowRight, Loader2, Maximize, Minimize, Mic, MicOff, Share2 } from 'lucide-react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useDragControls } from 'framer-motion';
 import { runAssistant } from '@/app/actions/assistant-action';
 import { textToSpeech } from '@/ai/flows/text-to-speech-flow';
 import type { AssistantMessage } from '@/lib/types';
@@ -68,6 +68,9 @@ export function AssistantChatWindow() {
   const router = useRouter();
   const { user } = useUser();
   const { toast } = useToast();
+  
+  const constraintsRef = useRef(null);
+  const dragControls = useDragControls();
 
   const [isRecording, setIsRecording] = useState(false);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
@@ -258,39 +261,50 @@ export function AssistantChatWindow() {
 
   return (
     <>
+      <div ref={constraintsRef} className="fixed inset-0 pointer-events-none z-40" />
       <AnimatePresence>
         {isOpen && (
           <motion.div
+            drag
+            dragListener={false}
+            dragControls={dragControls}
+            dragConstraints={constraintsRef}
+            dragMomentum={false}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
             transition={{ duration: 0.2 }}
             className={cn(
-              "fixed bottom-6 right-6 z-50 transition-all duration-300",
+              "fixed bottom-6 right-6 z-50",
               isExpanded ? "w-[90vw] max-w-[800px] h-[80vh]" : "w-full max-w-md h-[70vh] max-h-[600px]"
             )}
           >
             <Card className="w-full h-full flex flex-col shadow-2xl">
-              <CardHeader className="flex-row items-center justify-between">
-                <div className="flex items-center gap-3">
-                    <Bot className="h-8 w-8 text-primary" />
-                    <div>
-                      <CardTitle>Letnix Assistant</CardTitle>
-                      <CardDescription className="text-sm">Your AI guide to the IT Marketplace</CardDescription>
-                    </div>
-                </div>
-                 <div className="flex items-center gap-2">
-                    <Button variant="ghost" size="icon" onClick={handleShare} className="h-8 w-8">
-                        <Share2 className="h-5 w-5" />
-                    </Button>
-                    <Button variant="ghost" size="icon" onClick={handleToggleExpand} className="h-8 w-8">
-                        {isExpanded ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}
-                    </Button>
-                    <Button variant="ghost" size="icon" onClick={handleClose} className="h-8 w-8">
-                        <X className="h-5 w-5" />
-                    </Button>
-                 </div>
-              </CardHeader>
+              <motion.div
+                onPointerDown={(e) => dragControls.start(e)}
+                className="cursor-grab active:cursor-grabbing"
+              >
+                <CardHeader className="flex-row items-center justify-between">
+                  <div className="flex items-center gap-3">
+                      <Bot className="h-8 w-8 text-primary" />
+                      <div>
+                        <CardTitle>Letnix Assistant</CardTitle>
+                        <CardDescription className="text-sm">Your AI guide to the IT Marketplace</CardDescription>
+                      </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                      <Button variant="ghost" size="icon" onClick={handleShare} className="h-8 w-8">
+                          <Share2 className="h-5 w-5" />
+                      </Button>
+                      <Button variant="ghost" size="icon" onClick={handleToggleExpand} className="h-8 w-8">
+                          {isExpanded ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}
+                      </Button>
+                      <Button variant="ghost" size="icon" onClick={handleClose} className="h-8 w-8">
+                          <X className="h-5 w-5" />
+                      </Button>
+                  </div>
+                </CardHeader>
+              </motion.div>
               <CardContent className="flex-1 overflow-hidden p-0">
                 <ScrollArea className="h-full" ref={scrollAreaRef}>
                   <div className="p-4 space-y-4">
