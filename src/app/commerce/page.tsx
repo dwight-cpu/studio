@@ -127,7 +127,7 @@ function ProviderGroupCard({ providerGroup }: { providerGroup: { providerName: s
                     </div>
                 </CollapsibleTrigger>
                 <CollapsibleContent>
-                    <div className="bg-accent/50 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                    <div className="bg-accent/50 p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
                         {providerGroup.services.map(service => (
                              <ServiceCard key={service.id} service={service} />
                         ))}
@@ -267,7 +267,7 @@ function CommercePageContent() {
             </Card>
             
             {providers.length > 0 ? (
-                 <div className="space-y-6">
+                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
                     {providers.map(providerGroup => (
                         <ProviderGroupCard key={providerGroup.providerName} providerGroup={providerGroup} />
                     ))}
