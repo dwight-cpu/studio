@@ -1,5 +1,4 @@
 
-
 export type User = {
   id: string;
   name: string;
@@ -39,7 +38,7 @@ export type ServiceCategory =
   | 'SD-WAN'
   | 'Data Center Services'
   | 'Cloud Hosting Services (IaaS & PaaS)'
-  | 'Dedicated Internet Access'
+  | 'Internet Access'
   | 'Broadband & Fixed Wireless Access'
   | 'VoIP Solutions'
   | 'Contact Center'
@@ -61,12 +60,14 @@ export type ServiceCategory =
   | 'Firewall'
   | 'CRM'
   | 'ERP'
-  | 'Tax and Audit'
+  | 'Accounting Firms'
   | 'Telecom Expense Management'
   | 'Audio Visual'
   | 'Managed PBX'
   | 'POTS Solutions'
-  | 'Contact Center AI';
+  | 'Contact Center AI'
+  | 'Chip Manufacturer'
+  | 'Managed Security Services';
 
 export type Service = {
   id: string;

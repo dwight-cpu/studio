@@ -24,13 +24,11 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useDebounce } from "use-debounce";
-import { useCart, type CartItem } from "@/context/cart-context";
+import type { CartItem } from "@/context/cart-context";
 import { CartControls } from "@/components/cart-controls";
 import { ComparisonToolbar } from "@/components/comparison-toolbar";
 import { useStorageUrl } from "@/hooks/use-storage-url";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useIsMobile } from "@/hooks/use-mobile";
-
 
 const getInitials = (name: string) => {
     if (!name) return '';
@@ -64,7 +62,10 @@ function ServiceCard({
         isSelected && "ring-2 ring-primary",
         selectionDisabled && !isSelected && "opacity-50"
     )}>
-        <div className="flex flex-col p-4 w-full h-full">
+       <div className="relative h-40 w-full">
+            <Image src={service.imageUrl} alt={service.title} fill className="object-cover" data-ai-hint={service.imageHint} />
+        </div>
+        <div className="flex flex-col p-4 w-full h-full flex-grow">
             <p className="text-sm text-primary font-semibold">{service.category}</p>
             <CardTitle className="mt-1 text-base font-bold line-clamp-2">{service.title}</CardTitle>
             <p className="mt-2 text-xs text-muted-foreground line-clamp-2 flex-grow">{service.description}</p>
@@ -146,9 +147,9 @@ function ProviderServiceCard({ provider, services, selectedServices, onSelect, s
                             <CardDescription className="mt-1">
                                 A leading provider in the IT space, offering a robust suite of solutions tailored for enterprise and growing businesses. Known for reliability and cutting-edge technology.
                             </CardDescription>
-                            <p className="text-destructive text-sm font-semibold mt-2">{services.length} services available</p>
+                            <p className="text-primary text-sm font-semibold mt-2">{services.length} services available</p>
                         </div>
-                        <Button variant="link" size="sm" className="text-destructive">
+                        <Button variant="link" size="sm" className="text-primary">
                             <span className="mr-2">{isOpen ? "Hide" : "Show"} Services</span>
                             <ChevronDown className={cn("h-4 w-4 transition-transform", isOpen && "rotate-180")} />
                         </Button>
@@ -175,7 +176,6 @@ function ProviderServiceCard({ provider, services, selectedServices, onSelect, s
 function ServicesPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const isMobile = useIsMobile();
 
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearchTerm] = useDebounce(searchTerm, 300);
@@ -295,6 +295,48 @@ function ServicesPageContent() {
 
   const selectionDisabled = selectedServices.length >= 4;
 
+  const renderContent = () => {
+    if (filteredAndSortedServices.length === 0) {
+      return (
+        <Card className="text-center p-8 col-span-full">
+            <CardTitle>No Services Found</CardTitle>
+            <CardDescription>Try adjusting your search or filter criteria.</CardDescription>
+        </Card>
+      );
+    }
+
+    if (sortOrder !== 'provider') {
+      return (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          {filteredAndSortedServices.map(service => (
+            <ServiceCard 
+              key={service.id}
+              service={service} 
+              onSelect={handleSelectService}
+              isSelected={selectedServices.some(s => s.id === service.id)}
+              selectionDisabled={selectionDisabled || (selectedServices.length > 0 && selectedServices[0].category !== service.category)}
+            />
+          ))}
+        </div>
+      );
+    }
+    
+    return (
+        <div className="space-y-6">
+            {providers.map(({ provider, services }) => (
+                <ProviderServiceCard 
+                    key={`${provider.id}-${services[0]?.category || ''}`} 
+                    provider={provider} 
+                    services={services}
+                    selectedServices={selectedServices}
+                    onSelect={handleSelectService}
+                    selectionDisabled={selectionDisabled || (selectedServices.length > 0 && selectedServices[0].category !== services[0].category)}
+                />
+            ))}
+        </div>
+    );
+  };
+
   return (
     <div className="flex flex-col gap-8 pb-24">
       <div>
@@ -337,41 +379,7 @@ function ServicesPageContent() {
         </div>
       </Card>
 
-      <div className="space-y-6">
-        {isMobile ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {filteredAndSortedServices.length > 0 ? (
-                filteredAndSortedServices.map(service => (
-                    <ServiceCard 
-                    key={service.id}
-                    service={service} 
-                    onSelect={handleSelectService}
-                    isSelected={selectedServices.some(s => s.id === service.id)}
-                    selectionDisabled={selectionDisabled || (selectedServices.length > 0 && selectedServices[0].category !== service.category)}
-                    />
-                ))
-                ) : (
-                <Card className="text-center p-8 col-span-full">
-                    <CardTitle>No Services Found</CardTitle>
-                    <CardDescription>Try adjusting your search or filter criteria.</CardDescription>
-                </Card>
-                )}
-            </div>
-        ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                {providers.map(({ provider, services }) => (
-                    <ProviderServiceCard 
-                        key={`${provider.id}-${services[0]?.category || ''}`} 
-                        provider={provider} 
-                        services={services}
-                        selectedServices={selectedServices}
-                        onSelect={handleSelectService}
-                        selectionDisabled={selectionDisabled || (selectedServices.length > 0 && selectedServices[0].category !== services[0].category)}
-                    />
-                ))}
-            </div>
-        )}
-      </div>
+      {renderContent()}
 
        <ComparisonToolbar 
         selectedServices={selectedServices}

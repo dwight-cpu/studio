@@ -12,7 +12,7 @@ export const categoryDetails: Record<string, { keywords: string[]; expertise: st
         keywords: ["AWS", "Azure", "GCP", "Kubernetes", "Serverless", "VM Migration"],
         expertise: ["Cloud Architecture", "DevOps", "Cost Optimization", "Security & Compliance", "Cloud Native Development"]
     },
-    "Dedicated Internet Access": {
+    "Internet Access": {
         keywords: ["Fiber Internet", "SLA", "BGP", "Low Latency", "High Bandwidth"],
         expertise: ["Network Provisioning", "BGP Configuration", "DDoS Mitigation", "Peering Strategy", "Network Monitoring"]
     },
@@ -104,8 +104,8 @@ export const categoryDetails: Record<string, { keywords: string[]; expertise: st
         keywords: ["Financial Management", "Supply Chain", "Manufacturing", "HR Management", "Inventory Control"],
         expertise: ["NetSuite Implementation", "SAP Consulting", "Process Re-engineering", "Custom Module Development", "Data Integration"]
     },
-    "Tax and Audit": {
-        keywords: ["Tax Compliance", "Financial Audit", "Risk Assessment", "Advisory", "Internal Controls"],
+    "Accounting Firms": {
+        keywords: ["Tax Compliance", "Financial Audit", "Risk Assessment", "Advisory", "Internal Controls", "Bookkeeping"],
         expertise: ["CPA Services", "SOX Compliance", "Forensic Accounting", "Tax Strategy", "IT Audit"]
     },
     "Telecom Expense Management": {
@@ -123,5 +123,13 @@ export const categoryDetails: Record<string, { keywords: string[]; expertise: st
     "POTS Solutions": {
         keywords: ["POTS Replacement", "Analog Line", "Copper Retirement", "LTE Failover", "5G Failover", "Alarm Lines", "Elevator Lines", "Fax Lines", "Point of Sale (POS)"],
         expertise: ["Wireless WAN", "LTE/5G Solutions", "Project Management", "FCC Compliance", "Multi-site Deployment"]
+    },
+    "Chip Manufacturer": {
+        keywords: ["CPU", "GPU", "SoC", "Semiconductor", "FPGA", "ASIC"],
+        expertise: ["Chip Design", "Fabrication", "Silicon Engineering", "Embedded Systems", "System Architecture"]
+    },
+    "Managed Security Services": {
+        keywords: ["MSSP", "SOC-as-a-Service", "Firewall Management", "Threat Monitoring", "Vulnerability Management", "Compliance Monitoring"],
+        expertise: ["Security Operations", "SIEM Management", "Incident Response Coordination", "Firewall Policy Management", "Log Analysis"]
     }
 };

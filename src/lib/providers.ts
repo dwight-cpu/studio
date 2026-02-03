@@ -6,6 +6,32 @@ const slugify = (str: string) => str.toLowerCase().replace(/[^a-z0-9]+/g, '-').r
 
 export const highestRatedProviders = [
     {
+        categoryName: "Accounting Firms",
+        categoryIcon: "Users",
+        providers: [
+            {
+                id: 'tax-deloitte', name: 'Deloitte', url: 'https://www.deloitte.com/', logoPath: 'companies/deloitte/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'tax-deloitte-quote', name: 'Tax & Audit Services', description: 'Deloitte is one of the "Big Four" accounting firms and a global leader in providing audit, assurance, tax, and advisory services. Their services are designed for large, multinational corporations and help organizations navigate complex regulatory environments, manage risk, and build trust with stakeholders. Their tax services cover everything from compliance to international tax strategy.\n\nContact us for a custom quote for their enterprise-level services.' }] }
+            },
+            {
+                id: 'tax-pwc', name: 'PwC', url: 'https://www.pwc.com/', logoPath: 'companies/pwc/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'tax-pwc-quote', name: 'Tax & Audit Services', description: 'PwC is a global network of firms providing industry-focused assurance, tax, and consulting services. Their goal is to help organizations build trust and achieve sustained outcomes. They work with a wide range of clients, from startups to the world\'s largest companies, providing insights and quality services to help them meet their strategic objectives.\n\nContact us for a custom quote for PwC\'s professional services.' }] }
+            },
+            {
+                id: 'tax-ey', name: 'Ernst & Young (EY)', url: 'https://www.ey.com/', logoPath: 'companies/ernst-young/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'tax-ey-quote', name: 'Tax & Audit Services', description: 'Ernst & Young (EY) is a global leader in assurance, tax, transaction, and advisory services. Their purpose is to build a better working world by helping their clients capitalize on new opportunities and manage risk. They provide a range of services to help organizations comply with tax regulations, manage their tax obligations, and improve their financial reporting.\n\nContact us for a quote for EY\'s global professional services.' }] }
+            },
+            {
+                id: 'tax-kpmg', name: 'KPMG', url: 'https://kpmg.com/', logoPath: 'companies/kpmg/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'tax-kpmg-quote', name: 'Tax & Audit Services', description: 'KPMG is a global network of professional firms providing audit, tax, and advisory services. They work with clients in a wide range of industries, helping them to mitigate risks and grasp opportunities. Their services are designed to provide clarity and insight in a complex world, helping businesses to stay compliant and competitive.\n\nContact us to learn more about KPMG\'s services and to get a custom quote.' }] }
+            },
+            {
+                id: 'tax-bennettthrasher', name: 'Bennett Thrasher', url: 'https://www.btcpa.net/', logoPath: 'companies/bennett-thrasher/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'tax-bt-quote', name: 'Tax & Audit Advisory', description: 'Bennett Thrasher is one of the largest full-service accounting and advisory firms in the United States. They offer a comprehensive range of tax, audit, and consulting services to businesses and high-net-worth individuals. They are known for their deep expertise and client-centric approach, providing a level of service that rivals the Big Four but with a more personal touch.\n\nContact us for a quote on their wide range of tax and advisory services.' }] }
+            },
+        ]
+    },
+    {
         categoryName: "Audio Visual",
         categoryIcon: "Headset",
         providers: [
@@ -21,6 +47,14 @@ export const highestRatedProviders = [
                 id: 'av-crestron', name: 'Crestron', url: 'https://www.crestron.com/', logoPath: 'companies/crestron/logo.png',
                 pricing: { model: 'quote-based', tiers: [{ id: 'av-crestron-quote', name: 'AV Control Systems', description: 'Crestron provides premier control and automation systems that create seamless, intelligent environments for both commercial and residential spaces. Our platform unifies all your disparate technologies—including AV, lighting, shades, and security—into a single, easy-to-use interface. This allows for effortless control and monitoring of your entire space.\n\nCrestron solutions are highly customizable and are sold and installed through a global network of certified dealers and partners. This ensures that every system is professionally designed, installed, and supported to meet the unique demands of your project, whether it\'s a smart boardroom or a luxury home.' }] }
             },
+             {
+                id: 'av-extron', name: 'Extron', url: 'https://www.extron.com/', logoPath: 'companies/extron/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'av-extron-quote', name: 'AV Solutions', description: 'Extron is a leading manufacturer of professional AV system integration products, including AV control systems, computer-video interfaces, switchers, matrix switchers, distribution amplifiers, audio amplifiers, speakers, and high-resolution cable. Their products are designed to work together to create complete, integrated solutions for a wide variety of applications.\n\nContact us for pricing and to design an Extron-based AV system.' }] }
+            },
+            {
+                id: 'av-biamp', name: 'Biamp', url: 'https://www.biamp.com/', logoPath: 'companies/biamp/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'av-biamp-quote', name: 'Networked Audio & Video', description: 'Biamp is a leader in networked media systems for professional audio and video installations. Their products are designed for the most demanding applications, including conference rooms, stadiums, and performance venues. Biamp\'s solutions are known for their pristine audio quality and reliability.\n\nContact us for a custom quote on a Biamp audio and video solution.' }] }
+            }
         ]
     },
     {
@@ -66,6 +100,24 @@ export const highestRatedProviders = [
                 { id: 'fwa-att-50', name: 'Business Internet 50', price: 60, description: 'AT&T\'s Business Internet 50 plan provides reliable fixed wireless access with 50 Mbps speeds. This service is an excellent solution for businesses located in areas where traditional wired broadband options are limited or unreliable.\n\nIt offers a stable, professional-grade connection for essential business operations, including point-of-sale systems, email, and standard web usage, ensuring your business stays connected.' },
                 { id: 'fwa-att-100', name: 'Business Internet 100', price: 80, description: 'Step up to higher speeds with our Business Internet 100 fixed wireless plan. Delivering 100 Mbps over AT&T\'s robust wireless network, this service is designed to support more demanding business-critical applications, including VoIP, cloud-based software, and video conferencing. It\'s a powerful wireless solution for businesses that need faster performance without a wired connection.' },
               ]}
+            },
+        ]
+    },
+    {
+        categoryName: "Chip Manufacturer",
+        categoryIcon: "Cpu",
+        providers: [
+            {
+                id: 'chip-intel', name: 'Intel', url: 'https://www.intel.com/', logoPath: 'companies/intel/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'chip-intel-quote', name: 'Processors & FPGAs', description: 'Intel is a world leader in the design and manufacturing of essential technologies that power the cloud and an increasingly smart, connected world. They are a leading provider of CPUs for the data center and PC markets, as well as Field Programmable Gate Arrays (FPGAs) for specialized acceleration.\n\nContact us for volume pricing on Intel processors and other silicon products.' }] }
+            },
+            {
+                id: 'chip-amd', name: 'AMD', url: 'https://www.amd.com/', logoPath: 'companies/amd/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'chip-amd-quote', name: 'CPUs & GPUs', description: 'AMD is a leader in high-performance computing, graphics, and visualization technologies. Their EPYC processors have become a major force in the data center, offering exceptional performance and core density. Their Ryzen processors power a wide range of PCs, from consumer laptops to high-end gaming desktops.\n\nContact us for information and pricing on AMD CPUs and GPUs.' }] }
+            },
+            {
+                id: 'chip-nvidia', name: 'NVIDIA', url: 'https://www.nvidia.com/', logoPath: 'companies/nvidia/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'chip-nvidia-quote', name: 'GPUs & DPUs', description: 'NVIDIA is the pioneer of GPU-accelerated computing and the undisputed leader in hardware and software for artificial intelligence. Their data center GPUs are the engine behind the AI revolution, and their GeForce GPUs power the world of gaming and content creation. They also offer Data Processing Units (DPUs) to accelerate networking and security tasks in the data center.\n\nContact us for pricing on NVIDIA\'s industry-leading GPU solutions.' }] }
             },
         ]
     },
@@ -233,6 +285,14 @@ export const highestRatedProviders = [
                 logoPath: 'companies/kore-ai/logo.png',
                 pricing: { model: 'quote-based', tiers: [{ id: 'cc-ai-kore-quote', name: 'Experience Optimization Platform', description: 'Kore.ai provides an enterprise-grade conversational AI platform that enables businesses to design, build, and deploy intelligent virtual assistants (IVAs). These IVAs can automate a wide range of interactions for both customers and employees, from answering support questions to processing transactions. The platform is known for its advanced Natural Language Processing (NLP), multi-turn dialog management, and seamless integration capabilities.\n\nBuild bots once and deploy them across voice, web, mobile, and social channels. Contact us for a custom quote based on your specific use cases and volume.' }] }
             },
+             {
+                id: 'cc-ai-cresta', name: 'Cresta', url: 'https://cresta.com/', logoPath: 'companies/cresta/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'cc-ai-cresta-quote', name: 'Real-Time Intelligence', description: 'Cresta is an AI platform that provides real-time intelligence to contact center agents during live conversations. It listens to calls and provides agents with on-the-spot coaching, suggested responses, and compliance checklists. This helps to improve agent performance, ensure consistency, and boost key metrics like conversion rates and customer satisfaction.\n\nContact us for a demo and custom pricing.' }] }
+            },
+            {
+                id: 'cc-ai-balto', name: 'Balto', url: 'https://www.balto.ai/', logoPath: 'companies/balto/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'cc-ai-balto-quote', name: 'Real-Time Guidance', description: 'Balto is a real-time guidance platform that scales excellent conversations across your entire contact center. It analyzes both sides of a conversation and provides agents with live recommendations on what to say, ensuring they are effective and compliant on every call. It\'s like having your best coach sitting next to every agent, all the time.\n\nContact us to see how Balto can improve your contact center\'s performance.' }] }
+            },
         ]
     },
     {
@@ -396,7 +456,7 @@ export const highestRatedProviders = [
         ]
     },
     {
-        categoryName: "Dedicated Internet Access",
+        categoryName: "Internet Access",
         categoryIcon: "Signal",
         providers: [
             { 
@@ -680,6 +740,24 @@ export const highestRatedProviders = [
             },
         ]
     },
+     {
+        categoryName: "Managed Security Services",
+        categoryIcon: "Shield",
+        providers: [
+            {
+                id: 'mssp-att', name: 'AT&T Cybersecurity', url: 'https://cybersecurity.att.com/', logoPath: 'companies/att/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'mssp-att-quote', name: 'Managed Security Services', description: 'AT&T Cybersecurity offers a comprehensive suite of managed security services, including managed threat detection and response, firewall management, and vulnerability management. They leverage their global network visibility and threat intelligence to protect organizations of all sizes.\n\nContact us for a custom quote on their MSSP offerings.' }] }
+            },
+            {
+                id: 'mssp-verizon', name: 'Verizon', url: 'https://www.verizon.com/business/products/security/', logoPath: 'companies/verizon/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'mssp-verizon-quote', name: 'Managed Security Services', description: 'Verizon provides a wide array of managed security services, backed by their extensive global network and the expertise highlighted in their annual Data Breach Investigations Report (DBIR). Services include SOC-as-a-Service, managed firewall, and proactive threat hunting.\n\nContact us to build a managed security plan with Verizon.' }] }
+            },
+            {
+                id: 'mssp-lumen', name: 'Lumen', url: 'https://www.lumen.com/en-us/security.html', logoPath: 'companies/lumen/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'mssp-lumen-quote', name: 'Managed Security', description: 'Lumen provides a portfolio of managed security services that are deeply integrated with their global fiber network. This includes DDoS mitigation, managed firewall services, and Security Log Monitoring with their SOC experts, providing a layered defense for your enterprise.\n\nContact us for pricing on Lumen\'s security solutions.' }] }
+            },
+        ]
+    },
     {
         categoryName: "Managed Detection and Response (MDR)",
         categoryIcon: "ShieldAlert",
@@ -937,7 +1015,7 @@ export const highestRatedProviders = [
             { id: 'mobs-verizon', name: 'Verizon Wireless', url: 'https://www.verizon.com/', logoPath: 'companies/verizon-wireless/logo.png',
               pricing: { model: 'per-user', tiers: [
                 { id: 'mobs-vz-unlimited', name: 'Unlimited Plus', price: 45, description: 'The Unlimited Plus plan from Verizon offers premium unlimited 5G data on their fastest network. It includes a generous mobile hotspot allowance, making it easy to work from anywhere. This plan also comes with international benefits for talk, text, and data, making it ideal for business travelers.' },
-                { id: 'mobs-vz-welcome', name: 'Unlimited Welcome', price: 30, description: 'Unlimited Welcome is a cost-effective plan that provides all the essentials for business mobile connectivity. It includes unlimited talk, text, and data with 5G access. This plan is perfect for businesses that need reliable mobile service for their team without the extra features of the premium plans.' },
+                { id: 'mobs-vz-welcome', name: 'Unlimited Welcome', price: 30, description: 'Unlimited Welcome is a cost-effective plan that provides all the mobile essentials for your business. It includes unlimited talk, text, and data with 5G access. This plan is perfect for businesses that need reliable mobile service for their team without the extra features of the premium plans.' },
               ]}
             },
             { id: 'mobs-att', name: 'AT&T Business', url: 'https://www.att.com/', logoPath: 'companies/att-business/logo.png',
@@ -1202,32 +1280,6 @@ export const highestRatedProviders = [
             },
             { id: 'shw-oracle-x86', name: 'Oracle', url: 'https://www.oracle.com/', logoPath: 'companies/oracle/logo.png',
               pricing: { model: 'quote-based', tiers: [{ id: 'shw-oracle-x86-quote', name: 'X86 Servers', description: 'Oracle\'s x86 servers are engineered, tested, and optimized to run Oracle software, including the Oracle Database, with the highest levels of performance and reliability. While they are standard x86 servers, they are designed to provide the best experience for customers running an Oracle-centric IT environment. They offer unique features that can improve the performance and manageability of Oracle workloads.\n\nContact us for pricing on an Oracle server optimized for your software stack.' }] }
-            },
-        ]
-    },
-    {
-        categoryName: "Tax and Audit",
-        categoryIcon: "Users",
-        providers: [
-            {
-                id: 'tax-deloitte', name: 'Deloitte', url: 'https://www.deloitte.com/', logoPath: 'companies/deloitte/logo.png',
-                pricing: { model: 'quote-based', tiers: [{ id: 'tax-deloitte-quote', name: 'Tax & Audit Services', description: 'Deloitte is one of the "Big Four" accounting firms and a global leader in providing audit, assurance, tax, and advisory services. Their services are designed for large, multinational corporations and help organizations navigate complex regulatory environments, manage risk, and build trust with stakeholders. Their tax services cover everything from compliance to international tax strategy.\n\nContact us for a custom quote for their enterprise-level services.' }] }
-            },
-            {
-                id: 'tax-pwc', name: 'PwC', url: 'https://www.pwc.com/', logoPath: 'companies/pwc/logo.png',
-                pricing: { model: 'quote-based', tiers: [{ id: 'tax-pwc-quote', name: 'Tax & Audit Services', description: 'PwC is a global network of firms providing industry-focused assurance, tax, and consulting services. Their goal is to help organizations build trust and achieve sustained outcomes. They work with a wide range of clients, from startups to the world\'s largest companies, providing insights and quality services to help them meet their strategic objectives.\n\nContact us for a custom quote for PwC\'s professional services.' }] }
-            },
-            {
-                id: 'tax-ey', name: 'Ernst & Young (EY)', url: 'https://www.ey.com/', logoPath: 'companies/ernst-young/logo.png',
-                pricing: { model: 'quote-based', tiers: [{ id: 'tax-ey-quote', name: 'Tax & Audit Services', description: 'Ernst & Young (EY) is a global leader in assurance, tax, transaction, and advisory services. Their purpose is to build a better working world by helping their clients capitalize on new opportunities and manage risk. They provide a range of services to help organizations comply with tax regulations, manage their tax obligations, and improve their financial reporting.\n\nContact us for a quote for EY\'s global professional services.' }] }
-            },
-            {
-                id: 'tax-kpmg', name: 'KPMG', url: 'https://kpmg.com/', logoPath: 'companies/kpmg/logo.png',
-                pricing: { model: 'quote-based', tiers: [{ id: 'tax-kpmg-quote', name: 'Tax & Audit Services', description: 'KPMG is a global network of professional firms providing audit, tax, and advisory services. They work with clients in a wide range of industries, helping them to mitigate risks and grasp opportunities. Their services are designed to provide clarity and insight in a complex world, helping businesses to stay compliant and competitive.\n\nContact us to learn more about KPMG\'s services and to get a custom quote.' }] }
-            },
-            {
-                id: 'tax-bennettthrasher', name: 'Bennett Thrasher', url: 'https://www.btcpa.net/', logoPath: 'companies/bennett-thrasher/logo.png',
-                pricing: { model: 'quote-based', tiers: [{ id: 'tax-bt-quote', name: 'Tax & Audit Advisory', description: 'Bennett Thrasher is one of the largest full-service accounting and advisory firms in the United States. They offer a comprehensive range of tax, audit, and consulting services to businesses and high-net-worth individuals. They are known for their deep expertise and client-centric approach, providing a level of service that rivals the Big Four but with a more personal touch.\n\nContact us for a quote on their wide range of tax and advisory services.' }] }
             },
         ]
     },
