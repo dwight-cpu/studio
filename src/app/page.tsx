@@ -58,7 +58,7 @@ export default function HomePage() {
           </Button>
           <Button asChild size="lg" className="w-full">
             <Link href="/commerce">
-              <ShoppingCart className="mr-2" /> Commerce Space
+              <ShoppingCart className="mr-2" /> eCommerce
             </Link>
           </Button>
         </div>

@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo } from "react";
@@ -225,7 +224,7 @@ function CommercePageContent() {
               <div className="flex items-center gap-4">
                   <ShoppingCart className="h-8 w-8 text-primary" />
                   <div>
-                      <h1 className="text-3xl font-bold tracking-tight">Commerce Space</h1>
+                      <h1 className="text-3xl font-bold tracking-tight">eCommerce</h1>
                       <p className="text-muted-foreground mt-1">
                           Browse, filter, and add services to your cart.
                       </p>
@@ -320,7 +319,7 @@ function CommercePageContent() {
   );
 }
 
-export default function CommerceSpacePage() {
+export default function ECommercePage() {
     return (
         <React.Suspense fallback={<div>Loading...</div>}>
             <CommercePageContent />
