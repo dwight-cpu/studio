@@ -78,8 +78,8 @@ service cloud.firestore {
     }
 
     match /sharedFiles/{fileId} {
-        allow read: if true;
-        allow write: if hasAdminClaim();
+      allow read: if true; // Allow anyone to read the file list
+      allow write: if hasAdminClaim(); // Only admins can upload/delete
     }
 
     match /sellers/{sellerId} {
@@ -149,5 +149,3 @@ service cloud.firestore {
     }
   }
 }
-
-    
