@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -19,8 +18,8 @@ export function useStorageUrl(storagePath: string | null | undefined): string | 
         return;
     }
 
-    // If the path is already a full URL, just use it.
-    if (storagePath.startsWith('http')) {
+    // If the path is already a full URL (http, https, or data URI), just use it.
+    if (storagePath.startsWith('http') || storagePath.startsWith('data:')) {
         setUrl(storagePath);
         return;
     }
