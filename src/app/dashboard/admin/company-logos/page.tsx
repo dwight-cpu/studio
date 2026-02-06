@@ -70,11 +70,12 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
     
     setIsUploading(true);
 
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onload = async () => {
-        const fileDataUrl = reader.result as string;
-        const result = await uploadCompanyLogo(provider.logoPath, fileDataUrl);
+    try {
+        const formData = new FormData();
+        formData.append('logo', file);
+        formData.append('logoPath', provider.logoPath);
+        
+        const result = await uploadCompanyLogo(formData);
 
         if (result.success) {
             toast({ title: 'Upload Successful', description: `${provider.name} logo has been updated.` });
@@ -82,13 +83,11 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
         } else {
             toast({ variant: 'destructive', title: 'Upload Failed', description: result.error });
         }
+    } catch (error: any) {
+        toast({ variant: 'destructive', title: 'Client-side Error', description: error.message || 'An unexpected error occurred during upload preparation.' });
+    } finally {
         setIsUploading(false);
-    };
-    reader.onerror = (error) => {
-        console.error("File reading error:", error);
-        toast({ variant: 'destructive', title: 'File Read Failed', description: 'Could not read the selected file.' });
-        setIsUploading(false);
-    };
+    }
   };
 
   const handleDelete = async () => {

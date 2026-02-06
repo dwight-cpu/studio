@@ -58,26 +58,29 @@ export async function deleteUser(userId: string) {
     }
 }
 
-export async function uploadCompanyLogo(logoPath: string, fileDataUrl: string) {
+export async function uploadCompanyLogo(formData: FormData) {
     try {
+        const file = formData.get('logo') as File | null;
+        const logoPath = formData.get('logoPath') as string | null;
+
+        if (!file || !logoPath) {
+            throw new Error('File or logo path not provided in FormData.');
+        }
+
         initializeFirebaseAdmin();
         const storage = getAdminStorage();
         const bucket = storage.bucket();
 
-        const match = fileDataUrl.match(/^data:(.+);base64,(.*)$/);
-        if (!match) {
-            throw new Error('Invalid data URL format.');
-        }
-        const contentType = match[1];
-        const base64Data = match[2];
-        const buffer = Buffer.from(base64Data, 'base64');
+        // Convert the file to a buffer to upload with the Admin SDK
+        const buffer = Buffer.from(await file.arrayBuffer());
 
-        const file = bucket.file(logoPath);
-        await file.save(buffer, {
-            contentType: contentType,
-            public: true,
+        const storageFile = bucket.file(logoPath);
+        await storageFile.save(buffer, {
+            contentType: file.type,
+            public: true, // Make the file publicly readable
         });
-
+        
+        // Revalidate paths to ensure the new logo is fetched on the client
         revalidatePath('/dashboard/admin/company-logos');
         revalidatePath('/services');
         revalidatePath('/commerce');
