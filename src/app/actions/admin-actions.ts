@@ -7,6 +7,7 @@ import { getFirestore as getFirestoreAdmin } from 'firebase-admin/firestore';
 import { getAuth as getAuthAdmin } from 'firebase-admin/auth';
 import { getStorage as getAdminStorage } from 'firebase-admin/storage';
 import { z } from 'zod';
+import { firebaseConfig } from '@/firebase/config';
 
 const roleSchema = z.enum(['Admin', 'Seller', 'Buyer', 'Support']);
 
@@ -69,7 +70,7 @@ export async function uploadCompanyLogo(formData: FormData) {
 
         initializeFirebaseAdmin();
         const storage = getAdminStorage();
-        const bucket = storage.bucket();
+        const bucket = storage.bucket(firebaseConfig.storageBucket);
 
         // Convert the file to a buffer to upload with the Admin SDK
         const buffer = Buffer.from(await file.arrayBuffer());
@@ -96,7 +97,7 @@ export async function deleteCompanyLogo(logoPath: string) {
     try {
         initializeFirebaseAdmin();
         const storage = getAdminStorage();
-        const bucket = storage.bucket();
+        const bucket = storage.bucket(firebaseConfig.storageBucket);
 
         await bucket.file(logoPath).delete({ ignoreNotFound: true });
 
