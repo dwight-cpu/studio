@@ -10,6 +10,66 @@ import { z } from 'zod';
 import { firebaseConfig } from '@/firebase/config';
 
 const roleSchema = z.enum(['Admin', 'Seller', 'Buyer', 'Support']);
+const inviteUserSchema = z.object({
+  email: z.string().email(),
+  role: roleSchema,
+});
+
+
+export async function inviteUser(formData: { email: string; role: string }) {
+  try {
+    const { email, role } = inviteUserSchema.parse(formData);
+    
+    initializeFirebaseAdmin();
+    const auth = getAuthAdmin();
+    const firestore = getFirestoreAdmin();
+
+    // Check if user already exists
+    try {
+        const existingUser = await auth.getUserByEmail(email);
+        if (existingUser) {
+            return { success: false, error: 'User with this email already exists.' };
+        }
+    } catch (error: any) {
+        if (error.code !== 'auth/user-not-found') {
+            throw error; // Re-throw unexpected errors
+        }
+        // User does not exist, which is what we want. Continue.
+    }
+
+    // 1. Create user in Auth
+    const userRecord = await auth.createUser({
+      email: email,
+      emailVerified: true, // Marking as verified since it's an admin action.
+    });
+
+    // 2. Create user profile in Firestore
+    const userDocRef = firestore.collection('users').doc(userRecord.uid);
+    const profileData = {
+        id: userRecord.uid,
+        displayName: email.split('@')[0], // Default display name
+        email: email,
+        role: role,
+    };
+    await userDocRef.set(profileData);
+
+    // 3. Set custom claims if admin
+    if (role === 'Admin') {
+      await auth.setCustomUserClaims(userRecord.uid, { admin: true });
+    }
+    
+    revalidatePath('/dashboard/admin/users');
+    return { success: true, message: `Successfully invited ${email} as a(n) ${role}. They need to use the 'Forgot Password' link to set their password.` };
+
+  } catch (error: any) {
+    console.error("Error inviting user:", error);
+    if (error instanceof z.ZodError) {
+      return { success: false, error: "Invalid email or role provided." };
+    }
+    return { success: false, error: error.message || 'Failed to invite user.' };
+  }
+}
+
 
 export async function updateUserRole(userId: string, role: string) {
     try {

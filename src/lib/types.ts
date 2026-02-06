@@ -67,7 +67,10 @@ export type ServiceCategory =
   | 'POTS Solutions'
   | 'Contact Center AI'
   | 'Chip Manufacturer'
-  | 'Managed Security Services';
+  | 'Managed Security Services'
+  | 'Internet Aggregators'
+  | 'Payroll and HR Services'
+  | 'Business Process Outsourcers';
 
 export type Service = {
   id: string;

@@ -36,6 +36,7 @@ import { ShoppingCart, Activity, Users as UsersIcon, Sparkles, DollarSign, Loade
 import { useUser } from '@/firebase';
 import { useStorageUrl } from '@/hooks/use-storage-url';
 import { format, parseISO } from 'date-fns';
+import Link from 'next/link';
 
 
 // --- Util Functions ---
@@ -202,16 +203,18 @@ function AdminDashboard() {
                         <p className="text-xs text-muted-foreground">All-time marketplace earnings</p>
                     </CardContent>
                 </Card>
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Total Users</CardTitle>
-                        <UsersIcon className="h-4 w-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">{totalUsers}</div>
-                        <p className="text-xs text-muted-foreground">+5 since last month</p>
-                    </CardContent>
-                </Card>
+                <Link href="/dashboard/admin/users">
+                  <Card>
+                      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                          <CardTitle className="text-sm font-medium">Total Users</CardTitle>
+                          <UsersIcon className="h-4 w-4 text-muted-foreground" />
+                      </CardHeader>
+                      <CardContent>
+                          <div className="text-2xl font-bold">{totalUsers}</div>
+                          <p className="text-xs text-muted-foreground">+5 since last month</p>
+                      </CardContent>
+                  </Card>
+                </Link>
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Services Sold</CardTitle>

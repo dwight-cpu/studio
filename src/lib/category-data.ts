@@ -16,6 +16,10 @@ export const categoryDetails: Record<string, { keywords: string[]; expertise: st
         keywords: ["Fiber Internet", "SLA", "BGP", "Low Latency", "High Bandwidth"],
         expertise: ["Network Provisioning", "BGP Configuration", "DDoS Mitigation", "Peering Strategy", "Network Monitoring"]
     },
+    "Internet Aggregators": {
+        keywords: ["Multi-Carrier", "Circuit Monitoring", "Unified Billing", "Network Procurement", "Project Management"],
+        expertise: ["Carrier Sourcing", "Circuit Provisioning", "SLA Management", "Cost Optimization", "Network Aggregation"]
+    },
     "Broadband & Fixed Wireless Access": {
         keywords: ["5G Business Internet", "LTE Failover", "Branch Connectivity", "Cable Internet", "Rural Broadband"],
         expertise: ["Wireless Site Survey", "Signal Optimization", "SD-WAN Integration", "Device Management", "Cost Management"]
@@ -87,6 +91,14 @@ export const categoryDetails: Record<string, { keywords: string[]; expertise: st
     "IT Outsourcing": {
         keywords: ["Managed Services", "Global Delivery", "Application Management", "Infrastructure Support", "Business Process Outsourcing"],
         expertise: ["Vendor Management", "SLA Management", "Offshore/Onshore Models", "Digital Transformation", "Cost Reduction"]
+    },
+    "Business Process Outsourcers": {
+        keywords: ["Customer Support", "Technical Support", "Back Office", "Call Center", "Omnichannel Support"],
+        expertise: ["Contact Center Operations", "Workforce Management", "Quality Assurance", "Customer Experience (CX)", "Technical Troubleshooting"]
+    },
+    "Payroll and HR Services": {
+        keywords: ["Payroll Processing", "Benefits Administration", "HRIS", "Time & Attendance", "Talent Management"],
+        expertise: ["Payroll Compliance", "HR Technology", "Benefits Brokering", "Implementation", "HCM Consulting"]
     },
     "Server Hardware": {
         keywords: ["Rack Server", "Blade Server", "Tower Server", "HCI", "Data Center Hardware"],

@@ -13,6 +13,8 @@ import { UserProfile } from "@/lib/types";
 import { RoleBadge } from "@/components/admin/role-badge";
 import { UserActions } from "@/components/admin/user-actions";
 import { Button } from "@/components/ui/button";
+import { useState } from "react";
+import { InviteUserDialog } from "@/components/admin/invite-user-dialog";
 
 const getInitials = (name: string | null | undefined): string => {
     if (!name) return '';
@@ -27,6 +29,7 @@ export default function UserManagementPage() {
     const firestore = useFirestore();
     const usersCollection = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
     const { data: users, isLoading } = useCollection<UserProfile>(usersCollection);
+    const [isInviteDialogOpen, setIsInviteDialogOpen] = useState(false);
 
     return (
         <div className="space-y-8">
@@ -38,12 +41,12 @@ export default function UserManagementPage() {
                         <p className="text-muted-foreground mt-1">Assign roles and manage users in the application.</p>
                     </div>
                 </div>
-                <Button asChild>
-                    <Link href="/register">
-                        <UserPlus className="mr-2 h-4 w-4" />
-                        Add User
-                    </Link>
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button onClick={() => setIsInviteDialogOpen(true)}>
+                      <UserPlus className="mr-2 h-4 w-4" />
+                      Invite User
+                  </Button>
+                </div>
             </div>
             <Card>
                 <CardHeader>
@@ -102,6 +105,7 @@ export default function UserManagementPage() {
                     </Table>
                 </CardContent>
             </Card>
+            <InviteUserDialog isOpen={isInviteDialogOpen} onOpenChange={setIsInviteDialogOpen} />
         </div>
     )
 }
