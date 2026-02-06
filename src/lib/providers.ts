@@ -138,6 +138,10 @@ export const highestRatedProviders = [
                 id: 'chip-nvidia', name: 'NVIDIA', url: 'https://www.nvidia.com/', logoPath: 'companies/nvidia/logo.png',
                 pricing: { model: 'quote-based', tiers: [{ id: 'chip-nvidia-quote', name: 'GPUs & DPUs', description: 'NVIDIA is the pioneer of GPU-accelerated computing and the undisputed leader in hardware and software for artificial intelligence. Their data center GPUs are the engine behind the AI revolution, and their GeForce GPUs power the world of gaming and content creation. They also offer Data Processing Units (DPUs) to accelerate networking and security tasks in the data center.\n\nContact us for pricing on NVIDIA\'s industry-leading GPU solutions.' }] }
             },
+            {
+                id: 'chip-qualcomm', name: 'Qualcomm', url: 'https://www.qualcomm.com/', logoPath: 'companies/qualcomm/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'chip-qualcomm-quote', name: 'Snapdragon & 5G Modems', description: 'Qualcomm is the world leader in mobile processors and 5G technology. Their Snapdragon platforms power the vast majority of premium Android smartphones, and their modems provide the connectivity for countless devices worldwide. They are also expanding into automotive and IoT markets with their advanced silicon solutions.\n\nContact us for B2B pricing and information on integrating Qualcomm technology.' }] }
+            },
         ]
     },
     {
@@ -775,6 +779,10 @@ export const highestRatedProviders = [
                 id: 'mssp-lumen', name: 'Lumen', url: 'https://www.lumen.com/en-us/security.html', logoPath: 'companies/lumen/logo.png',
                 pricing: { model: 'quote-based', tiers: [{ id: 'mssp-lumen-quote', name: 'Managed Security', description: 'Lumen provides a portfolio of managed security services that are deeply integrated with their global fiber network. This includes DDoS mitigation, managed firewall services, and Security Log Monitoring with their SOC experts, providing a layered defense for your enterprise.\n\nContact us for pricing on Lumen\'s security solutions.' }] }
             },
+            {
+                id: 'mssp-trustwave', name: 'Trustwave', url: 'https://www.trustwave.com/', logoPath: 'companies/trustwave/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'mssp-trustwave-quote', name: 'Managed Security Services', description: 'Trustwave, a Singtel company, is a leading managed security services provider that helps businesses fight cybercrime, protect data, and reduce security risk. They offer a comprehensive portfolio of services, including managed threat detection, vulnerability management, and database security, all powered by their global network of SpiderLabs security experts.\n\nContact us for a quote on Trustwave\'s security services.' }] }
+            },
         ]
     },
     {
@@ -1295,6 +1303,10 @@ export const highestRatedProviders = [
             {
                 id: 'tem-sakon', name: 'Sakon', url: 'https://www.sakon.com/', logoPath: 'companies/sakon/logo.png',
                 pricing: { model: 'quote-based', tiers: [{ id: 'tem-sakon-quote', name: 'TEM & MDM Platform', description: 'Sakon offers a unique platform that combines Telecom Expense Management (TEM) with Managed Mobility Services (MMS). This unified approach allows businesses to manage not only their telecom costs but also their entire fleet of mobile devices from a single platform. This simplifies management, improves visibility, and helps to control costs across both fixed and mobile communications.\n\nContact us for a quote on Sakon\'s integrated TEM and mobility management platform.' }] }
+            },
+            {
+                id: 'tem-auditmacs', name: 'Auditmacs', url: 'https://www.auditmacs.com/', logoPath: 'companies/auditmacs/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'tem-auditmacs-quote', name: 'Telecom & Mobility Management', description: 'Auditmacs provides technology expense management and lifecycle services with a focus on delivering measurable ROI. Their services include invoice auditing to recover billing errors, contract negotiation to secure better rates, and inventory management to ensure you are only paying for what you use. They offer a hands-on, high-touch approach to managing telecom expenses.\n\nContact us for a free consultation and to learn how much you can save.' }] }
             },
         ]
     },

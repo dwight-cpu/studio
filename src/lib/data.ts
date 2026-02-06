@@ -24,6 +24,8 @@ export const users: User[] = [
   { id: 'user-11', name: 'Alex Ray', avatarPath: `https://avatar.vercel.sh/alex.ray.png`, isSeller: false, url: '#' },
   { id: 'user-12', name: 'Mike Chan', avatarPath: `https://avatar.vercel.sh/mike.chan.png`, isSeller: false, url: '#' },
   { id: 'user-13', name: 'John Smith', avatarPath: `https://avatar.vercel.sh/john.smith.png`, isSeller: true, url: '#' },
+  { id: 'user-14', name: 'Sarah Lee', avatarPath: `https://avatar.vercel.sh/sarah.lee.png`, isSeller: false, url: '#' },
+  { id: 'user-15', name: 'David Chen', avatarPath: `https://avatar.vercel.sh/david.chen.png`, isSeller: false, url: '#' },
 ];
 
 export const allServices: Service[] = allGeneratedServices;
@@ -32,6 +34,8 @@ const generateTransactions = () => {
     const services = allGeneratedServices || [];
     const userAlex = users.find(u => u.id === 'user-11');
     const userMike = users.find(u => u.id === 'user-12');
+    const userSarah = users.find(u => u.id === 'user-14');
+    const userDavid = users.find(u => u.id === 'user-15');
 
     return [
         { id: 'tran-1', service: services.find(s => s.id === 'mdr-crowdstrike')!, buyer: userAlex!, status: 'Completed', date: '2023-10-15', amount: 1500 },
@@ -41,6 +45,9 @@ const generateTransactions = () => {
         { id: 'tran-5', service: services.find(s => s.id === 'cc-genesys')!, buyer: currentUser, status: 'Completed', date: '2023-10-28', amount: 500 },
         { id: 'tran-6', service: services.find(s => s.id === 'voip-ringcentral')!, buyer: userMike!, status: 'Initiated', date: '2023-11-10', amount: 12000 },
         { id: 'tran-7', service: services.find(s => s.id === 'cloudsec-zscaler')!, buyer: currentUser, status: 'Cancelled', date: '2023-08-12', amount: 1500 },
+        { id: 'tran-8', service: services.find(s => s.id === 'sdwan-cisco')!, buyer: userSarah!, status: 'Completed', date: '2023-07-25', amount: 8000 },
+        { id: 'tran-9', service: services.find(s => s.id === 'xdr-paloalto')!, buyer: userDavid!, status: 'In Progress', date: '2023-11-12', amount: 4000 },
+        { id: 'tran-10', service: services.find(s => s.id === 'dc-equinix')!, buyer: userSarah!, status: 'Completed', date: '2023-06-30', amount: 25000 },
     ].filter(t => t.service && t.buyer) as Transaction[]; // Ensure service and buyer are not undefined
 };
 

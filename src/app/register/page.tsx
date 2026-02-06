@@ -32,9 +32,13 @@ const formSchema = z.object({
   phoneNumber: z.string().optional(),
   address: z.string().optional(),
   password: z.string().min(8, "Password must be at least 8 characters."),
+  confirmPassword: z.string().min(8, "Password must be at least 8 characters."),
   captcha: z.literal(true, {
     errorMap: () => ({ message: "Please confirm you are not a robot." }),
   }),
+}).refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords don't match",
+    path: ["confirmPassword"],
 });
 
 type RegisterInput = z.infer<typeof formSchema>;
@@ -42,6 +46,7 @@ type RegisterInput = z.infer<typeof formSchema>;
 export default function RegisterPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
   const auth = useAuth();
@@ -58,6 +63,7 @@ export default function RegisterPage() {
       phoneNumber: "",
       address: "",
       password: "",
+      confirmPassword: "",
     },
   });
 
@@ -276,6 +282,30 @@ export default function RegisterPage() {
                               onClick={() => setShowPassword(!showPassword)}
                           >
                               {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                          </Button>
+                       </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="confirmPassword"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Confirm Password</FormLabel>
+                       <div className="relative">
+                          <FormControl>
+                            <Input type={showConfirmPassword ? 'text' : 'password'} placeholder="********" {...field} />
+                          </FormControl>
+                          <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 text-muted-foreground"
+                              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                          >
+                              {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                           </Button>
                        </div>
                       <FormMessage />

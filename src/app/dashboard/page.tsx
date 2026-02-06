@@ -1,3 +1,4 @@
+
 'use client';
 import { useState, useEffect } from 'react';
 import {
@@ -85,59 +86,12 @@ function UserDashboard() {
   return (
     <div className="flex flex-col gap-8">
       <h1 className="text-3xl font-bold tracking-tight">My Dashboard</h1>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Site Visits</CardTitle>
-            <UsersIcon className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">12,492</div>
-            <p className="text-xs text-muted-foreground">
-              +15.2% from last month
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">AI Matches Generated</CardTitle>
-            <Sparkles className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">1,204</div>
-            <p className="text-xs text-muted-foreground">
-              +22% from last month
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Services Sold</CardTitle>
-            <ShoppingCart className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">+{userTransactions.length}</div>
-            <p className="text-xs text-muted-foreground">
-              Your recent activity
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Projects</CardTitle>
-            <Activity className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">+{userTransactions.filter(t => t.status === 'In Progress').length}</div>
-            <p className="text-xs text-muted-foreground">
-              Currently in progress
-            </p>
-          </CardContent>
-        </Card>
-      </div>
       <Card>
         <CardHeader>
-          <CardTitle>My Latest Transaction</CardTitle>
+          <CardTitle>My Latest Transactions</CardTitle>
+           <CardDescription>
+            Your most recent service requests and their status.
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
@@ -150,7 +104,7 @@ function UserDashboard() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {userTransactions.slice(0, 1).map((transaction: Transaction) => {
+              {userTransactions.length > 0 ? userTransactions.slice(0, 5).map((transaction: Transaction) => {
                 const partner = transaction.buyer.id === currentUser.id ? transaction.service.seller : transaction.buyer;
                 return (
                   <TableRow key={transaction.id}>
@@ -172,7 +126,13 @@ function UserDashboard() {
                     <TableCell className="text-right">${transaction.amount.toFixed(2)}</TableCell>
                   </TableRow>
                 );
-              })}
+              }) : (
+                 <TableRow>
+                    <TableCell colSpan={4} className="h-24 text-center">
+                      No transactions yet.
+                    </TableCell>
+                  </TableRow>
+              )}
             </TableBody>
           </Table>
         </CardContent>
@@ -309,7 +269,7 @@ function AdminDashboard() {
                                 <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `$${value/1000}k`} />
                                 <Tooltip formatter={(value: number) => `$${value.toLocaleString()}`} />
                                 <Legend />
-                                <Bar dataKey="revenue" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                                <Bar dataKey="revenue" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} />
                             </BarChart>
                         </ResponsiveContainer>
                     </CardContent>
@@ -328,7 +288,7 @@ function AdminDashboard() {
                                 <YAxis type="category" dataKey="category" stroke="#888888" fontSize={10} tickLine={false} axisLine={false} width={120} />
                                 <Tooltip formatter={(value: number) => `$${value.toLocaleString()}`} />
                                 <Legend />
-                                <Bar dataKey="revenue" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} />
+                                <Bar dataKey="revenue" fill="hsl(var(--chart-2))" radius={[0, 4, 4, 0]} />
                             </BarChart>
                         </ResponsiveContainer>
                     </CardContent>
@@ -347,7 +307,7 @@ function AdminDashboard() {
                                 <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `${value/1000}k`} />
                                 <Tooltip formatter={(value: number) => value.toLocaleString()} />
                                 <Legend />
-                                <Line type="monotone" dataKey="visits" stroke="hsl(var(--primary))" strokeWidth={2} dot={{ r: 4, fill: "hsl(var(--primary))" }} activeDot={{ r: 8 }} />
+                                <Line type="monotone" dataKey="visits" stroke="hsl(var(--chart-3))" strokeWidth={2} dot={{ r: 4, fill: "hsl(var(--chart-3))" }} activeDot={{ r: 8 }} />
                            </LineChart>
                         </ResponsiveContainer>
                     </CardContent>
