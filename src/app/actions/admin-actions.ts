@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { initializeFirebase as initializeFirebaseAdmin } from '@/firebase/server';
 import { getFirestore as getFirestoreAdmin } from 'firebase-admin/firestore';
 import { getAuth as getAuthAdmin } from 'firebase-admin/auth';
+import { getStorage as getAdminStorage } from 'firebase-admin/storage';
 import { z } from 'zod';
 
 const roleSchema = z.enum(['Admin', 'Seller', 'Buyer', 'Support']);
@@ -57,4 +58,53 @@ export async function deleteUser(userId: string) {
     }
 }
 
+export async function uploadCompanyLogo(logoPath: string, fileDataUrl: string) {
+    try {
+        initializeFirebaseAdmin();
+        const storage = getAdminStorage();
+        const bucket = storage.bucket();
+
+        const match = fileDataUrl.match(/^data:(.+);base64,(.*)$/);
+        if (!match) {
+            throw new Error('Invalid data URL format.');
+        }
+        const contentType = match[1];
+        const base64Data = match[2];
+        const buffer = Buffer.from(base64Data, 'base64');
+
+        const file = bucket.file(logoPath);
+        await file.save(buffer, {
+            contentType: contentType,
+            public: true,
+        });
+
+        revalidatePath('/dashboard/admin/company-logos');
+        revalidatePath('/services');
+        revalidatePath('/commerce');
+        
+        return { success: true, message: `Logo uploaded successfully to ${logoPath}` };
+    } catch (error: any) {
+        console.error("Error uploading company logo:", error);
+        return { success: false, error: error.message || 'Failed to upload logo.' };
+    }
+}
+
+export async function deleteCompanyLogo(logoPath: string) {
+    try {
+        initializeFirebaseAdmin();
+        const storage = getAdminStorage();
+        const bucket = storage.bucket();
+
+        await bucket.file(logoPath).delete({ ignoreNotFound: true });
+
+        revalidatePath('/dashboard/admin/company-logos');
+        revalidatePath('/services');
+        revalidatePath('/commerce');
+
+        return { success: true, message: `Logo deleted successfully from ${logoPath}` };
+    } catch (error: any) {
+        console.error("Error deleting company logo:", error);
+        return { success: false, error: error.message || 'Failed to delete logo.' };
+    }
+}
     

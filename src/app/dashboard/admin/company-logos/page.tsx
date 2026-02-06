@@ -1,8 +1,8 @@
+
 'use client';
 
 import { useState, useRef } from 'react';
-import { useUser, useStorage } from '@/firebase';
-import { ref, uploadBytes, deleteObject } from 'firebase/storage';
+import { useUser } from '@/firebase';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,8 +12,9 @@ import { highestRatedProviders } from '@/lib/providers';
 import Image from 'next/image';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useStorageUrl } from '@/hooks/use-storage-url';
-import { cn } from '@/lib/utils';
+import { useRouter } from 'next/navigation';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { uploadCompanyLogo, deleteCompanyLogo } from '@/app/actions/admin-actions';
 
 const uniqueProviders = [...new Map(highestRatedProviders.flatMap(c => c.providers).map(p => [p.logoPath, p])).values()].sort((a, b) => a.name.localeCompare(b.name));
 
@@ -30,8 +31,8 @@ interface Provider {
 
 function ProviderLogoUploader({ provider }: { provider: Provider }) {
   const { user, profile, isUserLoading } = useUser();
-  const storage = useStorage();
   const { toast } = useToast();
+  const router = useRouter();
   
   const logoUrl = useStorageUrl(provider.logoPath);
   
@@ -62,48 +63,50 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
   };
 
   const handleUpload = async (file: File) => {
-    if (!storage || !user) {
-      toast({ variant: 'destructive', title: 'Error', description: 'Cannot upload file. Please ensure you are logged in and the storage service is available.'});
+    if (!user) {
+      toast({ variant: 'destructive', title: 'Error', description: 'Cannot upload file. Please ensure you are logged in.'});
       return;
     };
     
     setIsUploading(true);
-    
-    try {
-        const storageRef = ref(storage, provider.logoPath);
-        await uploadBytes(storageRef, file, { contentType: file.type });
-        // useStorageUrl will automatically refresh the image.
-        toast({ title: 'Upload Successful', description: `${provider.name} logo has been updated.` });
-    } catch (error: any) {
-        console.error("Upload error:", error);
-        toast({ variant: 'destructive', title: 'Upload Failed', description: error.message });
-    } finally {
+
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = async () => {
+        const fileDataUrl = reader.result as string;
+        const result = await uploadCompanyLogo(provider.logoPath, fileDataUrl);
+
+        if (result.success) {
+            toast({ title: 'Upload Successful', description: `${provider.name} logo has been updated.` });
+            router.refresh();
+        } else {
+            toast({ variant: 'destructive', title: 'Upload Failed', description: result.error });
+        }
         setIsUploading(false);
-    }
+    };
+    reader.onerror = (error) => {
+        console.error("File reading error:", error);
+        toast({ variant: 'destructive', title: 'File Read Failed', description: 'Could not read the selected file.' });
+        setIsUploading(false);
+    };
   };
 
   const handleDelete = async () => {
-      if (!storage || !user || !logoUrl) {
+      if (!user || !logoUrl) {
           toast({ variant: 'destructive', title: 'Not authorized or no logo to delete', description: 'You must be logged in to delete logos.'});
           return;
       }
       if (!confirm(`Are you sure you want to delete the logo for ${provider.name}?`)) return;
 
       setIsDeleting(true);
-      try {
-          const storageRef = ref(storage, provider.logoPath);
-          await deleteObject(storageRef);
-          toast({ title: 'Logo Deleted', description: `${provider.name}'s logo has been removed.` });
-      } catch (error: any) {
-          if (error.code !== 'storage/object-not-found') {
-              console.error("Delete error:", error);
-              toast({ variant: 'destructive', title: 'Delete Failed', description: error.message });
-          } else {
-            toast({ title: 'Logo Removed', description: `Logo for ${provider.name} was not found.` });
-          }
-      } finally {
-        setIsDeleting(false);
+      const result = await deleteCompanyLogo(provider.logoPath);
+      if (result.success) {
+        toast({ title: 'Logo Deleted', description: `${provider.name}'s logo has been removed.` });
+        router.refresh();
+      } else {
+        toast({ variant: 'destructive', title: 'Delete Failed', description: result.error });
       }
+      setIsDeleting(false);
   };
 
   const triggerFileSelect = () => fileInputRef.current?.click();
