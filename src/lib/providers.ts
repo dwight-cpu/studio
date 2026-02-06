@@ -1102,19 +1102,36 @@ export const highestRatedProviders = [
         categoryName: "POTS Solutions",
         categoryIcon: "Phone",
         providers: [
-            {
-                id: 'pots-granite',
-                name: 'Granite Telecommunications',
-                url: 'https://www.granitenet.com/',
-                logoPath: 'companies/granite-telecommunications/logo.png',
+            { id: 'pots-acc-business', name: 'ACC Business', url: 'https://www.accbusiness.com/', logoPath: 'companies/acc-business/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'pots-acc-business-quote', name: 'Analog Line Replacement', description: 'ACC Business is an AT&T-backed provider that offers tailored telecommunications solutions, often at a very competitive price point. They can provide a range of analog line replacement options, leveraging the power and reliability of the AT&T network. They specialize in creating custom solutions for small and mid-sized businesses, providing a high level of service and support.\n\nContact us for a competitive quote on replacing your analog lines.' }] }
+            },
+            { id: 'pots-att', name: 'AT&T Business', url: 'https://www.business.att.com/', logoPath: 'companies/att/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'pots-att-quote', name: 'Phone Lines for Business', description: 'AT&T Business provides a range of solutions to meet your voice needs, including both traditional analog phone lines where available, and modern wireless replacement options. Their wireless solutions leverage the broad coverage of the AT&T mobile network to provide a reliable alternative for critical services like alarms and point-of-sale systems.\n\nContact us to discuss the best voice line solution for your specific business requirements and locations.' }] }
+            },
+            { id: 'pots-cradlepoint', name: 'Cradlepoint', url: 'https://cradlepoint.com/', logoPath: 'companies/cradlepoint/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'pots-cradlepoint-quote', name: 'Wireless WAN for POTS', description: 'Cradlepoint\'s enterprise-grade cellular routers can be used to create highly reliable wireless connections for POTS replacement. By combining a Cradlepoint router with a POTS-to-Ethernet adapter, you can connect your legacy analog devices to a modern, manageable, and resilient wireless network. This is a flexible solution for businesses that want to build their own POTS replacement architecture.\n\nContact us for a quote on Cradlepoint routers and NetCloud service plans.' }] }
+            },
+            { id: 'pots-dataremote', name: 'DataRemote', url: 'https://www.dataremote.com/', logoPath: 'companies/dataremote/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'pots-dataremote-quote', name: 'POTS-in-a-Box', description: 'DataRemote is a manufacturer of specialized hardware designed to facilitate the transition from analog POTS lines to cellular networks. Their "POTS-in-a-Box" solutions are gateways that connect to existing analog devices (like alarm panels or fax machines) and provide connectivity over an LTE or 5G network. This allows businesses to keep their existing equipment while modernizing the underlying connection.\n\nContact us for pricing on DataRemote hardware solutions.' }] }
+            },
+            { id: 'pots-digi', name: 'Digi', url: 'https://www.digi.com/', logoPath: 'companies/digi/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'pots-digi-quote', name: 'IoT Connectivity for POTS', description: 'Digi offers a wide range of industrial-grade cellular routers and gateways that are well-suited for connecting critical POTS devices to modern networks. Their hardware is known for its reliability and security features, making it a solid choice for connecting life-safety systems and other important analog devices over an LTE or 5G network. This approach allows for remote monitoring and management that is not possible with traditional copper lines.\n\nContact us for pricing on Digi hardware.' }] }
+            },
+            { id: 'pots-granite', name: 'Granite Telecommunications', url: 'https://www.granitenet.com/', logoPath: 'companies/granite-telecommunications/logo.png',
                 pricing: { model: 'quote-based', tiers: [{ id: 'pots-granite-quote', name: 'POTS Replacement', description: 'Granite is a leader in managing and consolidating Plain Old Telephone Service (POTS) lines for large, multi-location businesses. As traditional copper lines are being retired, Granite provides comprehensive replacement strategies, utilizing a range of alternative technologies like wireless and IP-based solutions to ensure continuity for critical services like alarms, elevators, and fax lines.\n\nTheir service simplifies the management of thousands of lines into a single point of contact and a single invoice. Contact us for a custom quote.' }] }
             },
-            {
-                id: 'pots-mach-networks',
-                name: 'MACH Networks',
-                url: 'https://machnetworks.com/',
-                logoPath: 'companies/mach-networks/logo.png',
+            { id: 'pots-mach-networks', name: 'MACH Networks', url: 'https://machnetworks.com/', logoPath: 'companies/mach-networks/logo.png',
                 pricing: { model: 'quote-based', tiers: [{ id: 'pots-mach-quote', name: 'Wireless POTS Replacement', description: 'MACH Networks specializes in providing fully-managed LTE and 5G solutions for replacing traditional analog phone lines. They offer a complete, turnkey service that includes the necessary hardware, network connectivity from major carriers, and ongoing monitoring and management. This is an ideal solution for businesses looking for a simple, reliable way to replace their aging POTS lines for fire alarms, elevators, and other critical systems.\n\nContact us for a custom quote that includes both hardware and monthly service.' }] }
+            },
+            { id: 'pots-mettel', name: 'MetTel', url: 'https://www.mettel.net/', logoPath: 'companies/mettel/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'pots-mettel-quote', name: 'POTS Transformation', description: 'MetTel provides a comprehensive, managed approach to "POTS Transformation." They assess your entire inventory of analog lines and develop a customized strategy to replace them with more modern, reliable, and cost-effective technologies, including wireless and IP-based solutions. Their fully managed service handles everything from procurement and installation to ongoing monitoring and support.\n\nThis is an end-to-end solution for large enterprises looking to modernize their legacy voice infrastructure. Contact us for a custom plan.' }] }
+            },
+            {
+                id: 'pots-momentum',
+                name: 'Momentum Telecom',
+                url: 'https://momentumtelecom.com/',
+                logoPath: 'companies/momentum-telecom/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'pots-momentum-quote', name: 'Analog Line Replacement', description: 'Momentum Telecom provides a range of cloud communications solutions, including reliable analog line replacement services. They leverage broadband and wireless connectivity to replace aging POTS lines, ensuring business continuity for essential services while often reducing monthly telecom costs. Their solutions are suitable for businesses of all sizes looking to modernize their voice infrastructure.\n\nContact us to learn about Momentum\'s flexible POTS replacement options.' }] }
             },
             {
                 id: 'pots-ooma',
@@ -1126,53 +1143,14 @@ export const highestRatedProviders = [
                 ]}
             },
             {
-                id: 'pots-mettel',
-                name: 'MetTel',
-                url: 'https://www.mettel.net/',
-                logoPath: 'companies/mettel/logo.png',
-                pricing: { model: 'quote-based', tiers: [{ id: 'pots-mettel-quote', name: 'POTS Transformation', description: 'MetTel provides a comprehensive, managed approach to "POTS Transformation." They assess your entire inventory of analog lines and develop a customized strategy to replace them with more modern, reliable, and cost-effective technologies, including wireless and IP-based solutions. Their fully managed service handles everything from procurement and installation to ongoing monitoring and support.\n\nThis is an end-to-end solution for large enterprises looking to modernize their legacy voice infrastructure. Contact us for a custom plan.' }] }
+                id: 'pots-valiant',
+                name: 'Valiant',
+                url: 'https://www.valiant.com/',
+                logoPath: 'companies/valiant/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'pots-valiant-quote', name: 'POTS Line Replacement', description: 'Valiant offers comprehensive managed services for POTS line replacement, helping enterprises transition from legacy copper infrastructure to modern wireless and IP-based alternatives. They specialize in handling large, complex, multi-location deployments for critical services like alarms, elevators, and POS systems, providing a single point of contact and simplified billing.\n\nContact us for a tailored quote to manage your POTS transformation.' }] }
             },
-            {
-                id: 'pots-verizon',
-                name: 'Verizon Business',
-                url: 'https://www.verizon.com/business/',
-                logoPath: 'companies/verizon/logo.png',
+            { id: 'pots-verizon', name: 'Verizon Business', url: 'https://www.verizon.com/business/', logoPath: 'companies/verizon/logo.png',
                 pricing: { model: 'quote-based', tiers: [{ id: 'pots-verizon-quote', name: 'POTS Replacement', description: 'Verizon Business offers wireless POTS replacement solutions that leverage their extensive and highly reliable LTE and 5G networks. This provides a secure and compliant alternative to a traditional copper lines for critical applications like fire alarms, security systems, and elevators. By moving to a wireless solution, businesses can often reduce costs and increase reliability.\n\nContact us to explore Verizon\'s wireless options for replacing your analog lines.' }] }
-            },
-            {
-                id: 'pots-att',
-                name: 'AT&T Business',
-                url: 'https://www.business.att.com/',
-                logoPath: 'companies/att/logo.png',
-                pricing: { model: 'quote-based', tiers: [{ id: 'pots-att-quote', name: 'Phone Lines for Business', description: 'AT&T Business provides a range of solutions to meet your voice needs, including both traditional analog phone lines where available, and modern wireless replacement options. Their wireless solutions leverage the broad coverage of the AT&T mobile network to provide a reliable alternative for critical services like alarms and point-of-sale systems.\n\nContact us to discuss the best voice line solution for your specific business requirements and locations.' }] }
-            },
-            {
-                id: 'pots-dataremote',
-                name: 'DataRemote',
-                url: 'https://www.dataremote.com/',
-                logoPath: 'companies/dataremote/logo.png',
-                pricing: { model: 'quote-based', tiers: [{ id: 'pots-dataremote-quote', name: 'POTS-in-a-Box', description: 'DataRemote is a manufacturer of specialized hardware designed to facilitate the transition from analog POTS lines to cellular networks. Their "POTS-in-a-Box" solutions are gateways that connect to existing analog devices (like alarm panels or fax machines) and provide connectivity over an LTE or 5G network. This allows businesses to keep their existing equipment while modernizing the underlying connection.\n\nContact us for pricing on DataRemote hardware solutions.' }] }
-            },
-            {
-                id: 'pots-cradlepoint',
-                name: 'Cradlepoint',
-                url: 'https://cradlepoint.com/',
-                logoPath: 'companies/cradlepoint/logo.png',
-                pricing: { model: 'quote-based', tiers: [{ id: 'pots-cradlepoint-quote', name: 'Wireless WAN for POTS', description: 'Cradlepoint\'s enterprise-grade cellular routers can be used to create highly reliable wireless connections for POTS replacement. By combining a Cradlepoint router with a POTS-to-Ethernet adapter, you can connect your legacy analog devices to a modern, manageable, and resilient wireless network. This is a flexible solution for businesses that want to build their own POTS replacement architecture.\n\nContact us for a quote on Cradlepoint routers and NetCloud service plans.' }] }
-            },
-            {
-                id: 'pots-digi',
-                name: 'Digi',
-                url: 'https://www.digi.com/',
-                logoPath: 'companies/digi/logo.png',
-                pricing: { model: 'quote-based', tiers: [{ id: 'pots-digi-quote', name: 'IoT Connectivity for POTS', description: 'Digi offers a wide range of industrial-grade cellular routers and gateways that are well-suited for connecting critical POTS devices to modern networks. Their hardware is known for its reliability and security features, making it a solid choice for connecting life-safety systems and other important analog devices over an LTE or 5G network. This approach allows for remote monitoring and management that is not possible with traditional copper lines.\n\nContact us for pricing on Digi hardware.' }] }
-            },
-            {
-                id: 'pots-acc-business',
-                name: 'ACC Business',
-                url: 'https://www.accbusiness.com/',
-                logoPath: 'companies/acc-business/logo.png',
-                pricing: { model: 'quote-based', tiers: [{ id: 'pots-acc-business-quote', name: 'Analog Line Replacement', description: 'ACC Business is an AT&T-backed provider that offers tailored telecommunications solutions, often at a very competitive price point. They can provide a range of analog line replacement options, leveraging the power and reliability of the AT&T network. They specialize in creating custom solutions for small and mid-sized businesses, providing a high level of service and support.\n\nContact us for a competitive quote on replacing your analog lines.' }] }
             },
         ]
     },
