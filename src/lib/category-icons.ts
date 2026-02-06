@@ -29,5 +29,3 @@ export const categoryIconMap: { [key: string]: LucideIcon } = {
     DollarSign,
     Briefcase,
 };
-
-  

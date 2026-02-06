@@ -123,6 +123,24 @@ export const highestRatedProviders = [
         ]
     },
     {
+        categoryName: "Business Process Outsourcers",
+        categoryIcon: "Users",
+        providers: [
+            { id: 'bpo-sykes', name: 'Sykes (Sitel Group)', url: 'https://www.sitel.com/', logoPath: 'companies/sykes-sitel-group/logo.png',
+              pricing: { model: 'quote-based', tiers: [{ id: 'bpo-sykes-quote', name: 'Customer Experience Management', description: 'As part of Sitel Group, Sykes is a global leader in end-to-end customer experience (CX) products and solutions. They provide a full range of business process outsourcing services, including customer service, technical support, and back-office processing. Leveraging a global workforce and advanced technology, they help the world\'s biggest brands build stronger customer relationships.\n\nContact us for a custom quote on their CX and BPO services.' }] }
+            },
+            { id: 'bpo-netfor', name: 'Netfor', url: 'https://www.netfor.com/', logoPath: 'companies/netfor/logo.png',
+              pricing: { model: 'quote-based', tiers: [{ id: 'bpo-netfor-quote', name: 'Managed IT & Business Services', description: 'Netfor specializes in providing managed IT and business process services with a focus on solving complex challenges. Their services include outsourced help desk support, field services management, and project-based technology deployments. They act as a strategic partner to help businesses improve efficiency and manage their technology operations more effectively.\n\nContact us to discuss a custom service agreement with Netfor.' }] }
+            },
+            { id: 'bpo-teleperformance', name: 'Teleperformance', url: 'https://www.teleperformance.com/', logoPath: 'companies/teleperformance/logo.png',
+              pricing: { model: 'quote-based', tiers: [{ id: 'bpo-teleperformance-quote', name: 'Omnichannel Customer Experience', description: 'Teleperformance is a global leader in omnichannel customer experience management. They provide a comprehensive suite of outsourced services, including customer care, technical support, sales, and back-office functions. With a presence in over 80 countries, they offer a blend of high-tech and high-touch solutions to serve customers across all channels.\n\nContact us for a custom quote on their global BPO services.' }] }
+            },
+            { id: 'bpo-concentrix', name: 'Concentrix', url: 'https://www.concentrix.com/', logoPath: 'companies/concentrix/logo.png',
+              pricing: { model: 'quote-based', tiers: [{ id: 'bpo-concentrix-quote', name: 'Customer Engagement Services', description: 'Concentrix is a leading global provider of customer experience (CX) solutions and technology. They help brands design, build, and run their entire customer journey, from sales and support to back-office operations. They leverage data analytics, automation, and a global workforce to deliver exceptional customer outcomes.\n\nContact us to learn how Concentrix can help you transform your customer experience.' }] }
+            }
+        ]
+    },
+    {
         categoryName: "Chip Manufacturer",
         categoryIcon: "Cpu",
         providers: [
@@ -403,6 +421,24 @@ export const highestRatedProviders = [
                 url: 'https://www.netsuite.com/', logoPath: 'companies/oracle-netsuite/logo.png',
                 pricing: { model: 'quote-based', tiers: [{ id: 'crm-netsuite-quote', name: 'NetSuite CRM', description: 'NetSuite CRM is not just a standalone product, but a fully integrated component of the NetSuite ERP system. This provides a true 360-degree view of your customer, from lead generation and sales forecasting to order fulfillment and support. It seamlessly manages the entire customer lifecycle, providing real-time data and insights across all departments.\n\nBecause it is part of a larger ERP suite, pricing is provided on a custom quote basis, tailored to your company\'s specific modules, user count, and business needs.' }] }
             },
+             {
+                id: 'crm-pipedrive',
+                name: 'Pipedrive',
+                url: 'https://www.pipedrive.com/', logoPath: 'companies/pipedrive/logo.png',
+                pricing: { model: 'per-user', tiers: [
+                    { id: 'crm-pipedrive-essential', name: 'Essential', price: 15, description: 'Pipedrive\'s Essential plan is designed for small teams and focuses on its highly visual and intuitive sales pipeline. It helps you organize your leads, track deals, and manage activities with a simple drag-and-drop interface. It\'s a great tool for getting started with a structured sales process.'},
+                    { id: 'crm-pipedrive-advanced', name: 'Advanced', price: 29, description: 'The Advanced plan adds powerful automation features, allowing you to automate repetitive tasks and nurture leads with email sync and templates. It provides more tools to streamline your sales process and engage with customers more effectively.' },
+                ]}
+            },
+             {
+                id: 'crm-monday',
+                name: 'monday.com',
+                url: 'https://www.monday.com/', logoPath: 'companies/monday-com/logo.png',
+                pricing: { model: 'per-user', tiers: [
+                    { id: 'crm-monday-pro', name: 'Sales CRM Pro', price: 20, description: 'monday.com\'s Sales CRM Pro plan provides a highly customizable platform for managing your entire sales cycle. It offers unlimited pipelines, advanced account and contact management, and powerful automation to streamline your workflows. It\'s a flexible solution that can be adapted to fit any sales process.' },
+                    { id: 'crm-monday-enterprise', name: 'Sales CRM Enterprise', price: 30, description: 'The Enterprise plan is for larger teams and includes advanced features like enterprise-grade security and governance, multi-level permissions, and premium support. It also provides advanced reporting and analytics to give you a complete view of your sales performance.' },
+                ]}
+            },
         ]
     },
     {
@@ -475,90 +511,6 @@ export const highestRatedProviders = [
             },
             { id: 'dc-tierpoint', name: 'TierPoint', url: 'https://www.tierpoint.com/', logoPath: 'companies/tierpoint/logo.png',
               pricing: { model: 'quote-based', tiers: [{ id: 'dc-tierpoint-quote', name: 'Custom Quote', description: 'TierPoint offers a comprehensive suite of IT infrastructure services designed to help businesses manage risk and improve agility. Their services include colocation, private cloud, disaster recovery, and managed security services, all delivered from a nationwide network of data centers. They focus on providing secure and compliant solutions, particularly for regulated industries.\n\nContact us to build a custom solution for your hybrid IT and data center needs.' }] }
-            },
-        ]
-    },
-    {
-        categoryName: "Internet Access",
-        categoryIcon: "Signal",
-        providers: [
-            { 
-                id: 'dia-att', 
-                name: 'AT&T', 
-                url: 'https://www.att.com/', logoPath: 'companies/att/logo.png',
-                pricing: { model: 'bandwidth', tiers: [
-                    { id: 'dia-att-100m', name: '100 Mbps', price: 600, description: 'AT&T\'s 100 Mbps Dedicated Internet Access provides a symmetrical, fiber-optic connection for businesses that require reliable, high-performance connectivity. This service is ideal for supporting cloud applications, VoIP, and other business-critical systems. It comes with a stringent Service Level Agreement (SLA) guaranteeing uptime and performance.' },
-                    { id: 'dia-att-200m', name: '200 Mbps', price: 800, description: 'Step up to 200 Mbps of symmetrical, dedicated bandwidth to support growing business demands. This plan is perfect for businesses with increasing cloud usage, more employees, and a greater need for consistent speed for applications like video conferencing and large file transfers.' },
-                    { id: 'dia-att-500m', name: '500 Mbps', price: 1200, description: 'Our 500 Mbps dedicated fiber connection is designed for data-heavy operations. It provides ample bandwidth for multiple office locations, business-critical server hosting, and supporting a large number of simultaneous users and applications without any compromise on performance.' },
-                    { id: 'dia-att-1g', name: '1 Gbps', price: 2000, description: 'Achieve enterprise-grade speed and reliability with our 1 Gbps dedicated internet service. This plan provides a massive, symmetrical connection capable of handling the most demanding workloads, including large-scale data replication, high-definition video streaming, and supporting hundreds of employees.' },
-                    { id: 'dia-att-2g', name: '2 Gbps', price: 3500, description: 'The 2 Gbps dedicated fiber connection is for organizations with very high bandwidth requirements. It is suitable for large enterprises, media companies, and technology firms that need massive data throughput for their core operations and data center connectivity.' },
-                    { id: 'dia-att-10g', name: '10 Gbps', price: 8000, description: 'Our 10 Gbps symmetrical fiber service delivers ultimate performance for the most demanding network environments. This plan is designed for large campus networks, data center interconnectivity, and organizations at the forefront of technology and big data.' },
-                ]}
-            },
-            { 
-                id: 'dia-verizon', 
-                name: 'Verizon', 
-                url: 'https://www.verizon.com/', logoPath: 'companies/verizon/logo.png',
-                pricing: { model: 'bandwidth', tiers: [
-                    { id: 'dia-verizon-100m', name: '100 Mbps', price: 650, description: 'Verizon\'s 100 Mbps Dedicated Internet Access offers reliable, high-speed connectivity with symmetrical upload and download speeds. This service provides a stable foundation for your business operations, ensuring your cloud applications and communication tools perform consistently. It is backed by a robust SLA for peace of mind.' },
-                    { id: 'dia-verizon-200m', name: '200 Mbps', price: 850, description: 'With 200 Mbps of dedicated, symmetrical bandwidth, this plan is designed to support your growing business. It provides the capacity needed for increased cloud adoption, more intensive collaboration tools, and a larger number of users without sacrificing performance.' },
-                    { id: 'dia-verizon-500m', name: '500 Mbps', price: 1300, description: 'This 500 Mbps dedicated fiber internet plan is for businesses with significant data and user demands. It delivers the high-performance bandwidth required for data-intensive applications, heavy cloud usage, and supporting a productive workforce across your organization.' },
-                    { id: 'dia-verizon-1g', name: '1 Gbps', price: 2100, description: 'Verizon\'s 1 Gbps dedicated internet provides enterprise-level performance and mission-critical reliability. This gigabit connection ensures your business has the speed and capacity to handle the most demanding applications, from large data transfers to real-time analytics.' },
-                    { id: 'dia-verizon-2g', name: '2 Gbps', price: 3800, description: 'Our 2 Gbps dedicated bandwidth plan is tailored for large enterprises and data-heavy environments. It offers massive throughput to support extensive cloud infrastructure, high-performance computing, and other intensive workloads.' },
-                    { id: 'dia-verizon-10g', name: '10 Gbps', price: 8500, description: 'The 10 Gbps dedicated connection provides the highest level of performance and scalability for your business. It is designed for organizations with extreme bandwidth needs, such as large data center operations, media production houses, and major research institutions.' },
-                ]}
-            },
-            { 
-                id: 'dia-lumen', 
-                name: 'Lumen', 
-                url: 'https://www.lumen.com/', logoPath: 'companies/lumen/logo.png',
-                pricing: { model: 'bandwidth', tiers: [
-                    { id: 'dia-lumen-100m', name: '100 Mbps', price: 580, description: 'Lumen\'s 100 Mbps Dedicated Internet Access connects your business to our extensive global fiber network, providing reliable, symmetrical speeds. This service comes with a strong Service Level Agreement (SLA), making it a trustworthy foundation for your business\'s connectivity needs.' },
-                    { id: 'dia-lumen-200m', name: '200 Mbps', price: 780, description: 'This 200 Mbps symmetrical internet plan is ideal for businesses needing faster speeds to support their cloud access, VoIP systems, and collaboration platforms. It provides the consistent performance required for a modern digital workplace.' },
-                    { id: 'dia-lumen-500m', name: '500 Mbps', price: 1150, description: 'Our 500 Mbps high-performance internet service is designed for organizations with demanding applications and a high number of users. It delivers the robust bandwidth needed to ensure all your business-critical systems run smoothly and efficiently.' },
-                    { id: 'dia-lumen-1g', name: '1 Gbps', price: 1900, description: 'Lumen\'s 1 Gbps dedicated internet service provides robust, scalable connectivity to meet enterprise needs. This high-speed connection ensures your business can handle large data volumes and demanding applications with ease, backed by the reliability of our global network.' },
-                    { id: 'dia-lumen-2g', name: '2 Gbps', price: 3400, description: 'The 2 Gbps connection is for businesses with needs for very large data transfers and high-performance computing. It provides the massive throughput required for data-intensive research, media streaming, and other demanding enterprise workloads.' },
-                    { id: 'dia-lumen-10g', name: '10 Gbps', price: 7800, description: 'Our 10 Gbps enterprise-grade connection is built for the most demanding network environments. It offers unparalleled speed and capacity for large data centers, cloud service providers, and organizations operating at the cutting edge of their industries.' },
-                ]}
-            },
-            { 
-                id: 'dia-comcast', 
-                name: 'Comcast Business', 
-                url: 'https://business.comcast.com/', logoPath: 'companies/comcast/logo.png',
-                pricing: { model: 'bandwidth', tiers: [
-                    { id: 'dia-comcast-100m', name: '100 Mbps', price: 620, description: 'Comcast Business offers a 100 Mbps dedicated fiber internet connection with symmetrical upload and download speeds. This service is backed by a reliable SLA, providing a consistent and high-performance connectivity solution for your business-critical applications.' },
-                    { id: 'dia-comcast-200m', name: '200 Mbps', price: 820, description: 'With 200 Mbps of dedicated fiber, this plan provides more capacity for businesses with growing operational needs. It easily supports more users, heavier cloud usage, and more demanding applications like high-quality video conferencing.' },
-                    { id: 'dia-comcast-500m', name: '500 Mbps', price: 1250, description: 'Our 500 Mbps dedicated internet plan is designed to power businesses with significant data requirements. It provides the robust bandwidth needed for seamless cloud application performance, large and frequent file transfers, and a superior online experience for all your employees.' },
-                    { id: 'dia-comcast-1g', name: '1 Gbps', price: 2050, description: 'This 1 Gbps fiber connectivity is an enterprise-grade solution for businesses that require high-speed, ultra-reliable internet. It provides the backbone for your entire digital operation, ensuring all your applications and services run at peak performance.' },
-                    { id: 'dia-comcast-2g', name: '2 Gbps', price: 3600, description: 'The 2 Gbps high-capacity internet plan is for businesses with substantial bandwidth needs. It provides ample throughput for large-scale data operations, supporting hundreds of users and data-intensive workflows without compromise.' },
-                    { id: 'dia-comcast-10g', name: '10 Gbps', price: 8200, description: 'Our 10 Gbps of dedicated bandwidth is the ultimate solution for large enterprises and campus networks. It delivers incredible speed and capacity for the most demanding applications, from big data analytics to high-frequency trading and beyond.' },
-                ]}
-            },
-            { 
-                id: 'dia-spectrum', 
-                name: 'Spectrum Enterprise', 
-                url: 'https://enterprise.spectrum.com/', logoPath: 'companies/spectrum/logo.png',
-                pricing: { model: 'bandwidth', tiers: [
-                    { id: 'dia-spectrum-100m', name: '100 Mbps', price: 630, description: 'Spectrum Enterprise provides a 100 Mbps dedicated internet access service with guaranteed symmetrical speeds. This ensures your business-critical applications have the reliable, high-performance connectivity they need to operate effectively, backed by a strong service level agreement.' },
-                    { id: 'dia-spectrum-200m', name: '200 Mbps', price: 830, description: 'This 200 Mbps DIA plan is designed for businesses that need higher bandwidth to support a growing number of users and more demanding cloud-based applications. It provides a stable and consistent connection for all your daily operations.' },
-                    { id: 'dia-spectrum-500m', name: '500 Mbps', price: 1275, description: 'Our 500 Mbps DIA service delivers robust connectivity for mid-sized to large businesses. This plan provides the necessary bandwidth to support data-heavy workflows, extensive video conferencing, and a large number of connected devices without performance degradation.' },
-                    { id: 'dia-spectrum-1g', name: '1 Gbps', price: 2075, description: 'Achieve enterprise-grade performance and reliability with our 1 Gbps dedicated fiber internet. This service is designed for organizations that rely on high-speed, uninterrupted connectivity for their mission-critical operations and digital initiatives.' },
-                    { id: 'dia-spectrum-2g', name: '2 Gbps', price: 3650, description: 'This 2 Gbps symmetrical bandwidth plan is for organizations with intensive data requirements. It supports large-scale data transfers, high-performance computing, and extensive cloud usage, providing the power your enterprise needs to innovate.' },
-                    { id: 'dia-spectrum-10g', name: '10 Gbps', price: 8300, description: 'Our 10 Gbps fiber connectivity is the premier solution for the largest enterprises and most demanding applications. It provides unparalleled speed and capacity for data centers, campus environments, and high-tech industries.' },
-                ]}
-            },
-             { 
-                id: 'dia-cox', 
-                name: 'Cox Business', 
-                url: 'https://www.cox.com/business/', logoPath: 'companies/cox/logo.png',
-                pricing: { model: 'bandwidth', tiers: [
-                    { id: 'dia-cox-100m', name: '100 Mbps', price: 610, description: 'Cox Business 100 Mbps Dedicated Internet provides consistent, symmetrical speeds for small to mid-sized businesses. This reliable fiber connection is perfect for supporting essential cloud applications, VoIP services, and daily business communications with a guaranteed level of service.' },
-                    { id: 'dia-cox-200m', name: '200 Mbps', price: 810, description: 'This 200 Mbps dedicated bandwidth plan is designed to support more users and more demanding applications as your business grows. It ensures your team can collaborate effectively with smooth video conferencing and quick access to cloud resources.' },
-                    { id: 'dia-cox-500m', name: '500 Mbps', price: 1225, description: 'Our 500 Mbps fiber internet service is built for businesses with high-volume data needs. It provides ample bandwidth for heavy cloud usage, large file transfers, and maintaining a high-performance network for a large number of employees.' },
-                    { id: 'dia-cox-1g', name: '1 Gbps', price: 2025, description: 'Achieve enterprise-level speed and performance with our 1 Gbps dedicated internet plan. This service offers the capacity and reliability needed for mission-critical applications and supporting a large, productive workforce.' },
-                    { id: 'dia-cox-2g', name: '2 Gbps', price: 3550, description: 'Our 2 Gbps high-capacity dedicated internet is for large-scale business operations. It provides the massive throughput required for data-intensive workflows, cloud infrastructure, and supporting hundreds of simultaneous users.' },
-                    { id: 'dia-cox-10g', name: '10 Gbps', price: 8100, description: 'The 10 Gbps dedicated fiber internet service is our top-tier offering, designed for the most extreme bandwidth needs. It is suitable for large enterprises, data centers, and organizations with massive data processing and transfer requirements.' },
-                ]}
             },
         ]
     },
@@ -706,6 +658,141 @@ export const highestRatedProviders = [
             { id: 'fw-sonicwall', name: 'SonicWall', url: 'https://www.sonicwall.com/', logoPath: 'companies/sonicwall/logo.png',
               pricing: { model: 'quote-based', tiers: [{ id: 'fw-sonicwall-quote', name: 'TZ/NSa/NSp Series', description: 'SonicWall offers a broad range of firewalls designed to meet the needs of businesses of all sizes. The TZ series provides an entry-level UTM solution for small businesses, while the NSa series scales to mid-sized enterprises. The NSp series is built for the most demanding large enterprises and data centers. All SonicWall firewalls feature their patented Reassembly-Free Deep Packet Inspection (RFDPI) for advanced threat protection without performance degradation.\n\nContact us for a quote on the right firewall appliance and security services for your business.' }] }
             },
+        ]
+    },
+    {
+        categoryName: "Internet Access",
+        categoryIcon: "Signal",
+        providers: [
+            { 
+                id: 'dia-att', 
+                name: 'AT&T', 
+                url: 'https://www.att.com/', logoPath: 'companies/att/logo.png',
+                pricing: { model: 'bandwidth', tiers: [
+                    { id: 'dia-att-100m', name: '100 Mbps', price: 600, description: 'AT&T\'s 100 Mbps Dedicated Internet Access provides a symmetrical, fiber-optic connection for businesses that require reliable, high-performance connectivity. This service is ideal for supporting cloud applications, VoIP, and other business-critical systems. It comes with a stringent Service Level Agreement (SLA) guaranteeing uptime and performance.' },
+                    { id: 'dia-att-200m', name: '200 Mbps', price: 800, description: 'Step up to 200 Mbps of symmetrical, dedicated bandwidth to support growing business demands. This plan is perfect for businesses with increasing cloud usage, more employees, and a greater need for consistent speed for applications like video conferencing and large file transfers.' },
+                    { id: 'dia-att-500m', name: '500 Mbps', price: 1200, description: 'Our 500 Mbps dedicated fiber connection is designed for data-heavy operations. It provides ample bandwidth for multiple office locations, business-critical server hosting, and supporting a large number of simultaneous users and applications without any compromise on performance.' },
+                    { id: 'dia-att-1g', name: '1 Gbps', price: 2000, description: 'Achieve enterprise-grade speed and reliability with our 1 Gbps dedicated internet service. This plan provides a massive, symmetrical connection capable of handling the most demanding workloads, including large-scale data replication, high-definition video streaming, and supporting hundreds of employees.' },
+                    { id: 'dia-att-2g', name: '2 Gbps', price: 3500, description: 'The 2 Gbps dedicated fiber connection is for organizations with very high bandwidth requirements. It is suitable for large enterprises, media companies, and technology firms that need massive data throughput for their core operations and data center connectivity.' },
+                    { id: 'dia-att-10g', name: '10 Gbps', price: 8000, description: 'Our 10 Gbps symmetrical fiber service delivers ultimate performance for the most demanding network environments. This plan is designed for large campus networks, data center interconnectivity, and organizations at the forefront of technology and big data.' },
+                ]}
+            },
+            { 
+                id: 'dia-verizon', 
+                name: 'Verizon', 
+                url: 'https://www.verizon.com/', logoPath: 'companies/verizon/logo.png',
+                pricing: { model: 'bandwidth', tiers: [
+                    { id: 'dia-verizon-100m', name: '100 Mbps', price: 650, description: 'Verizon\'s 100 Mbps Dedicated Internet Access offers reliable, high-speed connectivity with symmetrical upload and download speeds. This service provides a stable foundation for your business operations, ensuring your cloud applications and communication tools perform consistently. It is backed by a robust SLA for peace of mind.' },
+                    { id: 'dia-verizon-200m', name: '200 Mbps', price: 850, description: 'With 200 Mbps of dedicated, symmetrical bandwidth, this plan is designed to support your growing business. It provides the capacity needed for increased cloud adoption, more intensive collaboration tools, and a larger number of users without sacrificing performance.' },
+                    { id: 'dia-verizon-500m', name: '500 Mbps', price: 1300, description: 'This 500 Mbps dedicated fiber internet plan is for businesses with significant data and user demands. It delivers the high-performance bandwidth required for data-intensive applications, heavy cloud usage, and supporting a productive workforce across your organization.' },
+                    { id: 'dia-verizon-1g', name: '1 Gbps', price: 2100, description: 'Verizon\'s 1 Gbps dedicated internet provides enterprise-level performance and mission-critical reliability. This gigabit connection ensures your business has the speed and capacity to handle the most demanding applications, from large data transfers to real-time analytics.' },
+                    { id: 'dia-verizon-2g', name: '2 Gbps', price: 3800, description: 'Our 2 Gbps dedicated bandwidth plan is tailored for large enterprises and data-heavy environments. It offers massive throughput to support extensive cloud infrastructure, high-performance computing, and other intensive workloads.' },
+                    { id: 'dia-verizon-10g', name: '10 Gbps', price: 8500, description: 'The 10 Gbps dedicated connection provides the highest level of performance and scalability for your business. It is designed for organizations with extreme bandwidth needs, such as large data center operations, media production houses, and major research institutions.' },
+                ]}
+            },
+            { 
+                id: 'dia-lumen', 
+                name: 'Lumen', 
+                url: 'https://www.lumen.com/', logoPath: 'companies/lumen/logo.png',
+                pricing: { model: 'bandwidth', tiers: [
+                    { id: 'dia-lumen-100m', name: '100 Mbps', price: 580, description: 'Lumen\'s 100 Mbps Dedicated Internet Access connects your business to our extensive global fiber network, providing reliable, symmetrical speeds. This service comes with a strong Service Level Agreement (SLA), making it a trustworthy foundation for your business\'s connectivity needs.' },
+                    { id: 'dia-lumen-200m', name: '200 Mbps', price: 780, description: 'This 200 Mbps symmetrical internet plan is ideal for businesses needing faster speeds to support their cloud access, VoIP systems, and collaboration platforms. It provides the consistent performance required for a modern digital workplace.' },
+                    { id: 'dia-lumen-500m', name: '500 Mbps', price: 1150, description: 'Our 500 Mbps high-performance internet service is designed for organizations with demanding applications and a high number of users. It delivers the robust bandwidth needed to ensure all your business-critical systems run smoothly and efficiently.' },
+                    { id: 'dia-lumen-1g', name: '1 Gbps', price: 1900, description: 'Lumen\'s 1 Gbps dedicated internet service provides robust, scalable connectivity to meet enterprise needs. This high-speed connection ensures your business can handle large data volumes and demanding applications with ease, backed by the reliability of our global network.' },
+                    { id: 'dia-lumen-2g', name: '2 Gbps', price: 3400, description: 'The 2 Gbps connection is for businesses with needs for very large data transfers and high-performance computing. It provides the massive throughput required for data-intensive research, media streaming, and other demanding enterprise workloads.' },
+                    { id: 'dia-lumen-10g', name: '10 Gbps', price: 7800, description: 'Our 10 Gbps enterprise-grade connection is built for the most demanding network environments. It offers unparalleled speed and capacity for large data centers, cloud service providers, and organizations operating at the cutting edge of their industries.' },
+                ]}
+            },
+            { 
+                id: 'dia-comcast', 
+                name: 'Comcast Business', 
+                url: 'https://business.comcast.com/', logoPath: 'companies/comcast/logo.png',
+                pricing: { model: 'bandwidth', tiers: [
+                    { id: 'dia-comcast-100m', name: '100 Mbps', price: 620, description: 'Comcast Business offers a 100 Mbps dedicated fiber internet connection with symmetrical upload and download speeds. This service is backed by a reliable SLA, providing a consistent and high-performance connectivity solution for your business-critical applications.' },
+                    { id: 'dia-comcast-200m', name: '200 Mbps', price: 820, description: 'With 200 Mbps of dedicated fiber, this plan provides more capacity for businesses with growing operational needs. It easily supports more users, heavier cloud usage, and more demanding applications like high-quality video conferencing.' },
+                    { id: 'dia-comcast-500m', name: '500 Mbps', price: 1250, description: 'Our 500 Mbps dedicated internet plan is designed to power businesses with significant data requirements. It provides the robust bandwidth needed for seamless cloud application performance, large and frequent file transfers, and a superior online experience for all your employees.' },
+                    { id: 'dia-comcast-1g', name: '1 Gbps', price: 2050, description: 'This 1 Gbps fiber connectivity is an enterprise-grade solution for businesses that require high-speed, ultra-reliable internet. It provides the backbone for your entire digital operation, ensuring all your applications and services run at peak performance.' },
+                    { id: 'dia-comcast-2g', name: '2 Gbps', price: 3600, description: 'The 2 Gbps high-capacity internet plan is for businesses with substantial bandwidth needs. It provides ample throughput for large-scale data operations, supporting hundreds of users and data-intensive workflows without compromise.' },
+                    { id: 'dia-comcast-10g', name: '10 Gbps', price: 8200, description: 'Our 10 Gbps of dedicated bandwidth is the ultimate solution for large enterprises and campus networks. It delivers incredible speed and capacity for the most demanding applications, from big data analytics to high-frequency trading and beyond.' },
+                ]}
+            },
+            { 
+                id: 'dia-spectrum', 
+                name: 'Spectrum Enterprise', 
+                url: 'https://enterprise.spectrum.com/', logoPath: 'companies/spectrum/logo.png',
+                pricing: { model: 'bandwidth', tiers: [
+                    { id: 'dia-spectrum-100m', name: '100 Mbps', price: 630, description: 'Spectrum Enterprise provides a 100 Mbps dedicated internet access service with guaranteed symmetrical speeds. This ensures your business-critical applications have the reliable, high-performance connectivity they need to operate effectively, backed by a strong service level agreement.' },
+                    { id: 'dia-spectrum-200m', name: '200 Mbps', price: 830, description: 'This 200 Mbps DIA plan is designed for businesses that need higher bandwidth to support a growing number of users and more demanding cloud-based applications. It provides a stable and consistent connection for all your daily operations.' },
+                    { id: 'dia-spectrum-500m', name: '500 Mbps', price: 1275, description: 'Our 500 Mbps DIA service delivers robust connectivity for mid-sized to large businesses. This plan provides the necessary bandwidth to support data-heavy workflows, extensive video conferencing, and a large number of connected devices without performance degradation.' },
+                    { id: 'dia-spectrum-1g', name: '1 Gbps', price: 2075, description: 'Achieve enterprise-grade performance and reliability with our 1 Gbps dedicated fiber internet. This service is designed for organizations that rely on high-speed, uninterrupted connectivity for their mission-critical operations and digital initiatives.' },
+                    { id: 'dia-spectrum-2g', name: '2 Gbps', price: 3650, description: 'This 2 Gbps symmetrical bandwidth plan is for organizations with intensive data requirements. It supports large-scale data transfers, high-performance computing, and extensive cloud usage, providing the power your enterprise needs to innovate.' },
+                    { id: 'dia-spectrum-10g', name: '10 Gbps', price: 8300, description: 'Our 10 Gbps fiber connectivity is the premier solution for the largest enterprises and most demanding applications. It provides unparalleled speed and capacity for data centers, campus environments, and high-tech industries.' },
+                ]}
+            },
+             { 
+                id: 'dia-cox', 
+                name: 'Cox Business', 
+                url: 'https://www.cox.com/business/', logoPath: 'companies/cox/logo.png',
+                pricing: { model: 'bandwidth', tiers: [
+                    { id: 'dia-cox-100m', name: '100 Mbps', price: 610, description: 'Cox Business 100 Mbps Dedicated Internet provides consistent, symmetrical speeds for small to mid-sized businesses. This reliable fiber connection is perfect for supporting essential cloud applications, VoIP services, and daily business communications with a guaranteed level of service.' },
+                    { id: 'dia-cox-200m', name: '200 Mbps', price: 810, description: 'This 200 Mbps dedicated bandwidth plan is designed to support more users and more demanding applications as your business grows. It ensures your team can collaborate effectively with smooth video conferencing and quick access to cloud resources.' },
+                    { id: 'dia-cox-500m', name: '500 Mbps', price: 1225, description: 'Our 500 Mbps fiber internet service is built for businesses with high-volume data needs. It provides ample bandwidth for heavy cloud usage, large file transfers, and maintaining a high-performance network for a large number of employees.' },
+                    { id: 'dia-cox-1g', name: '1 Gbps', price: 2025, description: 'Achieve enterprise-level speed and performance with our 1 Gbps dedicated internet plan. This service offers the capacity and reliability needed for mission-critical applications and supporting a large, productive workforce.' },
+                    { id: 'dia-cox-2g', name: '2 Gbps', price: 3550, description: 'Our 2 Gbps high-capacity dedicated internet is for large-scale business operations. It provides the massive throughput required for data-intensive workflows, cloud infrastructure, and supporting hundreds of simultaneous users.' },
+                    { id: 'dia-cox-10g', name: '10 Gbps', price: 8100, description: 'The 10 Gbps dedicated fiber internet service is our top-tier offering, designed for the most extreme bandwidth needs. It is suitable for large enterprises, data centers, and organizations with massive data processing and transfer requirements.' },
+                ]}
+            },
+            { 
+                id: 'dia-zayo', 
+                name: 'Zayo', 
+                url: 'https://www.zayo.com/', logoPath: 'companies/zayo/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'dia-zayo-quote', name: 'Dedicated Internet Access', description: 'Zayo provides dedicated, high-capacity internet access over its extensive fiber network. Known for its broad footprint and ability to deliver high-bandwidth solutions, Zayo is a go-to provider for businesses, data centers, and carriers that need reliable, scalable connectivity. They offer a range of speeds from 10 Mbps to 100 Gbps.\n\nContact us for a custom quote based on your bandwidth and location needs.' }] }
+            },
+            { 
+                id: 'dia-granite', 
+                name: 'Granite', 
+                url: 'https://www.granitenet.com/', logoPath: 'companies/granite/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'dia-granite-quote', name: 'Internet Access Solutions', description: 'Granite specializes in providing tailored voice and data solutions for multi-location businesses. While they are a major aggregator, they also provide direct internet access by leveraging their partnerships with numerous underlying carriers. This allows them to offer competitive pricing and a single point of contact for all your connectivity needs, simplifying management and billing.\n\nContact us for a consolidated quote for all your locations.' }] }
+            },
+            { 
+                id: 'dia-cogent', 
+                name: 'Cogent', 
+                url: 'https://www.cogentco.com/', logoPath: 'companies/cogent/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'dia-cogent-quote', name: 'Dedicated Internet Access', description: 'Cogent is a major global internet service provider, known for its high-speed, net-centric IP transit services. They offer dedicated internet access to enterprises and net-centric customers with a focus on providing high-quality, scalable bandwidth at a competitive price. Their service is delivered over their own international fiber optic network.\n\nContact us for pricing on Cogent\'s high-speed internet services.' }] }
+            },
+            { 
+                id: 'dia-crown-castle', 
+                name: 'Crown Castle', 
+                url: 'https://www.crowncastle.com/', logoPath: 'companies/crown-castle/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'dia-crown-castle-quote', name: 'Fiber Solutions', description: 'Crown Castle is one of the largest providers of shared communications infrastructure in the United States. While known for their cell towers, they also have an extensive fiber network. They provide high-capacity, dedicated fiber solutions, including dark fiber and dedicated internet access, to enterprise and carrier customers.\n\nContact us for a quote on a custom fiber solution from Crown Castle.' }] }
+            },
+            { 
+                id: 'dia-windstream', 
+                name: 'Windstream', 
+                url: 'https://www.windstream.com/', logoPath: 'companies/windstream/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'dia-windstream-quote', name: 'Enterprise Internet', description: 'Windstream Enterprise provides a suite of managed communications services, including dedicated internet access over its nationwide fiber network. They focus on delivering reliable connectivity and security solutions to enterprise customers, often bundled with other services like SD-WAN and UCaaS for a complete solution.\n\nContact us to learn more about Windstream\'s enterprise connectivity options.' }] }
+            },
+        ]
+    },
+    {
+        categoryName: "Internet Aggregators",
+        categoryIcon: "Briefcase",
+        providers: [
+            { id: 'ia-airespring', name: 'Airespring', url: 'https://www.airespring.com/', logoPath: 'companies/airespring/logo.png',
+              pricing: { model: 'quote-based', tiers: [{ id: 'ia-airespring-quote', name: 'Managed Connectivity', description: 'Airespring is a premier provider of managed connectivity and cloud communications solutions. As an aggregator, they leverage connections from dozens of underlying carriers to provide a complete, nationwide solution for multi-location businesses. They offer a single point of contact for quoting, ordering, billing, and support, dramatically simplifying the management of your network.\n\nContact us for a consolidated quote covering all your locations and services.' }] }
+            },
+            { id: 'ia-nitel', name: 'Nitel', url: 'https://www.nitelusa.com/', logoPath: 'companies/nitel/logo.png',
+              pricing: { model: 'quote-based', tiers: [{ id: 'ia-nitel-quote', name: 'Managed Network Services', description: 'Nitel is a next-generation technology services provider that specializes in delivering managed network-as-a-service solutions to enterprises. They aggregate a wide range of network services, including dedicated internet, broadband, and wireless, from numerous carriers to design and deliver a custom network solution that meets your specific performance and budget requirements.\n\nContact us to get a tailored network solution from Nitel.' }] }
+            },
+            { id: 'ia-commandlink', name: 'CommandLink', url: 'https://commandlink.com/', logoPath: 'companies/commandlink/logo.png',
+              pricing: { model: 'quote-based', tiers: [{ id: 'ia-commandlink-quote', name: 'IT Services Platform', description: 'CommandLink provides a proprietary IT services platform that integrates connectivity, voice, and data services from various providers into a single, easy-to-manage solution. Their platform provides real-time visibility into network performance and billing, giving you unprecedented control over your technology stack. They offer a single pane of glass for all your IT services.\n\nContact us for a demo and custom quote.' }] }
+            },
+            { id: 'ia-tpx', name: 'TPx', url: 'https://www.tpx.com/', logoPath: 'companies/tpx/logo.png',
+              pricing: { model: 'quote-based', tiers: [{ id: 'ia-tpx-quote', name: 'Managed IT Services', description: 'TPx is a leading managed services provider, offering a comprehensive portfolio of IT solutions including managed connectivity, UCaaS, and managed security. As an aggregator, they can source and manage network circuits from a variety of carriers, providing a single vendor solution for all your IT needs. This simplifies management and provides one number to call for support.\n\nContact us for a quote on TPx\'s suite of managed services.' }] }
+            },
+            { id: 'ia-coeo', name: 'Coeo Solutions', url: 'https://www.coeosolutions.com/', logoPath: 'companies/coeo-solutions/logo.png',
+              pricing: { model: 'quote-based', tiers: [{ id: 'ia-coeo-quote', name: 'Connectivity & Cloud', description: 'Coeo Solutions is a technology advisor and managed services provider that helps businesses source and manage connectivity and cloud solutions. They aggregate offerings from hundreds of service providers to find the best fit for your business, acting as an extension of your IT team to manage the entire lifecycle from procurement to support.\n\nContact us to leverage Coeo\'s expertise in sourcing your next IT solution.' }] }
+            }
         ]
     },
     {
@@ -1094,7 +1181,7 @@ export const highestRatedProviders = [
             },
             { id: 'neoc-linode', name: 'Linode (Akamai)', url: 'https://www.linode.com/', logoPath: 'companies/linode/logo.png',
               pricing: { model: 'feature', tiers: [
-                  { id: 'neoc-linode-shared', name: 'Shared CPU', price: 5, description: 'Linode\'s Shared CPU instances are a cost-effective and highly reliable option for a wide variety of applications. From development environments to production websites, these instances provide a great balance of performance and price. Linode is known for its developer-friendly approach, straightforward pricing, and excellent customer support. Starting at just $5 per month.' },
+                  { id: 'neoc-linode-shared', name: 'Shared CPU', price: 5, description: 'Linode\'s Shared CPU instances are a cost-effective and highly reliable option for a wide array of applications. From development environments to production websites, these instances provide a great balance of performance and price. Linode is known for its developer-friendly approach, straightforward pricing, and excellent customer support. Starting at just $5 per month.' },
                   { id: 'neoc-linode-dedicated', name: 'Dedicated CPU', price: 30, description: 'When your application requires consistent, high performance, Linode\'s Dedicated CPU instances are the ideal choice. These instances provide dedicated CPU cores, which means your performance is not affected by other users on the host machine. They are perfect for CPU-intensive workloads like CI/CD, video processing, and high-traffic applications. Starting at $30 per month.' },
               ]}
             },
@@ -1104,6 +1191,35 @@ export const highestRatedProviders = [
                   { id: 'neoc-upcloud-2cpu', name: '2 CPU, 2GB RAM', price: 10, description: 'This more powerful server configuration from UpCloud is ideal for growing applications that need additional compute and memory resources. With its high-performance CPU and faster-than-SSD storage, this plan ensures your application remains fast and responsive even as your user base grows. It represents an excellent value for performance-oriented workloads.' },
               ]}
             },
+            { id: 'neoc-flexential', name: 'Flexential', url: 'https://www.flexential.com/', logoPath: 'companies/flexential/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'neoc-flexential-quote', name: 'Hybrid IT Solutions', description: 'Flexential offers a comprehensive suite of hybrid IT solutions, including a robust Hosted Private Cloud offering. This service provides dedicated, single-tenant cloud infrastructure that delivers the security and control of a private environment with the scalability and flexibility of the cloud. It\'s an ideal solution for businesses with strict compliance or performance requirements.\n\nContact us for a custom quote on their private cloud and colocation services.' }] }
+            },
+            { id: 'neoc-coreweave', name: 'CoreWeave', url: 'https://www.coreweave.com/', logoPath: 'companies/coreweave/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'neoc-coreweave-quote', name: 'Specialized Cloud for AI', description: 'CoreWeave is a specialized cloud provider built from the ground up for GPU-accelerated workloads. They offer access to a massive fleet of the latest NVIDIA GPUs at a significantly lower cost than traditional cloud providers. This makes them the go-to platform for AI/ML training and inference, visual effects rendering, and other high-performance computing tasks.\n\nContact us for pricing on their GPU cloud instances.' }] }
+            },
+        ]
+    },
+    {
+        categoryName: "Payroll and HR Services",
+        categoryIcon: "DollarSign",
+        providers: [
+            { id: 'hr-adp', name: 'ADP', url: 'https://www.adp.com/', logoPath: 'companies/adp/logo.png',
+              pricing: { model: 'quote-based', tiers: [{ id: 'hr-adp-quote', name: 'Workforce Now', description: 'ADP Workforce Now is a comprehensive, all-in-one HR platform for mid-sized businesses. It integrates payroll, time and attendance, benefits administration, and talent management into a single system. This unified approach simplifies HR processes, ensures compliance, and provides powerful analytics to help you manage your workforce more effectively.\n\nContact us for a custom quote based on your employee count and required modules.' }] }
+            },
+            { id: 'hr-paychex', name: 'Paychex', url: 'https://www.paychex.com/', logoPath: 'companies/paychex/logo.png',
+              pricing: { model: 'quote-based', tiers: [{ id: 'hr-paychex-quote', name: 'Flex', description: 'Paychex Flex is a scalable, cloud-based HR solution designed to grow with your business. It offers a range of services, from simple payroll processing to a full suite of HR tools including hiring, onboarding, and benefits administration. With 24/7 support from HR professionals, Paychex provides peace of mind for businesses of all sizes.\n\nContact us to get a quote tailored to your specific payroll and HR needs.' }] }
+            },
+            { id: 'hr-gusto', name: 'Gusto', url: 'https://gusto.com/', logoPath: 'companies/gusto/logo.png',
+              pricing: { model: 'per-user', tiers: [
+                { id: 'hr-gusto-simple', name: 'Simple', price: 40, description: 'Gusto\'s Simple plan is perfect for small businesses that need straightforward, full-service payroll. It includes automated tax filing, employee self-service portals, and basic hiring and onboarding tools. The base price is $40 per month plus $6 per person per month.' },
+                { id: 'hr-gusto-plus', name: 'Plus', price: 60, description: 'The Plus plan includes everything in Simple and adds more advanced HR tools. This includes time tracking, project tracking, PTO management, and next-day direct deposit. It\'s an all-in-one platform for managing your team. The base price is $60 per month plus $9 per person per month.' },
+              ]}
+            },
+            { id: 'hr-rippling', name: 'Rippling', url: 'https://www.rippling.com/', logoPath: 'companies/rippling/logo.png',
+              pricing: { model: 'per-user', tiers: [
+                { id: 'hr-rippling-core', name: 'Core Platform', price: 35, description: 'Rippling\'s unique approach starts with a core workforce management platform that unifies all employee data. This becomes the single source of truth for your entire organization. From there, you can add on any service you need, including Payroll, Benefits, and IT management (like app and device management). This modular approach allows you to build a completely custom solution.\n\nThe base price is $35/month. Pricing for add-on services like Payroll starts at $8 per user per month. Contact us for a full quote.' },
+              ]}
+            }
         ]
     },
     {
