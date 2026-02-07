@@ -27,9 +27,8 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import type { Service } from "@/lib/types";
 import { categoryDetails } from "@/lib/category-data";
 
-// New Service Card with truncated description
 function ServiceCard({ service }: { service: Service }) {
-    const { providerName, name, price, priceModel, id, logoPath, rating, reviews, description } = service;
+    const { seller, title, price, priceModel, id, logoPath, rating, reviews, description } = service;
 
     const shortDescription = useMemo(() => {
         return description.split('. ')[0] + '.';
@@ -50,12 +49,12 @@ function ServiceCard({ service }: { service: Service }) {
     
     const cartItem: CartItem = {
         id: id,
-        name: name,
-        provider: providerName,
+        name: title,
+        provider: seller.name,
         price: price,
         quantity: 1,
         logoPath: logoPath,
-        logoHint: `logo ${providerName}`,
+        logoHint: `logo ${seller.name}`,
     };
 
     return (
@@ -67,7 +66,7 @@ function ServiceCard({ service }: { service: Service }) {
             </Button>
             <CardHeader className="p-4">
                 <Link href={`/services/${id}`} className="block">
-                    <CardTitle className="text-base line-clamp-2 font-bold h-12 pr-20">{name}</CardTitle>
+                    <CardTitle className="text-base line-clamp-2 font-bold h-12 pr-20">{title}</CardTitle>
                 </Link>
                 <div className="flex items-center gap-1 text-xs text-muted-foreground pt-1">
                     <Star className="w-4 h-4 text-primary fill-primary" />
@@ -90,7 +89,6 @@ function ServiceCard({ service }: { service: Service }) {
     );
 }
 
-// New ProviderLogo with text fallback
 function ProviderLogo({ name, logoPath }: { name: string, logoPath: string }) {
     const logoUrl = useStorageUrl(logoPath);
 
@@ -111,7 +109,6 @@ function ProviderLogo({ name, logoPath }: { name: string, logoPath: string }) {
     );
 }
 
-// New component for a provider's service carousel
 function ProviderCarousel({ providerGroup }: { providerGroup: { providerName: string, logoPath: string, services: Service[] } }) {
     return (
         <div className="space-y-4">
@@ -220,7 +217,17 @@ function CommercePageContent() {
     }, {} as Record<string, { providerName: string, logoPath: string, services: Service[] }>);
   }, [filteredServices]);
 
-  const providers = useMemo(() => Object.values(servicesByProvider).sort((a,b) => a.providerName.localeCompare(b.providerName)), [servicesByProvider]);
+  const { multiServiceProviders, singleServiceProviders } = useMemo(() => {
+      const allProviders = Object.values(servicesByProvider).sort((a, b) => a.providerName.localeCompare(b.providerName));
+      return {
+          multiServiceProviders: allProviders.filter(p => p.services.length > 1),
+          singleServiceProviders: allProviders.filter(p => p.services.length === 1),
+      };
+  }, [servicesByProvider]);
+
+  const singleServices = useMemo(() => {
+      return singleServiceProviders.flatMap(p => p.services);
+  }, [singleServiceProviders]);
 
   return (
     <>
@@ -250,11 +257,22 @@ function CommercePageContent() {
           </div>
         </Card>
             
-        {providers.length > 0 ? (
+        {(multiServiceProviders.length > 0 || singleServices.length > 0) ? (
              <div className="space-y-12">
-                {providers.map(providerGroup => (
+                {multiServiceProviders.map(providerGroup => (
                     <ProviderCarousel key={providerGroup.providerName} providerGroup={providerGroup} />
                 ))}
+
+                {singleServices.length > 0 && (
+                  <div className="space-y-4">
+                    <h3 className="text-2xl font-bold">More Services</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+                        {singleServices.map(service => (
+                            <ServiceCard key={service.id} service={service as Service} />
+                        ))}
+                    </div>
+                  </div>
+                )}
              </div>
         ) : (
             <Card className="text-center p-8 min-h-[200px] flex flex-col justify-center items-center">
