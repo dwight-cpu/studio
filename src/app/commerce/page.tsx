@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo, Suspense, useEffect } from "react";
@@ -32,7 +31,11 @@ function ServiceCard({ service }: { service: Service }) {
     const { seller, title, price, priceModel, id, logoPath, rating, reviews, description } = service;
 
     const shortDescription = useMemo(() => {
-        return description.split('. ')[0] + '.';
+        const words = description.split(/\s+/);
+        if (words.length > 6) {
+            return words.slice(0, 6).join(' ') + '...';
+        }
+        return description;
     }, [description]);
     
     const renderUnit = (model: string) => {
@@ -59,16 +62,18 @@ function ServiceCard({ service }: { service: Service }) {
     };
 
     return (
-        <Card className="flex flex-col h-full overflow-hidden transition-shadow duration-300 hover:shadow-lg relative">
-            <Button asChild size="sm" variant="ghost" className="absolute top-2 right-2 h-7 w-auto px-2 text-xs">
-                <Link href={`/services/${id}`}>
-                    View Details <ArrowRight className="ml-1 h-3 w-3" />
-                </Link>
-            </Button>
+        <Card className="flex flex-col h-full overflow-hidden transition-shadow duration-300 hover:shadow-lg">
             <CardHeader className="p-4">
-                <Link href={`/services/${id}`} className="block">
-                    <CardTitle className="text-base line-clamp-2 font-bold h-12 pr-20">{title}</CardTitle>
-                </Link>
+                <div className="flex items-start justify-between gap-2">
+                    <Link href={`/services/${id}`} className="block flex-grow min-w-0">
+                        <CardTitle className="text-base line-clamp-2 font-bold">{title}</CardTitle>
+                    </Link>
+                    <Button asChild size="sm" variant="ghost" className="h-7 w-auto px-2 text-xs shrink-0">
+                        <Link href={`/services/${id}`}>
+                            View <ArrowRight className="ml-1 h-3 w-3" />
+                        </Link>
+                    </Button>
+                </div>
                 <div className="flex items-center gap-1 text-xs text-muted-foreground pt-1">
                     <Star className="w-4 h-4 text-primary fill-primary" />
                     <span className="font-bold text-foreground">{rating.toFixed(1)}</span>
@@ -76,7 +81,7 @@ function ServiceCard({ service }: { service: Service }) {
                 </div>
             </CardHeader>
             <CardContent className="p-4 pt-0 flex-grow">
-                 <p className="text-xs text-muted-foreground line-clamp-3 h-[45px]">{shortDescription}</p>
+                 <p className="text-xs text-muted-foreground line-clamp-3">{shortDescription}</p>
                  <div className="flex items-baseline gap-1 pt-2">
                     <p className="text-2xl font-bold">${price > 0 ? price.toLocaleString() : "Contact"}</p>
                     {price > 0 && <p className="text-sm text-muted-foreground">{renderUnit(priceModel)}</p>}
