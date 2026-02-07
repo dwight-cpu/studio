@@ -99,9 +99,8 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
             </CardContent>
             <CardFooter className="p-4 pt-0">
                 <div className="w-full flex flex-col gap-3">
-                    {price > 0 ? (
-                        <CartControls item={cartItem} size="sm" />
-                    ) : (
+                    <CartControls item={cartItem} size="sm" />
+                    {price <= 0 && (
                         <Button asChild size="sm" className="w-full">
                             <Link href="/contact">Contact Sales</Link>
                         </Button>
