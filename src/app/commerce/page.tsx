@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo, Suspense, useEffect } from "react";
@@ -12,10 +13,10 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ShoppingCart, Search, Star } from 'lucide-react';
+import { ShoppingCart, Search, Star, ArrowRight } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCart, type CartItem } from "@/context/cart-context";
-import { highestRatedProviders } from "@/lib/providers";
+import { allGeneratedServices } from "@/lib/providers";
 import { useStorageUrl } from "@/hooks/use-storage-url";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -23,7 +24,7 @@ import { useDebounce } from 'use-debounce';
 import { BackButton } from "@/components/back-button";
 import { CartControls } from "@/components/cart-controls";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
-import type { Service, User } from "@/lib/types";
+import type { Service } from "@/lib/types";
 import { categoryDetails } from "@/lib/category-data";
 
 // New Service Card with truncated description
@@ -58,10 +59,15 @@ function ServiceCard({ service }: { service: Service }) {
     };
 
     return (
-        <Card className="flex flex-col h-full overflow-hidden transition-shadow duration-300 hover:shadow-lg">
+        <Card className="flex flex-col h-full overflow-hidden transition-shadow duration-300 hover:shadow-lg relative">
+            <Button asChild size="sm" variant="ghost" className="absolute top-2 right-2 h-7 w-auto px-2 text-xs">
+                <Link href={`/services/${id}`}>
+                    View Details <ArrowRight className="ml-1 h-3 w-3" />
+                </Link>
+            </Button>
             <CardHeader className="p-4">
                 <Link href={`/services/${id}`} className="block">
-                    <CardTitle className="text-base line-clamp-2 font-bold h-12">{name}</CardTitle>
+                    <CardTitle className="text-base line-clamp-2 font-bold h-12 pr-20">{name}</CardTitle>
                 </Link>
                 <div className="flex items-center gap-1 text-xs text-muted-foreground pt-1">
                     <Star className="w-4 h-4 text-primary fill-primary" />
@@ -141,57 +147,7 @@ function CommercePageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   
-  const allServiceTiers: Service[] = useMemo(() => {
-    const services: any[] = [];
-    highestRatedProviders.forEach(category => {
-        category.providers.forEach(provider => {
-            const common = {
-                providerName: provider.name,
-                providerUrl: provider.url,
-                logoPath: provider.logoPath,
-                categoryName: category.categoryName,
-            };
-
-            const processTiers = (tiers: any[], model: string, baseId: string) => {
-                tiers.forEach(tier => {
-                    if (tier.price !== undefined) {
-                        services.push({
-                            ...common,
-                            id: tier.id || `${baseId}-${tier.name.toLowerCase().replace(/ /g, '-')}`,
-                            name: tier.name,
-                            description: tier.description,
-                            price: tier.price,
-                            priceModel: model,
-                            // Use existing service properties or generate them
-                            rating: tier.rating || 4.5,
-                            reviews: tier.reviews || 100,
-                            features: tier.features || [],
-                            benefits: tier.benefits || '',
-                            imageUrl: tier.imageUrl || 'https://picsum.photos/seed/default/600/400',
-                            imageHint: tier.imageHint || 'service',
-                            keywords: categoryDetails[category.categoryName]?.keywords || [],
-                            category: category.categoryName,
-                            seller: {
-                                id: `user-${provider.id}`,
-                                name: provider.name,
-                                avatarPath: provider.logoPath,
-                                isSeller: true,
-                                url: provider.url,
-                            }
-                        });
-                    }
-                });
-            };
-
-            if (provider.pricing.model === 'tiered' && provider.pricing.sections) {
-                provider.pricing.sections.forEach(section => processTiers(section.tiers, section.unit, provider.id));
-            } else if (provider.pricing.tiers && provider.pricing.model !== 'quote-based') {
-                processTiers(provider.pricing.tiers, provider.pricing.model, provider.id);
-            }
-        });
-    });
-    return services as Service[];
-  }, []);
+  const allServiceTiers: Service[] = allGeneratedServices;
 
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearchTerm] = useDebounce(searchTerm, 300);
@@ -219,21 +175,42 @@ function CommercePageContent() {
 
   const uniqueCategories = useMemo(() => ['all', ...Array.from(new Set(allServiceTiers.map(s => s.category)))].sort(), [allServiceTiers]);
 
-  const filteredServices = useMemo(() => {
-    return allServiceTiers.filter(service => {
-        const term = debouncedSearchTerm.toLowerCase();
-        const searchMatch = !term || service.name.toLowerCase().includes(term) || service.providerName.toLowerCase().includes(term);
-        const categoryMatch = selectedCategory === 'all' || service.category === selectedCategory;
-        return searchMatch && categoryMatch;
-    });
-  }, [allServiceTiers, debouncedSearchTerm, selectedCategory]);
+    const filteredServices = useMemo(() => {
+        const lowercasedQuery = debouncedSearchTerm.toLowerCase();
+        
+        const servicesWithScores = allServiceTiers
+            .map(service => {
+                let score = 0;
+                const title = service.title.toLowerCase();
+                const category = service.category.toLowerCase();
+                const description = service.description.toLowerCase();
+                const keywords = service.keywords.join(' ').toLowerCase();
+
+                if (title.includes(lowercasedQuery)) score += 10;
+                if (category.includes(lowercasedQuery)) score += 5;
+                if (keywords.includes(lowercasedQuery)) score += 2;
+                if (description.includes(lowercasedQuery)) score += 1;
+
+                return { service, score };
+            })
+            .filter(item => item.score > 0 || !lowercasedQuery);
+
+        servicesWithScores.sort((a, b) => b.score - a.score);
+
+        return servicesWithScores
+            .map(item => item.service)
+            .filter(service => {
+                const categoryMatch = selectedCategory === 'all' || service.category === selectedCategory;
+                return categoryMatch;
+            });
+    }, [allServiceTiers, debouncedSearchTerm, selectedCategory]);
   
   const servicesByProvider = useMemo(() => {
     return filteredServices.reduce((acc, service) => {
-      const providerName = service.providerName;
+      const providerName = service.seller.name;
       if (!acc[providerName]) {
         acc[providerName] = {
-          providerName: service.providerName,
+          providerName: service.seller.name,
           logoPath: service.logoPath,
           services: [],
         };

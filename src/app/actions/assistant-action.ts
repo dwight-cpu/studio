@@ -88,7 +88,10 @@ export async function runAssistant(
   
     const lowercasedPrompt = prompt.toLowerCase();
     const comparisonKeywords = ['compare', 'vs', 'versus', 'or', 'difference'];
+    const consultativeKeywords = ['how', 'why', 'what', 'explain'];
+
     const isComparison = comparisonKeywords.some(kw => lowercasedPrompt.includes(kw));
+    const isConsultative = consultativeKeywords.some(kw => lowercasedPrompt.includes(kw));
   
     // Specific MDR vs XDR Comparison
     if (!messageContent && isComparison && lowercasedPrompt.includes('mdr') && lowercasedPrompt.includes('xdr')) {
@@ -146,6 +149,19 @@ export async function runAssistant(
           messageContent = content;
         }
       }
+    }
+
+    if (!messageContent && isConsultative) {
+        const matchingServices = allGeneratedServices.filter(s => lowercasedPrompt.includes(s.title.toLowerCase()));
+        if (matchingServices.length > 0) {
+            const service = matchingServices[0];
+            messageContent = [
+                { text: `It sounds like you're asking about **${service.title}**. Here’s how it can help:` },
+                { text: service.benefits },
+                { text: `Key features include: ${service.features.join(', ')}.`},
+                createNavigationTool(`/services/${service.id}`, `View ${service.title} Details`),
+            ];
+        }
     }
   
     // Fallback to general search
