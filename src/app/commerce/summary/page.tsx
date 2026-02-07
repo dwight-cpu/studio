@@ -104,7 +104,7 @@ function SummaryPageContent() {
     )
   }
 
-  const canEditPrice = user?.displayName === 'Letnix';
+  const canEditPrice = profile?.role === 'Admin' || user?.email === 'dwight@volicron.com';
 
   return (
     <>

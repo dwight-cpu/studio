@@ -26,8 +26,12 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import type { Service } from "@/lib/types";
 import { categoryDetails } from "@/lib/category-data";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ComparisonToolbar } from "@/components/comparison-toolbar";
+import { useToast } from "@/hooks/use-toast";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Separator } from "@/components/ui/separator";
 
-function ServiceCard({ service }: { service: Service }) {
+function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { service: Service; onSelect: () => void; isSelected: boolean; selectionDisabled: boolean; }) {
     const { seller, title, price, priceModel, id, logoPath, rating, reviews, description } = service;
 
     const shortDescription = useMemo(() => {
@@ -89,7 +93,24 @@ function ServiceCard({ service }: { service: Service }) {
                  </div>
             </CardContent>
             <CardFooter className="p-4 pt-0">
-                 <CartControls item={cartItem} size="sm" />
+                <div className="w-full flex flex-col gap-3">
+                    <CartControls item={cartItem} size="sm" />
+                    <Separator />
+                    <div className="flex items-center space-x-2">
+                        <Checkbox
+                            id={`compare-${id}`}
+                            onCheckedChange={onSelect}
+                            checked={isSelected}
+                            disabled={selectionDisabled && !isSelected}
+                        />
+                        <label
+                            htmlFor={`compare-${id}`}
+                            className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                        >
+                            Compare
+                        </label>
+                    </div>
+                </div>
             </CardFooter>
         </Card>
     );
@@ -115,7 +136,11 @@ function ProviderLogo({ name, logoPath }: { name: string, logoPath: string }) {
     );
 }
 
-function ProviderCarousel({ providerGroup }: { providerGroup: { providerName: string, logoPath: string, services: Service[] } }) {
+function ProviderCarousel({ providerGroup, onSelectService, selectedServices }: { 
+    providerGroup: { providerName: string, logoPath: string, services: Service[] };
+    onSelectService: (service: Service) => void;
+    selectedServices: Service[];
+}) {
     const [isClient, setIsClient] = useState(false);
 
     useEffect(() => {
@@ -139,11 +164,20 @@ function ProviderCarousel({ providerGroup }: { providerGroup: { providerName: st
                     className="w-full"
                 >
                     <CarouselContent className="-ml-4">
-                        {providerGroup.services.map((service, index) => (
-                            <CarouselItem key={index} className="basis-full sm:basis-1/2 lg:basis-1/3 xl:basis-1/4 2xl:basis-1/5 pl-4">
-                                <ServiceCard service={service as Service} />
-                            </CarouselItem>
-                        ))}
+                        {providerGroup.services.map((service, index) => {
+                            const isSelected = selectedServices.some(s => s.id === service.id);
+                            const selectionDisabled = selectedServices.length >= 4;
+                            return (
+                                <CarouselItem key={index} className="basis-full sm:basis-1/2 lg:basis-1/3 xl:basis-1/4 2xl:basis-1/5 pl-4">
+                                    <ServiceCard 
+                                        service={service as Service} 
+                                        onSelect={() => onSelectService(service)}
+                                        isSelected={isSelected}
+                                        selectionDisabled={selectionDisabled}
+                                    />
+                                </CarouselItem>
+                            )
+                        })}
                     </CarouselContent>
                     <CarouselPrevious className="ml-14" />
                     <CarouselNext className="mr-14"/>
@@ -159,12 +193,14 @@ function ProviderCarousel({ providerGroup }: { providerGroup: { providerName: st
 function CommercePageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { toast } = useToast();
   
   const allServiceTiers: Service[] = allGeneratedServices;
 
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearchTerm] = useDebounce(searchTerm, 300);
   const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || 'all');
+  const [selectedServices, setSelectedServices] = useState<Service[]>([]);
   
   useEffect(() => {
     const categoryFromUrl = searchParams.get('category') || 'all';
@@ -185,6 +221,36 @@ function CommercePageContent() {
     router.push(`/commerce${search ? `?${search}` : ''}`);
   };
 
+  const handleSelectService = (service: Service) => {
+    const isSelected = selectedServices.some(s => s.id === service.id);
+
+    if (isSelected) {
+        setSelectedServices(selectedServices.filter(s => s.id !== service.id));
+    } else {
+        if (selectedServices.length > 0 && selectedServices[0].category !== service.category) {
+            toast({
+                variant: 'destructive',
+                title: 'Selection Error',
+                description: 'You can only compare services from the same category.'
+            });
+            return;
+        }
+        if (selectedServices.length >= 4) {
+            toast({
+                variant: 'destructive',
+                title: 'Selection Limit Reached',
+                description: 'You can compare a maximum of 4 services.'
+            });
+            return;
+        }
+        setSelectedServices([...selectedServices, service]);
+    }
+  };
+
+  const handleCompare = () => {
+    const ids = selectedServices.map(s => s.id).join(',');
+    router.push(`/compare?ids=${ids}`);
+  };
 
   const uniqueCategories = useMemo(() => ['all', ...Array.from(new Set(allServiceTiers.map(s => s.category)))].sort(), [allServiceTiers]);
 
@@ -245,10 +311,12 @@ function CommercePageContent() {
       return singleServiceProviders.flatMap(p => p.services);
   }, [singleServiceProviders]);
 
+  const selectionDisabled = selectedServices.length >= 4;
+
   return (
     <>
       <BackButton />
-      <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-8 pb-24">
         <div className="space-y-2">
             <div className="flex items-center gap-4">
                 <ShoppingCart className="h-8 w-8 text-primary" />
@@ -276,16 +344,30 @@ function CommercePageContent() {
         {(multiServiceProviders.length > 0 || singleServices.length > 0) ? (
              <div className="space-y-12">
                 {multiServiceProviders.map(providerGroup => (
-                    <ProviderCarousel key={providerGroup.providerName} providerGroup={providerGroup} />
+                    <ProviderCarousel 
+                        key={providerGroup.providerName} 
+                        providerGroup={providerGroup}
+                        onSelectService={handleSelectService}
+                        selectedServices={selectedServices}
+                    />
                 ))}
 
                 {singleServices.length > 0 && (
                   <div className="space-y-4">
                     <h3 className="text-2xl font-bold">More Services</h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-4">
-                        {singleServices.map(service => (
-                            <ServiceCard key={service.id} service={service as Service} />
-                        ))}
+                        {singleServices.map(service => {
+                           const isSelected = selectedServices.some(s => s.id === service.id);
+                           return (
+                            <ServiceCard 
+                                key={service.id} 
+                                service={service as Service}
+                                onSelect={() => handleSelectService(service)}
+                                isSelected={isSelected}
+                                selectionDisabled={selectionDisabled}
+                            />
+                           )
+                        })}
                     </div>
                   </div>
                 )}
@@ -297,6 +379,11 @@ function CommercePageContent() {
             </Card>
         )}
       </div>
+      <ComparisonToolbar 
+        selectedServices={selectedServices}
+        onCompare={handleCompare}
+        onClear={() => setSelectedServices([])}
+      />
     </>
   );
 }
