@@ -26,6 +26,7 @@ import { CartControls } from "@/components/cart-controls";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import type { Service } from "@/lib/types";
 import { categoryDetails } from "@/lib/category-data";
+import { Skeleton } from "@/components/ui/skeleton";
 
 function ServiceCard({ service }: { service: Service }) {
     const { seller, title, price, priceModel, id, logoPath, rating, reviews, description } = service;
@@ -110,6 +111,12 @@ function ProviderLogo({ name, logoPath }: { name: string, logoPath: string }) {
 }
 
 function ProviderCarousel({ providerGroup }: { providerGroup: { providerName: string, logoPath: string, services: Service[] } }) {
+    const [isClient, setIsClient] = useState(false);
+
+    useEffect(() => {
+        setIsClient(true);
+    }, []);
+    
     return (
         <div className="space-y-4">
              <div className="flex items-center gap-4">
@@ -119,22 +126,26 @@ function ProviderCarousel({ providerGroup }: { providerGroup: { providerName: st
                     <p className="text-primary text-sm font-semibold">{providerGroup.services.length} services available</p>
                 </div>
              </div>
-            <Carousel
-                opts={{
-                    align: "start",
-                }}
-                className="w-full"
-            >
-                <CarouselContent className="-ml-4">
-                    {providerGroup.services.map((service, index) => (
-                        <CarouselItem key={index} className="basis-full sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5 pl-4">
-                             <ServiceCard service={service as Service} />
-                        </CarouselItem>
-                    ))}
-                </CarouselContent>
-                <CarouselPrevious className="ml-14" />
-                <CarouselNext className="mr-14"/>
-            </Carousel>
+             {isClient ? (
+                <Carousel
+                    opts={{
+                        align: "start",
+                    }}
+                    className="w-full"
+                >
+                    <CarouselContent className="-ml-4">
+                        {providerGroup.services.map((service, index) => (
+                            <CarouselItem key={index} className="basis-full sm:basis-1/2 lg:basis-1/3 xl:basis-1/4 2xl:basis-1/5 pl-4">
+                                <ServiceCard service={service as Service} />
+                            </CarouselItem>
+                        ))}
+                    </CarouselContent>
+                    <CarouselPrevious className="ml-14" />
+                    <CarouselNext className="mr-14"/>
+                </Carousel>
+             ) : (
+                <div className="h-[340px] w-full animate-pulse rounded-md bg-muted" />
+             )}
         </div>
     );
 }
@@ -266,7 +277,7 @@ function CommercePageContent() {
                 {singleServices.length > 0 && (
                   <div className="space-y-4">
                     <h3 className="text-2xl font-bold">More Services</h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-4">
                         {singleServices.map(service => (
                             <ServiceCard key={service.id} service={service as Service} />
                         ))}

@@ -83,7 +83,7 @@ export default function OrdersDashboardPage() {
                         {transaction.status}
                       </Badge>
                     </TableCell>
-                    <TableCell>{isClient ? format(new Date(transaction.date), 'PP') : null}</TableCell>
+                    <TableCell>{isClient ? format(new Date(transaction.date), 'PP') : ''}</TableCell>
                     <TableCell className="text-right">${transaction.amount.toFixed(2)}</TableCell>
                   </TableRow>
                 );
