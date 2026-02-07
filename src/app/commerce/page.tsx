@@ -36,8 +36,8 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
 
     const shortDescription = useMemo(() => {
         const words = description.split(/\s+/);
-        if (words.length > 6) {
-            return words.slice(0, 6).join(' ') + '...';
+        if (words.length > 20) {
+            return words.slice(0, 20).join(' ') + '...';
         }
         return description;
     }, [description]);
@@ -87,13 +87,11 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
             <CardContent className="p-4 pt-0 flex-grow">
                  <p className="text-xs text-muted-foreground line-clamp-3">{shortDescription}</p>
                  <div className="flex items-baseline gap-1 pt-2">
-                    {price > 0 ? (
+                    {price > 0 && (
                         <>
                             <p className="text-2xl font-bold">${price.toLocaleString()}</p>
                             <p className="text-sm text-muted-foreground">{renderUnit(priceModel)}</p>
                         </>
-                    ) : (
-                        <p className="text-xl font-bold">Contact for Quote</p>
                     )}
                  </div>
             </CardContent>
