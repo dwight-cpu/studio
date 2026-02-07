@@ -21,7 +21,7 @@ function CategoryCard({ category }: { category: { name: string, icon: string } }
     const description = details ? `${details.keywords.slice(0, 3).join(', ')}...` : 'Explore solutions';
 
     return (
-        <Link href={`/services?category=${encodeURIComponent(category.name)}`} passHref>
+        <Link href={`/commerce?category=${encodeURIComponent(category.name)}`} passHref>
             <Card className="group h-full flex flex-col items-center text-center p-6 transition-all duration-300 ease-in-out hover:bg-accent hover:-translate-y-2">
                 <div className="bg-primary/10 p-4 rounded-full mb-4 group-hover:bg-primary transition-colors">
                     <Icon className="h-8 w-8 text-primary group-hover:text-primary-foreground transition-colors" />
@@ -45,20 +45,15 @@ export default function HomePage() {
           Your dedicated marketplace for sourcing and providing high-quality technology solutions.
           Connect with experts and grow your business.
         </p>
-        <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto">
+        <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl mx-auto">
           <Button asChild size="lg" className="w-full">
-            <Link href="/services">
-              <Briefcase className="mr-2" /> Browse Services
+            <Link href="/commerce">
+              <ShoppingCart className="mr-2" /> Browse Marketplace
             </Link>
           </Button>
           <Button asChild size="lg" className="w-full">
             <Link href="/match">
               <Sparkles className="mr-2" /> Find a Provider
-            </Link>
-          </Button>
-          <Button asChild size="lg" className="w-full">
-            <Link href="/commerce">
-              <ShoppingCart className="mr-2" /> eCommerce
             </Link>
           </Button>
         </div>

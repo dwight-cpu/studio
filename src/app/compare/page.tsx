@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -14,20 +13,23 @@ import { BackButton } from '@/components/back-button';
 import { CartControls } from '@/components/cart-controls';
 import type { CartItem } from '@/context/cart-context';
 import { useStorageUrl } from '@/hooks/use-storage-url';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 function ServiceLogo({ path, name }: { path: string, name: string }) {
     const url = useStorageUrl(path);
-    if (!url) return <Skeleton className="h-16 w-32 rounded-md" />;
     return (
-        <div className="relative h-16 w-32">
-            <Image
-                src={url}
-                alt={name}
-                fill
-                className="rounded-md object-contain"
-            />
+        <div className="relative h-16 w-32 flex items-center justify-center bg-white border rounded-md p-2">
+            {url ? (
+                <Image
+                    src={url}
+                    alt={name}
+                    width={128}
+                    height={64}
+                    className="object-contain"
+                />
+            ) : (
+                 <div className="text-center font-bold text-primary p-1 truncate">{name}</div>
+            )}
         </div>
     );
 }
@@ -84,7 +86,7 @@ function ComparePageContent() {
                   {servicesToCompare.map(service => (
                     <TableHead key={service.id} className="w-64 p-4 text-center">
                       <div className="flex flex-col items-center gap-4">
-                        <ServiceLogo path={service.logoPath} name={service.title} />
+                        <ServiceLogo path={service.logoPath} name={service.seller.name} />
                         <h3 className="font-bold text-foreground text-base">{service.title}</h3>
                         <p className="text-muted-foreground text-sm">{service.seller.name}</p>
                       </div>

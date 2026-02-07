@@ -50,9 +50,8 @@ const getInitials = (name: string) => {
 
 const marketplaceNavItems = [
   { href: '/', label: 'Home', icon: Home },
-  { href: '/services', label: 'Browse Technology Services', icon: Briefcase },
-  { href: '/match', label: 'Find Technology Providers', icon: Sparkles },
-  { href: '/commerce', label: 'eCommerce', icon: ShoppingCart },
+  { href: '/match', label: 'Find Providers', icon: Sparkles },
+  { href: '/commerce', label: 'Marketplace', icon: ShoppingCart },
 ];
 
 const dashboardNavItems = [

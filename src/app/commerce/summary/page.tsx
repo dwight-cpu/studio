@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState } from 'react';
@@ -19,19 +18,23 @@ import { useCart } from '@/context/cart-context';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ContractDialog } from '../components/contract-dialog';
 import { useStorageUrl } from '@/hooks/use-storage-url';
-import { Skeleton } from '@/components/ui/skeleton';
 
 function CartItemImage({ path, name }: { path: string, name: string }) {
     const url = useStorageUrl(path);
-    if (!url) return <Skeleton className="h-16 w-16 rounded-md" />;
     return (
-        <Image
-            src={url}
-            alt={name}
-            width={64}
-            height={64}
-            className="rounded-md object-cover"
-        />
+        <div className="h-16 w-16 rounded-md border bg-white flex items-center justify-center p-1">
+        {url ? (
+            <Image
+                src={url}
+                alt={name}
+                width={64}
+                height={64}
+                className="object-contain"
+            />
+        ) : (
+            <div className="text-center font-bold text-xs text-primary p-1 truncate">{name.split(' ')[0]}</div>
+        )}
+        </div>
     );
 }
 
@@ -141,7 +144,7 @@ function SummaryPageContent() {
                         {cartItems.map((item) => (
                         <TableRow key={item.id}>
                             <TableCell>
-                                <CartItemImage path={item.logoPath} name={item.name} />
+                                <CartItemImage path={item.logoPath} name={item.provider} />
                             </TableCell>
                             <TableCell>
                             <p className="font-medium">{item.name}</p>

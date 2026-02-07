@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, Suspense, useEffect } from "react";
 import Image from "next/image";
+import Link from 'next/link';
 import {
   Card,
   CardContent,
@@ -11,26 +12,28 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
-import { ShoppingCart, Search, ChevronDown } from 'lucide-react';
-import { useUser } from '@/firebase';
-import { useRouter } from 'next/navigation';
+import { ShoppingCart, Search, Star } from 'lucide-react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useCart, type CartItem } from "@/context/cart-context";
 import { highestRatedProviders } from "@/lib/providers";
 import { useStorageUrl } from "@/hooks/use-storage-url";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useDebounce } from 'use-debounce';
 import { BackButton } from "@/components/back-button";
 import { CartControls } from "@/components/cart-controls";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { cn } from "@/lib/utils";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
+import type { Service, User } from "@/lib/types";
+import { categoryDetails } from "@/lib/category-data";
 
-function ServiceCard({ service }: { service: any }) {
-    const { providerLogo, providerName, name, categoryName, price, priceModel, id } = service;
-    const logoUrl = useStorageUrl(providerLogo);
+// New Service Card with truncated description
+function ServiceCard({ service }: { service: Service }) {
+    const { providerName, name, price, priceModel, id, logoPath, rating, reviews, description } = service;
 
+    const shortDescription = useMemo(() => {
+        return description.split('. ')[0] + '.';
+    }, [description]);
+    
     const renderUnit = (model: string) => {
         switch (model) {
             case 'per-user': return '/user/mo';
@@ -50,99 +53,95 @@ function ServiceCard({ service }: { service: any }) {
         provider: providerName,
         price: price,
         quantity: 1,
-        logoPath: providerLogo,
+        logoPath: logoPath,
         logoHint: `logo ${providerName}`,
     };
 
     return (
-        <Card className="flex flex-col h-full">
-            <CardHeader>
-                <div className="flex items-start gap-4">
-                    {logoUrl ? 
-                        <Image src={logoUrl} alt={providerName} width={40} height={40} className="rounded-md object-contain border p-1" />
-                        : <Skeleton className="h-10 w-10 rounded-md" />
-                    }
-                    <div className="flex-1">
-                        <CardTitle className="text-base line-clamp-2">{name}</CardTitle>
-                        <CardDescription className="text-xs">{providerName}</CardDescription>
-                    </div>
+        <Card className="flex flex-col h-full overflow-hidden transition-shadow duration-300 hover:shadow-lg">
+            <CardHeader className="p-4">
+                <Link href={`/services/${id}`} className="block">
+                    <CardTitle className="text-base line-clamp-2 font-bold h-12">{name}</CardTitle>
+                </Link>
+                <div className="flex items-center gap-1 text-xs text-muted-foreground pt-1">
+                    <Star className="w-4 h-4 text-primary fill-primary" />
+                    <span className="font-bold text-foreground">{rating.toFixed(1)}</span>
+                    <span>({reviews})</span>
                 </div>
             </CardHeader>
-            <CardContent className="flex-grow space-y-2">
-                 <p className="text-xs text-primary font-semibold">{categoryName}</p>
-                 <div className="flex items-baseline gap-1">
+            <CardContent className="p-4 pt-0 flex-grow">
+                 <p className="text-xs text-muted-foreground line-clamp-3 h-[45px]">{shortDescription}</p>
+                 <div className="flex items-baseline gap-1 pt-2">
                     <p className="text-2xl font-bold">${price > 0 ? price.toLocaleString() : "Contact"}</p>
-                    {price > 0 && <p className="text-sm text-muted-foreground">{price > 0 ? renderUnit(priceModel) : ''}</p>}
+                    {price > 0 && <p className="text-sm text-muted-foreground">{renderUnit(priceModel)}</p>}
                     {price === 0 && <p className="text-sm text-muted-foreground">for quote</p>}
                  </div>
             </CardContent>
-            <CardFooter>
+            <CardFooter className="p-4 pt-0">
                  <CartControls item={cartItem} size="sm" />
             </CardFooter>
         </Card>
     );
 }
 
+// New ProviderLogo with text fallback
 function ProviderLogo({ name, logoPath }: { name: string, logoPath: string }) {
     const logoUrl = useStorageUrl(logoPath);
 
     return (
-        <div className="relative h-24 w-24 mr-6 flex-shrink-0">
+        <div className="relative h-24 w-24 flex-shrink-0 flex items-center justify-center rounded-md border bg-white p-2">
             {logoUrl ? (
                  <Image
                     src={logoUrl}
                     alt={name}
                     width={96}
                     height={96}
-                    className="rounded-md border-2 border-border object-contain bg-white p-2"
+                    className="object-contain"
                 />
             ) : (
-                <Skeleton className="h-24 w-24 rounded-md" />
+                <div className="text-center font-bold text-primary p-2 truncate">{name}</div>
             )}
         </div>
     );
 }
 
-function ProviderGroupCard({ providerGroup }: { providerGroup: { providerName: string, logoPath: string, services: any[] } }) {
-    const [isOpen, setIsOpen] = useState(false);
-
+// New component for a provider's service carousel
+function ProviderCarousel({ providerGroup }: { providerGroup: { providerName: string, logoPath: string, services: Service[] } }) {
     return (
-        <Collapsible open={isOpen} onOpenChange={setIsOpen} className="w-full">
-            <Card className="overflow-hidden">
-                 <CollapsibleTrigger asChild>
-                    <div className="flex items-center p-4 cursor-pointer hover:bg-accent h-full">
-                        <ProviderLogo name={providerGroup.providerName} logoPath={providerGroup.logoPath} />
-                        <div className="flex-1">
-                            <h3 className="text-xl font-bold">{providerGroup.providerName}</h3>
-                            <CardDescription className="mt-1">
-                                A leading provider in the IT space, offering a robust suite of solutions.
-                            </CardDescription>
-                            <p className="text-primary text-sm font-semibold mt-2">{providerGroup.services.length} services available</p>
-                        </div>
-                        <Button variant="link" size="sm" className="text-destructive">
-                            <span className="mr-2">{isOpen ? "Hide" : "Show"} Services</span>
-                            <ChevronDown className={cn("h-4 w-4 transition-transform", isOpen && "rotate-180")} />
-                        </Button>
-                    </div>
-                </CollapsibleTrigger>
-                <CollapsibleContent>
-                    <div className="bg-accent/50 p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        {providerGroup.services.map(service => (
-                             <ServiceCard key={service.id} service={service} />
-                        ))}
-                    </div>
-                </CollapsibleContent>
-            </Card>
-        </Collapsible>
-    )
+        <div className="space-y-4">
+             <div className="flex items-center gap-4">
+                <ProviderLogo name={providerGroup.providerName} logoPath={providerGroup.logoPath} />
+                <div>
+                    <h3 className="text-2xl font-bold">{providerGroup.providerName}</h3>
+                    <p className="text-primary text-sm font-semibold">{providerGroup.services.length} services available</p>
+                </div>
+             </div>
+            <Carousel
+                opts={{
+                    align: "start",
+                }}
+                className="w-full"
+            >
+                <CarouselContent className="-ml-4">
+                    {providerGroup.services.map((service, index) => (
+                        <CarouselItem key={index} className="basis-full sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5 pl-4">
+                             <ServiceCard service={service as Service} />
+                        </CarouselItem>
+                    ))}
+                </CarouselContent>
+                <CarouselPrevious className="ml-14" />
+                <CarouselNext className="mr-14"/>
+            </Carousel>
+        </div>
+    );
 }
 
+
 function CommercePageContent() {
-  const { user } = useUser();
-  const { cartItems, total } = useCart();
   const router = useRouter();
+  const searchParams = useSearchParams();
   
-  const allServiceTiers = useMemo(() => {
+  const allServiceTiers: Service[] = useMemo(() => {
     const services: any[] = [];
     highestRatedProviders.forEach(category => {
         category.providers.forEach(provider => {
@@ -153,47 +152,81 @@ function CommercePageContent() {
                 categoryName: category.categoryName,
             };
 
-            const processTiers = (tiers: any[], model: string) => {
+            const processTiers = (tiers: any[], model: string, baseId: string) => {
                 tiers.forEach(tier => {
                     if (tier.price !== undefined) {
                         services.push({
                             ...common,
-                            id: tier.id,
-                            name: `${provider.name} - ${tier.name}`,
+                            id: tier.id || `${baseId}-${tier.name.toLowerCase().replace(/ /g, '-')}`,
+                            name: tier.name,
                             description: tier.description,
                             price: tier.price,
                             priceModel: model,
+                            // Use existing service properties or generate them
+                            rating: tier.rating || 4.5,
+                            reviews: tier.reviews || 100,
+                            features: tier.features || [],
+                            benefits: tier.benefits || '',
+                            imageUrl: tier.imageUrl || 'https://picsum.photos/seed/default/600/400',
+                            imageHint: tier.imageHint || 'service',
+                            keywords: categoryDetails[category.categoryName]?.keywords || [],
+                            category: category.categoryName,
+                            seller: {
+                                id: `user-${provider.id}`,
+                                name: provider.name,
+                                avatarPath: provider.logoPath,
+                                isSeller: true,
+                                url: provider.url,
+                            }
                         });
                     }
                 });
             };
+
             if (provider.pricing.model === 'tiered' && provider.pricing.sections) {
-                provider.pricing.sections.forEach(section => processTiers(section.tiers, section.unit));
+                provider.pricing.sections.forEach(section => processTiers(section.tiers, section.unit, provider.id));
             } else if (provider.pricing.tiers && provider.pricing.model !== 'quote-based') {
-                processTiers(provider.pricing.tiers, provider.pricing.model);
+                processTiers(provider.pricing.tiers, provider.pricing.model, provider.id);
             }
         });
     });
-    return services.sort((a,b) => a.name.localeCompare(b.name));
+    return services as Service[];
   }, []);
-  
+
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearchTerm] = useDebounce(searchTerm, 300);
-  const [selectedCategory, setSelectedCategory] = useState('all');
-  const [selectedProvider, setSelectedProvider] = useState('all');
+  const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || 'all');
+  
+  useEffect(() => {
+    const categoryFromUrl = searchParams.get('category') || 'all';
+    if (categoryFromUrl !== selectedCategory) {
+      setSelectedCategory(categoryFromUrl);
+    }
+  }, [searchParams, selectedCategory]);
 
-  const uniqueCategories = useMemo(() => ['all', ...Array.from(new Set(allServiceTiers.map(s => s.categoryName)))].sort(), [allServiceTiers]);
-  const uniqueProviders = useMemo(() => ['all', ...Array.from(new Set(allServiceTiers.map(s => s.providerName)))].sort(), [allServiceTiers]);
+  const handleCategoryChange = (category: string) => {
+    setSelectedCategory(category);
+    const current = new URLSearchParams(Array.from(searchParams.entries()));
+    if (category === 'all') {
+      current.delete('category');
+    } else {
+      current.set('category', category);
+    }
+    const search = current.toString();
+    router.push(`/commerce${search ? `?${search}` : ''}`);
+  };
+
+
+  const uniqueCategories = useMemo(() => ['all', ...Array.from(new Set(allServiceTiers.map(s => s.category)))].sort(), [allServiceTiers]);
 
   const filteredServices = useMemo(() => {
     return allServiceTiers.filter(service => {
         const term = debouncedSearchTerm.toLowerCase();
         const searchMatch = !term || service.name.toLowerCase().includes(term) || service.providerName.toLowerCase().includes(term);
-        const categoryMatch = selectedCategory === 'all' || service.categoryName === selectedCategory;
-        const providerMatch = selectedProvider === 'all' || service.providerName === selectedProvider;
-        return searchMatch && categoryMatch && providerMatch;
+        const categoryMatch = selectedCategory === 'all' || service.category === selectedCategory;
+        return searchMatch && categoryMatch;
     });
-  }, [allServiceTiers, debouncedSearchTerm, selectedCategory, selectedProvider]);
+  }, [allServiceTiers, debouncedSearchTerm, selectedCategory]);
   
   const servicesByProvider = useMemo(() => {
     return filteredServices.reduce((acc, service) => {
@@ -207,113 +240,51 @@ function CommercePageContent() {
       }
       acc[providerName].services.push(service);
       return acc;
-    }, {} as Record<string, { providerName: string, logoPath: string, services: any[] }>);
+    }, {} as Record<string, { providerName: string, logoPath: string, services: Service[] }>);
   }, [filteredServices]);
 
-  const providers = useMemo(() => Object.values(servicesByProvider), [servicesByProvider]);
-  
-  const tax = total * 0.08;
-  const finalTotal = total + tax;
+  const providers = useMemo(() => Object.values(servicesByProvider).sort((a,b) => a.providerName.localeCompare(b.providerName)), [servicesByProvider]);
 
   return (
     <>
       <BackButton />
       <div className="flex flex-col gap-8">
-        <div className="grid md:grid-cols-2 gap-8 items-center bg-card p-4 sm:p-8 rounded-xl shadow-lg border">
-          <div className="space-y-2">
-              <div className="flex items-center gap-4">
-                  <ShoppingCart className="h-8 w-8 text-primary" />
-                  <div>
-                      <h1 className="text-3xl font-bold tracking-tight">eCommerce</h1>
-                      <p className="text-muted-foreground mt-1">
-                          Browse, filter, and add services to your cart.
-                      </p>
-                  </div>
+        <div className="space-y-2">
+            <div className="flex items-center gap-4">
+                <ShoppingCart className="h-8 w-8 text-primary" />
+                <div>
+                    <h1 className="text-3xl font-bold tracking-tight">Marketplace</h1>
+                    <p className="text-muted-foreground mt-1">
+                        Browse, filter, and add services to your cart.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <Card className="sticky top-[65px] md:top-[80px] z-20 shadow-md bg-background/80 backdrop-blur-sm p-4">
+          <div className="flex flex-col sm:flex-row gap-4">
+              <div className="relative flex-grow">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                  <Input placeholder="Search services..." className="pl-10 h-11" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
               </div>
+              <Select value={selectedCategory} onValueChange={handleCategoryChange}>
+                  <SelectTrigger className="w-full sm:w-[240px] h-11"><SelectValue placeholder="All Categories" /></SelectTrigger>
+                  <SelectContent>{uniqueCategories.map(c => <SelectItem key={c} value={c}>{c === 'all' ? 'All Categories' : c}</SelectItem>)}</SelectContent>
+              </Select>
           </div>
-          <div className="relative h-48 md:h-full w-full rounded-lg overflow-hidden min-h-[200px]">
-              <Image 
-                  src="https://picsum.photos/seed/commerce-hub/800/600" 
-                  alt="Commerce" 
-                  fill 
-                  className="object-cover" 
-                  data-ai-hint="business commerce"
-              />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2 space-y-8">
-            <Card>
-              <CardHeader>
-                <CardTitle>Service Catalog</CardTitle>
-                <CardDescription>Found {filteredServices.length} matching services across {providers.length} providers.</CardDescription>
-              </CardHeader>
-              <CardContent className="flex flex-col sm:flex-row gap-4">
-                  <div className="relative flex-grow">
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                      <Input placeholder="Search services..." className="pl-10 h-11" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
-                  </div>
-                  <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                      <SelectTrigger className="w-full sm:w-[200px] h-11"><SelectValue placeholder="All Categories" /></SelectTrigger>
-                      <SelectContent>{uniqueCategories.map(c => <SelectItem key={c} value={c}>{c === 'all' ? 'All Categories' : c}</SelectItem>)}</SelectContent>
-                  </Select>
-                  <Select value={selectedProvider} onValueChange={setSelectedProvider}>
-                      <SelectTrigger className="w-full sm:w-[200px] h-11"><SelectValue placeholder="All Providers" /></SelectTrigger>
-                      <SelectContent>{uniqueProviders.map(p => <SelectItem key={p} value={p}>{p === 'all' ? 'All Providers' : p}</SelectItem>)}</SelectContent>
-                  </Select>
-              </CardContent>
-            </Card>
+        </Card>
             
-            {providers.length > 0 ? (
-                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-                    {providers.map(providerGroup => (
-                        <ProviderGroupCard key={providerGroup.providerName} providerGroup={providerGroup} />
-                    ))}
-                 </div>
-            ) : (
-                <Card className="text-center p-8 min-h-[200px] flex flex-col justify-center items-center">
-                    <CardTitle>No Services Found</CardTitle>
-                    <CardDescription className="mt-2">Try adjusting your search or filter criteria.</CardDescription>
-                </Card>
-            )}
-
-          </div>
-          
-          <div className="lg:sticky top-24 h-fit">
-            <Card>
-              <CardHeader>
-                <CardTitle>Order Summary</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                 {cartItems.length === 0 ? (
-                    <p className="text-sm text-muted-foreground text-center py-4">Your cart is empty.</p>
-                 ) : (
-                    <>
-                    <div className="flex justify-between">
-                        <span>Subtotal</span>
-                        <span>${total.toFixed(2)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                        <span>Taxes (8%)</span>
-                        <span>${tax.toFixed(2)}</span>
-                    </div>
-                    <Separator />
-                    <div className="flex justify-between font-bold text-lg">
-                        <span>Total</span>
-                        <span>${finalTotal.toFixed(2)}</span>
-                    </div>
-                    </>
-                 )}
-              </CardContent>
-              <CardFooter>
-                <Button className="w-full" size="lg" onClick={() => user ? router.push('/commerce/summary') : router.push('/login')} disabled={cartItems.length === 0}>
-                  {user ? 'Proceed to Summary' : 'Login to Continue'}
-                </Button>
-              </CardFooter>
+        {providers.length > 0 ? (
+             <div className="space-y-12">
+                {providers.map(providerGroup => (
+                    <ProviderCarousel key={providerGroup.providerName} providerGroup={providerGroup} />
+                ))}
+             </div>
+        ) : (
+            <Card className="text-center p-8 min-h-[200px] flex flex-col justify-center items-center">
+                <CardTitle>No Services Found</CardTitle>
+                <CardDescription className="mt-2">Try adjusting your search or filter criteria.</CardDescription>
             </Card>
-          </div>
-        </div>
+        )}
       </div>
     </>
   );
@@ -321,8 +292,8 @@ function CommercePageContent() {
 
 export default function ECommercePage() {
     return (
-        <React.Suspense fallback={<div>Loading...</div>}>
+        <Suspense fallback={<div>Loading...</div>}>
             <CommercePageContent />
-        </React.Suspense>
+        </Suspense>
     )
 }

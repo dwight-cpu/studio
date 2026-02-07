@@ -1,4 +1,3 @@
-
 'use client';
 import { useState, useEffect } from 'react';
 import {
@@ -50,19 +49,18 @@ const statusVariant: { [key: string]: 'default' | 'secondary' | 'destructive' } 
 
 const getInitials = (name: string) => {
     if (!name) return '';
-    const parts = name.split(' ');
-    if (parts.length > 1) {
-        return parts.map(n => n[0]).join('');
-    }
-    return name.substring(0, 1).toUpperCase();
+    return name.split(' ').map(n => n[0]).join('');
 };
 
 function PartnerAvatar({ partner }: { partner: User }) {
     const url = useStorageUrl(partner.avatarPath);
     return (
-        <Avatar className="h-8 w-8">
-            <AvatarImage src={url || undefined} alt={partner.name} />
-            <AvatarFallback>{getInitials(partner.name)}</AvatarFallback>
+        <Avatar className="h-8 w-8 border">
+             {url ? (
+                <AvatarImage src={url} alt={partner.name} />
+             ) : (
+                <AvatarFallback>{getInitials(partner.name)}</AvatarFallback>
+             )}
         </Avatar>
     )
 }

@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -16,28 +15,35 @@ import type { Service } from '@/lib/types';
 import { CartControls } from '@/components/cart-controls';
 import type { CartItem } from '@/context/cart-context';
 import { useStorageUrl } from '@/hooks/use-storage-url';
-import { Skeleton } from '@/components/ui/skeleton';
 
-function ServiceImage({ path, name }: { path: string, name: string }) {
+function ServiceImage({ path, name }: { path: string | null | undefined, name: string }) {
     const url = useStorageUrl(path);
-    if (!url) return <Skeleton className="h-[100px] w-[200px]" />;
     return (
-         <Image
-            src={url}
-            alt={name}
-            width={200}
-            height={100}
-            className="object-contain"
-        />
+        <div className="flex items-center justify-center h-full w-full bg-white p-4">
+        {url ? (
+             <Image
+                src={url}
+                alt={name}
+                width={250}
+                height={125}
+                className="object-contain"
+            />
+        ) : (
+            <div className="text-center text-3xl font-bold text-primary p-4 truncate">{name.split(' ')[0]}</div>
+        )}
+        </div>
     );
 }
 
-function SellerAvatar({ path, name }: { path: string, name: string }) {
+function SellerAvatar({ path, name }: { path: string | null | undefined, name: string }) {
     const url = useStorageUrl(path);
     return (
-        <Avatar className="h-16 w-16">
-            <AvatarImage src={url || ''} alt={name} />
-            <AvatarFallback>{getInitials(name)}</AvatarFallback>
+        <Avatar className="h-16 w-16 border-2">
+            {url ? (
+                <AvatarImage src={url} alt={name} />
+            ) : (
+                <AvatarFallback className="text-xl font-bold bg-muted text-primary">{getInitials(name)}</AvatarFallback>
+            )}
         </Avatar>
     );
 }
@@ -45,11 +51,7 @@ function SellerAvatar({ path, name }: { path: string, name: string }) {
 
 const getInitials = (name: string) => {
     if (!name) return "";
-    const parts = name.split(' ');
-    if (parts.length > 1) {
-        return parts.map(n => n[0]).join('');
-    }
-    return name.substring(0, 1).toUpperCase();
+    return name.split(' ').map(n => n[0]).join('');
 };
 
 export default function ServiceDetailPage() {
@@ -99,9 +101,9 @@ export default function ServiceDetailPage() {
     <div className="max-w-6xl mx-auto">
       <BackButton />
       <div className="grid md:grid-cols-3 gap-8 lg:gap-12">
-        <div className="md:col-span-2 space-y-6">
+        <div className="md:col-span-2 space-y-8">
           <div className="relative w-full h-48 rounded-lg overflow-hidden border flex items-center justify-center">
-            <ServiceImage path={service.logoPath} name={service.title} />
+            <ServiceImage path={service.logoPath} name={service.seller.name} />
           </div>
           <div>
             <Badge variant="outline">{service.category}</Badge>
@@ -121,6 +123,18 @@ export default function ServiceDetailPage() {
                 <p key={index}>{paragraph}</p>
               ))}
             </div>
+          </div>
+           <div>
+            <h2 className="text-xl font-semibold">Features</h2>
+             <ul className="mt-2 text-muted-foreground leading-relaxed space-y-2 list-disc list-inside">
+                {service.features.map((feature, index) => (
+                    <li key={index}>{feature}</li>
+                ))}
+            </ul>
+          </div>
+           <div>
+            <h2 className="text-xl font-semibold">Key Benefits</h2>
+             <p className="mt-2 text-muted-foreground leading-relaxed">{service.benefits}</p>
           </div>
         </div>
 
@@ -144,7 +158,7 @@ export default function ServiceDetailPage() {
             </CardContent>
           </Card>
           
-          <Card>
+          <Card className="sticky top-24">
             <CardHeader>
               <CardTitle>Pricing</CardTitle>
             </CardHeader>
@@ -172,5 +186,3 @@ export default function ServiceDetailPage() {
     </div>
   );
 }
-
-    
