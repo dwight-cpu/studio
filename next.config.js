@@ -54,7 +54,7 @@ const nextConfig = {
     ],
   },
   serverActions: {
-    bodySizeLimit: '25mb',
+    bodySizeLimit: '50mb',
   },
 };
 
