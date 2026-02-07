@@ -68,7 +68,7 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
     return (
         <Card className="flex flex-col h-full overflow-hidden transition-shadow duration-300 hover:shadow-lg">
             <CardHeader className="p-4">
-                <div className="flex items-start justify-between gap-2">
+                 <div className="flex items-start justify-between gap-2">
                     <Link href={`/services/${id}`} className="block flex-grow min-w-0">
                         <CardTitle className="text-base line-clamp-2 font-bold">{title}</CardTitle>
                     </Link>
@@ -87,14 +87,25 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
             <CardContent className="p-4 pt-0 flex-grow">
                  <p className="text-xs text-muted-foreground line-clamp-3">{shortDescription}</p>
                  <div className="flex items-baseline gap-1 pt-2">
-                    <p className="text-2xl font-bold">${price > 0 ? price.toLocaleString() : "Contact"}</p>
-                    {price > 0 && <p className="text-sm text-muted-foreground">{renderUnit(priceModel)}</p>}
-                    {price === 0 && <p className="text-sm text-muted-foreground">for quote</p>}
+                    {price > 0 ? (
+                        <>
+                            <p className="text-2xl font-bold">${price.toLocaleString()}</p>
+                            <p className="text-sm text-muted-foreground">{renderUnit(priceModel)}</p>
+                        </>
+                    ) : (
+                        <p className="text-xl font-bold">Contact for Quote</p>
+                    )}
                  </div>
             </CardContent>
             <CardFooter className="p-4 pt-0">
                 <div className="w-full flex flex-col gap-3">
-                    <CartControls item={cartItem} size="sm" />
+                    {price > 0 ? (
+                        <CartControls item={cartItem} size="sm" />
+                    ) : (
+                        <Button asChild size="sm" className="w-full">
+                            <Link href="/contact">Contact Sales</Link>
+                        </Button>
+                    )}
                     <Separator />
                     <div className="flex items-center space-x-2">
                         <Checkbox

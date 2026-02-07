@@ -165,19 +165,29 @@ export default function ServiceDetailPage() {
             <CardContent className="space-y-4">
               <div className="flex items-center justify-between text-2xl font-bold">
                 <span>Price</span>
-                <span>${service.price.toLocaleString()}</span>
+                <span>{service.price > 0 ? `$${service.price.toLocaleString()}` : "Contact Us"}</span>
               </div>
               <ul className="text-sm text-muted-foreground space-y-2">
                   <li className="flex items-center"><Briefcase className="w-4 h-4 mr-2 text-primary"/>Standard package</li>
                   <li className="flex items-center"><DollarSign className="w-4 h-4 mr-2 text-primary"/>One-time payment</li>
               </ul>
-              <div className="flex flex-col gap-2">
-                <CartControls item={serviceAsCartItem} />
-                <Button size="lg" className="w-full" asChild>
-                  <Link href={`/contract?${contractUrl.toString()}`}>
-                      Initiate Service Request
-                  </Link>
-                </Button>
+               <div className="flex flex-col gap-2">
+                {service.price > 0 ? (
+                  <>
+                    <CartControls item={serviceAsCartItem} />
+                    <Button size="lg" className="w-full" asChild>
+                      <Link href={`/contract?${contractUrl.toString()}`}>
+                          Initiate Service Request
+                      </Link>
+                    </Button>
+                  </>
+                ) : (
+                  <Button size="lg" className="w-full" asChild>
+                    <Link href="/contact">
+                      Contact Sales
+                    </Link>
+                  </Button>
+                )}
               </div>
             </CardContent>
           </Card>
