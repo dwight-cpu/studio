@@ -347,10 +347,21 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <AppSidebarContent />
       </Sidebar>
       <SidebarInset>
-        <Header />
-        <main className="p-4 md:p-6 lg:p-8 flex-1 overflow-x-hidden">
-          {children}
-        </main>
+        <div className="flex flex-col min-h-screen">
+            <Header />
+            <main className="p-4 md:p-6 lg:p-8 flex-grow">
+            {children}
+            </main>
+            <footer className="p-4 md:p-6 border-t bg-background">
+              <div className="container mx-auto flex flex-col sm:flex-row justify-between items-center text-sm text-muted-foreground">
+                <p>&copy; {new Date().getFullYear()} TechConnect Marketplace. All rights reserved.</p>
+                <div className="flex gap-4 mt-2 sm:mt-0">
+                  <Link href="/terms" className="hover:text-primary">Terms of Service</Link>
+                  <Link href="/privacy" className="hover:text-primary">Privacy Policy</Link>
+                </div>
+              </div>
+            </footer>
+        </div>
       </SidebarInset>
       <FloatingWidgetButton />
       <AssistantChatWindow />

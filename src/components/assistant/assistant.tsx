@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useRef, useEffect, useTransition } from 'react';
@@ -8,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { X, Send, Bot, User, ArrowRight, Loader2, Maximize, Minimize, Mic, MicOff, Share2 } from 'lucide-react';
 import { AnimatePresence, motion, useDragControls } from 'framer-motion';
-import { runAssistant } from '@/app/actions/assistant-action';
+import { runAssistant, generateAudioForText } from '@/app/actions/assistant-action';
 import type { AssistantMessage } from '@/lib/types';
 import ReactMarkdown from 'react-markdown';
 import { useRouter } from 'next/navigation';
@@ -16,6 +15,13 @@ import { useUser } from '@/firebase';
 import { cn } from '@/lib/utils';
 import { useAssistant } from './assistant-context';
 import { useToast } from '@/hooks/use-toast';
+
+function getTtsText(content: AssistantMessage['content']): string {
+  return content
+    .filter((part) => !!part.text)
+    .map((part) => part.text)
+    .join(' \n ');
+}
 
 function ToolButton({ toolRequest, onAction }: { toolRequest: any; onAction: (url: string) => void }) {
   if (toolRequest.name === 'requestNavigation') {
@@ -197,28 +203,51 @@ export function AssistantChatWindow() {
   };
 
   const handleSend = () => {
-    if (!input.trim()) return;
+    if (!input.trim() || isPending) return;
 
     const userMessage: AssistantMessage = {
       id: crypto.randomUUID(),
       role: 'user',
       content: [{ text: input }],
     };
-    const newMessages = [...messages, userMessage];
-    setMessages(newMessages);
+    
+    const currentMessages = [...messages, userMessage];
+    setMessages(currentMessages);
+    const promptToSend = input;
     setInput('');
 
     startTransition(async () => {
-      const response = await runAssistant({
-        history: newMessages,
-        prompt: input,
+      // 1. Get text-only response from assistant
+      const textResponse = await runAssistant({
+        history: currentMessages,
+        prompt: promptToSend,
       });
 
+      const modelMessageId = crypto.randomUUID();
       const modelMessage: AssistantMessage = {
-          id: crypto.randomUUID(),
-          ...response,
-      }
+        id: modelMessageId,
+        ...textResponse,
+        // Audio is initially undefined
+      };
+
+      // 2. Display the text message immediately
       setMessages((prev) => [...prev, modelMessage]);
+      
+      // 3. Fire-and-forget promise to fetch audio and update state when done
+      const textForSpeech = getTtsText(modelMessage.content);
+      if (textForSpeech) {
+          generateAudioForText(textForSpeech).then(audioUrl => {
+              if (audioUrl) {
+                  setMessages(prev =>
+                      prev.map(msg =>
+                          msg.id === modelMessageId
+                              ? { ...msg, audio: audioUrl }
+                              : msg
+                      )
+                  );
+              }
+          });
+      }
     });
   };
 
@@ -292,7 +321,7 @@ export function AssistantChatWindow() {
                       <div key={msg.id} className={cn('flex w-full items-start gap-3', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
                         {msg.role === 'model' && <AvatarIcon><Bot className="h-5 w-5" /></AvatarIcon>}
                         <div className="flex flex-col gap-1 items-start max-w-[85%]">
-                           {msg.audio && (
+                          {msg.audio && (
                             <audio controls src={msg.audio} className="w-full h-10 mb-2">
                                 Your browser does not support the audio element.
                             </audio>

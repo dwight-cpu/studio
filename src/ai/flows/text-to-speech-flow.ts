@@ -3,7 +3,7 @@
 import {ai} from '@/ai/genkit';
 import {googleAI} from '@genkit-ai/google-genai';
 import {z} from 'genkit';
-import {WaveFile} from 'wavefile';
+import { WaveFile } from 'wavefile';
 
 async function toWav(pcmData: Buffer): Promise<string> {
   const wav = new WaveFile();
@@ -24,7 +24,7 @@ export const textToSpeech = ai.defineFlow(
         responseModalities: ['AUDIO'],
         speechConfig: {
           voiceConfig: {
-            prebuiltVoiceConfig: {voiceName: 'Achernar'}, // A pleasant female voice
+            prebuiltVoiceConfig: {voiceName: 'Algenib'}, // A pleasant male voice
           },
         },
       },

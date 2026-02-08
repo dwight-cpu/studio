@@ -6,6 +6,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase';
 import { AssistantProvider } from '@/components/assistant/assistant-context';
 import { CartProvider } from '@/context/cart-context';
+import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: 'Letnix IT Marketplace',
@@ -29,7 +30,22 @@ export default function RootLayout({
         <FirebaseClientProvider>
           <CartProvider>
             <AssistantProvider>
-                <AppLayout>{children}</AppLayout>
+                <AppLayout>
+                  <div className="flex flex-col min-h-screen">
+                    <main className="flex-grow p-4 md:p-6 lg:p-8">
+                      {children}
+                    </main>
+                    <footer className="p-4 md:p-6 border-t bg-background text-sm text-muted-foreground">
+                      <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center">
+                        <p>&copy; {new Date().getFullYear()} TechConnect Marketplace. All rights reserved.</p>
+                        <div className="flex gap-4 mt-2 sm:mt-0">
+                          <Link href="/terms" className="hover:text-primary">Terms of Service</Link>
+                          <Link href="/privacy" className="hover:text-primary">Privacy Policy</Link>
+                        </div>
+                      </div>
+                    </footer>
+                  </div>
+                </AppLayout>
             </AssistantProvider>
           </CartProvider>
         </FirebaseClientProvider>
