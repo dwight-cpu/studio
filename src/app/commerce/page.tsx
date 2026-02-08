@@ -350,14 +350,14 @@ function CommercePageContent() {
         </Card>
         <Card className="sticky top-[65px] md:top-[80px] z-20 shadow-md bg-background/80 backdrop-blur-sm p-4">
           <div className="flex flex-col sm:flex-row gap-4">
-              <div className="relative flex-grow">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                  <Input placeholder="Search services..." className="pl-10 h-11" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
-              </div>
               <Select value={selectedCategory} onValueChange={handleCategoryChange}>
-                  <SelectTrigger className="w-full sm:w-[240px] h-11"><SelectValue placeholder="All Categories" /></SelectTrigger>
+                  <SelectTrigger className="w-full sm:w-[240px] h-11"><SelectValue placeholder="Search Categories" /></SelectTrigger>
                   <SelectContent>{uniqueCategories.map(c => <SelectItem key={c} value={c}>{c === 'all' ? 'All Categories' : c}</SelectItem>)}</SelectContent>
               </Select>
+              <div className="relative flex-grow">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                  <Input placeholder="Search by keyword or service..." className="pl-10 h-11" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+              </div>
           </div>
         </Card>
             
