@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo, Suspense, useEffect } from "react";
@@ -188,8 +187,8 @@ function ProviderCarousel({ providerGroup, onSelectService, selectedServices }: 
                             )
                         })}
                     </CarouselContent>
-                    <CarouselPrevious className="left-2" />
-                    <CarouselNext className="right-2"/>
+                    <CarouselPrevious className="-left-2" />
+                    <CarouselNext className="-right-2"/>
                 </Carousel>
              ) : (
                 <div className="h-[340px] w-full animate-pulse rounded-md bg-muted" />
@@ -208,11 +207,11 @@ function CommercePageContent() {
 
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearchTerm] = useDebounce(searchTerm, 300);
-  const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || 'all');
+  const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || '');
   const [selectedServices, setSelectedServices] = useState<Service[]>([]);
   
   useEffect(() => {
-    const categoryFromUrl = searchParams.get('category') || 'all';
+    const categoryFromUrl = searchParams.get('category') || '';
     if (categoryFromUrl !== selectedCategory) {
       setSelectedCategory(categoryFromUrl);
     }
@@ -221,7 +220,7 @@ function CommercePageContent() {
   const handleCategoryChange = (category: string) => {
     setSelectedCategory(category);
     const current = new URLSearchParams(Array.from(searchParams.entries()));
-    if (category === 'all') {
+    if (category === 'all' || category === '') {
       current.delete('category');
     } else {
       current.set('category', category);
@@ -288,7 +287,7 @@ function CommercePageContent() {
         return servicesWithScores
             .map(item => item.service)
             .filter(service => {
-                const categoryMatch = selectedCategory === 'all' || service.category === selectedCategory;
+                const categoryMatch = !selectedCategory || selectedCategory === 'all' || service.category === selectedCategory;
                 return categoryMatch;
             });
     }, [allServiceTiers, debouncedSearchTerm, selectedCategory]);
