@@ -151,9 +151,11 @@ export default function ServiceDetailPage() {
                   <p className="text-sm text-muted-foreground">Pro Seller</p>
                 </div>
               </div>
-              <Button variant="secondary" className="w-full">
-                <MessageSquare className="mr-2 h-4 w-4" />
-                Contact Seller
+              <Button variant="secondary" className="w-full" asChild>
+                <Link href="/dashboard/messages">
+                  <MessageSquare className="mr-2 h-4 w-4" />
+                  Contact Seller
+                </Link>
               </Button>
             </CardContent>
           </Card>

@@ -57,7 +57,7 @@ export const allTransactions: Transaction[] = generateTransactions();
 export const conversations: Conversation[] = [
     {
         id: 'conv-1',
-        participant: users[10],
+        participant: users.find(u => u.id === 'user-11')!,
         messages: [
             { id: 'msg-1-1', senderId: 'user-11', text: 'Hi, I have a question about the cloud setup.', timestamp: '2023-11-10T10:00:00Z' },
             { id: 'msg-1-2', senderId: 'user-current', text: 'Hello Alex, I\'d be happy to answer. What would you like to know?', timestamp: '2023-11-10T10:01:00Z' },
@@ -66,7 +66,7 @@ export const conversations: Conversation[] = [
     },
     {
         id: 'conv-2',
-        participant: users[11],
+        participant: users.find(u => u.id === 'user-12')!,
         messages: [
             { id: 'msg-2-1', senderId: 'user-12', text: 'Can we start the software project next week?', timestamp: '2023-11-08T14:30:00Z' },
             { id: 'msg-2-2', senderId: 'user-current', text: 'Yes, we are ready to kick things off. I will send you the project plan shortly.', timestamp: '2023-11-08T14:32:00Z' },
@@ -74,11 +74,26 @@ export const conversations: Conversation[] = [
     },
      {
         id: 'conv-3',
-        participant: users[12],
+        participant: users.find(u => u.id === 'user-13')!,
         messages: [
             { id: 'msg-3-1', senderId: 'user-current', text: 'Regarding the IT support contract, can we get a dedicated support agent?', timestamp: '2023-11-11T09:00:00Z' },
             { id: 'msg-3-2', senderId: 'user-13', text: 'Yes, that can be arranged. It would be an additional $100 per month.', timestamp: '2023-11-11T09:05:00Z' },
             { id: 'msg-3-3', senderId: 'user-current', text: 'That sounds reasonable. Let\'s add it to the contract.', timestamp: '2023-11-11T09:06:00Z' },
+        ]
+    },
+    {
+        id: 'conv-4',
+        participant: users.find(u => u.id === 'user-1')!,
+        messages: [
+            { id: 'msg-4-1', senderId: 'user-current', text: 'I need a quote for 50 Catalyst switches for a new office build-out.', timestamp: '2023-11-12T11:00:00Z' },
+            { id: 'msg-4-2', senderId: 'user-1', text: 'Of course. Can you provide the exact model numbers you are looking for?', timestamp: '2023-11-12T11:02:00Z' },
+        ]
+    },
+    {
+        id: 'conv-5',
+        participant: users.find(u => u.id === 'user-6')!,
+        messages: [
+            { id: 'msg-5-1', senderId: 'user-6', text: 'Our contract is up for renewal next month. Can we discuss pricing?', timestamp: '2023-11-13T15:20:00Z' },
         ]
     }
 ]
