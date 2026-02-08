@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { X, Send, Bot, User, ArrowRight, Loader2, Maximize, Minimize, Mic, MicOff, Share2, Volume2 } from 'lucide-react';
+import { X, Send, Bot, User, ArrowRight, Loader2, Maximize, Minimize, Mic, MicOff, Share2 } from 'lucide-react';
 import { AnimatePresence, motion, useDragControls } from 'framer-motion';
 import { runAssistant } from '@/app/actions/assistant-action';
 import type { AssistantMessage } from '@/lib/types';
@@ -46,14 +46,6 @@ function ToolButton({ toolRequest, onAction }: { toolRequest: any; onAction: (ur
   }
   return null;
 }
-
-function getTtsText(content: AssistantMessage['content']): string {
-  return content
-    .filter((part) => !!part.text)
-    .map((part) => part.text)
-    .join(' \n ');
-}
-
 
 export function AssistantChatWindow() {
   const { isOpen, setOpen } = useAssistant();
@@ -203,20 +195,6 @@ export function AssistantChatWindow() {
     }
   };
 
-  const handlePlayAudio = (text: string) => {
-    if ('speechSynthesis' in window) {
-      const utterance = new SpeechSynthesisUtterance(text);
-      window.speechSynthesis.cancel(); // Stop any currently playing audio
-      window.speechSynthesis.speak(utterance);
-    } else {
-      toast({
-        variant: 'destructive',
-        title: 'Unsupported Feature',
-        description: 'Your browser does not support voice playback.',
-      });
-    }
-  };
-  
   const handleSend = () => {
     if (!input.trim()) return;
 
@@ -312,7 +290,7 @@ export function AssistantChatWindow() {
                     {messages.map((msg) => (
                       <div key={msg.id} className={cn('flex w-full items-start gap-3', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
                         {msg.role === 'model' && <AvatarIcon><Bot className="h-5 w-5" /></AvatarIcon>}
-                        <div className="flex flex-col gap-1 items-start">
+                        <div className="flex flex-col gap-1 items-start max-w-[85%]">
                           <div className={cn(
                             'rounded-lg px-3 py-2',
                             'prose prose-sm max-w-full break-words',
@@ -328,16 +306,10 @@ export function AssistantChatWindow() {
                               </div>
                             ))}
                           </div>
-                           {msg.role === 'model' && (
-                            <Button
-                                variant="ghost"
-                                size="sm"
-                                className="h-auto px-2 py-1 text-xs"
-                                onClick={() => handlePlayAudio(getTtsText(msg.content))}
-                            >
-                                <Volume2 className="mr-1.5 h-3.5 w-3.5" />
-                                Play Audio
-                            </Button>
+                          {msg.audio && (
+                            <audio controls src={msg.audio} className="w-full h-10 mt-2">
+                                Your browser does not support the audio element.
+                            </audio>
                           )}
                         </div>
                         {msg.role === 'user' && <AvatarIcon><User className="h-5 w-5" /></AvatarIcon>}

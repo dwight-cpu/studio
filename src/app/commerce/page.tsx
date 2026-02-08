@@ -325,17 +325,28 @@ function CommercePageContent() {
     <>
       <BackButton />
       <div className="flex flex-col gap-8 pb-24">
-        <div className="space-y-2">
-            <div className="flex items-center gap-4">
-                <ShoppingCart className="h-8 w-8 text-primary" />
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight">Marketplace</h1>
+        <Card className="overflow-hidden">
+            <div className="grid md:grid-cols-2">
+                <div className="p-8">
+                    <div className="flex items-center gap-4 mb-4">
+                        <ShoppingCart className="h-8 w-8 text-primary" />
+                        <h1 className="text-3xl font-bold tracking-tight">Marketplace</h1>
+                    </div>
                     <p className="text-muted-foreground mt-1">
                         Browse, filter, and add services to your cart.
                     </p>
                 </div>
+                <div className="relative h-48 md:h-full w-full min-h-[150px]">
+                    <Image 
+                        src="https://picsum.photos/seed/marketplace-hero/800/400" 
+                        alt="Marketplace" 
+                        fill 
+                        className="object-cover"
+                        data-ai-hint="IT services"
+                    />
+                </div>
             </div>
-        </div>
+        </Card>
         <Card className="sticky top-[65px] md:top-[80px] z-20 shadow-md bg-background/80 backdrop-blur-sm p-4">
           <div className="flex flex-col sm:flex-row gap-4">
               <div className="relative flex-grow">

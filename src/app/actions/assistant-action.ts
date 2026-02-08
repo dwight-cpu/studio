@@ -1,9 +1,9 @@
-
 'use server';
 
 import { allGeneratedServices } from '@/lib/providers';
 import type { AssistantMessage, Service } from '@/lib/types';
 import { categoryDetails } from '@/lib/category-data';
+import { textToSpeech } from '@/ai/flows/text-to-speech-flow';
 
 interface AssistantFlowInput {
   history: AssistantMessage[];
@@ -80,9 +80,16 @@ function createNavigationTool(url: string, description: string) {
     };
 }
 
+function getTtsText(content: AssistantMessage['content']): string {
+  return content
+    .filter((part) => !!part.text)
+    .map((part) => part.text)
+    .join(' \n ');
+}
+
 export async function runAssistant(
   input: AssistantFlowInput
-): Promise<Omit<AssistantMessage, 'id' | 'audio'>> {
+): Promise<Omit<AssistantMessage, 'id'>> {
     const { prompt } = input;
     let messageContent: AssistantMessage['content'] | null = null;
   
@@ -192,9 +199,21 @@ export async function runAssistant(
         messageContent = [{ text: "I couldn't find any specific services matching your request. Could you try rephrasing or using different keywords? You can also browse all available services." }, createNavigationTool('/services', 'Browse All Services')];
       }
     }
+    
+    let audio: string | undefined = undefined;
+    const ttsText = getTtsText(messageContent);
+    if (ttsText) {
+      try {
+        audio = await textToSpeech(ttsText);
+      } catch (e) {
+        console.error("TTS generation failed:", e);
+        // Fail silently, the message will still be displayed without audio.
+      }
+    }
   
     return {
         role: 'model',
         content: messageContent,
+        audio,
     };
 }
