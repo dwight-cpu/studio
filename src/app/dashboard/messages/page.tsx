@@ -1,7 +1,6 @@
-
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { conversations as mockConversations, users as mockUsers, currentUser } from '@/lib/data';
 import type { Conversation, Message as MessageType, User } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -14,6 +13,7 @@ import { cn } from '@/lib/utils';
 import { format, formatDistanceToNow } from 'date-fns';
 import { useUser } from '@/firebase';
 import Link from 'next/link';
+import { useSearchParams, useRouter } from 'next/navigation';
 
 const getInitials = (name: string) => {
     if (!name) return 'U';
@@ -26,14 +26,47 @@ export default function MessagesPage() {
     const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
     const [conversations, setConversations] = useState<Conversation[]>([]);
     const [newMessage, setNewMessage] = useState('');
+    const router = useRouter();
+    const searchParams = useSearchParams();
+    const initializedRef = useRef(false);
 
     useEffect(() => {
       // Simulate loading conversations for the current user
       setConversations(mockConversations);
-      if (mockConversations.length > 0) {
+      if (mockConversations.length > 0 && !selectedConversationId) {
         setSelectedConversationId(mockConversations[0].id);
       }
-    }, []);
+    }, [selectedConversationId]);
+
+    useEffect(() => {
+        if (initializedRef.current || conversations.length === 0) return;
+
+        const recipientId = searchParams.get('recipient');
+        if (!recipientId) return;
+
+        initializedRef.current = true; // Mark as initialized to prevent re-running
+
+        const existingConvo = conversations.find(c => c.participant.id === recipientId);
+
+        if (existingConvo) {
+            setSelectedConversationId(existingConvo.id);
+        } else {
+            const recipient = mockUsers.find(u => u.id === recipientId);
+            if (recipient) {
+                const newConvo: Conversation = {
+                    id: `conv-${Date.now()}`,
+                    participant: recipient,
+                    messages: [], // Start with an empty message array
+                };
+                setConversations(prev => [newConvo, ...prev]);
+                setSelectedConversationId(newConvo.id);
+            }
+        }
+        
+        // Clean up the URL by removing the query parameter
+        router.replace('/dashboard/messages', { scroll: false });
+
+    }, [searchParams, conversations, router]);
     
     if (isUserLoading) {
       return (
@@ -110,11 +143,17 @@ export default function MessagesPage() {
                                         </Avatar>
                                         <div className="flex-1 truncate">
                                             <p className="font-semibold truncate">{convo.participant.name}</p>
-                                            <p className="text-sm text-muted-foreground truncate">{lastMessage.text}</p>
+                                            {lastMessage ? (
+                                                <p className="text-sm text-muted-foreground truncate">{lastMessage.text}</p>
+                                            ) : (
+                                                <p className="text-sm text-muted-foreground italic truncate">No messages yet</p>
+                                            )}
                                         </div>
-                                        <p className="text-xs text-muted-foreground whitespace-nowrap">
-                                            {formatDistanceToNow(new Date(lastMessage.timestamp), { addSuffix: true })}
-                                        </p>
+                                        {lastMessage && (
+                                            <p className="text-xs text-muted-foreground whitespace-nowrap">
+                                                {formatDistanceToNow(new Date(lastMessage.timestamp), { addSuffix: true })}
+                                            </p>
+                                        )}
                                     </div>
                                 );
                             })}

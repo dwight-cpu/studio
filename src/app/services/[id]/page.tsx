@@ -152,7 +152,7 @@ export default function ServiceDetailPage() {
                 </div>
               </div>
               <Button variant="secondary" className="w-full" asChild>
-                <Link href="/dashboard/messages">
+                <Link href={`/dashboard/messages?recipient=${service.seller.id}`}>
                   <MessageSquare className="mr-2 h-4 w-4" />
                   Contact Seller
                 </Link>
