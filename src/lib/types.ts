@@ -127,5 +127,4 @@ export interface AssistantMessage {
       output: any;
     };
   }>;
-  audio?: string;
 }

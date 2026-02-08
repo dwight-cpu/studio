@@ -5,10 +5,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { X, Send, Bot, User, ArrowRight, Loader2, Maximize, Minimize, Mic, MicOff, Share2 } from 'lucide-react';
+import { X, Send, Bot, User, ArrowRight, Loader2, Maximize, Minimize, Mic, MicOff, Share2, Volume2 } from 'lucide-react';
 import { AnimatePresence, motion, useDragControls } from 'framer-motion';
 import { runAssistant } from '@/app/actions/assistant-action';
-import { textToSpeech } from '@/ai/flows/text-to-speech-flow';
 import type { AssistantMessage } from '@/lib/types';
 import ReactMarkdown from 'react-markdown';
 import { useRouter } from 'next/navigation';
@@ -62,7 +61,6 @@ export function AssistantChatWindow() {
   const [messages, setMessages] = useState<AssistantMessage[]>([]);
   const [input, setInput] = useState('');
   const [isPending, startTransition] = useTransition();
-  const [isAudioPending, startAudioTransition] = useTransition();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const { user } = useUser();
@@ -204,6 +202,20 @@ export function AssistantChatWindow() {
         window.location.href = mailtoLink;
     }
   };
+
+  const handlePlayAudio = (text: string) => {
+    if ('speechSynthesis' in window) {
+      const utterance = new SpeechSynthesisUtterance(text);
+      window.speechSynthesis.cancel(); // Stop any currently playing audio
+      window.speechSynthesis.speak(utterance);
+    } else {
+      toast({
+        variant: 'destructive',
+        title: 'Unsupported Feature',
+        description: 'Your browser does not support voice playback.',
+      });
+    }
+  };
   
   const handleSend = () => {
     if (!input.trim()) return;
@@ -238,25 +250,7 @@ export function AssistantChatWindow() {
         behavior: 'smooth',
       });
     }
-
-    const lastMessage = messages[messages.length - 1];
-    if (lastMessage?.role === 'model' && !lastMessage.audio && !isAudioPending) {
-        const textForSpeech = getTtsText(lastMessage.content);
-        if (textForSpeech) {
-            startAudioTransition(async () => {
-                try {
-                    const { audio } = await textToSpeech(textForSpeech);
-                    setMessages(prev => prev.map(msg => 
-                        msg.id === lastMessage.id ? { ...msg, audio } : msg
-                    ));
-                } catch (e) {
-                    console.error("TTS generation failed:", e);
-                    // Fail gracefully, audio will just not be available
-                }
-            });
-        }
-    }
-  }, [messages, isAudioPending]);
+  }, [messages]);
 
   return (
     <>
@@ -318,10 +312,7 @@ export function AssistantChatWindow() {
                     {messages.map((msg) => (
                       <div key={msg.id} className={cn('flex w-full items-start gap-3', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
                         {msg.role === 'model' && <AvatarIcon><Bot className="h-5 w-5" /></AvatarIcon>}
-                        <div className="flex flex-col gap-2 max-w-[85%]">
-                           {msg.role === 'model' && msg.audio && (
-                            <audio src={msg.audio} controls className="w-full h-8" />
-                          )}
+                        <div className="flex flex-col gap-1 items-start">
                           <div className={cn(
                             'rounded-lg px-3 py-2',
                             'prose prose-sm max-w-full break-words',
@@ -337,6 +328,17 @@ export function AssistantChatWindow() {
                               </div>
                             ))}
                           </div>
+                           {msg.role === 'model' && (
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-auto px-2 py-1 text-xs"
+                                onClick={() => handlePlayAudio(getTtsText(msg.content))}
+                            >
+                                <Volume2 className="mr-1.5 h-3.5 w-3.5" />
+                                Play Audio
+                            </Button>
+                          )}
                         </div>
                         {msg.role === 'user' && <AvatarIcon><User className="h-5 w-5" /></AvatarIcon>}
                       </div>
