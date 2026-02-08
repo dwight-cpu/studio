@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from 'react';
@@ -354,7 +355,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             </main>
             <footer className="p-4 md:p-6 border-t bg-background">
               <div className="container mx-auto flex flex-col sm:flex-row justify-between items-center text-sm text-muted-foreground">
-                <p>&copy; {new Date().getFullYear()} TechConnect Marketplace. All rights reserved.</p>
+                <p>&copy; {new Date().getFullYear()} Letnix Marketplace. All rights reserved.</p>
                 <div className="flex gap-4 mt-2 sm:mt-0">
                   <Link href="/terms" className="hover:text-primary">Terms of Service</Link>
                   <Link href="/privacy" className="hover:text-primary">Privacy Policy</Link>

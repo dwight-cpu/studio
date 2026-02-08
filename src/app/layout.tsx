@@ -31,20 +31,7 @@ export default function RootLayout({
           <CartProvider>
             <AssistantProvider>
                 <AppLayout>
-                  <div className="flex flex-col min-h-screen">
-                    <main className="flex-grow p-4 md:p-6 lg:p-8">
-                      {children}
-                    </main>
-                    <footer className="p-4 md:p-6 border-t bg-background text-sm text-muted-foreground">
-                      <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center">
-                        <p>&copy; {new Date().getFullYear()} TechConnect Marketplace. All rights reserved.</p>
-                        <div className="flex gap-4 mt-2 sm:mt-0">
-                          <Link href="/terms" className="hover:text-primary">Terms of Service</Link>
-                          <Link href="/privacy" className="hover:text-primary">Privacy Policy</Link>
-                        </div>
-                      </div>
-                    </footer>
-                  </div>
+                  {children}
                 </AppLayout>
             </AssistantProvider>
           </CartProvider>
