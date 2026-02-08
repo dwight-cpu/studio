@@ -1,3 +1,4 @@
+
 'use server';
 
 import {ai} from '@/ai/genkit';
@@ -24,7 +25,7 @@ export const textToSpeech = ai.defineFlow(
         responseModalities: ['AUDIO'],
         speechConfig: {
           voiceConfig: {
-            prebuiltVoiceConfig: {voiceName: 'gemini-pro-audio-en-us-neural2-f'}, // A pleasant female voice
+            prebuiltVoiceConfig: {voiceName: 'Algenib'}, // A pleasant female voice
           },
         },
       },

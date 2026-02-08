@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useRef, useEffect, useTransition } from 'react';
@@ -291,6 +292,11 @@ export function AssistantChatWindow() {
                       <div key={msg.id} className={cn('flex w-full items-start gap-3', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
                         {msg.role === 'model' && <AvatarIcon><Bot className="h-5 w-5" /></AvatarIcon>}
                         <div className="flex flex-col gap-1 items-start max-w-[85%]">
+                           {msg.audio && (
+                            <audio controls src={msg.audio} className="w-full h-10 mb-2">
+                                Your browser does not support the audio element.
+                            </audio>
+                          )}
                           <div className={cn(
                             'rounded-lg px-3 py-2',
                             'prose prose-sm max-w-full break-words',
@@ -306,11 +312,6 @@ export function AssistantChatWindow() {
                               </div>
                             ))}
                           </div>
-                          {msg.audio && (
-                            <audio controls src={msg.audio} className="w-full h-10 mt-2">
-                                Your browser does not support the audio element.
-                            </audio>
-                          )}
                         </div>
                         {msg.role === 'user' && <AvatarIcon><User className="h-5 w-5" /></AvatarIcon>}
                       </div>

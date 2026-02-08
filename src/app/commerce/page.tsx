@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo, Suspense, useEffect } from "react";
@@ -187,8 +188,8 @@ function ProviderCarousel({ providerGroup, onSelectService, selectedServices }: 
                             )
                         })}
                     </CarouselContent>
-                    <CarouselPrevious className="ml-14" />
-                    <CarouselNext className="mr-14"/>
+                    <CarouselPrevious className="left-2" />
+                    <CarouselNext className="right-2"/>
                 </Carousel>
              ) : (
                 <div className="h-[340px] w-full animate-pulse rounded-md bg-muted" />
