@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -39,7 +40,7 @@ function CartItemImage({ path, name }: { path: string, name: string }) {
 }
 
 function SummaryPageContent() {
-  const { user } = useUser();
+  const { user, profile } = useUser();
   const { cartItems, total, clearCart, removeFromCart, updateQuantity, updatePrice } = useCart();
   const [nextAction, setNextAction] = useState('finalize');
   const { toast } = useToast();
