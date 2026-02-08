@@ -120,5 +120,3 @@ export const ServiceRequestEmail = ({
 };
 
 export default ServiceRequestEmail;
-
-    
