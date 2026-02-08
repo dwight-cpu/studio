@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo, Suspense, useEffect } from "react";
@@ -12,7 +13,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ShoppingCart, Search, Star, ArrowRight } from 'lucide-react';
+import { ShoppingCart, Search, Star, ArrowRight, MessageSquare } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCart, type CartItem } from "@/context/cart-context";
 import { allGeneratedServices } from "@/lib/providers";
@@ -98,6 +99,12 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
             <CardFooter className="p-4 pt-0">
                 <div className="w-full flex flex-col gap-3">
                     <CartControls item={cartItem} size="sm" />
+                     <Button asChild size="sm" variant="secondary" className="w-full">
+                        <Link href={`/dashboard/messages?recipient=${seller.id}`}>
+                            <MessageSquare className="mr-2 h-4 w-4" />
+                            Contact Seller
+                        </Link>
+                    </Button>
                     {price <= 0 && (
                         <Button asChild size="sm" className="w-full">
                             <Link href="/contact">Contact Sales</Link>
@@ -414,3 +421,5 @@ export default function ECommercePage() {
         </Suspense>
     )
 }
+
+    

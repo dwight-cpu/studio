@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -13,7 +14,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Loader2, ArrowRight, Star, AlertCircle, Sparkles, SlidersHorizontal } from 'lucide-react';
+import { Loader2, ArrowRight, Star, AlertCircle, Sparkles, SlidersHorizontal, MessageSquare } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { categoryDetails } from '@/lib/category-data';
 import { findMatchingProviders, type RecommendedService } from '../action';
@@ -320,6 +321,12 @@ export function MatchForm() {
                         <CardFooter>
                             <div className="w-full flex flex-col gap-3">
                                 <CartControls item={serviceAsCartItem} size="sm" />
+                                <Button asChild size="sm" variant="secondary" className="w-full">
+                                    <Link href={`/dashboard/messages?recipient=${service.seller.id}`}>
+                                        <MessageSquare className="mr-2 h-4 w-4" />
+                                        Contact Seller
+                                    </Link>
+                                </Button>
                                 <Separator />
                                 <div className="flex items-center justify-between w-full">
                                     <div className="flex items-center space-x-2">
@@ -369,3 +376,5 @@ export function MatchForm() {
     </>
   );
 }
+
+    
