@@ -1,3 +1,4 @@
+
 'use client';
 import { useState, useEffect } from 'react';
 import {
@@ -36,6 +37,7 @@ import { useUser } from '@/firebase';
 import { useStorageUrl } from '@/hooks/use-storage-url';
 import { format, parseISO } from 'date-fns';
 import Link from 'next/link';
+import type { User as FirebaseUser } from 'firebase/auth';
 
 
 // --- Util Functions ---
@@ -66,8 +68,7 @@ function PartnerAvatar({ partner }: { partner: User }) {
 }
 
 // --- User Dashboard ---
-function UserDashboard() {
-  const { user } = useUser();
+function UserDashboard({ user }: { user: FirebaseUser | null }) {
 
   if (!user) {
     return (
@@ -78,6 +79,8 @@ function UserDashboard() {
     )
   }
 
+  // NOTE: This uses mock data filtered by a hardcoded `currentUser`.
+  // A real implementation would fetch transactions for the logged-in `user` from a database.
   const userTransactions = allTransactions
     .filter(t => t.buyer.id === currentUser.id || t.service.seller.id === currentUser.id)
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
@@ -369,5 +372,5 @@ export default function DashboardPage() {
     return <AdminDashboard />;
   }
 
-  return <UserDashboard />;
+  return <UserDashboard user={user} />;
 }

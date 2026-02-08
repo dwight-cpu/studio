@@ -17,11 +17,15 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { allTransactions } from '@/lib/data';
-import type { Transaction } from '@/lib/types';
-import { LayoutGrid } from 'lucide-react';
+import { allTransactions, currentUser } from '@/lib/data';
+import type { Transaction, User } from '@/lib/types';
+import { ShoppingCart, LogIn } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
 import { format } from 'date-fns';
+import { useUser } from '@/firebase';
+import { Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 const statusVariant: { [key: string]: 'default' | 'secondary' | 'destructive' } = {
   'In Progress': 'secondary',
@@ -30,31 +34,68 @@ const statusVariant: { [key: string]: 'default' | 'secondary' | 'destructive' } 
   'Initiated': 'secondary'
 };
 
-export default function OrdersDashboardPage() {
-  const transactions = allTransactions;
+export default function MyOrdersPage() {
+  const { user, isUserLoading } = useUser();
   const [isClient, setIsClient] = useState(false);
+
+  // For demonstration, we filter based on a hardcoded "currentUser".
+  // A real implementation would filter based on the logged-in user's ID
+  // against transaction data stored in a database.
+  const userTransactions = allTransactions
+    .filter(t => t.buyer.id === currentUser.id || t.service.seller.id === currentUser.id)
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
 
   useEffect(() => {
     setIsClient(true);
   }, []);
 
+  if (isUserLoading) {
+    return (
+      <div className="flex h-[80vh] w-full items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+         <div className="flex flex-col gap-8 max-w-2xl mx-auto items-center text-center">
+          <Card className="w-full max-w-md">
+            <CardHeader>
+              <div className="mx-auto bg-muted rounded-full p-3">
+                <LogIn className="h-8 w-8 text-muted-foreground" />
+              </div>
+              <CardTitle className="mt-4">Authentication Required</CardTitle>
+              <CardDescription>Please log in to view your order history.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button asChild className="w-full">
+                <Link href="/login">Login</Link>
+              </Button>
+            </CardContent>
+          </Card>
+      </div>
+    )
+  }
+
   return (
     <div className="flex flex-col gap-8">
       <BackButton />
       <div className="flex items-center gap-4">
-        <LayoutGrid className="h-8 w-8 text-primary" />
+        <ShoppingCart className="h-8 w-8 text-primary" />
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">All Customer Orders</h1>
+          <h1 className="text-3xl font-bold tracking-tight">My Orders</h1>
           <p className="text-muted-foreground mt-1">
-            A comprehensive list of all transactions in the marketplace.
+            A history of all your service requests and their status.
           </p>
         </div>
       </div>
       <Card>
         <CardHeader>
-          <CardTitle>Transactions</CardTitle>
+          <CardTitle>My Transactions</CardTitle>
           <CardDescription>
-            Showing {transactions.length} total transactions.
+            Showing {userTransactions.length} total transactions.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -62,7 +103,6 @@ export default function OrdersDashboardPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Service</TableHead>
-                <TableHead>Buyer</TableHead>
                 <TableHead>Partner</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Date</TableHead>
@@ -70,14 +110,14 @@ export default function OrdersDashboardPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {transactions.map((transaction: Transaction) => {
+              {userTransactions.map((transaction: Transaction) => {
+                const partner = transaction.buyer.id === currentUser.id ? transaction.service.seller : transaction.buyer;
                 return (
                   <TableRow key={transaction.id}>
                     <TableCell>
                       <div className="font-medium">{transaction.service.title}</div>
                     </TableCell>
-                    <TableCell>{transaction.buyer.name}</TableCell>
-                    <TableCell>{transaction.service.seller.name}</TableCell>
+                    <TableCell>{partner.name}</TableCell>
                     <TableCell>
                       <Badge variant={statusVariant[transaction.status] || 'default'}>
                         {transaction.status}

@@ -57,6 +57,7 @@ const marketplaceNavItems = [
 
 const dashboardNavItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/dashboard/orders', label: 'My Orders', icon: ShoppingCart },
   { href: '/dashboard/documents', label: 'Documents', icon: FileText },
 ];
 
@@ -66,7 +67,7 @@ const companyNavItems = [
 ];
 
 const adminNavItems = [
-    { href: '/dashboard/orders', label: 'Orders', icon: LayoutGrid },
+    { href: '/dashboard/admin/orders', label: 'All Orders', icon: LayoutGrid },
     { href: '/dashboard/admin/users', label: 'User Management', icon: UserCog },
     { href: '/dashboard/admin/files', label: 'Shared Files', icon: FolderUp },
     { href: '/dashboard/admin/company-logos', label: 'Company Logos', icon: Building },
