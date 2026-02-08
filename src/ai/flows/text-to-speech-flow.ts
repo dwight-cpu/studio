@@ -7,33 +7,19 @@
 import { ai } from '@/ai/genkit';
 import { googleAI } from '@genkit-ai/google-genai';
 import { z } from 'genkit';
-import wav from 'wav';
+import { Wav } from 'wavefile';
 
-async function toWav(
+function toWav(
   pcmData: Buffer,
   channels = 1,
   rate = 24000,
   sampleWidth = 2
-): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const writer = new wav.Writer({
-      channels,
-      sampleRate: rate,
-      bitDepth: sampleWidth * 8,
-    });
-
-    const bufs: any[] = [];
-    writer.on('error', reject);
-    writer.on('data', function (d) {
-      bufs.push(d);
-    });
-    writer.on('end', function () {
-      resolve(Buffer.concat(bufs).toString('base64'));
-    });
-
-    writer.write(pcmData);
-    writer.end();
-  });
+): string {
+  const wav = new Wav();
+  // The bit depth is determined by the sample width in bytes (e.g., 2 bytes = 16 bits).
+  const bitDepth = (sampleWidth * 8).toString() as '8' | '16' | '24' | '32';
+  wav.fromScratch(channels, rate, bitDepth, pcmData);
+  return wav.toBase64();
 }
 
 const textToSpeechFlow = ai.defineFlow(
@@ -71,7 +57,7 @@ const textToSpeechFlow = ai.defineFlow(
       'base64'
     );
     
-    const wavBase64 = await toWav(audioBuffer);
+    const wavBase64 = toWav(audioBuffer);
 
     return {
       audio: 'data:audio/wav;base64,' + wavBase64,
