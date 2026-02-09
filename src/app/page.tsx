@@ -1,15 +1,14 @@
-
 'use client';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Handshake, Search, Sparkles, Globe, UserPlus, ShoppingCart } from 'lucide-react';
+import { Handshake, Search, Sparkles, Globe, UserPlus, ShoppingCart, Edit } from 'lucide-react';
 import { categoryIconMap } from '@/lib/category-icons';
 import { categoryDetails } from '@/lib/category-data';
 import { motion } from 'framer-motion';
-import { useCollection, useFirestore, useMemoFirebase, useDoc } from '@/firebase';
+import { useCollection, useFirestore, useMemoFirebase, useDoc, useUser } from '@/firebase';
 import { collection, orderBy, query, doc } from 'firebase/firestore';
 import type { HomepageFeaturedCategory, Testimonial, HomepageContent } from '@/lib/types';
 import { defaultFeaturedCategories, defaultTestimonials } from '@/lib/homepage-data';
@@ -59,6 +58,7 @@ const howItWorksSteps = [
 
 export default function HomePage() {
   const firestore = useFirestore();
+  const { user, profile } = useUser();
 
   const categoriesQuery = useMemoFirebase(
     () => firestore ? query(collection(firestore, 'homepageFeaturedCategories'), orderBy('order')) : null,
@@ -97,10 +97,21 @@ export default function HomePage() {
   const heroContent = heroImageData || defaultHeroImage;
   const partnerContent = partnerImageData || defaultPartnerImage;
 
+  const isUserAdmin = user && !user.isAnonymous && (profile?.role === 'Admin' || user.email === 'dwight@volicron.com');
   const isLoading = isLoadingCategories || isLoadingTestimonials || isLoadingHero || isLoadingPartner;
 
   return (
-    <div className="flex flex-col gap-16 md:gap-24">
+    <div className="relative flex flex-col gap-16 md:gap-24">
+       {isUserAdmin && (
+        <div className="absolute top-4 right-4 z-10">
+          <Button asChild>
+            <Link href="/dashboard/admin/homepage">
+              <Edit className="mr-2" />
+              Edit Homepage
+            </Link>
+          </Button>
+        </div>
+      )}
       {/* Hero Section */}
       <motion.section
         initial={{ opacity: 0, y: 20 }}
@@ -295,5 +306,3 @@ export default function HomePage() {
     </div>
   );
 }
-
-    
