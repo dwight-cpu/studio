@@ -99,18 +99,6 @@ export default function HomePage() {
                 Your dedicated marketplace for sourcing and providing high-quality technology solutions.
                 Connect with experts and grow your business.
               </p>
-              <div className="mt-8 flex flex-col sm:flex-row gap-4">
-                <Button asChild size="lg" className="w-full transition-all hover:scale-105">
-                  <Link href="/commerce">
-                    <ShoppingCart className="mr-2" /> Browse Marketplace
-                  </Link>
-                </Button>
-                <Button asChild size="lg" variant="secondary" className="w-full transition-all hover:scale-105 hover:bg-accent">
-                  <Link href="/match">
-                    <Sparkles className="mr-2" /> Find a Provider
-                  </Link>
-                </Button>
-              </div>
             </div>
             <div className="relative h-64 md:h-[450px] w-full">
               <Image 
@@ -123,6 +111,18 @@ export default function HomePage() {
               />
             </div>
           </div>
+          <div className="py-8 flex flex-col sm:flex-row gap-4 justify-center">
+              <Button asChild size="lg" className="transition-all hover:scale-105">
+                <Link href="/commerce">
+                  <ShoppingCart className="mr-2" /> Browse Marketplace
+                </Link>
+              </Button>
+              <Button asChild size="lg" variant="secondary" className="transition-all hover:scale-105 hover:bg-accent">
+                <Link href="/match">
+                  <Sparkles className="mr-2" /> Find a Provider
+                </Link>
+              </Button>
+            </div>
         </Card>
       </motion.section>
 
