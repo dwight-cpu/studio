@@ -1,7 +1,6 @@
-
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,7 +11,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { BackButton } from '@/components/back-button';
-import { FileText, ShoppingCart, Trash2, CreditCard, Lock } from 'lucide-react';
+import { FileText, ShoppingCart, Trash2, CreditCard, Lock, Loader2 } from 'lucide-react';
 import { useUser } from '@/firebase';
 import { sendServiceRequestEmail } from '@/app/actions/send-request-email';
 import { useCart } from '@/context/cart-context';
@@ -47,6 +46,12 @@ function SummaryPageContent() {
   const router = useRouter();
   const [isContractDialogOpen, setIsContractDialogOpen] = useState(false);
   const [step, setStep] = useState<'review' | 'payment'>('review');
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
 
   const tax = total * 0.08;
   const finalTotal = total + tax;
@@ -97,6 +102,14 @@ function SummaryPageContent() {
     router.push('/dashboard');
   };
   
+  if (!isClient) {
+    return (
+      <div className="flex h-[80vh] w-full items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
+
   if (cartItems.length === 0) {
     return (
         <div className="flex flex-col gap-8 max-w-2xl mx-auto text-center">
