@@ -100,12 +100,12 @@ export default function HomePage() {
                 Connect with experts and grow your business.
               </p>
               <div className="mt-8 flex flex-col sm:flex-row gap-4">
-                <Button asChild size="lg" className="w-full sm:w-auto transition-all hover:scale-105">
+                <Button asChild size="lg" className="w-full transition-all hover:scale-105">
                   <Link href="/commerce">
                     <ShoppingCart className="mr-2" /> Browse Marketplace
                   </Link>
                 </Button>
-                <Button asChild size="lg" variant="secondary" className="w-full sm:w-auto transition-all hover:scale-105 hover:bg-accent">
+                <Button asChild size="lg" variant="secondary" className="w-full transition-all hover:scale-105 hover:bg-accent">
                   <Link href="/match">
                     <Sparkles className="mr-2" /> Find a Provider
                   </Link>
