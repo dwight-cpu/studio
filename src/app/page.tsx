@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { ArrowRight, Briefcase, Handshake, Search, Sparkles, Globe, Shield, Headset, ShieldAlert, Server, UserPlus, ShoppingCart, Phone } from 'lucide-react';
+import { ArrowRight, Handshake, Search, Sparkles, Globe, UserPlus, ShoppingCart } from 'lucide-react';
 import { categoryIconMap } from '@/lib/category-icons';
 import { categoryDetails } from '@/lib/category-data';
 import { motion } from 'framer-motion';
@@ -84,31 +84,46 @@ export default function HomePage() {
   return (
     <div className="flex flex-col gap-16 md:gap-24">
       {/* Hero Section */}
-      <motion.section 
+      <motion.section
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="text-center"
       >
-        <h1 className="text-4xl md:text-6xl font-extrabold tracking-tighter text-foreground">
-          Intelligence that Connects IT Buyers and Sellers
-        </h1>
-        <p className="max-w-2xl mx-auto mt-4 text-muted-foreground text-lg">
-          Your dedicated marketplace for sourcing and providing high-quality technology solutions.
-          Connect with experts and grow your business.
-        </p>
-        <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl mx-auto">
-          <Button asChild size="lg" className="w-full">
-            <Link href="/commerce">
-              <ShoppingCart className="mr-2" /> Browse Marketplace
-            </Link>
-          </Button>
-          <Button asChild size="lg" className="w-full">
-            <Link href="/match">
-              <Sparkles className="mr-2" /> Find a Provider
-            </Link>
-          </Button>
-        </div>
+        <Card className="overflow-hidden">
+          <div className="grid md:grid-cols-2 items-center">
+            <div className="p-8 md:p-12">
+              <h1 className="text-4xl md:text-6xl font-extrabold tracking-tighter text-foreground">
+                Intelligence that Connects IT Buyers and Sellers
+              </h1>
+              <p className="max-w-xl mt-4 text-muted-foreground text-lg">
+                Your dedicated marketplace for sourcing and providing high-quality technology solutions.
+                Connect with experts and grow your business.
+              </p>
+              <div className="mt-8 flex flex-col sm:flex-row gap-4">
+                <Button asChild size="lg">
+                  <Link href="/commerce">
+                    <ShoppingCart className="mr-2" /> Browse Marketplace
+                  </Link>
+                </Button>
+                <Button asChild size="lg" variant="secondary">
+                  <Link href="/match">
+                    <Sparkles className="mr-2" /> Find a Provider
+                  </Link>
+                </Button>
+              </div>
+            </div>
+            <div className="relative h-64 md:h-[450px] w-full">
+              <Image 
+                src="https://images.unsplash.com/photo-1556740738-b6a63e27c4df?q=80&w=1470&auto=format&fit=crop" 
+                alt="IT Marketplace" 
+                fill 
+                className="object-cover"
+                data-ai-hint="IT services marketplace"
+                priority
+              />
+            </div>
+          </div>
+        </Card>
       </motion.section>
 
       {/* Featured Categories Section */}
@@ -224,26 +239,36 @@ export default function HomePage() {
       </motion.section>
 
       {/* Partner Call-to-Action */}
-      <motion.section 
+      <motion.section
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.5 }}
-        className="bg-card border rounded-lg p-8 md:p-12"
       >
-        <div className="grid md:grid-cols-2 gap-8 items-center">
-            <div>
-                 <h2 className="text-3xl font-bold">Become a Letnix Partner</h2>
-                 <p className="text-muted-foreground mt-4">Are you an IT service provider looking to expand your reach? Join our network to connect with high-intent clients and grow your business.</p>
+        <Card className="overflow-hidden">
+            <div className="grid md:grid-cols-2 items-center">
+                <div className="p-8 md:p-12">
+                     <h2 className="text-3xl font-bold">Become a Letnix Partner</h2>
+                     <p className="text-muted-foreground mt-4 max-w-xl">Are you an IT service provider looking to expand your reach? Join our network to connect with high-intent clients and grow your business.</p>
+                     <div className="mt-8">
+                        <Button asChild size="lg">
+                            <Link href="/listings/create">
+                                <UserPlus className="mr-2" /> Join the Marketplace
+                            </Link>
+                        </Button>
+                     </div>
+                </div>
+                <div className="relative h-64 md:h-full w-full min-h-[250px] order-first md:order-last">
+                    <Image 
+                        src="https://images.unsplash.com/photo-1521791136064-7986c2920216?q=80&w=1470&auto=format&fit=crop"
+                        alt="Business partnership"
+                        fill
+                        className="object-cover"
+                        data-ai-hint="business partnership meeting"
+                    />
+                </div>
             </div>
-            <div className="flex justify-center md:justify-end">
-                 <Button asChild size="lg">
-                    <Link href="/listings/create">
-                        <UserPlus className="mr-2" /> Join the Marketplace
-                    </Link>
-                </Button>
-            </div>
-        </div>
+        </Card>
       </motion.section>
     </div>
   );
