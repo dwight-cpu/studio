@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -325,7 +326,7 @@ export function MatchForm() {
                                     <Button asChild size="sm" variant="secondary" className="w-full">
                                         <Link href={`/dashboard/messages?recipient=${service.seller.id}`}>
                                             <MessageSquare className="mr-2 h-4 w-4" />
-                                            Contact Seller
+                                            Chat with Seller
                                         </Link>
                                     </Button>
                                     <Separator />
@@ -378,3 +379,5 @@ export function MatchForm() {
     </>
   );
 }
+
+    

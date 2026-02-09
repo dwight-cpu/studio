@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -259,7 +260,7 @@ export default function ServiceDetailPage() {
               <Button variant="secondary" className="w-full" asChild>
                 <Link href={`/dashboard/messages?recipient=${service.seller.id}`}>
                   <MessageSquare className="mr-2 h-4 w-4" />
-                  Contact Seller
+                  Chat with Seller
                 </Link>
               </Button>
             </CardContent>
@@ -303,3 +304,5 @@ export default function ServiceDetailPage() {
     </div>
   );
 }
+
+    

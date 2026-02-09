@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo, Suspense, useEffect } from "react";
@@ -103,7 +104,7 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
                         <Button asChild size="sm" variant="secondary" className="w-full">
                             <Link href={`/dashboard/messages?recipient=${seller.id}`}>
                                 <MessageSquare className="mr-2 h-4 w-4" />
-                                Contact Seller
+                                Chat with Seller
                             </Link>
                         </Button>
                         {price <= 0 && (
@@ -423,3 +424,5 @@ export default function ECommercePage() {
         </Suspense>
     )
 }
+
+    
