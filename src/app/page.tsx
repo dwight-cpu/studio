@@ -1,7 +1,9 @@
 'use client';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ArrowRight, Briefcase, Handshake, Search, Sparkles, Globe, Shield, Headset, ShieldAlert, Server, Phone, UserPlus, ShoppingCart } from 'lucide-react';
 import { categoryIconMap } from '@/lib/category-icons';
 import { categoryDetails } from '@/lib/category-data';
@@ -13,6 +15,30 @@ const featuredCategories = [
     { name: 'Managed Detection and Response (MDR)', icon: 'ShieldAlert' },
     { name: 'Data Center Services', icon: 'Server' },
     { name: 'VoIP Solutions', icon: 'Phone' },
+];
+
+const testimonials = [
+  {
+    name: "Sarah Johnson",
+    title: "IT Director, Innovate Corp",
+    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=800&auto=format&fit=crop",
+    imageHint: "professional woman portrait",
+    testimonial: "Letnix's marketplace transformed how we source IT services. The AI matchmaking connected us with the perfect partner for our SD-WAN deployment, saving us weeks of research."
+  },
+  {
+    name: "Michael Chen",
+    title: "CEO, Tech-Forward Inc.",
+    avatar: "https://images.unsplash.com/photo-1568602471122-7832951cc4c5?q=80&w=800&auto=format&fit=crop",
+    imageHint: "male CEO portrait",
+    testimonial: "The quality of providers on Letnix is unmatched. We found a cybersecurity firm that has become an integral part of our team. The platform is intuitive and powerful."
+  },
+  {
+    name: "Jessica Rodriguez",
+    title: "Operations Manager, Global Logistics",
+    avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=800&auto=format&fit=crop",
+    imageHint: "female executive portrait",
+    testimonial: "As a partner, Letnix has been a game-changer for our business. We've gained access to qualified leads that we wouldn't have found otherwise. The platform is a true growth engine."
+  }
 ];
 
 function CategoryCard({ category }: { category: { name: string, icon: string } }) {
@@ -100,6 +126,33 @@ export default function HomePage() {
                 <h3 className="text-xl font-semibold">3. Connect with Top Providers</h3>
                 <p className="text-muted-foreground mt-2">Review profiles, compare solutions, and initiate contact to start your project.</p>
             </div>
+        </div>
+      </section>
+
+      {/* Testimonials Section */}
+      <section>
+        <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold">Trusted by Industry Leaders</h2>
+            <p className="text-muted-foreground mt-2">Hear what our customers are saying about Letnix.</p>
+        </div>
+        <div className="grid md:grid-cols-3 gap-8">
+            {testimonials.map((testimonial, i) => (
+                <Card key={i} className="flex flex-col">
+                    <CardContent className="pt-6 flex-grow">
+                        <p className="italic text-muted-foreground">&quot;{testimonial.testimonial}&quot;</p>
+                    </CardContent>
+                    <CardHeader className="flex-row items-center gap-4">
+                        <Avatar className="h-12 w-12 border">
+                            <AvatarImage src={testimonial.avatar} alt={testimonial.name} />
+                            <AvatarFallback>{testimonial.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
+                        </Avatar>
+                        <div>
+                            <CardTitle className="text-base">{testimonial.name}</CardTitle>
+                            <CardDescription>{testimonial.title}</CardDescription>
+                        </div>
+                    </CardHeader>
+                </Card>
+            ))}
         </div>
       </section>
 
