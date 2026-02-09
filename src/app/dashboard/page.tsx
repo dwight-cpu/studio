@@ -181,7 +181,7 @@ function UserDashboard({ user }: { user: FirebaseUser | null }) {
 }
 
 // --- Admin Dashboard ---
-function AdminDashboard() {
+function AdminDashboard({ user }: { user: FirebaseUser | null }) {
     // --- Data Processing ---
     const totalRevenue = allTransactions.reduce((acc, t) => acc + t.amount, 0);
     const totalUsers = users.length;
@@ -227,7 +227,8 @@ function AdminDashboard() {
 
     return (
         <div className="flex flex-col gap-8">
-            <h1 className="text-3xl font-bold tracking-tight">Admin Dashboard</h1>
+            <h1 className="text-3xl font-bold tracking-tight">Welcome back, {user?.displayName?.split(' ')[0] || 'Admin'}!</h1>
+            <p className="text-muted-foreground -mt-6">You are viewing the Admin Dashboard.</p>
             
             {/* KPI Cards */}
             <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
@@ -406,7 +407,7 @@ export default function DashboardPage() {
   }
 
   if (profile?.role === 'Admin' || user?.email === 'dwight@volicron.com') {
-    return <AdminDashboard />;
+    return <AdminDashboard user={user} />;
   }
 
   return <UserDashboard user={user} />;
