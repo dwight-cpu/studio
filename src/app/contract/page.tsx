@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect, Suspense } from 'react';
@@ -131,7 +130,7 @@ function ContractPageContent() {
           <CardContent className="space-y-6">
             <div className="flex gap-4">
               <Image
-                src={`https://picsum.photos/seed/${serviceItem.id}/100/100`}
+                src={`https://source.unsplash.com/random/100x100/?logo,${serviceItem.provider}&sig=${serviceItem.id}`}
                 alt={serviceItem.name}
                 width={100}
                 height={100}

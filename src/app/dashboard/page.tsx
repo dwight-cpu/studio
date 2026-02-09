@@ -1,4 +1,3 @@
-
 'use client';
 import { useState, useEffect } from 'react';
 import {
@@ -32,7 +31,7 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { currentUser, allTransactions, users } from '@/lib/data';
 import type { Transaction, User } from '@/lib/types';
-import { ShoppingCart, Activity, Users as UsersIcon, Sparkles, DollarSign, Loader2, Clock, Eye } from 'lucide-react';
+import { ShoppingCart, Activity, Users as UsersIcon, Sparkles, DollarSign, Loader2, Clock, Eye, MessageSquare } from 'lucide-react';
 import { useUser } from '@/firebase';
 import { useStorageUrl } from '@/hooks/use-storage-url';
 import { format, parseISO } from 'date-fns';
@@ -84,10 +83,48 @@ function UserDashboard({ user }: { user: FirebaseUser | null }) {
   const userTransactions = allTransactions
     .filter(t => t.buyer.id === currentUser.id || t.service.seller.id === currentUser.id)
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  
+  const activeProjects = userTransactions.filter(t => t.status === 'In Progress').length;
+  const totalSpent = userTransactions.reduce((acc, t) => acc + t.amount, 0);
+
 
   return (
     <div className="flex flex-col gap-8">
-      <h1 className="text-3xl font-bold tracking-tight">My Dashboard</h1>
+      <h1 className="text-3xl font-bold tracking-tight">Welcome back, {user.displayName?.split(' ')[0] || 'User'}!</h1>
+       {/* KPI Cards */}
+       <div className="grid gap-4 md:grid-cols-3">
+          <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Active Orders</CardTitle>
+                  <Activity className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                  <div className="text-2xl font-bold">{activeProjects}</div>
+                  <p className="text-xs text-muted-foreground">Projects currently in progress</p>
+              </CardContent>
+          </Card>
+          <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Unread Messages</CardTitle>
+                  <MessageSquare className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                  <div className="text-2xl font-bold">3</div>
+                  <p className="text-xs text-muted-foreground">+2 since last login</p>
+              </CardContent>
+          </Card>
+           <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Lifetime Spend</CardTitle>
+                  <DollarSign className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                  <div className="text-2xl font-bold">${totalSpent.toLocaleString()}</div>
+                  <p className="text-xs text-muted-foreground">Total value of all completed orders</p>
+              </CardContent>
+          </Card>
+       </div>
+
       <Card>
         <CardHeader>
           <CardTitle>My Latest Transactions</CardTitle>

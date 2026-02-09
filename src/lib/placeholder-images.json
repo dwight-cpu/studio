@@ -3,73 +3,73 @@
     {
       "id": "service-1",
       "description": "Cloud infrastructure setup service",
-      "imageUrl": "https://picsum.photos/seed/1/600/400",
+      "imageUrl": "https://source.unsplash.com/random/600x400/?cloud,server",
       "imageHint": "cloud server"
     },
     {
       "id": "service-2",
       "description": "Cybersecurity audit service",
-      "imageUrl": "https://picsum.photos/seed/2/600/400",
+      "imageUrl": "https://source.unsplash.com/random/600x400/?cyber,security",
       "imageHint": "cyber security"
     },
     {
       "id": "service-3",
       "description": "Custom software development",
-      "imageUrl": "https://picsum.photos/seed/3/600/400",
+      "imageUrl": "https://source.unsplash.com/random/600x400/?software,code",
       "imageHint": "software code"
     },
     {
       "id": "service-4",
       "description": "Data analytics and visualization",
-      "imageUrl": "https://picsum.photos/seed/4/600/400",
+      "imageUrl": "https://source.unsplash.com/random/600x400/?data,chart",
       "imageHint": "data chart"
     },
     {
       "id": "service-5",
       "description": "IT support and helpdesk",
-      "imageUrl": "https://picsum.photos/seed/5/600/400",
+      "imageUrl": "https://source.unsplash.com/random/600x400/?tech,support",
       "imageHint": "tech support"
     },
     {
       "id": "service-6",
       "description": "Mobile app development",
-      "imageUrl": "https://picsum.photos/seed/6/600/400",
+      "imageUrl": "https://source.unsplash.com/random/600x400/?mobile,app",
       "imageHint": "mobile app"
     },
     {
       "id": "user-avatar-1",
       "description": "User avatar for Jane Doe",
-      "imageUrl": "https://picsum.photos/seed/101/100/100",
+      "imageUrl": "https://source.unsplash.com/random/100x100/?woman,portrait",
       "imageHint": "woman portrait"
     },
     {
       "id": "user-avatar-2",
       "description": "User avatar for John Smith",
-      "imageUrl": "https://picsum.photos/seed/102/100/100",
+      "imageUrl": "https://source.unsplash.com/random/100x100/?man,portrait",
       "imageHint": "man portrait"
     },
     {
       "id": "user-avatar-3",
       "description": "User avatar for Alex Ray",
-      "imageUrl": "https://picsum.photos/seed/103/100/100",
+      "imageUrl": "https://source.unsplash.com/random/100x100/?person,portrait",
       "imageHint": "person portrait"
     },
     {
       "id": "user-avatar-4",
       "description": "User avatar for Sarah Bell",
-      "imageUrl": "https://picsum.photos/seed/104/100/100",
+      "imageUrl": "https://source.unsplash.com/random/100x100/?woman,smiling",
       "imageHint": "woman smiling"
     },
     {
       "id": "user-avatar-5",
       "description": "User avatar for Mike Chan",
-      "imageUrl": "https://picsum.photos/seed/105/100/100",
+      "imageUrl": "https://source.unsplash.com/random/100x100/?man,glasses",
       "imageHint": "man glasses"
     },
     {
       "id": "user-avatar-current",
       "description": "Current user avatar for Emily White",
-      "imageUrl": "https://picsum.photos/seed/100/100/100",
+      "imageUrl": "https://source.unsplash.com/random/100x100/?woman,professional",
       "imageHint": "woman professional"
     }
   ]

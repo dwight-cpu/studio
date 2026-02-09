@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -90,7 +89,7 @@ export default function LoginPage() {
         </div>
         <div className="relative h-64 md:h-full w-full rounded-lg overflow-hidden min-h-[200px]">
             <Image 
-                src="https://picsum.photos/seed/login-banner/800/600" 
+                src="https://images.unsplash.com/photo-1529539795054-3c162a4afc9a?q=80&w=1470&auto=format&fit=crop" 
                 alt="Login" 
                 fill 
                 className="object-cover" 

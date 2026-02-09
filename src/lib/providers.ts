@@ -1,4 +1,3 @@
-
 import type { Service } from './types';
 import { categoryDetails } from './category-data';
 
@@ -986,7 +985,8 @@ export const highestRatedProviders = [
             {
                 id: 'mpbx-ooma',
                 name: 'Ooma Office',
-                url: 'https://www.ooma.com/business/', logoPath: 'companies/ooma/logo.png',
+                url: 'https://www.ooma.com/business/',
+                logoPath: 'companies/ooma/logo.png',
                 pricing: { model: 'per-user', tiers: [
                     { id: 'mpbx-ooma-pro', name: 'Ooma Office Pro', price: 24.95, description: 'Ooma Office Pro is a powerful yet affordable managed phone system for businesses. This plan includes advanced features like a virtual receptionist to handle calls professionally, high-definition video conferencing, on-demand call recording, and a desktop application for a complete unified communications experience.' },
                     { id: 'mpbx-ooma-pro-plus', name: 'Ooma Office Pro Plus', price: 29.95, description: 'The Pro Plus plan is designed for high-volume businesses and contact centers. It adds advanced capabilities such as call queuing to manage high inbound call volumes, hot-desking for flexible work environments, and integration with Salesforce CRM to streamline sales and service workflows.' },
@@ -1293,7 +1293,7 @@ export const highestRatedProviders = [
               pricing: { model: 'per-user', tiers: [
                 { id: 'sdwan-fortinet-50', name: 'Up to 50 Users', description: 'Fortinet offers a unique Secure SD-WAN solution that is fully integrated into their FortiGate Next-Generation Firewalls. This provides a cost-effective and highly secure solution for small deployments, as you get both industry-leading security and advanced SD-WAN capabilities in a single appliance, managed from one console.' },
                 { id: 'sdwan-fortinet-100', name: 'Up to 100 Users', description: 'This mid-sized SD-WAN deployment provides application-aware routing to intelligently steer traffic and self-healing capabilities to automatically recover from network brownouts or outages. It ensures that your critical applications are always running with the best possible performance and reliability.' },
-                { id: 'sdwan-fortinet-500', name: '500+ Users', description: 'Fortinet\'s enterprise SD-WAN solution delivers centralized management and deep analytics for large, distributed networks. The Fortinet Security Fabric provides a unified view of your entire network, from the data center to the cloud to the branch, enabling consistent policy enforcement and simplified operations.' },
+                { id: 'sdwan-fortinet-500', name: '500+ Users', description: 'Fortinet\'s enterprise-scale SD-WAN solution delivers centralized management and deep analytics for large, distributed networks. The Fortinet Security Fabric provides a unified view of your entire network, from the data center to the cloud to the branch, enabling consistent policy enforcement and simplified operations.' },
               ]}
             },
             { id: 'sdwan-paloalto', name: 'Palo Alto Networks', url: 'https://www.paloaltonetworks.com/', logoPath: 'companies/palo-alto-networks/logo.png',
@@ -1613,7 +1613,7 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
                         reviews: reviews,
                         features: getFeatures(serviceId),
                         benefits: getBenefits(serviceId),
-                        imageUrl: `https://picsum.photos/seed/${slugify(serviceId)}/600/400`,
+                        imageUrl: `https://source.unsplash.com/random/600x400/?${getCategoryHint(category.categoryName)}&sig=${serviceId}`,
                         imageHint: getCategoryHint(category.categoryName),
                     };
                 })
@@ -1637,7 +1637,7 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
                     reviews: reviews,
                     features: getFeatures(serviceId),
                     benefits: getBenefits(serviceId),
-                    imageUrl: `https://picsum.photos/seed/${slugify(serviceId)}/600/400`,
+                    imageUrl: `https://source.unsplash.com/random/600x400/?${getCategoryHint(category.categoryName)}&sig=${serviceId}`,
                     imageHint: getCategoryHint(category.categoryName),
                 };
             });
@@ -1656,7 +1656,7 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
             reviews: reviews,
             features: getFeatures(provider.id),
             benefits: getBenefits(provider.id),
-            imageUrl: `https://picsum.photos/seed/${slugify(provider.id)}/600/400`,
+            imageUrl: `https://source.unsplash.com/random/600x400/?${getCategoryHint(category.categoryName)}&sig=${provider.id}`,
             imageHint: getCategoryHint(category.categoryName),
         };
     };

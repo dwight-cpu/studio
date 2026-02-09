@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from 'next/link';
@@ -6,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Handshake, Zap, Target, BarChart } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
+import Image from 'next/image';
 
 export default function BecomePartnerPage() {
   return (
@@ -29,7 +29,9 @@ export default function BecomePartnerPage() {
             </CardDescription>
         </CardHeader>
         <CardContent>
-            <img src="https://picsum.photos/seed/partnership/800/400" alt="Business Partnership" className="rounded-lg w-full object-cover" data-ai-hint="business handshake" />
+            <div className="relative h-64 w-full rounded-lg overflow-hidden">
+                <Image src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=1470&auto=format&fit=crop" alt="Business Partnership" fill className="object-cover" data-ai-hint="business handshake" />
+            </div>
         </CardContent>
       </Card>
 

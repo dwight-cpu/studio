@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo, Suspense, useEffect } from "react";
@@ -31,6 +30,7 @@ import { ComparisonToolbar } from "@/components/comparison-toolbar";
 import { useToast } from "@/hooks/use-toast";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
+import { motion } from 'framer-motion';
 
 function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { service: Service; onSelect: () => void; isSelected: boolean; selectionDisabled: boolean; }) {
     const { seller, title, price, priceModel, id, logoPath, rating, reviews, description } = service;
@@ -67,67 +67,69 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
     };
 
     return (
-        <Card className="flex flex-col h-full overflow-hidden transition-shadow duration-300 hover:shadow-lg">
-            <CardHeader className="p-4">
-                 <div className="flex items-start justify-between gap-2">
-                    <Link href={`/services/${id}`} className="block flex-grow min-w-0">
-                        <CardTitle className="text-base line-clamp-2 font-bold">{title}</CardTitle>
-                    </Link>
-                    <Button asChild size="sm" variant="ghost" className="h-7 w-auto px-2 text-xs shrink-0">
-                        <Link href={`/services/${id}`}>
-                            View <ArrowRight className="ml-1 h-3 w-3" />
+        <motion.div whileHover={{ scale: 1.03, y: -5 }} className="h-full">
+            <Card className="flex flex-col h-full overflow-hidden transition-shadow duration-300 hover:shadow-xl">
+                <CardHeader className="p-4">
+                    <div className="flex items-start justify-between gap-2">
+                        <Link href={`/services/${id}`} className="block flex-grow min-w-0">
+                            <CardTitle className="text-base line-clamp-2 font-bold">{title}</CardTitle>
                         </Link>
-                    </Button>
-                </div>
-                <div className="flex items-center gap-1 text-xs text-muted-foreground pt-1">
-                    <Star className="w-4 h-4 text-primary fill-primary" />
-                    <span className="font-bold text-foreground">{rating.toFixed(1)}</span>
-                    <span>({reviews})</span>
-                </div>
-            </CardHeader>
-            <CardContent className="p-4 pt-0 flex-grow">
-                 <p className="text-xs text-muted-foreground line-clamp-3">{shortDescription}</p>
-                 <div className="flex items-baseline gap-1 pt-2">
-                    {price > 0 && (
-                        <>
-                            <p className="text-2xl font-bold">${price.toLocaleString()}</p>
-                            <p className="text-sm text-muted-foreground">{renderUnit(priceModel)}</p>
-                        </>
-                    )}
-                 </div>
-            </CardContent>
-            <CardFooter className="p-4 pt-0">
-                <div className="w-full flex flex-col gap-3">
-                    <CartControls item={cartItem} size="sm" />
-                     <Button asChild size="sm" variant="secondary" className="w-full">
-                        <Link href={`/dashboard/messages?recipient=${seller.id}`}>
-                            <MessageSquare className="mr-2 h-4 w-4" />
-                            Contact Seller
-                        </Link>
-                    </Button>
-                    {price <= 0 && (
-                        <Button asChild size="sm" className="w-full">
-                            <Link href="/contact">Contact Sales</Link>
+                        <Button asChild size="sm" variant="ghost" className="h-7 w-auto px-2 text-xs shrink-0">
+                            <Link href={`/services/${id}`}>
+                                View <ArrowRight className="ml-1 h-3 w-3" />
+                            </Link>
                         </Button>
-                    )}
-                    <Separator />
-                    <div className="flex items-center space-x-2">
-                        <Checkbox
-                            id={`compare-${id}`}
-                            onCheckedChange={onSelect}
-                            checked={isSelected}
-                            disabled={selectionDisabled && !isSelected}
-                        />
-                        <label
-                            htmlFor={`compare-${id}`}
-                            className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                        >
-                            Compare
-                        </label>
                     </div>
-                </div>
-            </CardFooter>
-        </Card>
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground pt-1">
+                        <Star className="w-4 h-4 text-primary fill-primary" />
+                        <span className="font-bold text-foreground">{rating.toFixed(1)}</span>
+                        <span>({reviews})</span>
+                    </div>
+                </CardHeader>
+                <CardContent className="p-4 pt-0 flex-grow">
+                    <p className="text-xs text-muted-foreground line-clamp-3">{shortDescription}</p>
+                    <div className="flex items-baseline gap-1 pt-2">
+                        {price > 0 && (
+                            <>
+                                <p className="text-2xl font-bold">${price.toLocaleString()}</p>
+                                <p className="text-sm text-muted-foreground">{renderUnit(priceModel)}</p>
+                            </>
+                        )}
+                    </div>
+                </CardContent>
+                <CardFooter className="p-4 pt-0">
+                    <div className="w-full flex flex-col gap-3">
+                        <CartControls item={cartItem} size="sm" />
+                        <Button asChild size="sm" variant="secondary" className="w-full">
+                            <Link href={`/dashboard/messages?recipient=${seller.id}`}>
+                                <MessageSquare className="mr-2 h-4 w-4" />
+                                Contact Seller
+                            </Link>
+                        </Button>
+                        {price <= 0 && (
+                            <Button asChild size="sm" className="w-full">
+                                <Link href="/contact">Contact Sales</Link>
+                            </Button>
+                        )}
+                        <Separator />
+                        <div className="flex items-center space-x-2">
+                            <Checkbox
+                                id={`compare-${id}`}
+                                onCheckedChange={onSelect}
+                                checked={isSelected}
+                                disabled={selectionDisabled && !isSelected}
+                            />
+                            <label
+                                htmlFor={`compare-${id}`}
+                                className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                            >
+                                Compare
+                            </label>
+                        </div>
+                    </div>
+                </CardFooter>
+            </Card>
+        </motion.div>
     );
 }
 
@@ -183,7 +185,7 @@ function ProviderCarousel({ providerGroup, onSelectService, selectedServices }: 
                             const isSelected = selectedServices.some(s => s.id === service.id);
                             const selectionDisabled = selectedServices.length >= 4;
                             return (
-                                <CarouselItem key={index} className="basis-full sm:basis-1/2 lg:basis-1/3 xl:basis-1/4 2xl:basis-1/5 pl-4">
+                                <CarouselItem key={index} className="basis-full sm:basis-1/2 lg:basis-1/3 xl:basis-1/4 2xl:basis-1/5 pl-4 py-2">
                                     <ServiceCard 
                                         service={service as Service} 
                                         onSelect={() => onSelectService(service)}
@@ -345,7 +347,7 @@ function CommercePageContent() {
                 </div>
                 <div className="relative h-48 md:h-full w-full min-h-[150px]">
                     <Image 
-                        src="https://picsum.photos/seed/marketplace-hero/800/400" 
+                        src="https://images.unsplash.com/photo-1556740738-b6a63e27c4df?q=80&w=1470&auto=format&fit=crop" 
                         alt="Marketplace" 
                         fill 
                         className="object-cover"
@@ -421,5 +423,3 @@ export default function ECommercePage() {
         </Suspense>
     )
 }
-
-    

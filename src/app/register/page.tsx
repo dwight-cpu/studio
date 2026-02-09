@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useForm } from 'react-hook-form';
@@ -154,7 +153,7 @@ export default function RegisterPage() {
         </div>
         <div className="relative h-64 md:h-full w-full rounded-lg overflow-hidden min-h-[200px]">
             <Image 
-                src="https://picsum.photos/seed/register-banner/800/600" 
+                src="https://images.unsplash.com/photo-1554224155-1696413565d3?q=80&w=1470&auto=format&fit=crop" 
                 alt="Registration" 
                 fill 
                 className="object-cover" 

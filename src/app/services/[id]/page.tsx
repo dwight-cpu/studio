@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -22,9 +21,9 @@ import { Textarea } from '@/components/ui/textarea';
 
 // --- MOCK DATA ---
 const mockReviews: Review[] = [
-    { id: 'rev1', author: 'Alex R.', avatarUrl: 'https://avatar.vercel.sh/alex.png', rating: 5, comment: 'Exceptional service and seamless integration. The team was knowledgeable and supportive throughout the entire process. Highly recommend!', date: '2023-11-01' },
-    { id: 'rev2', author: 'Samantha B.', avatarUrl: 'https://avatar.vercel.sh/samantha.png', rating: 4, comment: 'Very happy with the outcome. The solution improved our performance significantly. There were some minor delays in the initial phase, but the team communicated well.', date: '2023-10-22' },
-    { id: 'rev3', author: 'David C.', avatarUrl: 'https://avatar.vercel.sh/david.png', rating: 5, comment: 'A truly professional and top-tier provider. They delivered exactly what was promised, on time and on budget. Will definitely work with them again.', date: '2023-09-15' },
+    { id: 'rev1', author: 'Alex R.', avatarUrl: 'https://source.unsplash.com/random/100x100/?man,portrait', rating: 5, comment: 'Exceptional service and seamless integration. The team was knowledgeable and supportive throughout the entire process. Highly recommend!', date: '2023-11-01' },
+    { id: 'rev2', author: 'Samantha B.', avatarUrl: 'https://source.unsplash.com/random/100x100/?woman,portrait', rating: 4, comment: 'Very happy with the outcome. The solution improved our performance significantly. There were some minor delays in the initial phase, but the team communicated well.', date: '2023-10-22' },
+    { id: 'rev3', author: 'David C.', avatarUrl: 'https://source.unsplash.com/random/100x100/?person,portrait', rating: 5, comment: 'A truly professional and top-tier provider. They delivered exactly what was promised, on time and on budget. Will definitely work with them again.', date: '2023-09-15' },
 ];
 
 function StarRating({ rating, onRatingChange, readOnly = false }: { rating: number, onRatingChange?: (newRating: number) => void, readOnly?: boolean }) {
