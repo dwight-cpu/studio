@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useRef, Suspense } from 'react';
@@ -152,20 +151,17 @@ function MessagesPageContent() {
 
     return (
         <div className="h-[calc(100vh-150px)]">
-             <div className="flex items-center gap-4 mb-8">
-                <MessageSquare className="h-8 w-8 text-primary" />
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight">Messages</h1>
-                    <p className="text-muted-foreground mt-1">
-                        Your conversations with buyers and sellers.
-                    </p>
-                </div>
-            </div>
             <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4 h-full">
                 {/* Conversations List */}
                 <Card className="md:col-span-1 xl:col-span-1 h-full flex flex-col">
                     <CardHeader>
-                        <CardTitle>Conversations</CardTitle>
+                        <div className="flex items-center gap-4">
+                            <MessageSquare className="h-8 w-8 text-primary" />
+                            <div>
+                                <CardTitle>Messages</CardTitle>
+                                <CardDescription>Your conversations</CardDescription>
+                            </div>
+                        </div>
                     </CardHeader>
                     <CardContent className="p-0 flex-1">
                         <ScrollArea className="h-full">
@@ -175,7 +171,7 @@ function MessagesPageContent() {
                                     <div
                                         key={convo.id}
                                         className={cn(
-                                            "flex items-center gap-3 p-3 cursor-pointer border-b",
+                                            "flex items-center gap-3 p-3 cursor-pointer border-t",
                                             selectedConversationId === convo.id ? "bg-accent" : "hover:bg-accent/50"
                                         )}
                                         onClick={() => setSelectedConversationId(convo.id)}
@@ -281,7 +277,7 @@ function MessagesPageContent() {
                                         onChange={(e) => setNewMessage(e.target.value)}
                                         onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
                                     />
-                                    <Button onClick={handleSendMessage}><Send className="h-4 w-4" /></Button>
+                                    <Button onClick={handleSendMessage} disabled={!newMessage.trim()}><Send className="h-4 w-4" /></Button>
                                 </div>
                             </CardFooter>
                         </>
