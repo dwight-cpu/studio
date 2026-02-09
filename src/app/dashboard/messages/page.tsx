@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, Suspense } from 'react';
-import { conversations as mockConversations, users as mockUsers, currentUser } from '@/lib/data';
+import { conversations as mockConversations, users as mockUsers, currentUser, allServices } from '@/lib/data';
 import type { Conversation, Message as MessageType, User } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -34,9 +34,7 @@ function MessagesPageContent() {
 
     useEffect(() => {
         const recipientId = searchParams.get('recipient');
-        // This check prevents the effect from re-running after we've handled the recipient and cleaned the URL
         if (!recipientId) {
-            // Default selection logic if no recipient
             if (!selectedConversationId && conversations.length > 0) {
                 setSelectedConversationId(conversations[0].id);
             }
@@ -54,21 +52,36 @@ function MessagesPageContent() {
                     participant: recipient,
                     messages: [],
                 };
-                // Prepend new convo and set it as selected
                 setConversations(prev => [newConvo, ...prev]);
                 setSelectedConversationId(newConvo.id);
             } else {
-                toast({
-                    variant: 'destructive',
-                    title: 'Recipient Not Found',
-                    description: 'Could not find the seller you are trying to chat with.',
-                });
+                // If recipient not in mockUsers, check all services for that seller
+                const serviceWithRecipient = allServices.find(s => s.seller.id === recipientId);
+                if (serviceWithRecipient) {
+                    const newRecipient = serviceWithRecipient.seller;
+                    // Add to mock users list so it can be found in subsequent renders
+                    if (!mockUsers.some(u => u.id === newRecipient.id)) {
+                        mockUsers.push(newRecipient);
+                    }
+                    const newConvo: Conversation = {
+                        id: `conv-${Date.now()}`,
+                        participant: newRecipient,
+                        messages: [],
+                    };
+                    setConversations(prev => [newConvo, ...prev]);
+                    setSelectedConversationId(newConvo.id);
+                } else {
+                    toast({
+                        variant: 'destructive',
+                        title: 'Recipient Not Found',
+                        description: 'Could not find the seller you are trying to chat with.',
+                    });
+                }
             }
         }
-        // Clean up the URL once we've processed the recipient
         router.replace('/dashboard/messages', { scroll: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [searchParams]); // Rerun *only* when the URL params change.
+    }, [searchParams]);
     
     if (isUserLoading) {
       return (
