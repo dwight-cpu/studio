@@ -6,13 +6,14 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { ContractDialog } from '../commerce/components/contract-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { BackButton } from '@/components/back-button';
-import { FileText } from 'lucide-react';
+import { FileText, CreditCard, Lock } from 'lucide-react';
 import { useUser } from '@/firebase';
 import { sendServiceRequestEmail } from '../actions/send-request-email';
 
@@ -32,6 +33,8 @@ function ContractPageContent() {
   const { toast } = useToast();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [step, setStep] = useState<'review' | 'payment'>('review');
+
 
   useEffect(() => {
     const id = searchParams.get('id');
@@ -49,8 +52,7 @@ function ContractPageContent() {
         quantity: parseInt(quantity, 10),
       });
     } else {
-      // If essential params are missing, redirect or show error
-      router.push('/services');
+      router.push('/commerce');
     }
   }, [searchParams, router]);
 
@@ -66,8 +68,12 @@ function ContractPageContent() {
     if (nextAction === 'return') {
       router.push('/commerce');
     } else {
-      setIsContractDialogOpen(true);
+      setStep('payment');
     }
+  };
+
+  const handlePaymentSubmit = () => {
+    setIsContractDialogOpen(true);
   };
   
   const handleRequestSent = async () => {
@@ -158,29 +164,66 @@ function ContractPageContent() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Next Steps</CardTitle>
-            <CardDescription>What would you like to do next?</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <RadioGroup value={nextAction} onValueChange={setNextAction}>
-              <div className="flex items-center space-x-2 border p-4 rounded-md">
-                <RadioGroupItem value="finalize" id="finalize" />
-                <Label htmlFor="finalize" className="flex-1 cursor-pointer">Finalize Service Request</Label>
-              </div>
-              <div className="flex items-center space-x-2 border p-4 rounded-md mt-2">
-                <RadioGroupItem value="return" id="return" />
-                <Label htmlFor="return" className="flex-1 cursor-pointer">Return to Shopping</Label>
-              </div>
-            </RadioGroup>
-          </CardContent>
-          <CardFooter>
-            <Button className="w-full" size="lg" onClick={handleContinue}>
-              {user ? 'Continue' : 'Login to Continue'}
-            </Button>
-          </CardFooter>
-        </Card>
+        {step === 'review' ? (
+          <Card>
+            <CardHeader>
+              <CardTitle>Next Steps</CardTitle>
+              <CardDescription>What would you like to do next?</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <RadioGroup value={nextAction} onValueChange={setNextAction}>
+                <div className="flex items-center space-x-2 border p-4 rounded-md">
+                  <RadioGroupItem value="finalize" id="finalize" />
+                  <Label htmlFor="finalize" className="flex-1 cursor-pointer">Finalize Service Request</Label>
+                </div>
+                <div className="flex items-center space-x-2 border p-4 rounded-md mt-2">
+                  <RadioGroupItem value="return" id="return" />
+                  <Label htmlFor="return" className="flex-1 cursor-pointer">Return to Shopping</Label>
+                </div>
+              </RadioGroup>
+            </CardContent>
+            <CardFooter>
+              <Button className="w-full" size="lg" onClick={handleContinue}>
+                {user ? 'Continue' : 'Login to Continue'}
+              </Button>
+            </CardFooter>
+          </Card>
+        ) : (
+            <Card>
+              <CardHeader>
+                  <CardTitle className="flex items-center gap-2"><CreditCard /> Payment Details</CardTitle>
+                  <CardDescription>Enter your payment information. This is a simulation.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                  <div className="space-y-2">
+                      <Label htmlFor="card-name">Name on Card</Label>
+                      <Input id="card-name" placeholder="John M. Doe" />
+                  </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="card-number">Card Number</Label>
+                      <Input id="card-number" placeholder="1234 5678 9012 3456" />
+                  </div>
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="expiry">Expiration</Label>
+                          <Input id="expiry" placeholder="MM/YY" />
+                      </div>
+                      <div className="space-y-2">
+                          <Label htmlFor="cvc">CVC</Label>
+                          <Input id="cvc" placeholder="123" />
+                      </div>
+                  </div>
+              </CardContent>
+              <CardFooter className="flex-col gap-4">
+                  <Button className="w-full" size="lg" onClick={handlePaymentSubmit}>
+                      <Lock className="mr-2 h-4 w-4" /> Review & Confirm Request
+                  </Button>
+                    <Button variant="outline" className="w-full" onClick={() => setStep('review')}>
+                      Back to Review
+                  </Button>
+              </CardFooter>
+            </Card>
+        )}
       </div>
       <ContractDialog 
         isOpen={isContractDialogOpen}
