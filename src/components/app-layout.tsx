@@ -5,7 +5,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Briefcase, Sparkles, LogOut, User, ShoppingCart, UserPlus, LogIn, Home, Bot, Mail, Users as UsersIcon, LayoutGrid, FileText, Shield, UserCog, FolderUp, Building, LifeBuoy, MessageSquare } from 'lucide-react';
+import { LayoutDashboard, Briefcase, Sparkles, LogOut, User, ShoppingCart, UserPlus, LogIn, Home, Bot, Mail, Users as UsersIcon, LayoutGrid, FileText, Shield, UserCog, FolderUp, Building, LifeBuoy, MessageSquare, LayoutTemplate } from 'lucide-react';
 import {
   SidebarProvider,
   Sidebar,
@@ -70,6 +70,7 @@ const companyNavItems = [
 const adminNavItems = [
     { href: '/dashboard/admin/orders', label: 'All Orders', icon: LayoutGrid },
     { href: '/dashboard/admin/users', label: 'User Management', icon: UserCog },
+    { href: '/dashboard/admin/homepage', label: 'Homepage', icon: LayoutTemplate },
     { href: '/dashboard/admin/files', label: 'Shared Files', icon: FolderUp },
     { href: '/dashboard/admin/company-logos', label: 'Company Logos', icon: Building },
 ];

@@ -147,5 +147,15 @@ service cloud.firestore {
       allow update: if false;
       allow delete: if false;
     }
+
+    match /testimonials/{testimonialId} {
+      allow read: if true;
+      allow write: if hasAdminClaim();
+    }
+
+    match /homepageFeaturedCategories/{categoryId} {
+      allow read: if true;
+      allow write: if hasAdminClaim();
+    }
   }
 }

@@ -399,6 +399,31 @@
         "reason",
         "confidenceScore"
       ]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "type": "object",
+      "description": "A customer testimonial for display on the homepage.",
+      "properties": {
+        "name": { "type": "string" },
+        "title": { "type": "string" },
+        "avatar": { "type": "string", "format": "uri" },
+        "imageHint": { "type": "string" },
+        "testimonial": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "title", "avatar", "testimonial", "createdAt"]
+    },
+    "HomepageFeaturedCategory": {
+      "title": "HomepageFeaturedCategory",
+      "type": "object",
+      "description": "A service category featured on the homepage.",
+      "properties": {
+        "name": { "type": "string" },
+        "icon": { "type": "string" },
+        "order": { "type": "number" }
+      },
+      "required": ["name", "icon", "order"]
     }
   },
   "auth": {
@@ -573,6 +598,24 @@
               "description": "The unique identifier for the AI recommendation."
             }
           ]
+        }
+      },
+      {
+        "path": "/testimonials/{testimonialId}",
+        "definition": {
+          "entityName": "Testimonial",
+          "schema": { "$ref": "#/entities/Testimonial" },
+          "description": "Stores homepage testimonials.",
+          "params": [{ "name": "testimonialId", "description": "The unique identifier for the testimonial." }]
+        }
+      },
+      {
+        "path": "/homepageFeaturedCategories/{categoryId}",
+        "definition": {
+          "entityName": "HomepageFeaturedCategory",
+          "schema": { "$ref": "#/entities/HomepageFeaturedCategory" },
+          "description": "Stores which service categories are featured on the homepage and in what order.",
+          "params": [{ "name": "categoryId", "description": "The unique identifier for the category." }]
         }
       }
     ],

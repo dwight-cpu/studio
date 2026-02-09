@@ -8,39 +8,11 @@ import { ArrowRight, Briefcase, Handshake, Search, Sparkles, Globe, Shield, Head
 import { categoryIconMap } from '@/lib/category-icons';
 import { categoryDetails } from '@/lib/category-data';
 import { motion } from 'framer-motion';
-
-const featuredCategories = [
-    { name: 'SD-WAN', icon: 'Globe' },
-    { name: 'Cloud Security Services (SSE)', icon: 'Shield' },
-    { name: 'Contact Center', icon: 'Headset' },
-    { name: 'Managed Detection and Response (MDR)', icon: 'ShieldAlert' },
-    { name: 'Data Center Services', icon: 'Server' },
-    { name: 'VoIP Solutions', icon: 'Phone' },
-];
-
-const testimonials = [
-  {
-    name: "Sarah Johnson",
-    title: "IT Director, Innovate Corp",
-    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=800&auto=format&fit=crop",
-    imageHint: "professional woman portrait",
-    testimonial: "Letnix's marketplace transformed how we source IT services. The AI matchmaking connected us with the perfect partner for our SD-WAN deployment, saving us weeks of research."
-  },
-  {
-    name: "David Lee",
-    title: "CTO, NextGen Solutions",
-    avatar: "https://images.unsplash.com/photo-1568602471122-7832951cc4c5?q=80&w=800&auto=format&fit=crop",
-    imageHint: "male executive portrait",
-    testimonial: "The platform's intuitive design and powerful search capabilities made it easy to find the exact security solution we needed. A fantastic resource for any IT professional."
-  },
-  {
-    name: "Jessica Rodriguez",
-    title: "Operations Manager, Global Logistics",
-    avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=800&auto=format&fit=crop",
-    imageHint: "female executive portrait",
-    testimonial: "As a partner, Letnix has been a game-changer for our business. We've gained access to qualified leads that we wouldn't have found otherwise. The platform is a true growth engine."
-  }
-];
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, orderBy, query } from 'firebase/firestore';
+import type { HomepageFeaturedCategory, Testimonial } from '@/lib/types';
+import { defaultFeaturedCategories, defaultTestimonials } from '@/lib/homepage-data';
+import { Skeleton } from '@/components/ui/skeleton';
 
 function CategoryCard({ category }: { category: { name: string, icon: string } }) {
     const Icon = categoryIconMap[category.icon] || Globe;
@@ -85,6 +57,30 @@ const howItWorksSteps = [
 
 
 export default function HomePage() {
+  const firestore = useFirestore();
+
+  const categoriesQuery = useMemoFirebase(
+    () => firestore ? query(collection(firestore, 'homepageFeaturedCategories'), orderBy('order')) : null,
+    [firestore]
+  );
+  const testimonialsQuery = useMemoFirebase(
+    () => firestore ? query(collection(firestore, 'testimonials'), orderBy('createdAt', 'desc')) : null,
+    [firestore]
+  );
+
+  const { data: categoriesFromDB, isLoading: isLoadingCategories } = useCollection<HomepageFeaturedCategory>(categoriesQuery);
+  const { data: testimonialsFromDB, isLoading: isLoadingTestimonials } = useCollection<Testimonial>(testimonialsQuery);
+
+  const featuredCategories = (categoriesFromDB && categoriesFromDB.length > 0)
+    ? categoriesFromDB
+    : defaultFeaturedCategories;
+  
+  const testimonials = (testimonialsFromDB && testimonialsFromDB.length > 0)
+    ? testimonialsFromDB
+    : defaultTestimonials;
+
+  const isLoading = isLoadingCategories || isLoadingTestimonials;
+
   return (
     <div className="flex flex-col gap-16 md:gap-24">
       {/* Hero Section */}
@@ -126,7 +122,12 @@ export default function HomePage() {
             <h2 className="text-3xl font-bold">Explore Our Marketplace</h2>
             <p className="text-muted-foreground mt-2">Find expert solutions across a wide range of IT categories.</p>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {isLoading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-48" />)}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {featuredCategories.map((category, i) => (
                 <motion.div
                     key={category.name}
@@ -135,10 +136,11 @@ export default function HomePage() {
                     viewport={{ once: true }}
                     transition={{ duration: 0.5, delay: i * 0.05 }}
                 >
-                    <CategoryCard category={category} />
+                    <CategoryCard category={category as {name: string, icon: string}} />
                 </motion.div>
             ))}
-        </div>
+          </div>
+        )}
       </motion.section>
 
       {/* How It Works Section */}
@@ -186,33 +188,39 @@ export default function HomePage() {
             <h2 className="text-3xl font-bold">Trusted by Industry Leaders</h2>
             <p className="text-muted-foreground mt-2">Hear what our customers are saying about Letnix.</p>
         </div>
-        <div className="grid md:grid-cols-3 gap-8">
-            {testimonials.map((testimonial, i) => (
-                <motion.div
-                    key={testimonial.name}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.5, delay: i * 0.1 }}
-                >
-                    <Card className="flex flex-col h-full">
-                        <CardContent className="pt-6 flex-grow">
-                            <p className="italic text-muted-foreground">&quot;{testimonial.testimonial}&quot;</p>
-                        </CardContent>
-                        <CardHeader className="flex-row items-center gap-4">
-                            <Avatar className="h-12 w-12 border">
-                                <AvatarImage src={testimonial.avatar} alt={testimonial.name} />
-                                <AvatarFallback>{testimonial.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
-                            </Avatar>
-                            <div>
-                                <CardTitle className="text-base">{testimonial.name}</CardTitle>
-                                <CardDescription>{testimonial.title}</CardDescription>
-                            </div>
-                        </CardHeader>
-                    </Card>
-                </motion.div>
-            ))}
-        </div>
+         {isLoading ? (
+            <div className="grid md:grid-cols-3 gap-8">
+              {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-52" />)}
+            </div>
+          ) : (
+          <div className="grid md:grid-cols-3 gap-8">
+              {testimonials.map((testimonial, i) => (
+                  <motion.div
+                      key={(testimonial as Testimonial).id || i}
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.5, delay: i * 0.1 }}
+                  >
+                      <Card className="flex flex-col h-full">
+                          <CardContent className="pt-6 flex-grow">
+                              <p className="italic text-muted-foreground">&quot;{testimonial.testimonial}&quot;</p>
+                          </CardContent>
+                          <CardHeader className="flex-row items-center gap-4">
+                              <Avatar className="h-12 w-12 border">
+                                  <AvatarImage src={testimonial.avatar} alt={testimonial.name} />
+                                  <AvatarFallback>{testimonial.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
+                              </Avatar>
+                              <div>
+                                  <CardTitle className="text-base">{testimonial.name}</CardTitle>
+                                  <CardDescription>{testimonial.title}</CardDescription>
+                              </div>
+                          </CardHeader>
+                      </Card>
+                  </motion.div>
+              ))}
+          </div>
+        )}
       </motion.section>
 
       {/* Partner Call-to-Action */}

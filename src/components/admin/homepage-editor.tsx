@@ -1,0 +1,234 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Checkbox } from '@/components/ui/checkbox';
+import { useToast } from '@/hooks/use-toast';
+import { Loader2, PlusCircle, Edit, Trash2, AlertCircle } from 'lucide-react';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, orderBy } from 'firebase/firestore';
+import type { Testimonial, HomepageFeaturedCategory } from '@/lib/types';
+import { addOrUpdateTestimonial, deleteTestimonial, saveFeaturedCategories } from '@/app/actions/homepage-actions';
+import { categoryDetails } from '@/lib/category-data';
+import { defaultTestimonials, defaultFeaturedCategories } from '@/lib/homepage-data';
+
+const testimonialSchema = z.object({
+  id: z.string().optional(),
+  name: z.string().min(1, 'Name is required'),
+  title: z.string().min(1, 'Title is required'),
+  testimonial: z.string().min(10, 'Testimonial must be at least 10 characters'),
+  avatar: z.string().url('Must be a valid URL'),
+  imageHint: z.string().optional(),
+});
+
+type TestimonialFormValues = z.infer<typeof testimonialSchema>;
+
+const allCategories = Object.keys(categoryDetails).sort();
+
+function TestimonialsManager() {
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isDeleting, setIsDeleting] = useState<string | null>(null);
+  const [editingTestimonial, setEditingTestimonial] = useState<Testimonial | null>(null);
+
+  const testimonialsQuery = useMemoFirebase(() => (firestore ? query(collection(firestore, 'testimonials'), orderBy('createdAt', 'desc')) : null), [firestore]);
+  const { data: testimonialsFromDB, isLoading } = useCollection<Testimonial>(testimonialsQuery);
+
+  const testimonials = (testimonialsFromDB && testimonialsFromDB.length > 0) ? testimonialsFromDB : defaultTestimonials as Testimonial[];
+
+  const form = useForm<TestimonialFormValues>({
+    resolver: zodResolver(testimonialSchema),
+    defaultValues: { name: '', title: '', testimonial: '', avatar: '' }
+  });
+
+  const handleOpenDialog = (testimonial: Testimonial | null = null) => {
+    setEditingTestimonial(testimonial);
+    if (testimonial) {
+      form.reset(testimonial);
+    } else {
+      form.reset({ name: '', title: '', testimonial: '', avatar: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?q=80&w=800&auto=format&fit=crop', imageHint: 'person portrait' });
+    }
+    setIsDialogOpen(true);
+  };
+
+  const handleFormSubmit = async (values: TestimonialFormValues) => {
+    setIsSubmitting(true);
+    const result = await addOrUpdateTestimonial(values);
+    if (result.success) {
+      toast({ title: result.id ? 'Testimonial Updated' : 'Testimonial Added' });
+      setIsDialogOpen(false);
+    } else {
+      toast({ variant: 'destructive', title: 'Error', description: result.error });
+    }
+    setIsSubmitting(false);
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm('Are you sure you want to delete this testimonial?')) return;
+    setIsDeleting(id);
+    const result = await deleteTestimonial(id);
+    if (result.success) {
+      toast({ title: 'Testimonial Deleted' });
+    } else {
+      toast({ variant: 'destructive', title: 'Error', description: result.error });
+    }
+    setIsDeleting(null);
+  };
+
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between">
+        <div>
+          <CardTitle>Manage Testimonials</CardTitle>
+          <CardDescription>Add, edit, or delete testimonials shown on the homepage.</CardDescription>
+        </div>
+        <Button onClick={() => handleOpenDialog()}><PlusCircle className="mr-2 h-4 w-4" /> Add New</Button>
+      </CardHeader>
+      <CardContent>
+        <div className="space-y-4">
+          {isLoading && <p>Loading testimonials...</p>}
+          {testimonials.map(t => (
+            <Card key={t.id || t.name} className="p-4 flex items-center justify-between">
+              <div>
+                <p className="font-semibold">{t.name} <span className="font-normal text-muted-foreground">- {t.title}</span></p>
+                <p className="text-sm text-muted-foreground italic">&quot;{t.testimonial.substring(0, 50)}...&quot;</p>
+              </div>
+              <div className="flex gap-2">
+                <Button variant="ghost" size="icon" onClick={() => handleOpenDialog(t)}><Edit className="h-4 w-4" /></Button>
+                <Button variant="ghost" size="icon" onClick={() => handleDelete(t.id)} disabled={isDeleting === t.id}>
+                  {isDeleting === t.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4 text-destructive" />}
+                </Button>
+              </div>
+            </Card>
+          ))}
+        </div>
+      </CardContent>
+       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{editingTestimonial ? 'Edit' : 'Add'} Testimonial</DialogTitle>
+            <DialogDescription>Fill in the details for the customer testimonial.</DialogDescription>
+          </DialogHeader>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-4">
+              <FormField control={form.control} name="name" render={({ field }) => (
+                <FormItem><FormLabel>Author Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+              )} />
+              <FormField control={form.control} name="title" render={({ field }) => (
+                <FormItem><FormLabel>Author Title</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+              )} />
+              <FormField control={form.control} name="testimonial" render={({ field }) => (
+                <FormItem><FormLabel>Testimonial</FormLabel><FormControl><Textarea {...field} rows={4} /></FormControl><FormMessage /></FormItem>
+              )} />
+              <FormField control={form.control} name="avatar" render={({ field }) => (
+                <FormItem><FormLabel>Avatar URL</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+              )} />
+              <DialogFooter>
+                <DialogClose asChild><Button type="button" variant="outline">Cancel</Button></DialogClose>
+                <Button type="submit" disabled={isSubmitting}>{isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Save</Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+    </Card>
+  );
+}
+
+function FeaturedCategoriesManager() {
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [selectedCategories, setSelectedCategories] = useState<Set<string>>(new Set());
+
+  const categoriesQuery = useMemoFirebase(() => (firestore ? query(collection(firestore, 'homepageFeaturedCategories')) : null), [firestore]);
+  const { data: featuredCategoriesFromDB, isLoading } = useCollection<HomepageFeaturedCategory>(categoriesQuery);
+
+  useEffect(() => {
+    let currentFeatured: string[];
+    if (featuredCategoriesFromDB && featuredCategoriesFromDB.length > 0) {
+      currentFeatured = featuredCategoriesFromDB.map(c => c.name);
+    } else {
+      currentFeatured = defaultFeaturedCategories.map(c => c.name);
+    }
+    setSelectedCategories(new Set(currentFeatured));
+  }, [featuredCategoriesFromDB]);
+  
+  const handleCategoryToggle = (categoryName: string, checked: boolean) => {
+    const newSelection = new Set(selectedCategories);
+    if (checked) {
+        if (newSelection.size >= 6) {
+            toast({ variant: 'destructive', title: 'Limit Reached', description: 'You can only feature up to 6 categories.' });
+            return;
+        }
+        newSelection.add(categoryName);
+    } else {
+        newSelection.delete(categoryName);
+    }
+    setSelectedCategories(newSelection);
+  }
+
+  const handleSaveChanges = async () => {
+    setIsSubmitting(true);
+    const result = await saveFeaturedCategories(Array.from(selectedCategories));
+    if (result.success) {
+        toast({ title: 'Featured Categories Updated'});
+    } else {
+        toast({ variant: 'destructive', title: 'Error', description: result.error });
+    }
+    setIsSubmitting(false);
+  }
+  
+  return (
+    <Card>
+        <CardHeader>
+            <CardTitle>Manage Featured Categories</CardTitle>
+            <CardDescription>Select up to 6 service categories to feature on the homepage.</CardDescription>
+        </CardHeader>
+        <CardContent>
+            {isLoading ? (
+                <p>Loading categories...</p>
+            ) : (
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    {allCategories.map(name => (
+                        <div key={name} className="flex items-center space-x-2">
+                            <Checkbox 
+                                id={name}
+                                checked={selectedCategories.has(name)}
+                                onCheckedChange={(checked) => handleCategoryToggle(name, !!checked)}
+                            />
+                            <label htmlFor={name} className="text-sm font-medium leading-none cursor-pointer">{name}</label>
+                        </div>
+                    ))}
+                </div>
+            )}
+        </CardContent>
+        <CardFooter>
+            <Button onClick={handleSaveChanges} disabled={isSubmitting}>
+                {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Save Changes
+            </Button>
+        </CardFooter>
+    </Card>
+  )
+}
+
+
+export function HomepageEditor() {
+  return (
+    <div className="space-y-8">
+      <TestimonialsManager />
+      <FeaturedCategoriesManager />
+    </div>
+  );
+}

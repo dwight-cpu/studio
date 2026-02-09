@@ -43,6 +43,23 @@ export type Review = {
   date: string;
 };
 
+export type Testimonial = {
+  id: string;
+  name: string;
+  title: string;
+  avatar: string;
+  imageHint: string;
+  testimonial: string;
+  createdAt?: any;
+};
+
+export type HomepageFeaturedCategory = {
+  id: string; // e.g., 'sd-wan'
+  name: string; // e.g., 'SD-WAN'
+  icon: string; // e.g., 'Globe'
+  order: number;
+};
+
 export type ServiceCategory = 
   | 'SD-WAN'
   | 'Data Center Services'
