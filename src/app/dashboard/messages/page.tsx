@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, Suspense } from 'react';
 import { conversations as mockConversations, users as mockUsers, currentUser } from '@/lib/data';
 import type { Conversation, Message as MessageType, User } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -21,7 +21,7 @@ const getInitials = (name: string) => {
     return parts.map(p => p[0]).join('').toUpperCase();
 };
 
-export default function MessagesPage() {
+function MessagesPageContent() {
     const { user: authUser, isUserLoading } = useUser();
     const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
     const [conversations, setConversations] = useState<Conversation[]>([]);
@@ -237,4 +237,16 @@ export default function MessagesPage() {
             </div>
         </div>
     );
+}
+
+export default function MessagesPage() {
+    return (
+        <Suspense fallback={
+            <div className="flex h-[calc(100vh-150px)] items-center justify-center">
+                <Loader2 className="h-8 w-8 animate-spin" />
+            </div>
+        }>
+            <MessagesPageContent />
+        </Suspense>
+    )
 }

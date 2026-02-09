@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { Suspense } from 'react';
 import Image from "next/image";
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -8,7 +8,7 @@ import { allGeneratedServices } from '@/lib/providers';
 import type { Service } from '@/lib/types';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Star, CheckCircle, ArrowRight, XCircle } from 'lucide-react';
+import { Star, CheckCircle, ArrowRight, XCircle, Loader2 } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
 import { CartControls } from '@/components/cart-controls';
 import type { CartItem } from '@/context/cart-context';
@@ -180,5 +180,13 @@ function ComparePageContent() {
 
 
 export default function ComparePage() {
-    return <ComparePageContent />;
+    return (
+        <Suspense fallback={
+          <div className="flex h-[80vh] w-full items-center justify-center">
+            <Loader2 className="h-8 w-8 animate-spin" />
+          </div>
+        }>
+            <ComparePageContent />
+        </Suspense>
+    );
 }
