@@ -108,10 +108,11 @@ export default function BecomePartnerPage() {
           </CardContent>
       </Card>
        {isUserAdmin && (
-            <div className="fixed bottom-4 right-4 z-50">
-                <Button asChild>
+            <div className="fixed bottom-4 right-24 z-50">
+                <Button asChild size="icon">
                     <Link href="/dashboard/admin/homepage">
-                        <Edit className="mr-2 h-4 w-4" /> Edit Page Content
+                        <Edit className="h-4 w-4" />
+                        <span className="sr-only">Edit Page Content</span>
                     </Link>
                 </Button>
             </div>
