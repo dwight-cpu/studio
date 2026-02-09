@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { ArrowRight, Briefcase, Handshake, Search, Sparkles, Globe, Shield, Headset, ShieldAlert, Server, Router, UserPlus, ShoppingCart } from 'lucide-react';
+import { ArrowRight, Briefcase, Handshake, Search, Sparkles, Globe, Shield, Headset, ShieldAlert, Server, UserPlus, ShoppingCart, Phone } from 'lucide-react';
 import { categoryIconMap } from '@/lib/category-icons';
 import { categoryDetails } from '@/lib/category-data';
 import { motion } from 'framer-motion';
@@ -15,7 +15,7 @@ const featuredCategories = [
     { name: 'Contact Center', icon: 'Headset' },
     { name: 'Managed Detection and Response (MDR)', icon: 'ShieldAlert' },
     { name: 'Data Center Services', icon: 'Server' },
-    { name: 'CPE', icon: 'Router' },
+    { name: 'VoIP Solutions', icon: 'Phone' },
 ];
 
 const testimonials = [
@@ -27,11 +27,11 @@ const testimonials = [
     testimonial: "Letnix's marketplace transformed how we source IT services. The AI matchmaking connected us with the perfect partner for our SD-WAN deployment, saving us weeks of research."
   },
   {
-    name: "Michael Chen",
-    title: "CEO, Tech-Forward Inc.",
+    name: "David Lee",
+    title: "CTO, NextGen Solutions",
     avatar: "https://images.unsplash.com/photo-1568602471122-7832951cc4c5?q=80&w=800&auto=format&fit=crop",
-    imageHint: "male CEO portrait",
-    testimonial: "The quality of providers on Letnix is unmatched. We found a cybersecurity firm that has become an integral part of our team. The platform is intuitive and powerful."
+    imageHint: "male executive portrait",
+    testimonial: "The platform's intuitive design and powerful search capabilities made it easy to find the exact security solution we needed. A fantastic resource for any IT professional."
   },
   {
     name: "Jessica Rodriguez",
