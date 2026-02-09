@@ -1,8 +1,10 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { BackButton } from '@/components/back-button';
 
 export default function TermsOfServicePage() {
   return (
     <div className="max-w-4xl mx-auto space-y-8">
+      <BackButton />
       <Card>
         <CardHeader>
           <CardTitle className="text-3xl">Terms of Service</CardTitle>
