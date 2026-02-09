@@ -8,7 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Send, MessageSquare, Loader2 } from 'lucide-react';
+import { Send, MessageSquare, Loader2, Share2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format, formatDistanceToNow } from 'date-fns';
 import { useUser } from '@/firebase';
@@ -86,6 +86,8 @@ function MessagesPageContent() {
       );
     }
 
+    const selectedConversation = conversations.find(c => c.id === selectedConversationId);
+    
     const handleSendMessage = () => {
         if (!newMessage.trim() || !selectedConversationId) return;
 
@@ -105,7 +107,32 @@ function MessagesPageContent() {
         setNewMessage('');
     };
 
-    const selectedConversation = conversations.find(c => c.id === selectedConversationId);
+    const handleShare = () => {
+        if (!selectedConversation) return;
+
+        const subject = `Conversation with ${selectedConversation.participant.name}`;
+        let body = `Conversation Summary:\n\n`;
+
+        selectedConversation.messages.forEach(msg => {
+            const prefix = msg.senderId === currentUser.id ? 'You: ' : `${selectedConversation.participant.name}: `;
+            body += `${prefix}${msg.text}\n`;
+        });
+
+        const mailtoLink = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        
+        if (navigator.share) {
+            navigator.share({
+                title: subject,
+                text: body,
+            }).catch((error) => {
+                console.log('Error sharing:', error);
+                window.location.href = mailtoLink;
+            });
+        } else {
+            window.location.href = mailtoLink;
+        }
+    };
+
 
     return (
         <div className="h-[calc(100vh-150px)]">
@@ -165,14 +192,22 @@ function MessagesPageContent() {
                 <Card className="md:col-span-2 xl:col-span-3 h-full flex flex-col">
                     {selectedConversation ? (
                         <>
-                            <CardHeader className="flex flex-row items-center gap-3 border-b">
-                                <Avatar>
-                                    <AvatarImage src={selectedConversation.participant.avatarPath} />
-                                    <AvatarFallback>{getInitials(selectedConversation.participant.name)}</AvatarFallback>
-                                </Avatar>
-                                <div>
-                                    <p className="font-semibold">{selectedConversation.participant.name}</p>
-                                    <p className="text-sm text-muted-foreground">Online</p>
+                            <CardHeader className="flex flex-row items-center justify-between gap-3 border-b">
+                                <div className="flex items-center gap-3">
+                                    <Avatar>
+                                        <AvatarImage src={selectedConversation.participant.avatarPath} />
+                                        <AvatarFallback>{getInitials(selectedConversation.participant.name)}</AvatarFallback>
+                                    </Avatar>
+                                    <div>
+                                        <p className="font-semibold">{selectedConversation.participant.name}</p>
+                                        <p className="text-sm text-muted-foreground">Online</p>
+                                    </div>
+                                </div>
+                                <div className="flex items-center">
+                                    <Button variant="ghost" size="icon" onClick={handleShare}>
+                                        <Share2 className="h-5 w-5" />
+                                        <span className="sr-only">Share Conversation</span>
+                                    </Button>
                                 </div>
                             </CardHeader>
                             <CardContent className="flex-1 p-4 overflow-hidden">
