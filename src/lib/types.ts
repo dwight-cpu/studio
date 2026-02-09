@@ -17,6 +17,8 @@ export type UserProfile = {
   companyName?: string;
   phoneNumber?: string;
   address?: string;
+  skills?: string[];
+  portfolio?: { title: string; description: string; imageUrl: string; imageHint: string; }[];
 }
 
 export type Document = {
@@ -32,6 +34,14 @@ export type Document = {
   createdAt: any; // Firestore Timestamp
 };
 
+export type Review = {
+  id: string;
+  author: string;
+  avatarUrl: string;
+  rating: number;
+  comment: string;
+  date: string;
+};
 
 export type ServiceCategory = 
   | 'SD-WAN'

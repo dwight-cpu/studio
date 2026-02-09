@@ -5,19 +5,15 @@ import { useEffect, useState } from 'react';
 import { useUser, useFirestore } from '@/firebase';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Mail, Phone, Briefcase, Loader2, Building, Edit, MapPin } from 'lucide-react';
+import { Mail, Phone, Briefcase, Loader2, Building, Edit, MapPin, Award, Star } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
 import { useRouter } from 'next/navigation';
 import { doc, getDoc } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-
-interface UserProfileDetails {
-  title: string;
-  companyName: string;
-  phoneNumber?: string;
-  location?: string;
-}
+import type { UserProfile } from '@/lib/types';
+import { Badge } from '@/components/ui/badge';
+import Image from 'next/image';
 
 const getInitials = (name: string | null | undefined): string => {
     if (!name) return '';
@@ -28,11 +24,17 @@ const getInitials = (name: string | null | undefined): string => {
     return name.substring(0, 1).toUpperCase();
 };
 
+const mockSkills = ['Cloud Architecture', 'Network Security', 'Project Management', 'VoIP Solutions', 'SD-WAN', 'SASE'];
+const mockPortfolio = [
+    { title: 'Enterprise Cloud Migration', description: 'Led the successful migration of a 500-employee company from on-premise servers to a hybrid AWS environment, reducing operational costs by 20%.', imageUrl: 'https://picsum.photos/seed/portfolio1/600/400', imageHint: 'cloud infrastructure' },
+    { title: 'Global SD-WAN Deployment', description: 'Designed and deployed a secure SD-WAN solution for a retail chain with 150+ locations, improving application performance and network reliability.', imageUrl: 'https://picsum.photos/seed/portfolio2/600/400', imageHint: 'network diagram' }
+];
+
 export default function ProfilePage() {
-  const { user, isUserLoading } = useUser();
+  const { user, profile, isUserLoading } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
-  const [details, setDetails] = useState<UserProfileDetails | null>(null);
+  const [details, setDetails] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -44,8 +46,6 @@ export default function ProfilePage() {
       return;
     }
 
-    // Immediately stop loading if the user object is available but details aren't fetched yet.
-    // The main user data is already present.
     setIsLoading(false);
 
     async function fetchProfileDetails() {
@@ -55,20 +55,12 @@ export default function ProfilePage() {
       try {
         const docSnap = await getDoc(userDocRef);
         if (docSnap.exists()) {
-          const data = docSnap.data();
-          setDetails({
-            title: data.title || 'N/A',
-            companyName: data.companyName || 'N/A',
-            phoneNumber: data.phoneNumber,
-            location: data.location,
-          });
+          setDetails(docSnap.data() as UserProfile);
         } else {
           console.log("No detailed profile document found for user.");
-          setDetails({ title: 'N/A', companyName: 'N/A' });
         }
       } catch (error) {
         console.error("Error fetching user profile details:", error);
-        setDetails({ title: 'N/A', companyName: 'N/A' });
       }
     }
 
@@ -84,7 +76,6 @@ export default function ProfilePage() {
   }
 
   if (!user) {
-    // This case should be handled by the redirect, but as a fallback:
     return (
         <div className="flex flex-col items-center justify-center h-full text-center">
             <CardTitle>Not Logged In</CardTitle>
@@ -93,58 +84,48 @@ export default function ProfilePage() {
     );
   }
 
+  const isSeller = profile?.role === 'Seller' || profile?.role === 'Admin';
+
   return (
-    <div className="max-w-2xl mx-auto space-y-8">
+    <div className="max-w-4xl mx-auto space-y-8">
       <BackButton />
       <Card>
-        <CardHeader className="text-center">
-            <div className="flex justify-center">
-                <Avatar className="h-24 w-24 border-4 border-primary">
-                    <AvatarImage src={user.photoURL || ''} alt={user.displayName || ''} />
-                    <AvatarFallback className="text-3xl">{getInitials(user.displayName)}</AvatarFallback>
-                </Avatar>
-            </div>
+        <CardHeader className="flex flex-col items-center text-center">
+            <Avatar className="h-24 w-24 border-4 border-primary">
+                <AvatarImage src={user.photoURL || `https://avatar.vercel.sh/${user.email}.png`} alt={user.displayName || ''} />
+                <AvatarFallback className="text-3xl">{getInitials(user.displayName)}</AvatarFallback>
+            </Avatar>
           <CardTitle className="mt-4 text-3xl">{user.displayName || "No Name"}</CardTitle>
           {details && (
-            <CardDescription>{details.title} at {details.companyName}</CardDescription>
+            <CardDescription className="text-base">{details.title} at {details.companyName}</CardDescription>
           )}
         </CardHeader>
         <CardContent className="space-y-6">
-            <div className="flex items-center gap-4">
-                <Mail className="h-5 w-5 text-primary"/>
-                <span className="text-muted-foreground">{user.email || 'No email provided'}</span>
-            </div>
-            {details ? (
-              <>
-                {details.phoneNumber && (
+            <div className="border-t pt-6 grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+                <div className="flex items-center gap-4">
+                    <Mail className="h-5 w-5 text-primary shrink-0"/>
+                    <span className="text-muted-foreground truncate">{user.email || 'No email provided'}</span>
+                </div>
+                 {details?.phoneNumber && (
                     <div className="flex items-center gap-4">
-                        <Phone className="h-5 w-5 text-primary"/>
+                        <Phone className="h-5 w-5 text-primary shrink-0"/>
                         <span className="text-muted-foreground">{details.phoneNumber}</span>
                     </div>
                 )}
                  <div className="flex items-center gap-4">
-                    <Briefcase className="h-5 w-5 text-primary"/>
-                    <span className="text-muted-foreground">{details.title}</span>
+                    <Building className="h-5 w-5 text-primary shrink-0"/>
+                    <span className="text-muted-foreground">{details?.companyName || 'N/A'}</span>
                 </div>
-                 <div className="flex items-center gap-4">
-                    <Building className="h-5 w-5 text-primary"/>
-                    <span className="text-muted-foreground">{details.companyName}</span>
-                </div>
-                 {details.location && (
+                 {details?.location && (
                     <div className="flex items-center gap-4">
-                        <MapPin className="h-5 w-5 text-primary"/>
+                        <MapPin className="h-5 w-5 text-primary shrink-0"/>
                         <span className="text-muted-foreground">{details.location}</span>
                     </div>
                 )}
-              </>
-            ) : (
-                 <div className="flex justify-center items-center h-24">
-                    <Loader2 className="h-6 w-6 animate-spin" />
-                 </div>
-            )}
+            </div>
         </CardContent>
         <CardFooter>
-            <Button asChild className="w-full">
+            <Button asChild className="w-full sm:w-auto">
                 <Link href="/profile/edit">
                     <Edit className="mr-2 h-4 w-4" />
                     Edit Profile
@@ -152,6 +133,44 @@ export default function ProfilePage() {
             </Button>
         </CardFooter>
       </Card>
+      
+      {isSeller && (
+        <div className="space-y-8">
+            <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2"><Award className="text-primary"/> Skills & Expertise</CardTitle>
+                </CardHeader>
+                <CardContent className="flex flex-wrap gap-2">
+                    {mockSkills.map(skill => (
+                        <Badge key={skill} variant="secondary">{skill}</Badge>
+                    ))}
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2"><Briefcase className="text-primary"/> Portfolio</CardTitle>
+                    <CardDescription>A showcase of completed projects and success stories.</CardDescription>
+                </CardHeader>
+                <CardContent className="grid md:grid-cols-2 gap-6">
+                    {mockPortfolio.map(project => (
+                        <Card key={project.title}>
+                            <CardHeader className="p-0">
+                                <div className="relative aspect-video w-full overflow-hidden rounded-t-lg">
+                                    <Image src={project.imageUrl} alt={project.title} fill className="object-cover" data-ai-hint={project.imageHint}/>
+                                </div>
+                            </CardHeader>
+                            <CardContent className="p-4">
+                                <h3 className="font-semibold">{project.title}</h3>
+                                <p className="text-sm text-muted-foreground mt-1">{project.description}</p>
+                            </CardContent>
+                        </Card>
+                    ))}
+                </CardContent>
+            </Card>
+        </div>
+      )}
+
     </div>
   );
 }

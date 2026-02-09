@@ -9,13 +9,86 @@ import { notFound, useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Star, Briefcase, DollarSign, MessageSquare } from "lucide-react";
+import { Star, Briefcase, DollarSign, MessageSquare, Send } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { BackButton } from "@/components/back-button";
-import type { Service } from '@/lib/types';
+import type { Service, Review } from '@/lib/types';
 import { CartControls } from '@/components/cart-controls';
 import type { CartItem } from '@/context/cart-context';
 import { useStorageUrl } from '@/hooks/use-storage-url';
+import { Separator } from '@/components/ui/separator';
+import { useToast } from '@/hooks/use-toast';
+import { Textarea } from '@/components/ui/textarea';
+
+// --- MOCK DATA ---
+const mockReviews: Review[] = [
+    { id: 'rev1', author: 'Alex R.', avatarUrl: 'https://avatar.vercel.sh/alex.png', rating: 5, comment: 'Exceptional service and seamless integration. The team was knowledgeable and supportive throughout the entire process. Highly recommend!', date: '2023-11-01' },
+    { id: 'rev2', author: 'Samantha B.', avatarUrl: 'https://avatar.vercel.sh/samantha.png', rating: 4, comment: 'Very happy with the outcome. The solution improved our performance significantly. There were some minor delays in the initial phase, but the team communicated well.', date: '2023-10-22' },
+    { id: 'rev3', author: 'David C.', avatarUrl: 'https://avatar.vercel.sh/david.png', rating: 5, comment: 'A truly professional and top-tier provider. They delivered exactly what was promised, on time and on budget. Will definitely work with them again.', date: '2023-09-15' },
+];
+
+function StarRating({ rating, onRatingChange, readOnly = false }: { rating: number, onRatingChange?: (newRating: number) => void, readOnly?: boolean }) {
+    return (
+        <div className="flex items-center gap-1">
+            {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                    key={star}
+                    type="button"
+                    disabled={readOnly}
+                    onClick={() => onRatingChange?.(star)}
+                    className={`transition-colors ${readOnly ? 'cursor-default' : 'hover:text-primary'}`}
+                >
+                    <Star className={`h-5 w-5 ${star <= rating ? 'text-primary fill-primary' : 'text-muted-foreground/50'}`} />
+                </button>
+            ))}
+        </div>
+    );
+}
+
+function ReviewForm() {
+    const [rating, setRating] = useState(0);
+    const [comment, setComment] = useState('');
+    const { toast } = useToast();
+
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (rating === 0) {
+            toast({ variant: 'destructive', title: 'Rating Required', description: 'Please select a star rating.' });
+            return;
+        }
+        if (comment.length < 10) {
+            toast({ variant: 'destructive', title: 'Comment Too Short', description: 'Please provide a more detailed comment.' });
+            return;
+        }
+        // In a real app, you would submit this data to a server.
+        // For now, we'll just simulate success.
+        toast({ title: 'Review Submitted', description: 'Thank you for your feedback!' });
+        setRating(0);
+        setComment('');
+    };
+
+    return (
+        <form onSubmit={handleSubmit} className="space-y-4">
+             <div>
+                <p className="font-medium mb-2">Your Rating</p>
+                <StarRating rating={rating} onRatingChange={setRating} />
+             </div>
+             <div>
+                <p className="font-medium mb-2">Your Review</p>
+                <Textarea 
+                    placeholder="Share your experience with this service..." 
+                    value={comment}
+                    onChange={(e) => setComment(e.target.value)}
+                    rows={4}
+                />
+             </div>
+            <Button type="submit">
+                <Send className="mr-2 h-4 w-4" />
+                Submit Review
+            </Button>
+        </form>
+    );
+}
 
 function ServiceImage({ path, name }: { path: string | null | undefined, name: string }) {
     const url = useStorageUrl(path);
@@ -137,6 +210,38 @@ export default function ServiceDetailPage() {
             <h2 className="text-xl font-semibold">Key Benefits</h2>
              <p className="mt-2 text-muted-foreground leading-relaxed">{service.benefits}</p>
           </div>
+
+          <Separator />
+            
+          <div className="space-y-6">
+            <h2 className="text-xl font-semibold">Customer Reviews</h2>
+            <div className="space-y-6">
+                {mockReviews.map((review) => (
+                    <div key={review.id} className="flex gap-4">
+                        <Avatar>
+                            <AvatarImage src={review.avatarUrl} alt={review.author} />
+                            <AvatarFallback>{getInitials(review.author)}</AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1">
+                            <div className="flex items-center justify-between">
+                                <p className="font-semibold">{review.author}</p>
+                                <StarRating rating={review.rating} readOnly />
+                            </div>
+                            <p className="text-xs text-muted-foreground">{new Date(review.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                            <p className="text-sm mt-2">{review.comment}</p>
+                        </div>
+                    </div>
+                ))}
+            </div>
+          </div>
+
+          <Separator />
+
+           <div className="space-y-6">
+            <h2 className="text-xl font-semibold">Leave a Review</h2>
+            <ReviewForm />
+          </div>
+
         </div>
 
         <div className="md:col-span-1 space-y-6">
