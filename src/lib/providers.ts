@@ -1613,7 +1613,7 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
                         reviews: reviews,
                         features: getFeatures(serviceId),
                         benefits: getBenefits(serviceId),
-                        imageUrl: `https://source.unsplash.com/random/600x400/?${getCategoryHint(category.categoryName)}&sig=${serviceId}`,
+                        imageUrl: `https://picsum.photos/seed/${serviceId}/600/400`,
                         imageHint: getCategoryHint(category.categoryName),
                     };
                 })
@@ -1637,7 +1637,7 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
                     reviews: reviews,
                     features: getFeatures(serviceId),
                     benefits: getBenefits(serviceId),
-                    imageUrl: `https://source.unsplash.com/random/600x400/?${getCategoryHint(category.categoryName)}&sig=${serviceId}`,
+                    imageUrl: `https://picsum.photos/seed/${serviceId}/600/400`,
                     imageHint: getCategoryHint(category.categoryName),
                 };
             });
@@ -1656,7 +1656,7 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
             reviews: reviews,
             features: getFeatures(provider.id),
             benefits: getBenefits(provider.id),
-            imageUrl: `https://source.unsplash.com/random/600x400/?${getCategoryHint(category.categoryName)}&sig=${provider.id}`,
+            imageUrl: `https://picsum.photos/seed/${provider.id}/600/400`,
             imageHint: getCategoryHint(category.categoryName),
         };
     };

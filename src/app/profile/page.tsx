@@ -25,8 +25,8 @@ const getInitials = (name: string | null | undefined): string => {
 
 const mockSkills = ['Cloud Architecture', 'Network Security', 'Project Management', 'VoIP Solutions', 'SD-WAN', 'SASE'];
 const mockPortfolio = [
-    { title: 'Enterprise Cloud Migration', description: 'Led the successful migration of a 500-employee company from on-premise servers to a hybrid AWS environment, reducing operational costs by 20%.', imageUrl: 'https://source.unsplash.com/random/600x400/?cloud,server&sig=p1', imageHint: 'cloud infrastructure' },
-    { title: 'Global SD-WAN Deployment', description: 'Designed and deployed a secure SD-WAN solution for a retail chain with 150+ locations, improving application performance and network reliability.', imageUrl: 'https://source.unsplash.com/random/600x400/?network,diagram&sig=p2', imageHint: 'network diagram' }
+    { title: 'Enterprise Cloud Migration', description: 'Led the successful migration of a 500-employee company from on-premise servers to a hybrid AWS environment, reducing operational costs by 20%.', imageUrl: 'https://picsum.photos/seed/p1/600/400', imageHint: 'cloud infrastructure' },
+    { title: 'Global SD-WAN Deployment', description: 'Designed and deployed a secure SD-WAN solution for a retail chain with 150+ locations, improving application performance and network reliability.', imageUrl: 'https://picsum.photos/seed/p2/600/400', imageHint: 'network diagram' }
 ];
 
 export default function ProfilePage() {

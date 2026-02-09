@@ -90,25 +90,6 @@ function ReviewForm() {
     );
 }
 
-function ServiceImage({ path, name }: { path: string | null | undefined, name: string }) {
-    const url = useStorageUrl(path);
-    return (
-        <div className="flex items-center justify-center h-full w-full bg-white p-4">
-        {url ? (
-             <Image
-                src={url}
-                alt={name}
-                width={250}
-                height={125}
-                className="object-contain"
-            />
-        ) : (
-            <div className="text-center text-3xl font-bold text-primary p-4 truncate">{name.split(' ')[0]}</div>
-        )}
-        </div>
-    );
-}
-
 function SellerAvatar({ path, name }: { path: string | null | undefined, name: string }) {
     const url = useStorageUrl(path);
     return (
@@ -176,8 +157,14 @@ export default function ServiceDetailPage() {
       <BackButton />
       <div className="grid md:grid-cols-3 gap-8 lg:gap-12">
         <div className="md:col-span-2 space-y-8">
-          <div className="relative w-full h-48 rounded-lg overflow-hidden border flex items-center justify-center">
-            <ServiceImage path={service.logoPath} name={service.seller.name} />
+          <div className="relative w-full h-64 rounded-lg overflow-hidden border">
+            <Image
+              src={service.imageUrl}
+              alt={service.title}
+              fill
+              className="object-cover"
+              data-ai-hint={service.imageHint}
+            />
           </div>
           <div>
             <Badge variant="outline">{service.category}</Badge>
@@ -304,5 +291,3 @@ export default function ServiceDetailPage() {
     </div>
   );
 }
-
-    
