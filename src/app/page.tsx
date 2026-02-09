@@ -99,7 +99,7 @@ export default function HomePage() {
                 Your dedicated marketplace for sourcing and providing high-quality technology solutions.
                 Connect with experts and grow your business.
               </p>
-              <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="mt-8 flex flex-col sm:flex-row gap-4">
                 <Button asChild size="lg" className="w-full transition-all hover:scale-105">
                   <Link href="/commerce">
                     <ShoppingCart className="mr-2" /> Browse Marketplace
