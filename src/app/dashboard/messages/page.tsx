@@ -14,6 +14,7 @@ import { format, formatDistanceToNow } from 'date-fns';
 import { useUser } from '@/firebase';
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
+import { useToast } from '@/hooks/use-toast';
 
 const getInitials = (name: string) => {
     if (!name) return 'U';
@@ -29,6 +30,7 @@ function MessagesPageContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const initializedRef = useRef(false);
+    const { toast } = useToast();
 
     useEffect(() => {
       // Simulate loading conversations for the current user
@@ -132,6 +134,19 @@ function MessagesPageContent() {
             window.location.href = mailtoLink;
         }
     };
+    
+    const handleCallClick = () => {
+        toast({
+            title: "Feature Coming Soon",
+            description: "Voice call functionality will be available in a future update."
+        })
+    }
+    const handleVideoClick = () => {
+        toast({
+            title: "Feature Coming Soon",
+            description: "Video call functionality will be available in a future update."
+        })
+    }
 
 
     return (
@@ -204,11 +219,11 @@ function MessagesPageContent() {
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-1">
-                                    <Button variant="ghost" size="icon">
+                                    <Button variant="ghost" size="icon" onClick={handleCallClick}>
                                         <Phone className="h-5 w-5" />
                                         <span className="sr-only">Start call</span>
                                     </Button>
-                                    <Button variant="ghost" size="icon">
+                                    <Button variant="ghost" size="icon" onClick={handleVideoClick}>
                                         <Video className="h-5 w-5" />
                                         <span className="sr-only">Start video call</span>
                                     </Button>
