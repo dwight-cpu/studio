@@ -1,12 +1,15 @@
-
 'use client';
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Award, Target, GitCommit, Handshake, Users, ShieldCheck, Cpu, ArrowRight, Linkedin, Facebook, Instagram, Twitter } from 'lucide-react';
+import { Award, Target, GitCommit, Handshake, Users, ShieldCheck, Cpu, ArrowRight, Linkedin, Facebook, Instagram, Twitter, Edit } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import CompanyLogo from "@/components/company-logo";
+import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import type { HomepageContent } from '@/lib/types';
+import { doc } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const leadershipTeam = [
     {
@@ -48,6 +51,20 @@ const leadershipTeam = [
 
 
 export default function AboutPage() {
+  const { user, profile } = useUser();
+  const firestore = useFirestore();
+  const isUserAdmin = user && !user.isAnonymous && (profile?.role === 'Admin' || user.email === 'dwight@volicron.com');
+
+  const aboutImageQuery = useMemoFirebase(() => firestore ? doc(firestore, 'homepageContent', 'aboutUsHeroImage') : null, [firestore]);
+  const { data: aboutImageData, isLoading: isLoadingAboutImage } = useDoc<HomepageContent>(aboutImageQuery);
+
+  const defaultAboutImage = {
+    imageUrl: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=800&auto=format&fit=crop",
+    imageHint: "team meeting"
+  };
+
+  const aboutContent = aboutImageData || defaultAboutImage;
+
   return (
     <div className="flex flex-col gap-12 max-w-6xl mx-auto">
         <section className="bg-card p-4 sm:p-8 rounded-xl shadow-lg border">
@@ -61,7 +78,9 @@ export default function AboutPage() {
                     </h1>
                 </div>
                 <div className="relative h-64 md:h-full w-full rounded-lg overflow-hidden min-h-[250px]">
-                     <Image src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=800&auto=format&fit=crop" alt="Team Collaboration" fill className="object-cover" data-ai-hint="team meeting" />
+                     {isLoadingAboutImage ? <Skeleton className="h-full w-full"/> : (
+                        <Image src={aboutContent.imageUrl} alt={aboutContent.imageHint} fill className="object-cover" data-ai-hint={aboutContent.imageHint} />
+                     )}
                 </div>
             </div>
         </section>
@@ -220,6 +239,15 @@ export default function AboutPage() {
             </Card>
         </section>
 
+        {isUserAdmin && (
+            <div className="fixed bottom-4 right-4 z-50">
+                <Button asChild>
+                    <Link href="/dashboard/admin/homepage">
+                        <Edit className="mr-2 h-4 w-4" /> Edit Page Content
+                    </Link>
+                </Button>
+            </div>
+        )}
     </div>
   );
 }

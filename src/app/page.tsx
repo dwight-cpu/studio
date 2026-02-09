@@ -14,7 +14,6 @@ import { collection, orderBy, query, doc } from 'firebase/firestore';
 import type { HomepageFeaturedCategory, Testimonial, HomepageContent } from '@/lib/types';
 import { defaultFeaturedCategories, defaultTestimonials } from '@/lib/homepage-data';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ImageEditDialog } from '@/components/admin/image-edit-dialog';
 
 function CategoryCard({ category }: { category: { name: string, icon: string } }) {
     const Icon = categoryIconMap[category.icon] || Globe;
@@ -61,8 +60,6 @@ const howItWorksSteps = [
 export default function HomePage() {
   const firestore = useFirestore();
   const { user, profile } = useUser();
-  const [isHeroEditDialogOpen, setIsHeroEditDialogOpen] = useState(false);
-  const [isPartnerEditDialogOpen, setIsPartnerEditDialogOpen] = useState(false);
 
   const categoriesQuery = useMemoFirebase(
     () => firestore ? query(collection(firestore, 'homepageFeaturedCategories'), orderBy('order')) : null,
@@ -125,7 +122,6 @@ export default function HomePage() {
             </div>
             <div className="relative h-64 md:h-[450px] w-full">
               {isLoadingHero ? <Skeleton className="h-full w-full"/> : (
-                <>
                   <Image 
                     src={heroContent.imageUrl} 
                     alt={heroContent.imageHint} 
@@ -134,12 +130,6 @@ export default function HomePage() {
                     data-ai-hint={heroContent.imageHint}
                     priority
                   />
-                  {isUserAdmin && (
-                    <Button onClick={() => setIsHeroEditDialogOpen(true)} className="absolute top-2 right-2 z-10" size="sm">
-                      <Edit className="mr-2 h-4 w-4" /> Edit
-                    </Button>
-                  )}
-                </>
               )}
             </div>
           </div>
@@ -292,7 +282,6 @@ export default function HomePage() {
                 </div>
                 <div className="relative h-64 md:h-full w-full min-h-[250px] order-first md:order-last">
                     {isLoadingPartner ? <Skeleton className="h-full w-full"/> : (
-                      <>
                         <Image 
                             src={partnerContent.imageUrl}
                             alt={partnerContent.imageHint}
@@ -300,12 +289,6 @@ export default function HomePage() {
                             className="object-cover"
                             data-ai-hint={partnerContent.imageHint}
                         />
-                         {isUserAdmin && (
-                           <Button onClick={() => setIsPartnerEditDialogOpen(true)} className="absolute top-2 right-2 z-10" size="sm">
-                             <Edit className="mr-2 h-4 w-4" /> Edit
-                           </Button>
-                        )}
-                      </>
                     )}
                 </div>
             </div>
@@ -313,24 +296,13 @@ export default function HomePage() {
       </motion.section>
 
       {isUserAdmin && (
-        <>
-          <ImageEditDialog
-            isOpen={isHeroEditDialogOpen}
-            onOpenChange={setIsHeroEditDialogOpen}
-            contentId="heroImage"
-            title="Main Hero Image"
-            currentImageUrl={heroContent.imageUrl}
-            currentImageHint={heroContent.imageHint}
-          />
-          <ImageEditDialog
-            isOpen={isPartnerEditDialogOpen}
-            onOpenChange={setIsPartnerEditDialogOpen}
-            contentId="partnerCtaImage"
-            title="Partner CTA Image"
-            currentImageUrl={partnerContent.imageUrl}
-            currentImageHint={partnerContent.imageHint}
-          />
-        </>
+        <div className="fixed bottom-4 right-4 z-50">
+            <Button asChild>
+                <Link href="/dashboard/admin/homepage">
+                    <Edit className="mr-2 h-4 w-4" /> Edit Page Content
+                </Link>
+            </Button>
+        </div>
       )}
     </div>
   );

@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -13,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, PlusCircle, Edit, Trash2, AlertCircle, Image as ImageIcon } from 'lucide-react';
+import { Loader2, PlusCircle, Edit, Trash2, Image as ImageIcon, Link as LinkIcon } from 'lucide-react';
 import { useFirestore, useCollection, useMemoFirebase, useDoc } from '@/firebase';
 import { collection, query, orderBy, doc } from 'firebase/firestore';
 import type { Testimonial, HomepageFeaturedCategory, HomepageContent } from '@/lib/types';
@@ -45,12 +44,12 @@ const homepageContentSchema = z.object({
 type HomepageContentFormValues = z.infer<typeof homepageContentSchema>;
 
 
-function ImageConfigCard({ contentId, title, defaultImageUrl, defaultImageHint }: { contentId: string, title: string, defaultImageUrl: string, defaultImageHint: string }) {
+function ImageManagerCard({ contentId, title, defaultImageUrl, defaultImageHint }: { contentId: string, title: string, defaultImageUrl: string, defaultImageHint: string }) {
     const { toast } = useToast();
     const firestore = useFirestore();
     const [isSubmitting, setIsSubmitting] = useState(false);
     
-    const contentDoc = useMemoFirebase(() => firestore ? doc(firestore, 'homepageContent', contentId) : null, [firestore]);
+    const contentDoc = useMemoFirebase(() => firestore ? doc(firestore, 'homepageContent', contentId) : null, [firestore, contentId]);
     const { data: contentData, isLoading } = useDoc<HomepageContent>(contentDoc);
 
     const form = useForm<HomepageContentFormValues>({
@@ -107,6 +106,12 @@ function ImageConfigCard({ contentId, title, defaultImageUrl, defaultImageHint }
                                 )}
                             </div>
                         )}
+                         <div>
+                            <a href="https://unsplash.com/s/photos/business" target="_blank" rel="noopener noreferrer" className="text-sm text-primary hover:underline flex items-center gap-1">
+                                Find images on Unsplash <LinkIcon className="h-3 w-3"/>
+                            </a>
+                            <p className="text-xs text-muted-foreground">Right-click on an image and select &quot;Copy Image Address&quot; to get the URL.</p>
+                        </div>
                         <FormField
                             control={form.control}
                             name="imageUrl"
@@ -133,7 +138,7 @@ function ImageConfigCard({ contentId, title, defaultImageUrl, defaultImageHint }
                     <CardFooter>
                          <Button type="submit" disabled={isSubmitting}>
                             {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                            Save {title}
+                            Save Changes
                         </Button>
                     </CardFooter>
                 </Card>
@@ -146,21 +151,33 @@ function HomepageContentManager() {
   return (
     <Card>
         <CardHeader>
-            <CardTitle>Manage Homepage Images</CardTitle>
-            <CardDescription>Update the main hero images displayed on the homepage.</CardDescription>
+            <CardTitle>Manage Page Images</CardTitle>
+            <CardDescription>Update the main hero images displayed on various pages.</CardDescription>
         </CardHeader>
         <CardContent className="grid md:grid-cols-2 gap-6">
-            <ImageConfigCard 
+            <ImageManagerCard 
                 contentId="heroImage"
-                title="Main Hero Image"
+                title="Homepage Hero"
                 defaultImageUrl="https://images.unsplash.com/photo-1556740738-b6a63e27c4df?q=80&w=1470&auto=format&fit=crop"
                 defaultImageHint="IT services marketplace"
             />
-            <ImageConfigCard 
+            <ImageManagerCard 
                 contentId="partnerCtaImage"
-                title="Partner CTA Image"
+                title="Homepage Partner CTA"
                 defaultImageUrl="https://images.unsplash.com/photo-1521791136064-7986c2920216?q=80&w=1470&auto=format&fit=crop"
                 defaultImageHint="business partnership meeting"
+            />
+             <ImageManagerCard 
+                contentId="aboutUsHeroImage"
+                title="About Us Page Hero"
+                defaultImageUrl="https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=800&auto=format&fit=crop"
+                defaultImageHint="team meeting"
+            />
+             <ImageManagerCard 
+                contentId="listingsCreateHeroImage"
+                title="Partner Page Hero"
+                defaultImageUrl="https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=1470&auto=format&fit=crop"
+                defaultImageHint="business handshake"
             />
         </CardContent>
     </Card>
@@ -368,5 +385,3 @@ export function HomepageEditor() {
     </div>
   );
 }
-
-    
