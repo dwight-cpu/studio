@@ -1,3 +1,4 @@
+
 export type User = {
   id: string;
   name: string;
@@ -58,6 +59,13 @@ export type HomepageFeaturedCategory = {
   name: string; // e.g., 'SD-WAN'
   icon: string; // e.g., 'Globe'
   order: number;
+};
+
+export type HomepageContent = {
+  id: string;
+  imageUrl: string;
+  imageHint: string;
+  updatedAt?: any;
 };
 
 export type ServiceCategory = 
@@ -155,3 +163,5 @@ export interface AssistantMessage {
   }>;
   audio?: string;
 }
+
+    

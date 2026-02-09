@@ -1,3 +1,4 @@
+
 'use server';
 
 import { revalidatePath } from 'next/cache';
@@ -112,3 +113,42 @@ export async function saveFeaturedCategories(categoryNames: string[]) {
         return { success: false, error: error.message || 'Failed to save categories.' };
     }
 }
+
+const homepageContentSchema = z.object({
+  id: z.string().min(1),
+  imageUrl: z.string().url('Must be a valid URL.'),
+  imageHint: z.string().min(1, 'Image hint is required.'),
+});
+
+type HomepageContentFormValues = z.infer<typeof homepageContentSchema>;
+
+export async function updateHomepageContent(formData: HomepageContentFormValues) {
+  try {
+    const { id, ...data } = homepageContentSchema.parse(formData);
+    
+    initializeFirebaseAdmin();
+    const firestore = getFirestore();
+    const docRef = firestore.collection('homepageContent').doc(id);
+
+    const dataToSave = {
+        ...data,
+        updatedAt: new Date(),
+    };
+
+    await docRef.set(dataToSave, { merge: true });
+
+    revalidatePath('/');
+    revalidatePath('/dashboard/admin/homepage');
+    return { success: true };
+
+  } catch (error: any) {
+    console.error("Error saving homepage content:", error);
+    if (error instanceof z.ZodError) {
+      const formattedErrors = error.flatten().fieldErrors;
+      return { success: false, error: "Invalid data provided.", errors: formattedErrors };
+    }
+    return { success: false, error: error.message || 'Failed to save content.' };
+  }
+}
+
+    

@@ -1,16 +1,17 @@
+
 'use client';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { ArrowRight, Handshake, Search, Sparkles, Globe, UserPlus, ShoppingCart } from 'lucide-react';
+import { Handshake, Search, Sparkles, Globe, UserPlus, ShoppingCart } from 'lucide-react';
 import { categoryIconMap } from '@/lib/category-icons';
 import { categoryDetails } from '@/lib/category-data';
 import { motion } from 'framer-motion';
-import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, orderBy, query } from 'firebase/firestore';
-import type { HomepageFeaturedCategory, Testimonial } from '@/lib/types';
+import { useCollection, useFirestore, useMemoFirebase, useDoc } from '@/firebase';
+import { collection, orderBy, query, doc } from 'firebase/firestore';
+import type { HomepageFeaturedCategory, Testimonial, HomepageContent } from '@/lib/types';
 import { defaultFeaturedCategories, defaultTestimonials } from '@/lib/homepage-data';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -67,9 +68,13 @@ export default function HomePage() {
     () => firestore ? query(collection(firestore, 'testimonials'), orderBy('createdAt', 'desc')) : null,
     [firestore]
   );
+  const heroImageQuery = useMemoFirebase(() => firestore ? doc(firestore, 'homepageContent', 'heroImage') : null, [firestore]);
+  const partnerImageQuery = useMemoFirebase(() => firestore ? doc(firestore, 'homepageContent', 'partnerCtaImage') : null, [firestore]);
 
   const { data: categoriesFromDB, isLoading: isLoadingCategories } = useCollection<HomepageFeaturedCategory>(categoriesQuery);
   const { data: testimonialsFromDB, isLoading: isLoadingTestimonials } = useCollection<Testimonial>(testimonialsQuery);
+  const { data: heroImageData, isLoading: isLoadingHero } = useDoc<HomepageContent>(heroImageQuery);
+  const { data: partnerImageData, isLoading: isLoadingPartner } = useDoc<HomepageContent>(partnerImageQuery);
 
   const featuredCategories = (categoriesFromDB && categoriesFromDB.length > 0)
     ? categoriesFromDB
@@ -79,7 +84,20 @@ export default function HomePage() {
     ? testimonialsFromDB
     : defaultTestimonials;
 
-  const isLoading = isLoadingCategories || isLoadingTestimonials;
+  const defaultHeroImage = {
+    imageUrl: "https://images.unsplash.com/photo-1556740738-b6a63e27c4df?q=80&w=1470&auto=format&fit=crop",
+    imageHint: "IT services marketplace"
+  };
+
+  const defaultPartnerImage = {
+    imageUrl: "https://images.unsplash.com/photo-1521791136064-7986c2920216?q=80&w=1470&auto=format&fit=crop",
+    imageHint: "business partnership meeting"
+  };
+
+  const heroContent = heroImageData || defaultHeroImage;
+  const partnerContent = partnerImageData || defaultPartnerImage;
+
+  const isLoading = isLoadingCategories || isLoadingTestimonials || isLoadingHero || isLoadingPartner;
 
   return (
     <div className="flex flex-col gap-16 md:gap-24">
@@ -101,14 +119,16 @@ export default function HomePage() {
               </p>
             </div>
             <div className="relative h-64 md:h-[450px] w-full">
-              <Image 
-                src="https://images.unsplash.com/photo-1556740738-b6a63e27c4df?q=80&w=1470&auto=format&fit=crop" 
-                alt="IT Marketplace" 
-                fill 
-                className="object-cover"
-                data-ai-hint="IT services marketplace"
-                priority
-              />
+              {isLoadingHero ? <Skeleton className="h-full w-full"/> : (
+                <Image 
+                  src={heroContent.imageUrl} 
+                  alt={heroContent.imageHint} 
+                  fill 
+                  className="object-cover"
+                  data-ai-hint={heroContent.imageHint}
+                  priority
+                />
+              )}
             </div>
           </div>
           <div className="py-8 flex flex-col sm:flex-row gap-4 justify-center">
@@ -137,7 +157,7 @@ export default function HomePage() {
             <h2 className="text-3xl font-bold">Explore Our Marketplace</h2>
             <p className="text-muted-foreground mt-2">Find expert solutions across a wide range of IT categories.</p>
         </div>
-        {isLoading ? (
+        {isLoadingCategories ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-48" />)}
           </div>
@@ -203,7 +223,7 @@ export default function HomePage() {
             <h2 className="text-3xl font-bold">Trusted by Industry Leaders</h2>
             <p className="text-muted-foreground mt-2">Hear what our customers are saying about Letnix.</p>
         </div>
-         {isLoading ? (
+         {isLoadingTestimonials ? (
             <div className="grid md:grid-cols-3 gap-8">
               {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-52" />)}
             </div>
@@ -259,13 +279,15 @@ export default function HomePage() {
                      </div>
                 </div>
                 <div className="relative h-64 md:h-full w-full min-h-[250px] order-first md:order-last">
-                    <Image 
-                        src="https://images.unsplash.com/photo-1521791136064-7986c2920216?q=80&w=1470&auto=format&fit=crop"
-                        alt="Business partnership"
-                        fill
-                        className="object-cover"
-                        data-ai-hint="business partnership meeting"
-                    />
+                    {isLoadingPartner ? <Skeleton className="h-full w-full"/> : (
+                      <Image 
+                          src={partnerContent.imageUrl}
+                          alt={partnerContent.imageHint}
+                          fill
+                          className="object-cover"
+                          data-ai-hint={partnerContent.imageHint}
+                      />
+                    )}
                 </div>
             </div>
         </Card>
@@ -273,3 +295,5 @@ export default function HomePage() {
     </div>
   );
 }
+
+    

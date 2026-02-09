@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -12,13 +13,15 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, PlusCircle, Edit, Trash2, AlertCircle } from 'lucide-react';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy } from 'firebase/firestore';
-import type { Testimonial, HomepageFeaturedCategory } from '@/lib/types';
-import { addOrUpdateTestimonial, deleteTestimonial, saveFeaturedCategories } from '@/app/actions/homepage-actions';
+import { Loader2, PlusCircle, Edit, Trash2, AlertCircle, Image as ImageIcon } from 'lucide-react';
+import { useFirestore, useCollection, useMemoFirebase, useDoc } from '@/firebase';
+import { collection, query, orderBy, doc } from 'firebase/firestore';
+import type { Testimonial, HomepageFeaturedCategory, HomepageContent } from '@/lib/types';
+import { addOrUpdateTestimonial, deleteTestimonial, saveFeaturedCategories, updateHomepageContent } from '@/app/actions/homepage-actions';
 import { categoryDetails } from '@/lib/category-data';
 import { defaultTestimonials, defaultFeaturedCategories } from '@/lib/homepage-data';
+import Image from 'next/image';
+import { Skeleton } from '../ui/skeleton';
 
 const testimonialSchema = z.object({
   id: z.string().optional(),
@@ -32,6 +35,138 @@ const testimonialSchema = z.object({
 type TestimonialFormValues = z.infer<typeof testimonialSchema>;
 
 const allCategories = Object.keys(categoryDetails).sort();
+
+const homepageContentSchema = z.object({
+  id: z.string().min(1),
+  imageUrl: z.string().url('Must be a valid URL.'),
+  imageHint: z.string().min(1, 'Image hint is required.'),
+});
+
+type HomepageContentFormValues = z.infer<typeof homepageContentSchema>;
+
+
+function ImageConfigCard({ contentId, title, defaultImageUrl, defaultImageHint }: { contentId: string, title: string, defaultImageUrl: string, defaultImageHint: string }) {
+    const { toast } = useToast();
+    const firestore = useFirestore();
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    
+    const contentDoc = useMemoFirebase(() => firestore ? doc(firestore, 'homepageContent', contentId) : null, [firestore]);
+    const { data: contentData, isLoading } = useDoc<HomepageContent>(contentDoc);
+
+    const form = useForm<HomepageContentFormValues>({
+        resolver: zodResolver(homepageContentSchema),
+        defaultValues: {
+            id: contentId,
+            imageUrl: defaultImageUrl,
+            imageHint: defaultImageHint,
+        },
+    });
+    
+    useEffect(() => {
+        if (contentData) {
+            form.reset({
+                id: contentId,
+                imageUrl: contentData.imageUrl,
+                imageHint: contentData.imageHint,
+            });
+        }
+    }, [contentData, form, contentId]);
+
+    const onSubmit = async (values: HomepageContentFormValues) => {
+        setIsSubmitting(true);
+        const result = await updateHomepageContent(values);
+        if (result.success) {
+            toast({ title: 'Success', description: `${title} image has been updated.` });
+        } else {
+            toast({ variant: 'destructive', title: 'Error', description: result.error });
+        }
+        setIsSubmitting(false);
+    };
+
+    const imageUrl = form.watch('imageUrl');
+
+    return (
+         <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>{title}</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        {isLoading ? (
+                            <Skeleton className="h-40 w-full" />
+                        ) : (
+                            <div className="relative h-40 w-full rounded-md border bg-muted overflow-hidden">
+                                {imageUrl ? (
+                                    <Image src={imageUrl} alt={title} fill className="object-cover" />
+                                ) : (
+                                    <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
+                                        <ImageIcon className="h-8 w-8" />
+                                        <span className="text-xs mt-1">No image</span>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                        <FormField
+                            control={form.control}
+                            name="imageUrl"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Image URL</FormLabel>
+                                    <FormControl><Input placeholder="https://images.unsplash.com/..." {...field} /></FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                         <FormField
+                            control={form.control}
+                            name="imageHint"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Image AI Hint</FormLabel>
+                                    <FormControl><Input placeholder="e.g. business meeting" {...field} /></FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                    </CardContent>
+                    <CardFooter>
+                         <Button type="submit" disabled={isSubmitting}>
+                            {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                            Save {title}
+                        </Button>
+                    </CardFooter>
+                </Card>
+            </form>
+        </Form>
+    )
+}
+
+function HomepageContentManager() {
+  return (
+    <Card>
+        <CardHeader>
+            <CardTitle>Manage Homepage Images</CardTitle>
+            <CardDescription>Update the main hero images displayed on the homepage.</CardDescription>
+        </CardHeader>
+        <CardContent className="grid md:grid-cols-2 gap-6">
+            <ImageConfigCard 
+                contentId="heroImage"
+                title="Main Hero Image"
+                defaultImageUrl="https://images.unsplash.com/photo-1556740738-b6a63e27c4df?q=80&w=1470&auto=format&fit=crop"
+                defaultImageHint="IT services marketplace"
+            />
+            <ImageConfigCard 
+                contentId="partnerCtaImage"
+                title="Partner CTA Image"
+                defaultImageUrl="https://images.unsplash.com/photo-1521791136064-7986c2920216?q=80&w=1470&auto=format&fit=crop"
+                defaultImageHint="business partnership meeting"
+            />
+        </CardContent>
+    </Card>
+  );
+}
+
 
 function TestimonialsManager() {
   const firestore = useFirestore();
@@ -227,8 +362,11 @@ function FeaturedCategoriesManager() {
 export function HomepageEditor() {
   return (
     <div className="space-y-8">
+      <HomepageContentManager />
       <TestimonialsManager />
       <FeaturedCategoriesManager />
     </div>
   );
 }
+
+    

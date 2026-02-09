@@ -157,5 +157,12 @@ service cloud.firestore {
       allow read: if true;
       allow write: if hasAdminClaim();
     }
+    
+    match /homepageContent/{contentId} {
+      allow read: if true;
+      allow write: if hasAdminClaim();
+    }
   }
 }
+
+    

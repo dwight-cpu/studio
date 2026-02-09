@@ -424,6 +424,17 @@
         "order": { "type": "number" }
       },
       "required": ["name", "icon", "order"]
+    },
+    "HomepageContent": {
+      "title": "HomepageContent",
+      "type": "object",
+      "description": "Stores configuration for homepage content like image URLs.",
+      "properties": {
+        "imageUrl": { "type": "string", "format": "uri" },
+        "imageHint": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["imageUrl", "imageHint"]
     }
   },
   "auth": {
@@ -616,6 +627,15 @@
           "schema": { "$ref": "#/entities/HomepageFeaturedCategory" },
           "description": "Stores which service categories are featured on the homepage and in what order.",
           "params": [{ "name": "categoryId", "description": "The unique identifier for the category." }]
+        }
+      },
+      {
+        "path": "/homepageContent/{contentId}",
+        "definition": {
+          "entityName": "HomepageContent",
+          "schema": { "$ref": "#/entities/HomepageContent" },
+          "description": "Stores homepage content configurations, e.g., image URLs.",
+          "params": [{ "name": "contentId", "description": "The unique identifier for the content (e.g., 'heroImage')." }]
         }
       }
     ],
