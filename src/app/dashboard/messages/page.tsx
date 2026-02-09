@@ -8,7 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Send, MessageSquare, Loader2, Share2 } from 'lucide-react';
+import { Send, MessageSquare, Loader2, Share2, Phone, Video } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format, formatDistanceToNow } from 'date-fns';
 import { useUser } from '@/firebase';
@@ -203,7 +203,15 @@ function MessagesPageContent() {
                                         <p className="text-sm text-muted-foreground">Online</p>
                                     </div>
                                 </div>
-                                <div className="flex items-center">
+                                <div className="flex items-center gap-1">
+                                    <Button variant="ghost" size="icon">
+                                        <Phone className="h-5 w-5" />
+                                        <span className="sr-only">Start call</span>
+                                    </Button>
+                                    <Button variant="ghost" size="icon">
+                                        <Video className="h-5 w-5" />
+                                        <span className="sr-only">Start video call</span>
+                                    </Button>
                                     <Button variant="ghost" size="icon" onClick={handleShare}>
                                         <Share2 className="h-5 w-5" />
                                         <span className="sr-only">Share Conversation</span>
