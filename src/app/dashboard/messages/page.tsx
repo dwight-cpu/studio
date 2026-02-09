@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils';
 import { format, formatDistanceToNow } from 'date-fns';
 import { useUser } from '@/firebase';
 import Link from 'next/link';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 
 const getInitials = (name: string) => {
@@ -25,31 +25,25 @@ const getInitials = (name: string) => {
 function MessagesPageContent() {
     const { user: authUser, isUserLoading } = useUser();
     const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
-    const [conversations, setConversations] = useState<Conversation[]>([]);
+    const [conversations, setConversations] = useState<Conversation[]>(mockConversations);
     const [newMessage, setNewMessage] = useState('');
     const router = useRouter();
+    const pathname = usePathname();
     const searchParams = useSearchParams();
-    const initializedRef = useRef(false);
     const { toast } = useToast();
 
     useEffect(() => {
-      // Simulate loading conversations for the current user
-      setConversations(mockConversations);
-      if (mockConversations.length > 0 && !selectedConversationId) {
-        setSelectedConversationId(mockConversations[0].id);
-      }
-    }, [selectedConversationId]);
-
-    useEffect(() => {
-        if (initializedRef.current || conversations.length === 0) return;
-
         const recipientId = searchParams.get('recipient');
-        if (!recipientId) return;
-
-        initializedRef.current = true; // Mark as initialized to prevent re-running
+        // This check prevents the effect from re-running after we've handled the recipient and cleaned the URL
+        if (!recipientId) {
+            // Default selection logic if no recipient
+            if (!selectedConversationId && conversations.length > 0) {
+                setSelectedConversationId(conversations[0].id);
+            }
+            return;
+        }
 
         const existingConvo = conversations.find(c => c.participant.id === recipientId);
-
         if (existingConvo) {
             setSelectedConversationId(existingConvo.id);
         } else {
@@ -58,17 +52,23 @@ function MessagesPageContent() {
                 const newConvo: Conversation = {
                     id: `conv-${Date.now()}`,
                     participant: recipient,
-                    messages: [], // Start with an empty message array
+                    messages: [],
                 };
+                // Prepend new convo and set it as selected
                 setConversations(prev => [newConvo, ...prev]);
                 setSelectedConversationId(newConvo.id);
+            } else {
+                toast({
+                    variant: 'destructive',
+                    title: 'Recipient Not Found',
+                    description: 'Could not find the seller you are trying to chat with.',
+                });
             }
         }
-        
-        // Clean up the URL by removing the query parameter
+        // Clean up the URL once we've processed the recipient
         router.replace('/dashboard/messages', { scroll: false });
-
-    }, [searchParams, conversations, router]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [searchParams]); // Rerun *only* when the URL params change.
     
     if (isUserLoading) {
       return (
@@ -79,11 +79,12 @@ function MessagesPageContent() {
     }
     
     if (!authUser) {
+      const redirectUrl = encodeURIComponent(`${pathname}?${searchParams.toString()}`);
       return (
         <Card className="text-center p-8">
             <CardTitle>Please Log In</CardTitle>
             <CardDescription>You need to be logged in to view your messages.</CardDescription>
-            <Button asChild className="mt-4"><Link href="/login">Login</Link></Button>
+            <Button asChild className="mt-4"><Link href={`/login?redirect=${redirectUrl}`}>Login</Link></Button>
         </Card>
       );
     }
@@ -276,8 +277,9 @@ function MessagesPageContent() {
                                         value={newMessage}
                                         onChange={(e) => setNewMessage(e.target.value)}
                                         onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
+                                        disabled={!selectedConversationId}
                                     />
-                                    <Button onClick={handleSendMessage} disabled={!newMessage.trim()}><Send className="h-4 w-4" /></Button>
+                                    <Button onClick={handleSendMessage} disabled={!newMessage.trim() || !selectedConversationId}><Send className="h-4 w-4" /></Button>
                                 </div>
                             </CardFooter>
                         </>
