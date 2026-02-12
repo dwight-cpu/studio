@@ -1,4 +1,5 @@
 
+
 export const categoryDetails: Record<string, { keywords: string[]; expertise: string[] }> = {
     "SD-WAN": {
         keywords: ["Network Optimization", "MPLS Replacement", "Cloud Access", "Application Performance", "SASE"],
@@ -143,5 +144,21 @@ export const categoryDetails: Record<string, { keywords: string[]; expertise: st
     "Managed Security Services": {
         keywords: ["MSSP", "SOC-as-a-Service", "Firewall Management", "Threat Monitoring", "Vulnerability Management", "Compliance Monitoring"],
         expertise: ["Security Operations", "SIEM Management", "Incident Response Coordination", "Firewall Policy Management", "Log Analysis"]
+    },
+    "DevOps & DevSecOps": {
+        keywords: ["CI/CD", "Infrastructure as Code (IaC)", "Kubernetes", "Containerization", "Automation", "Security Scanning"],
+        expertise: ["Cloud Platform Engineering", "Pipeline Automation", "Observability & Monitoring", "SAST/DAST", "Policy as Code"]
+    },
+    "Internet of Things (IoT) Solutions": {
+        keywords: ["IoT Platform", "Device Management", "Edge Computing", "IoT Security", "Data Ingestion"],
+        expertise: ["Hardware Integration", "Firmware Development", "Connectivity Protocols (MQTT, LoRaWAN)", "IoT Analytics", "Solution Architecture"]
+    },
+    "AI & Machine Learning Services": {
+        keywords: ["Custom Model Development", "MLOps", "Natural Language Processing (NLP)", "Computer Vision", "Predictive Analytics"],
+        expertise: ["Data Science", "Python/TensorFlow/PyTorch", "Model Training & Tuning", "Data Engineering", "AI Strategy"]
+    },
+    "Physical Security Integration": {
+        keywords: ["IP Cameras", "Access Control Systems", "Video Management Systems (VMS)", "Building Security", "Intrusion Detection"],
+        expertise: ["System Installation", "Network Configuration", "Security Assessment", "VMS Integration", "Maintenance & Support"]
     }
 };

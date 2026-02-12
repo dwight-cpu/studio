@@ -1491,6 +1491,89 @@ export const highestRatedProviders = [
             },
         ]
     },
+    {
+        categoryName: "AI & Machine Learning Services",
+        categoryIcon: "Bot",
+        providers: [
+            {
+                id: 'ai-datarobot',
+                name: 'DataRobot',
+                url: 'https://www.datarobot.com/',
+                logoPath: 'companies/datarobot/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'ai-datarobot-quote', name: 'Enterprise AI Platform', description: 'DataRobot is an end-to-end enterprise AI platform that automates the entire machine learning lifecycle. It enables users of all skill levels to build and deploy highly accurate predictive models in a fraction of the time of traditional methods. It handles everything from data preparation and feature engineering to model training, validation, and deployment.\n\nContact us for a quote based on your specific use case and data volume.' }] }
+            },
+            {
+                id: 'ai-h2o',
+                name: 'H2O.ai',
+                url: 'https://h2o.ai/',
+                logoPath: 'companies/h2o-ai/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'ai-h2o-quote', name: 'H2O AI Cloud', description: 'H2O.ai offers an advanced AI platform designed to help organizations build and operate their own AI models. Their open-source tools are widely used by data scientists globally. The H2O AI Cloud provides a comprehensive solution for making, operating, and innovating with AI, enabling businesses to tackle complex challenges.\n\nContact us for information on their enterprise offerings.' }] }
+            },
+        ]
+    },
+    {
+        categoryName: "DevOps & DevSecOps",
+        categoryIcon: "Settings",
+        providers: [
+            {
+                id: 'devops-gitlab',
+                name: 'GitLab',
+                url: 'https://about.gitlab.com/',
+                logoPath: 'companies/gitlab/logo.png',
+                pricing: { model: 'per-user', tiers: [
+                    { id: 'devops-gitlab-premium', name: 'Premium', price: 29, description: 'GitLab Premium is a complete DevOps platform delivered as a single application. It provides project planning, source code management, CI/CD, and monitoring tools in one place, enabling teams to collaborate and deliver software faster.' },
+                    { id: 'devops-gitlab-ultimate', name: 'Ultimate', price: 99, description: 'GitLab Ultimate includes all the features of Premium and adds advanced security capabilities, including Static and Dynamic Application Security Testing (SAST/DAST), dependency scanning, and compliance management, fully integrating security into the DevOps lifecycle.' },
+                ]}
+            },
+            {
+                id: 'devops-hashicorp',
+                name: 'HashiCorp',
+                url: 'https://www.hashicorp.com/',
+                logoPath: 'companies/hashicorp/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'devops-hashicorp-quote', name: 'Terraform & Vault', description: 'HashiCorp provides industry-standard tools for cloud infrastructure automation. Terraform is the leading Infrastructure as Code (IaC) tool for provisioning and managing cloud resources, while Vault provides robust secrets management to secure your applications.\n\nContact us for enterprise pricing for the HashiCorp Cloud Platform.' }] }
+            },
+        ]
+    },
+    {
+        categoryName: "Internet of Things (IoT) Solutions",
+        categoryIcon: "Router",
+        providers: [
+            {
+                id: 'iot-siemens',
+                name: 'Siemens MindSphere',
+                url: 'https://www.siemens.com/mindsphere',
+                logoPath: 'companies/siemens/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'iot-siemens-quote', name: 'Industrial IoT Platform', description: 'MindSphere is Siemens\' industrial IoT as a service solution. It connects real-world machines and physical infrastructure to the digital world, allowing you to collect and analyze data to improve efficiency, reduce downtime, and create new business models. It is designed for the demanding requirements of industrial environments.\n\nContact us for a quote based on your specific industrial IoT needs.' }] }
+            },
+            {
+                id: 'iot-samsara',
+                name: 'Samsara',
+                url: 'https://www.samsara.com/',
+                logoPath: 'companies/samsara/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'iot-samsara-quote', name: 'Connected Operations Cloud', description: 'Samsara is a leader in the Connected Operations Cloud, providing a unified platform for vehicle telematics, video safety, equipment monitoring, and site security. By harnessing IoT data, Samsara helps businesses that depend on physical operations to increase their safety, efficiency, and sustainability.\n\nContact us for a quote on hardware and software subscriptions.' }] }
+            },
+        ]
+    },
+    {
+        categoryName: "Physical Security Integration",
+        categoryIcon: "Shield",
+        providers: [
+            {
+                id: 'phys-verkada',
+                name: 'Verkada',
+                url: 'https://www.verkada.com/',
+                logoPath: 'companies/verkada/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'phys-verkada-quote', name: 'Cloud-Based Physical Security', description: 'Verkada offers a modern, cloud-based solution for physical security. Their platform integrates security cameras, access control, and environmental sensors into a single, easy-to-use web dashboard. The hybrid cloud approach makes it simple to manage security across all your locations.\n\nContact us for pricing on cameras, access control hardware, and software licenses.' }] }
+            },
+            {
+                id: 'phys-adt',
+                name: 'ADT Commercial',
+                url: 'https://www.adt.com/commercial',
+                logoPath: 'companies/adt/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'phys-adt-quote', name: 'Commercial Security Integration', description: 'ADT Commercial is a leading provider of integrated security solutions for businesses. They design, install, and monitor systems that include intrusion detection, video surveillance, access control, and fire safety. Their expertise ensures a comprehensive security solution tailored to your business\'s needs.\n\nContact us for a professional security assessment and quote.' }] }
+            },
+        ]
+    }
 ];
 
 // Sort categories alphabetically by categoryName

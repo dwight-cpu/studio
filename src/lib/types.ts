@@ -1,4 +1,5 @@
 
+
 export type User = {
   id: string;
   name: string;
@@ -104,7 +105,11 @@ export type ServiceCategory =
   | 'Managed Security Services'
   | 'Internet Aggregators'
   | 'Payroll and HR Services'
-  | 'Business Process Outsourcers';
+  | 'Business Process Outsourcers'
+  | 'DevOps & DevSecOps'
+  | 'Internet of Things (IoT) Solutions'
+  | 'AI & Machine Learning Services'
+  | 'Physical Security Integration';
 
 export type Service = {
   id: string;
