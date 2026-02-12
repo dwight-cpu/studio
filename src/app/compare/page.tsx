@@ -204,9 +204,9 @@ function ComparePageContent() {
                 {servicesToCompare.map(service => (
                     <div key={service.id} className="flex items-center gap-3 pt-4 first:pt-0">
                         <MobileServiceLogo path={service.logoPath} name={service.seller.name} />
-                        <div>
-                            <h3 className="font-semibold">{service.title}</h3>
-                            <p className="text-sm text-muted-foreground">{service.seller.name}</p>
+                        <div className="min-w-0 flex-1">
+                            <h3 className="font-semibold truncate">{service.title}</h3>
+                            <p className="text-sm text-muted-foreground truncate">{service.seller.name}</p>
                         </div>
                     </div>
                 ))}
@@ -218,8 +218,8 @@ function ComparePageContent() {
             <CardContent className="space-y-3 divide-y">
                 {servicesToCompare.map(service => (
                     <div key={service.id} className="flex justify-between items-center pt-3 first:pt-0">
-                        <span className="font-medium">{service.title}</span>
-                        <div className="text-right">
+                        <span className="font-medium truncate pr-4">{service.title}</span>
+                        <div className="text-right flex-shrink-0">
                             <div className="text-lg font-bold">${service.price.toLocaleString()}</div>
                             <div className="text-xs text-muted-foreground">per month</div>
                         </div>
@@ -233,8 +233,8 @@ function ComparePageContent() {
             <CardContent className="space-y-3 divide-y">
                 {servicesToCompare.map(service => (
                     <div key={service.id} className="flex justify-between items-center pt-3 first:pt-0">
-                        <span className="font-medium">{service.title}</span>
-                        <div className="text-right">
+                        <span className="font-medium truncate pr-4">{service.title}</span>
+                        <div className="text-right flex-shrink-0">
                             <div className="flex items-center justify-end gap-1">
                                 <Star className="w-5 h-5 text-primary fill-primary" />
                                 <span className="font-bold text-lg">{service.rating.toFixed(1)}</span>
@@ -251,7 +251,7 @@ function ComparePageContent() {
             <CardContent className="space-y-4 divide-y">
                 {servicesToCompare.map(service => (
                     <div key={service.id} className="pt-4 first:pt-0">
-                        <h4 className="font-semibold mb-1">{service.title}</h4>
+                        <h4 className="font-semibold mb-1 truncate">{service.title}</h4>
                         <p className="text-sm text-muted-foreground">{service.benefits}</p>
                     </div>
                 ))}
@@ -264,7 +264,7 @@ function ComparePageContent() {
                 <CardContent className="space-y-3 divide-y">
                     {servicesToCompare.map(service => (
                         <div key={service.id} className="flex justify-between items-center pt-3 first:pt-0">
-                            <span className="font-medium text-sm">{service.title}</span>
+                            <span className="font-medium text-sm truncate pr-4">{service.title}</span>
                             {service.features.includes(feature) ? 
                                 <CheckCircle className="h-5 w-5 text-green-500" /> : 
                                 <XCircle className="h-5 w-5 text-muted-foreground/50" />
@@ -290,7 +290,7 @@ function ComparePageContent() {
                     };
                     return (
                         <div key={service.id} className="pt-6 first:pt-0">
-                            <h4 className="font-semibold mb-3">{service.title}</h4>
+                            <h4 className="font-semibold mb-3 truncate">{service.title}</h4>
                             <div className="flex flex-col gap-2">
                                 <CartControls item={serviceAsCartItem} />
                                 <Button asChild variant="outline">
