@@ -116,8 +116,7 @@ export default function HomePage() {
                 Intelligence that Connects IT Buyers and Sellers
               </h1>
               <p className="max-w-xl mt-4 text-muted-foreground text-lg">
-                Your dedicated marketplace for sourcing and providing high-quality technology solutions.
-                Connect with experts and grow your business.
+                A marketplace dedicated for sourcing and providing high-quality technology solutions. Connect with experts and grow your business.
               </p>
             </div>
             <div className="relative h-64 md:h-[450px] w-full">
