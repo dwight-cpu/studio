@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { allGeneratedServices } from '@/lib/providers';
 import type { Service } from '@/lib/types';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Star, CheckCircle, ArrowRight, XCircle, Loader2 } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
@@ -33,6 +33,26 @@ function ServiceLogo({ path, name }: { path: string, name: string }) {
         </div>
     );
 }
+
+function MobileServiceLogo({ path, name }: { path: string, name: string }) {
+    const url = useStorageUrl(path);
+    return (
+        <div className="relative h-12 w-20 flex-shrink-0 flex items-center justify-center bg-white border rounded-md p-1">
+            {url ? (
+                <Image
+                    src={url}
+                    alt={name}
+                    width={80}
+                    height={48}
+                    className="object-contain"
+                />
+            ) : (
+                 <div className="text-center font-bold text-primary p-1 truncate text-xs">{name}</div>
+            )}
+        </div>
+    );
+}
+
 
 // Function to get all unique features from the services being compared
 const getAllFeatures = (services: Service[]): string[] => {
@@ -76,7 +96,8 @@ function ComparePageContent() {
         </p>
       </div>
 
-      <Card>
+      {/* --- Desktop Table View --- */}
+      <Card className="hidden md:block">
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <Table className="min-w-full divide-y divide-border table-fixed">
@@ -174,6 +195,115 @@ function ComparePageContent() {
           </div>
         </CardContent>
       </Card>
+      
+      {/* --- Mobile Stacked View --- */}
+      <div className="md:hidden space-y-6">
+        <Card>
+            <CardHeader><CardTitle>Services</CardTitle></CardHeader>
+            <CardContent className="space-y-4 divide-y">
+                {servicesToCompare.map(service => (
+                    <div key={service.id} className="flex items-center gap-3 pt-4 first:pt-0">
+                        <MobileServiceLogo path={service.logoPath} name={service.seller.name} />
+                        <div>
+                            <h3 className="font-semibold">{service.title}</h3>
+                            <p className="text-sm text-muted-foreground">{service.seller.name}</p>
+                        </div>
+                    </div>
+                ))}
+            </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader><CardTitle>Pricing</CardTitle></CardHeader>
+            <CardContent className="space-y-3 divide-y">
+                {servicesToCompare.map(service => (
+                    <div key={service.id} className="flex justify-between items-center pt-3 first:pt-0">
+                        <span className="font-medium">{service.title}</span>
+                        <div className="text-right">
+                            <div className="text-lg font-bold">${service.price.toLocaleString()}</div>
+                            <div className="text-xs text-muted-foreground">per month</div>
+                        </div>
+                    </div>
+                ))}
+            </CardContent>
+        </Card>
+        
+        <Card>
+            <CardHeader><CardTitle>Rating</CardTitle></CardHeader>
+            <CardContent className="space-y-3 divide-y">
+                {servicesToCompare.map(service => (
+                    <div key={service.id} className="flex justify-between items-center pt-3 first:pt-0">
+                        <span className="font-medium">{service.title}</span>
+                        <div className="text-right">
+                            <div className="flex items-center justify-end gap-1">
+                                <Star className="w-5 h-5 text-primary fill-primary" />
+                                <span className="font-bold text-lg">{service.rating.toFixed(1)}</span>
+                            </div>
+                            <div className="text-xs text-muted-foreground">({service.reviews} reviews)</div>
+                        </div>
+                    </div>
+                ))}
+            </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader><CardTitle>Benefits</CardTitle></CardHeader>
+            <CardContent className="space-y-4 divide-y">
+                {servicesToCompare.map(service => (
+                    <div key={service.id} className="pt-4 first:pt-0">
+                        <h4 className="font-semibold mb-1">{service.title}</h4>
+                        <p className="text-sm text-muted-foreground">{service.benefits}</p>
+                    </div>
+                ))}
+            </CardContent>
+        </Card>
+
+        {allFeatures.map(feature => (
+            <Card key={feature}>
+                <CardHeader><CardTitle className="text-base">{feature}</CardTitle></CardHeader>
+                <CardContent className="space-y-3 divide-y">
+                    {servicesToCompare.map(service => (
+                        <div key={service.id} className="flex justify-between items-center pt-3 first:pt-0">
+                            <span className="font-medium text-sm">{service.title}</span>
+                            {service.features.includes(feature) ? 
+                                <CheckCircle className="h-5 w-5 text-green-500" /> : 
+                                <XCircle className="h-5 w-5 text-muted-foreground/50" />
+                            }
+                        </div>
+                    ))}
+                </CardContent>
+            </Card>
+        ))}
+
+        <Card>
+            <CardHeader><CardTitle>Actions</CardTitle></CardHeader>
+            <CardContent className="space-y-6 divide-y">
+                {servicesToCompare.map(service => {
+                    const serviceAsCartItem: CartItem = {
+                        id: service.id,
+                        name: service.title,
+                        provider: service.seller.name,
+                        price: service.price,
+                        quantity: 1,
+                        logoPath: service.logoPath,
+                        logoHint: service.logoHint,
+                    };
+                    return (
+                        <div key={service.id} className="pt-6 first:pt-0">
+                            <h4 className="font-semibold mb-3">{service.title}</h4>
+                            <div className="flex flex-col gap-2">
+                                <CartControls item={serviceAsCartItem} />
+                                <Button asChild variant="outline">
+                                    <Link href={`/services/${service.id}`}>View Details</Link>
+                                </Button>
+                            </div>
+                        </div>
+                    )
+                })}
+            </CardContent>
+        </Card>
+      </div>
+
     </div>
   );
 }

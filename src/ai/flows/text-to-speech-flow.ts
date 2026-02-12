@@ -24,7 +24,7 @@ export const textToSpeech = ai.defineFlow(
         responseModalities: ['AUDIO'],
         speechConfig: {
           voiceConfig: {
-            prebuiltVoiceConfig: {voiceName: 'Algenib'}, // A pleasant male voice
+            prebuiltVoiceConfig: {voiceName: 'Chara'}, // A clear female voice
           },
         },
       },
