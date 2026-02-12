@@ -3,12 +3,33 @@
 import {ai} from '@/ai/genkit';
 import {googleAI} from '@genkit-ai/google-genai';
 import {z} from 'genkit';
-import { WaveFile } from 'wavefile';
+import wav from 'wav';
 
-async function toWav(pcmData: Buffer): Promise<string> {
-  const wav = new WaveFile();
-  wav.fromScratch(1, 24000, '16', pcmData);
-  return wav.toBase64();
+async function toWav(
+  pcmData: Buffer,
+  channels = 1,
+  rate = 24000,
+  sampleWidth = 2
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const writer = new wav.Writer({
+      channels,
+      sampleRate: rate,
+      bitDepth: sampleWidth * 8,
+    });
+
+    const bufs: Buffer[] = [];
+    writer.on('error', reject);
+    writer.on('data', function (d: Buffer) {
+      bufs.push(d);
+    });
+    writer.on('end', function () {
+      resolve(Buffer.concat(bufs).toString('base64'));
+    });
+
+    writer.write(pcmData);
+    writer.end();
+  });
 }
 
 export const textToSpeech = ai.defineFlow(
@@ -24,7 +45,7 @@ export const textToSpeech = ai.defineFlow(
         responseModalities: ['AUDIO'],
         speechConfig: {
           voiceConfig: {
-            prebuiltVoiceConfig: {voiceName: 'Chara'}, // A clear female voice
+            prebuiltVoiceConfig: {voiceName: 'Algenib'}, // A standard male voice
           },
         },
       },
