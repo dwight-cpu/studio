@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useTransition } from 'react';
@@ -175,12 +174,6 @@ const renderQuestion = (question: Question, control: any) => {
       return null;
   }
 };
-
-type Recommendation = {
-    service: Service;
-    reason: string;
-    score: number;
-}
 
 function RecommendationCard({ service, justification }: { service: Service, justification: string }) {
     const { useCart } = require('@/context/cart-context');
