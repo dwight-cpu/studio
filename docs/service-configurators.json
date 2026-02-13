@@ -97,6 +97,47 @@
         }
     ]
   },
+  "CPE": {
+    "title": "CPE Configuration Wizard",
+    "description": "Select the right hardware for your office network.",
+    "steps": [
+        {
+            "id": "deviceType",
+            "title": "Device Type",
+            "questions": [
+                { "name": "deviceType", "label": "What type of equipment do you need?", "type": "radio-group", "options": ["Router", "Switch", "Firewall", "Access Point"], "defaultValue": "Router" }
+            ]
+        },
+        {
+            "id": "performance",
+            "title": "Performance Needs",
+            "questions": [
+                { "name": "userCount", "label": "How many users will this device support?", "type": "slider", "min": 10, "max": 1000, "step": 10, "defaultValue": 50 },
+                { "name": "portCount", "label": "How many wired device connections (ports) do you need?", "type": "select", "options": ["8 Ports", "16 Ports", "24 Ports", "48 Ports"], "defaultValue": "24 Ports" }
+            ]
+        }
+    ]
+  },
+  "Extended Detection and Response (XDR)": {
+    "title": "XDR Service Wizard",
+    "description": "Configure your requirements for an advanced threat detection and response solution.",
+    "steps": [
+        {
+            "id": "endpoints",
+            "title": "Environment Size",
+            "questions": [
+                { "name": "endpointCount", "label": "How many endpoints (servers, workstations) need protection?", "type": "slider", "min": 50, "max": 5000, "step": 50, "defaultValue": 250 }
+            ]
+        },
+        {
+            "id": "coverage",
+            "title": "Security Coverage",
+            "questions": [
+                { "name": "dataSources", "label": "Which data sources do you need to integrate?", "type": "checkbox-group", "options": ["Cloud Workloads (AWS, Azure)", "Network Traffic", "Email Security Gateway", "Identity Provider (e.g., Okta)"] }
+            ]
+        }
+    ]
+  },
   "Contact Center": {
       "title": "Contact Center Configuration Wizard",
       "description": "Build a contact center solution that meets your customer service needs.",
