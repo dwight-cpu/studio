@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useTransition } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useForm, FormProvider } from 'react-hook-form';
@@ -13,11 +13,13 @@ import { Slider } from '@/components/ui/slider';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { ArrowLeft, ArrowRight, MessageSquare, Star } from 'lucide-react';
+import { ArrowLeft, ArrowRight, MessageSquare, Star, Loader2, Sparkles } from 'lucide-react';
 import type { Service } from '@/lib/types';
 import { allGeneratedServices } from "@/lib/providers";
 import { useCart, type CartItem } from '@/context/cart-context';
 import { CartControls } from '@/components/cart-controls';
+import { generateServiceRecommendation } from '@/ai/flows/generate-service-recommendation';
+import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 
 // Types from the JSON structure
 type Question = {
@@ -180,78 +182,7 @@ type Recommendation = {
     score: number;
 }
 
-const getRecommendation = (formData: any, serviceCategory: string): Recommendation | null => {
-    let servicesInCategory: Service[] = [];
-    if (serviceCategory === 'Data Center') {
-        servicesInCategory = allGeneratedServices.filter(s => s.category === 'Data Center Services');
-    } else {
-        servicesInCategory = allGeneratedServices.filter(s => s.category === serviceCategory);
-    }
-
-    if(servicesInCategory.length === 0) return null;
-    
-    const scoredServices = servicesInCategory.map(service => {
-        let score = 0;
-        let reasonParts: string[] = [];
-
-        // Generic scoring based on rating
-        score += service.rating;
-
-        switch(serviceCategory) {
-            case 'Firewall':
-                const formFeatures = formData.securityFeatures || [];
-                const matchingFeatures = service.features.filter(sf => formFeatures.some((ff: string) => sf.toLowerCase().includes(ff.toLowerCase()))).length;
-                if (matchingFeatures > 0) {
-                    score += matchingFeatures * 10;
-                    reasonParts.push(`support for ${matchingFeatures} of your selected features`);
-                }
-                break;
-            case 'Data Center':
-                // Simple logic: higher score for more capacity. This is a placeholder.
-                if (formData.rackUnits) {
-                    score += formData.rackUnits[0] / 5; // e.g. up to ~8 points
-                }
-                reasonParts.push('its capacity options');
-                break;
-            case 'Internet Access':
-                 const speedMap: Record<string, number> = { "100 Mbps": 100, "500 Mbps": 500, "1 Gbps": 1000, "2 Gbps": 2000, "10 Gbps": 10000 };
-                 const requiredSpeed = speedMap[formData.connectionSpeed] || 0;
-                 // A real implementation would parse speed from service.title or a data field
-                 const serviceSpeedMatch = service.title.match(/(\d+)\s*(Mbps|Gbps)/);
-                 if (serviceSpeedMatch) {
-                    let serviceSpeed = parseInt(serviceSpeedMatch[1]);
-                    if (serviceSpeedMatch[2] === 'Gbps') serviceSpeed *= 1000;
-                    
-                    if (serviceSpeed >= requiredSpeed) {
-                        score += 20; // Big boost for meeting speed requirement
-                        reasonParts.push(`meeting the ${formData.connectionSpeed} speed requirement`);
-                    }
-                 }
-                break;
-        }
-
-        const reason = reasonParts.length > 0 
-            ? `This provider is a good fit based on ${reasonParts.join(' and ')}.`
-            : `This provider is recommended based on its high customer rating.`;
-
-        return { service, score, reason };
-    });
-
-    const sortedServices = scoredServices.sort((a,b) => b.score - a.score);
-    
-    if (sortedServices.length > 0 && sortedServices[0].score > 5) {
-        return {
-            service: sortedServices[0].service,
-            score: sortedServices[0].score,
-            reason: sortedServices[0].reason,
-        };
-    }
-    
-    return null;
-}
-
-function RecommendationCard({ recommendation }: { recommendation: Recommendation }) {
-    const { service, reason } = recommendation;
+function RecommendationCard({ service, justification }: { service: Service, justification: string }) {
     const { useCart } = require('@/context/cart-context');
 
     const cartItem: CartItem = {
@@ -267,8 +198,8 @@ function RecommendationCard({ recommendation }: { recommendation: Recommendation
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Our Top Recommendation</CardTitle>
-                <CardDescription>{reason}</CardDescription>
+                <CardTitle className="flex items-center gap-2"><Sparkles className="text-primary"/> Our Top Recommendation</CardTitle>
+                <CardDescription>{justification}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
                  <div className="flex flex-col sm:flex-row gap-6">
@@ -308,6 +239,9 @@ function RecommendationCard({ recommendation }: { recommendation: Recommendation
 export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceConfiguratorWizardProps) {
   const [step, setStep] = useState(0);
   const [isComplete, setIsComplete] = useState(false);
+  const [isPending, startTransition] = useTransition();
+  const [recommendation, setRecommendation] = useState<{service: Service, justification: string} | null>(null);
+  const [error, setError] = useState<string | null>(null);
   
   const methods = useForm({
       defaultValues: config.steps.flatMap(s => s.questions).reduce((acc, q) => {
@@ -338,6 +272,23 @@ export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceCo
         setStep(step + 1);
       } else {
         setIsComplete(true);
+        startTransition(async () => {
+          try {
+             const result = await generateServiceRecommendation({
+                 serviceCategory,
+                 userConfiguration: formData
+             });
+             const recommendedService = allGeneratedServices.find(s => s.id === result.recommendedServiceId);
+             if (recommendedService) {
+                 setRecommendation({service: recommendedService, justification: result.justification});
+             } else {
+                 setError('The AI recommended a service that could not be found.');
+             }
+          } catch(e: any) {
+              console.error(e);
+              setError(e.message || "An error occurred while generating the recommendation.");
+          }
+        });
       }
     }
   };
@@ -345,6 +296,8 @@ export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceCo
   const handleBack = () => {
     if (isComplete) {
       setIsComplete(false);
+      setRecommendation(null);
+      setError(null);
     } else if (step > 0) {
       setStep(step - 1);
     }
@@ -354,16 +307,17 @@ export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceCo
       methods.reset();
       setStep(0);
       setIsComplete(false);
+      setRecommendation(null);
+      setError(null);
   }
 
   if (isComplete) {
-    const recommendation = getRecommendation(formData, serviceCategory);
     return (
         <div className="space-y-6">
             <Card>
                 <CardHeader>
                     <CardTitle>Configuration Summary</CardTitle>
-                    <CardDescription>Here is a summary of your selections. Based on this, we have recommended a solution below.</CardDescription>
+                    <CardDescription>Here is a summary of your selections. Based on this, we are generating a recommendation for you.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                 {Object.entries(formData).map(([key, value]) => {
@@ -378,17 +332,23 @@ export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceCo
                 </CardContent>
             </Card>
 
-            {recommendation ? (
-                <RecommendationCard recommendation={recommendation} />
-            ) : (
-                <Card>
-                    <CardHeader>
-                        <CardTitle>No exact match found</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <p className="text-muted-foreground">We couldn&apos;t find a perfect match based on your specific criteria. You can adjust your selections and try again, or browse all services in this category.</p>
-                    </CardContent>
+            {isPending && (
+                <Card className="flex flex-col items-center justify-center p-8 text-center min-h-[200px]">
+                    <Loader2 className="h-12 w-12 text-primary animate-spin mb-4" />
+                    <h3 className="text-xl font-semibold">Analyzing your needs...</h3>
+                    <p className="text-muted-foreground mt-2">Our AI is finding the best provider for you.</p>
                 </Card>
+            )}
+
+            {error && (
+                <Alert variant="destructive">
+                    <CardTitle>Recommendation Failed</CardTitle>
+                    <AlertDescription>{error}</AlertDescription>
+                </Alert>
+            )}
+
+            {recommendation && (
+                <RecommendationCard service={recommendation.service} justification={recommendation.justification} />
             )}
 
             <Button onClick={handleStartOver} variant="outline"><ArrowLeft className="mr-2 h-4 w-4" /> Start Over</Button>

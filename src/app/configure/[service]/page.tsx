@@ -1,3 +1,4 @@
+
 import { Sparkles, AlertCircle } from 'lucide-react';
 import { ServiceConfiguratorWizard } from '@/components/service-configurator-wizard';
 import { promises as fs } from 'fs';
@@ -14,20 +15,30 @@ type ConfiguratorData = {
     };
 }
 
-export default async function ConfigureServicePage({ params }: { params: { service: string } }) {
-  const filePath = path.join(process.cwd(), 'docs', 'service-configurators.json');
-  const fileContent = await fs.readFile(filePath, 'utf8');
-  const configuratorData = JSON.parse(fileContent);
-
-  const serviceName = params.service;
-
-  // Capitalize first letter for display and key lookup
-  const formattedServiceName = serviceName
+// Function to convert slug to title case for matching keys in JSON
+function slugToTitleCase(slug: string): string {
+  return slug
     .split('-')
     .map(word => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
+}
+
+export default async function ConfigureServicePage({ params }: { params: { service: string } }) {
+  const filePath = path.join(process.cwd(), 'docs', 'service-configurators.json');
+  const fileContent = await fs.readFile(filePath, 'utf8');
+  const configuratorData = JSON.parse(fileContent) as ConfiguratorData;
+
+  const serviceName = params.service;
+
+  // Find the correct key in the JSON file by matching title case version of slug
+  const formattedServiceName = slugToTitleCase(serviceName);
   
-  const config = (configuratorData as ConfiguratorData)[formattedServiceName];
+  // Find the key that matches, case-insensitively, for robustness
+  const configKey = Object.keys(configuratorData).find(
+    key => key.toLowerCase() === formattedServiceName.toLowerCase()
+  );
+
+  const config = configKey ? configuratorData[configKey] : null;
 
   return (
     <div className="flex flex-col gap-8 max-w-4xl mx-auto">
@@ -51,8 +62,8 @@ export default async function ConfigureServicePage({ params }: { params: { servi
         </Card>
       ) : null}
 
-      {config ? (
-        <ServiceConfiguratorWizard config={config} serviceCategory={formattedServiceName} />
+      {config && configKey ? (
+        <ServiceConfiguratorWizard config={config} serviceCategory={configKey} />
       ) : (
         <Alert variant="destructive">
             <AlertCircle className="h-4 w-4" />

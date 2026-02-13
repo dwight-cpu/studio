@@ -1,3 +1,4 @@
+
 {
   "Firewall": {
     "title": "Firewall Configuration Wizard",
@@ -72,6 +73,95 @@
         "questions": [
           { "name": "sla", "label": "What is your uptime Service Level Agreement (SLA) requirement?", "type": "radio-group", "options": ["99.9%", "99.99%", "99.999%"], "defaultValue": "99.99%" },
           { "name": "staticIps", "label": "How many static IP addresses do you need?", "type": "slider", "min": 0, "max": 29, "step": 1, "defaultValue": 5 }
+        ]
+      }
+    ]
+  },
+  "VoIP Solutions": {
+    "title": "VoIP Solutions Wizard",
+    "description": "Configure the perfect cloud phone system for your team.",
+    "steps": [
+        {
+            "id": "users",
+            "title": "User Count",
+            "questions": [
+                { "name": "userCount", "label": "How many users need a phone line?", "type": "slider", "min": 1, "max": 500, "step": 1, "defaultValue": 10 }
+            ]
+        },
+        {
+            "id": "features",
+            "title": "Key Features",
+            "questions": [
+                { "name": "mustHaveFeatures", "label": "What features are essential for your business?", "type": "checkbox-group", "options": ["Video Conferencing", "Team Messaging", "CRM Integration (e.g., Salesforce)", "Call Recording", "Multi-level Auto-attendant"] }
+            ]
+        }
+    ]
+  },
+  "Contact Center": {
+      "title": "Contact Center Configuration Wizard",
+      "description": "Build a contact center solution that meets your customer service needs.",
+      "steps": [
+          {
+              "id": "agents",
+              "title": "Team Size",
+              "questions": [
+                  { "name": "agentCount", "label": "How many agents will be using the system?", "type": "slider", "min": 5, "max": 1000, "step": 5, "defaultValue": 25 }
+              ]
+          },
+          {
+              "id": "channels",
+              "title": "Communication Channels",
+              "questions": [
+                  { "name": "channels", "label": "Which channels do you need to support?", "type": "checkbox-group", "options": ["Voice", "Email", "Web Chat", "SMS", "Social Media"] }
+              ]
+          },
+          {
+              "id": "advanced",
+              "title": "Advanced Capabilities",
+              "questions": [
+                  { "name": "advancedFeatures", "label": "Which advanced capabilities are important to you?", "type": "checkbox-group", "options": ["AI-Powered Chatbots", "Workforce Management (WFM)", "Quality Management (QM)", "Advanced Analytics"] }
+              ]
+          }
+      ]
+  },
+  "Managed Detection and Response": {
+      "title": "MDR Service Wizard",
+      "description": "Find the right managed security partner to protect your business.",
+      "steps": [
+          {
+              "id": "endpoints",
+              "title": "Environment Size",
+              "questions": [
+                  { "name": "endpointCount", "label": "How many endpoints (desktops, laptops, servers) do you need to protect?", "type": "slider", "min": 50, "max": 5000, "step": 50, "defaultValue": 250 }
+              ]
+          },
+          {
+              "id": "compliance",
+              "title": "Compliance & Monitoring",
+              "questions": [
+                  { "name": "monitoringLevel", "label": "What level of monitoring do you require?", "type": "radio-group", "options": ["24/7 Monitoring", "Business Hours Only"], "defaultValue": "24/7 Monitoring" },
+                  { "name": "complianceNeeds", "label": "Do you have specific compliance requirements?", "type": "checkbox-group", "options": ["PCI DSS", "HIPAA", "SOC 2", "GDPR"] }
+              ]
+          }
+      ]
+  },
+  "Cloud Hosting Services (IaaS & PaaS)": {
+    "title": "Cloud Hosting Configuration Wizard",
+    "description": "Find the best cloud platform for your application or workload.",
+    "steps": [
+      {
+        "id": "workload",
+        "title": "Workload Type",
+        "questions": [
+          { "name": "workloadType", "label": "What best describes your primary workload?", "type": "radio-group", "options": ["General Web Hosting", "High-Performance Computing", "Large Database", "AI/Machine Learning"], "defaultValue": "General Web Hosting" }
+        ]
+      },
+      {
+        "id": "management",
+        "title": "Management & Expertise",
+        "questions": [
+          { "name": "managementPreference", "label": "What is your management preference?", "type": "radio-group", "options": ["Fully Managed", "Self-managed with support", "Completely self-managed"], "defaultValue": "Self-managed with support" },
+          { "name": "developerCentric", "label": "How important are developer-friendly tools and APIs?", "type": "select", "options": ["Very Important", "Somewhat Important", "Not Important"], "defaultValue": "Very Important" }
         ]
       }
     ]
