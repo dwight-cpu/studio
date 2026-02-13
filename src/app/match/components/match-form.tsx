@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -322,15 +321,14 @@ export function MatchForm() {
                             </CardContent>
                             <CardFooter>
                                 <div className="w-full flex flex-col gap-3">
-                                    <CartControls item={serviceAsCartItem} size="sm" />
+                                    <CartControls item={serviceAsCartItem} size="sm" className="w-full" />
                                     <Button asChild size="sm" variant="secondary" className="w-full">
                                         <Link href={`/dashboard/messages?recipient=${service.seller.id}`}>
                                             <MessageSquare className="mr-2 h-4 w-4" />
                                             Chat with Seller
                                         </Link>
                                     </Button>
-                                    <Separator />
-                                    <div className="flex items-center justify-between w-full">
+                                    <div className="flex items-center justify-between w-full pt-2">
                                         <div className="flex items-center space-x-2">
                                             <Checkbox
                                                 id={`compare-${service.id}`}
@@ -379,5 +377,3 @@ export function MatchForm() {
     </>
   );
 }
-
-    

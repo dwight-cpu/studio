@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useCart, type CartItem } from "@/context/cart-context";
@@ -11,9 +10,10 @@ import { cn } from "@/lib/utils";
 interface CartControlsProps {
     item: CartItem;
     size?: ButtonProps['size'];
+    className?: string;
 }
 
-export function CartControls({ item, size = 'default' }: CartControlsProps) {
+export function CartControls({ item, size = 'default', className }: CartControlsProps) {
     const { 
         isItemInCart, 
         getItemQuantity,
@@ -27,7 +27,7 @@ export function CartControls({ item, size = 'default' }: CartControlsProps) {
 
     if (!isInCart) {
         return (
-            <Button onClick={() => addToCart(item)} size={size} className={cn(size === 'sm' && 'text-xs justify-center')}>
+            <Button onClick={() => addToCart(item)} size={size} className={cn(size === 'sm' && 'text-xs justify-center', className)}>
                 <PlusCircle className="mr-1 h-4 w-4" /> Add to Cart
             </Button>
         );
@@ -54,5 +54,3 @@ export function CartControls({ item, size = 'default' }: CartControlsProps) {
         </div>
     );
 }
-
-    
