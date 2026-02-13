@@ -121,6 +121,7 @@ export default function MatchPage() {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [recommendations, setRecommendations] = useState<RecommendedService[] | null>(null);
+  const [isExpanded, setIsExpanded] = useState(false);
 
   const categories = Object.keys(categoryDetails).sort();
   
@@ -155,6 +156,7 @@ export default function MatchPage() {
   async function onSubmit(values: MatchFormValues) {
     setError(null);
     setRecommendations(null);
+    setIsExpanded(false);
     startTransition(async () => {
       const result = await findMatchingProviders(values);
       if (result.error) {
@@ -164,6 +166,10 @@ export default function MatchPage() {
       }
     });
   }
+  
+  const hasMoreRecommendations = recommendations && recommendations.length > 4;
+  const displayedRecommendations = isExpanded ? recommendations : recommendations?.slice(0, 4);
+  const hiddenCount = recommendations ? recommendations.length - 4 : 0;
 
   return (
     <div className="flex flex-col gap-8">
@@ -294,11 +300,18 @@ export default function MatchPage() {
             <div className="space-y-6">
                 <div className="flex items-center gap-2">
                     <Sparkles className="text-primary h-6 w-6" />
-                    <h2 className="text-2xl font-bold">Your Recommended Providers</h2>
+                    <h2 className="text-2xl font-bold">Your Top Matches</h2>
                 </div>
-                {recommendations.map(rec => (
+                {displayedRecommendations?.map(rec => (
                     <RecommendationCard key={rec.id} recommendation={rec} />
                 ))}
+                {hasMoreRecommendations && (
+                    <div className="text-center pt-4">
+                        <Button variant="secondary" onClick={() => setIsExpanded(!isExpanded)}>
+                            {isExpanded ? 'Show Less' : `Show ${hiddenCount} More Provider${hiddenCount > 1 ? 's' : ''}`}
+                        </Button>
+                    </div>
+                )}
             </div>
         )}
     </div>
