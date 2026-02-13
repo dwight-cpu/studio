@@ -217,18 +217,10 @@ function CommercePageContent() {
 
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearchTerm] = useDebounce(searchTerm, 300);
-  const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || '');
+  const selectedCategory = searchParams.get('category') || '';
   const [selectedServices, setSelectedServices] = useState<Service[]>([]);
-  
-  useEffect(() => {
-    const categoryFromUrl = searchParams.get('category') || '';
-    if (categoryFromUrl !== selectedCategory) {
-      setSelectedCategory(categoryFromUrl);
-    }
-  }, [searchParams, selectedCategory]);
 
   const handleCategoryChange = (category: string) => {
-    setSelectedCategory(category);
     const current = new URLSearchParams(Array.from(searchParams.entries()));
     if (category === 'all' || category === '') {
       current.delete('category');
