@@ -32,6 +32,8 @@ import { useToast } from "@/hooks/use-toast";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
 import { motion } from 'framer-motion';
+import { promises as fs } from 'fs';
+import path from 'path';
 
 function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { service: Service; onSelect: () => void; isSelected: boolean; selectionDisabled: boolean; }) {
     const { seller, title, price, priceModel, id, logoPath, rating, reviews, description } = service;
@@ -210,7 +212,7 @@ function ProviderCarousel({ providerGroup, onSelectService, selectedServices }: 
 }
 
 
-function CommercePageContent() {
+function CommercePageContent({ configuratorCategories }: { configuratorCategories: { name: string, slug: string }[] }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { toast } = useToast();
@@ -352,7 +354,7 @@ function CommercePageContent() {
             </div>
         </Card>
 
-        <Card className="bg-primary/5 border-primary/20">
+        <Card className="bg-card">
             <CardHeader>
                 <div className="flex items-center gap-3">
                     <Sparkles className="h-6 w-6 text-primary" />
@@ -365,51 +367,13 @@ function CommercePageContent() {
                 </p>
             </CardContent>
             <CardFooter className="flex flex-wrap gap-2">
-                <Button asChild>
-                    <Link href="/configure/firewall">
-                        Configure Firewall <ArrowRight className="ml-2 h-4 w-4" />
-                    </Link>
-                </Button>
-                <Button asChild variant="secondary">
-                    <Link href="/configure/data-center">
-                        Configure Data Center <ArrowRight className="ml-2 h-4 w-4" />
-                    </Link>
-                </Button>
-                <Button asChild variant="secondary">
-                    <Link href="/configure/internet-access">
-                        Configure Internet Access <ArrowRight className="ml-2 h-4 w-4" />
-                    </Link>
-                </Button>
-                 <Button asChild variant="secondary">
-                    <Link href="/configure/voip-solutions">
-                        Configure VoIP <ArrowRight className="ml-2 h-4 w-4" />
-                    </Link>
-                </Button>
-                 <Button asChild variant="secondary">
-                    <Link href="/configure/cpe">
-                        Configure CPE <ArrowRight className="ml-2 h-4 w-4" />
-                    </Link>
-                </Button>
-                <Button asChild variant="secondary">
-                    <Link href="/configure/contact-center">
-                        Configure Contact Center <ArrowRight className="ml-2 h-4 w-4" />
-                    </Link>
-                </Button>
-                 <Button asChild variant="secondary">
-                    <Link href="/configure/managed-detection-and-response">
-                        Configure MDR <ArrowRight className="ml-2 h-4 w-4" />
-                    </Link>
-                </Button>
-                  <Button asChild variant="secondary">
-                    <Link href="/configure/extended-detection-and-response-(xdr)">
-                        Configure XDR <ArrowRight className="ml-2 h-4 w-4" />
-                    </Link>
-                </Button>
-                 <Button asChild variant="secondary">
-                    <Link href="/configure/cloud-hosting-services-(iaas-&-paas)">
-                        Configure Cloud <ArrowRight className="ml-2 h-4 w-4" />
-                    </Link>
-                </Button>
+                 {configuratorCategories.map(({ name, slug }, index) => (
+                    <Button key={name} asChild variant={index === 0 ? 'default' : 'secondary'}>
+                        <Link href={`/configure/${slug}`}>
+                            Configure {name} <ArrowRight className="ml-2 h-4 w-4" />
+                        </Link>
+                    </Button>
+                ))}
             </CardFooter>
         </Card>
 
@@ -473,10 +437,27 @@ function CommercePageContent() {
   );
 }
 
-export default function ECommercePage() {
+export default async function ECommercePage() {
+    const filePath = path.join(process.cwd(), 'docs', 'service-configurators.json');
+    const fileContent = await fs.readFile(filePath, 'utf8');
+    const configuratorData = JSON.parse(fileContent);
+
+    const slugify = (str: string) => {
+        return str
+            .toLowerCase()
+            .replace(/\s+/g, '-') // Replace spaces with -
+            .replace(/\(|\)/g, '')   // Remove parentheses
+            .replace(/&/g, 'and'); // Replace & with 'and'
+    };
+
+    const configuratorCategories = Object.keys(configuratorData).map(name => ({
+        name: name,
+        slug: slugify(name),
+    }));
+
     return (
         <Suspense fallback={<div>Loading...</div>}>
-            <CommercePageContent />
+            <CommercePageContent configuratorCategories={configuratorCategories} />
         </Suspense>
     )
 }

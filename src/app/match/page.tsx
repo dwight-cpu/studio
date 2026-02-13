@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useTransition } from 'react';
@@ -97,7 +98,7 @@ function RecommendationCard({ recommendation }: { recommendation: RecommendedSer
         </CardContent>
         <CardFooter className="flex flex-col gap-2 items-stretch">
             <div className="flex flex-col sm:flex-row gap-2">
-                <CartControls item={cartItem} size="sm" />
+                <CartControls item={cartItem} />
                  <Button asChild variant="secondary" size="sm" className="w-full flex-grow">
                     <Link href={`/dashboard/messages?recipient=${service.seller.id}`}>
                         <MessageSquare className="mr-2 h-4 w-4" />
@@ -163,9 +164,9 @@ export default function MatchPage() {
     });
   }
   
-  const hasMoreRecommendations = recommendations && recommendations.length > 4;
-  const displayedRecommendations = isExpanded ? recommendations : recommendations?.slice(0, 4);
-  const hiddenCount = recommendations ? recommendations.length - 4 : 0;
+  const hasMoreRecommendations = recommendations && recommendations.length > 3;
+  const displayedRecommendations = isExpanded ? recommendations : recommendations?.slice(0, 3);
+  const hiddenCount = recommendations ? recommendations.length - 3 : 0;
 
   return (
     <div className="flex flex-col gap-8">

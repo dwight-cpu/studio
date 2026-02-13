@@ -15,16 +15,13 @@ type ConfiguratorData = {
     };
 }
 
-// Function to convert slug to title case for matching keys in JSON
-function slugToTitleCase(slug: string): string {
-  return slug
-    .replace(/\(and\)/g, '&')
-    .replace(/\(iaas-paas\)/g, '(IaaS & PaaS)')
-    .replace(/\(xdr\)/g, '(XDR)')
-    .split('-')
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
-}
+const slugify = (str: string) => {
+    return str
+        .toLowerCase()
+        .replace(/\s+/g, '-') // Replace spaces with -
+        .replace(/\(|\)/g, '')   // Remove parentheses
+        .replace(/&/g, 'and'); // Replace & with 'and'
+};
 
 
 export default async function ConfigureServicePage({ params }: { params: { service: string } }) {
@@ -32,14 +29,11 @@ export default async function ConfigureServicePage({ params }: { params: { servi
   const fileContent = await fs.readFile(filePath, 'utf8');
   const configuratorData = JSON.parse(fileContent) as ConfiguratorData;
 
-  const serviceName = params.service;
+  const serviceNameSlug = params.service;
 
-  // Find the correct key in the JSON file by matching title case version of slug
-  const formattedServiceName = slugToTitleCase(serviceName);
-  
-  // Find the key that matches, case-insensitively, for robustness
+  // Find the correct key in the JSON file by matching the slug
   const configKey = Object.keys(configuratorData).find(
-    key => key.toLowerCase() === formattedServiceName.toLowerCase()
+    key => slugify(key) === serviceNameSlug
   );
 
   const config = configKey ? configuratorData[configKey] : null;
@@ -73,7 +67,7 @@ export default async function ConfigureServicePage({ params }: { params: { servi
             <AlertCircle className="h-4 w-4" />
             <AlertTitle>Not Found</AlertTitle>
             <AlertDescription>
-                A configurator for the service &quot;{formattedServiceName}&quot; could not be found.
+                A configurator for the service &quot;{params.service}&quot; could not be found.
             </AlertDescription>
         </Alert>
       )}
