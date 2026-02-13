@@ -100,13 +100,15 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
                 </CardContent>
                 <CardFooter className="p-4 pt-0">
                     <div className="w-full flex flex-col gap-3">
-                        <CartControls item={cartItem} size="sm" />
-                        <Button asChild size="sm" variant="secondary" className="w-full">
-                            <Link href={`/dashboard/messages?recipient=${seller.id}`}>
-                                <MessageSquare className="mr-2 h-4 w-4" />
-                                Chat with Seller
-                            </Link>
-                        </Button>
+                         <div className="flex flex-col gap-2">
+                            <CartControls item={cartItem} size="sm" />
+                             <Button asChild size="sm" variant="secondary" className="w-full">
+                                <Link href={`/dashboard/messages?recipient=${seller.id}`}>
+                                    <MessageSquare className="mr-2 h-4 w-4" />
+                                    Chat with Seller
+                                </Link>
+                            </Button>
+                        </div>
                         {price <= 0 && (
                             <Button asChild size="sm" className="w-full">
                                 <Link href="/contact">Contact Sales</Link>
@@ -384,6 +386,11 @@ function CommercePageContent() {
                         Configure VoIP <ArrowRight className="ml-2 h-4 w-4" />
                     </Link>
                 </Button>
+                 <Button asChild variant="secondary">
+                    <Link href="/configure/cpe">
+                        Configure CPE <ArrowRight className="ml-2 h-4 w-4" />
+                    </Link>
+                </Button>
                 <Button asChild variant="secondary">
                     <Link href="/configure/contact-center">
                         Configure Contact Center <ArrowRight className="ml-2 h-4 w-4" />
@@ -392,6 +399,11 @@ function CommercePageContent() {
                  <Button asChild variant="secondary">
                     <Link href="/configure/managed-detection-and-response">
                         Configure MDR <ArrowRight className="ml-2 h-4 w-4" />
+                    </Link>
+                </Button>
+                  <Button asChild variant="secondary">
+                    <Link href="/configure/extended-detection-and-response-xdr">
+                        Configure XDR <ArrowRight className="ml-2 h-4 w-4" />
                     </Link>
                 </Button>
                  <Button asChild variant="secondary">

@@ -129,6 +129,7 @@ export type Service = {
   benefits: string;
   imageUrl: string;
   imageHint: string;
+  priceModel: string;
 };
 
 export type Transaction = {
@@ -181,7 +182,6 @@ export type ServiceRecommendationInput = z.infer<typeof ServiceRecommendationInp
 export const ServiceRecommendationOutputSchema = z.object({
   recommendedServiceId: z.string().describe('The unique ID of the single best service provider that matches the user\'s needs.'),
   justification: z.string().describe('A concise, user-friendly explanation of why this specific service was recommended, highlighting how it meets the user\'s criteria.'),
-  confidenceScore: z.number().min(0).max(1).describe('A score from 0 to 1 indicating the confidence in this recommendation.'),
 });
 export type ServiceRecommendationOutput = z.infer<typeof ServiceRecommendationOutputSchema>;
     

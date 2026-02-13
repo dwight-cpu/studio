@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useTransition } from 'react';
@@ -15,7 +16,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { ArrowLeft, ArrowRight, MessageSquare, Star, Loader2, Sparkles } from 'lucide-react';
 import type { Service } from '@/lib/types';
 import { allGeneratedServices } from "@/lib/providers";
-import { useCart, type CartItem } from '@/context/cart-context';
+import type { CartItem } from '@/context/cart-context';
 import { CartControls } from '@/components/cart-controls';
 import { generateServiceRecommendation } from '@/ai/flows/generate-service-recommendation';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
@@ -176,7 +177,6 @@ const renderQuestion = (question: Question, control: any) => {
 };
 
 function RecommendationCard({ service, justification }: { service: Service, justification: string }) {
-    const { useCart } = require('@/context/cart-context');
 
     const cartItem: CartItem = {
         id: service.id,
@@ -335,7 +335,7 @@ export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceCo
 
             {error && (
                 <Alert variant="destructive">
-                    <CardTitle>Recommendation Failed</CardTitle>
+                    <AlertTitle>Recommendation Failed</AlertTitle>
                     <AlertDescription>{error}</AlertDescription>
                 </Alert>
             )}
