@@ -18,10 +18,14 @@ type ConfiguratorData = {
 // Function to convert slug to title case for matching keys in JSON
 function slugToTitleCase(slug: string): string {
   return slug
+    .replace(/\(and\)/g, '&')
+    .replace(/\(iaas-paas\)/g, '(IaaS & PaaS)')
+    .replace(/\(xdr\)/g, '(XDR)')
     .split('-')
     .map(word => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
 }
+
 
 export default async function ConfigureServicePage({ params }: { params: { service: string } }) {
   const filePath = path.join(process.cwd(), 'docs', 'service-configurators.json');

@@ -1,5 +1,4 @@
 
-
 import { z } from 'genkit';
 
 export type User = {
@@ -184,4 +183,3 @@ export const ServiceRecommendationOutputSchema = z.object({
   justification: z.string().describe('A concise, user-friendly explanation of why this specific service was recommended, highlighting how it meets the user\'s criteria.'),
 });
 export type ServiceRecommendationOutput = z.infer<typeof ServiceRecommendationOutputSchema>;
-    

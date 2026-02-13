@@ -35,12 +35,12 @@ export async function generateServiceRecommendation(input: ServiceRecommendation
   }));
 
   // Call the Genkit flow with the user's config and the filtered list of services
-  const { output } = await serviceRecommendationFlow({ ...input, availableServices: servicesForPrompt });
+  const recommendation = await serviceRecommendationFlow({ ...input, availableServices: servicesForPrompt });
 
-  if (!output) {
+  if (!recommendation) {
       throw new Error("The AI failed to generate a recommendation.");
   }
-  return output;
+  return recommendation;
 }
 
 
@@ -62,7 +62,7 @@ const serviceRecommendationFlow = ai.defineFlow(
   },
   async ({ serviceCategory, userConfiguration, availableServices }) => {
     
-    const llmResponse = await ai.generate({
+    const {output} = await ai.generate({
       prompt: `
         You are an expert Solutions Architect for a major IT marketplace. Your task is to recommend the single best service provider to a customer based on their needs.
 
@@ -93,6 +93,6 @@ const serviceRecommendationFlow = ai.defineFlow(
       }
     });
 
-    return llmResponse;
+    return output!;
   }
 );

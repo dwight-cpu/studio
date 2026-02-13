@@ -324,7 +324,6 @@ function CommercePageContent() {
   }, [singleServiceProviders]);
 
   const selectionDisabled = selectedServices.length >= 4;
-  const showConfiguratorPrompt = selectedCategory === 'Firewall';
 
   return (
     <>
@@ -402,12 +401,12 @@ function CommercePageContent() {
                     </Link>
                 </Button>
                   <Button asChild variant="secondary">
-                    <Link href="/configure/extended-detection-and-response-xdr">
+                    <Link href="/configure/extended-detection-and-response-(xdr)">
                         Configure XDR <ArrowRight className="ml-2 h-4 w-4" />
                     </Link>
                 </Button>
                  <Button asChild variant="secondary">
-                    <Link href="/configure/cloud-hosting-services-iaas-paas">
+                    <Link href="/configure/cloud-hosting-services-(iaas-&-paas)">
                         Configure Cloud <ArrowRight className="ml-2 h-4 w-4" />
                     </Link>
                 </Button>
@@ -426,31 +425,6 @@ function CommercePageContent() {
               </div>
           </div>
         </Card>
-        
-        {showConfiguratorPrompt && (
-             <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-                <Card className="bg-primary/5 border-primary/20">
-                    <CardHeader>
-                        <div className="flex items-center gap-3">
-                            <Sparkles className="h-6 w-6 text-primary" />
-                            <CardTitle>Need Help Choosing a Firewall?</CardTitle>
-                        </div>
-                    </CardHeader>
-                    <CardContent>
-                        <p className="text-muted-foreground">
-                            Use our step-by-step wizard to find the perfect firewall for your needs.
-                        </p>
-                    </CardContent>
-                    <CardFooter>
-                        <Button asChild>
-                            <Link href="/configure/firewall">
-                                Launch Firewall Wizard <ArrowRight className="ml-2 h-4 w-4" />
-                            </Link>
-                        </Button>
-                    </CardFooter>
-                </Card>
-            </motion.div>
-        )}
 
         {(multiServiceProviders.length > 0 || singleServices.length > 0) ? (
              <div className="space-y-12">
