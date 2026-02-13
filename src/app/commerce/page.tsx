@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo, Suspense, useEffect } from "react";
@@ -323,8 +322,6 @@ function CommercePageContent() {
 
   const selectionDisabled = selectedServices.length >= 4;
 
-  const showConfigurator = selectedCategory === 'Firewall';
-
   return (
     <>
       <BackButton />
@@ -363,27 +360,6 @@ function CommercePageContent() {
               </div>
           </div>
         </Card>
-            
-        {showConfigurator && (
-            <Card className="bg-primary/5 border-primary/20">
-                <CardHeader>
-                    <div className="flex items-center gap-3">
-                        <Sparkles className="h-6 w-6 text-primary" />
-                        <CardTitle>Need Help Choosing?</CardTitle>
-                    </div>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-muted-foreground">
-                        Use our AI-powered wizard to configure the perfect firewall for your needs.
-                    </p>
-                </CardContent>
-                <CardFooter>
-                    <Button asChild>
-                        <Link href="/configure/firewall">Configure Your Firewall <ArrowRight className="ml-2 h-4 w-4" /></Link>
-                    </Button>
-                </CardFooter>
-            </Card>
-        )}
 
         {(multiServiceProviders.length > 0 || singleServices.length > 0) ? (
              <div className="space-y-12">

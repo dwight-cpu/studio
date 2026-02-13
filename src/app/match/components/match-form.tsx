@@ -140,105 +140,130 @@ export function MatchForm() {
   const selectionDisabled = selectedServices.length >= 4;
   const displayedResults = results.slice(0, displayCount);
 
+  const showConfiguratorLink = selectedCategory === 'Firewall';
+
   return (
     <>
     <div className="grid md:grid-cols-3 gap-8">
       <div className={cn("md:col-span-1", !showForm && "hidden md:block")}>
-        <Card className="sticky top-24">
-          <CardHeader>
-            <CardTitle>Describe Your Project</CardTitle>
-            <CardDescription>Fill in the details below, and our AI will find the best providers for your needs.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                <FormField
-                  control={form.control}
-                  name="serviceCategory"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Service Category</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+        <div className="sticky top-24 space-y-6">
+            <Card>
+            <CardHeader>
+                <CardTitle>Describe Your Project</CardTitle>
+                <CardDescription>Fill in the details below, and our AI will find the best providers for your needs.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                    <FormField
+                    control={form.control}
+                    name="serviceCategory"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Service Category</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Select a category" />
+                            </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                            {serviceCategories.map((category) => (
+                                <SelectItem key={category} value={category}>{category}</SelectItem>
+                            ))}
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                    <FormField
+                    control={form.control}
+                    name="keywords"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Keywords / Technologies</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value} disabled={!selectedCategory}>
+                            <FormControl>
+                            <SelectTrigger>
+                                <SelectValue placeholder={selectedCategory ? "Select a keyword" : "Choose a category first"} />
+                            </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                            {keywordOptions.map((keyword) => (
+                                <SelectItem key={keyword} value={keyword}>{keyword}</SelectItem>
+                            ))}
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                    <FormField
+                    control={form.control}
+                    name="expertise"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Expertise Required</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value} disabled={!selectedCategory}>
+                            <FormControl>
+                            <SelectTrigger>
+                                <SelectValue placeholder={selectedCategory ? "Select expertise" : "Choose a category first"} />
+                            </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                            {expertiseOptions.map((expertise) => (
+                                <SelectItem key={expertise} value={expertise}>{expertise}</SelectItem>
+                            ))}
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                    <FormField
+                    control={form.control}
+                    name="projectDescription"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Project Description (Optional)</FormLabel>
                         <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select a category" />
-                          </SelectTrigger>
+                            <Textarea placeholder="e.g., 'We need to migrate our on-premise servers to a hybrid cloud environment...'" {...field} rows={5} />
                         </FormControl>
-                        <SelectContent>
-                          {serviceCategories.map((category) => (
-                            <SelectItem key={category} value={category}>{category}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="keywords"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Keywords / Technologies</FormLabel>
-                       <Select onValueChange={field.onChange} defaultValue={field.value} disabled={!selectedCategory}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder={selectedCategory ? "Select a keyword" : "Choose a category first"} />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {keywordOptions.map((keyword) => (
-                            <SelectItem key={keyword} value={keyword}>{keyword}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="expertise"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Expertise Required</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value} disabled={!selectedCategory}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder={selectedCategory ? "Select expertise" : "Choose a category first"} />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {expertiseOptions.map((expertise) => (
-                            <SelectItem key={expertise} value={expertise}>{expertise}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="projectDescription"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Project Description (Optional)</FormLabel>
-                      <FormControl>
-                        <Textarea placeholder="e.g., 'We need to migrate our on-premise servers to a hybrid cloud environment...'" {...field} rows={5} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <Button type="submit" className="w-full" disabled={isLoading}>
-                  {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  {isLoading ? 'Analyzing...' : 'Find Matches'}
-                </Button>
-              </form>
-            </Form>
-          </CardContent>
-        </Card>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                    <Button type="submit" className="w-full" disabled={isLoading}>
+                    {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    {isLoading ? 'Analyzing...' : 'Find Matches'}
+                    </Button>
+                </form>
+                </Form>
+            </CardContent>
+            </Card>
+
+            {showConfiguratorLink && (
+                <Card className="bg-primary/5 border-primary/20">
+                    <CardHeader>
+                        <div className="flex items-center gap-3">
+                            <Sparkles className="h-6 w-6 text-primary" />
+                            <CardTitle>Need a Guided Setup?</CardTitle>
+                        </div>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-muted-foreground">
+                            Use our step-by-step wizard to configure the perfect firewall for your needs.
+                        </p>
+                    </CardContent>
+                    <CardFooter>
+                        <Button asChild>
+                            <Link href="/configure/firewall">Launch Firewall Wizard <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                        </Button>
+                    </CardFooter>
+                </Card>
+            )}
+        </div>
       </div>
 
       <div className="md:col-span-2 space-y-6 pb-24">
@@ -321,13 +346,15 @@ export function MatchForm() {
                             </CardContent>
                             <CardFooter>
                                 <div className="w-full flex flex-col gap-3">
-                                    <CartControls item={serviceAsCartItem} size="sm" className="w-full" />
-                                    <Button asChild size="sm" variant="secondary" className="w-full">
-                                        <Link href={`/dashboard/messages?recipient=${service.seller.id}`}>
-                                            <MessageSquare className="mr-2 h-4 w-4" />
-                                            Chat with Seller
-                                        </Link>
-                                    </Button>
+                                    <div className="flex gap-2">
+                                        <Button asChild size="sm" variant="secondary" className="w-full">
+                                            <Link href={`/dashboard/messages?recipient=${service.seller.id}`}>
+                                                <MessageSquare className="mr-2 h-4 w-4" />
+                                                Chat
+                                            </Link>
+                                        </Button>
+                                        <CartControls item={serviceAsCartItem} size="sm" className="w-full" />
+                                    </div>
                                     <div className="flex items-center justify-between w-full pt-2">
                                         <div className="flex items-center space-x-2">
                                             <Checkbox
