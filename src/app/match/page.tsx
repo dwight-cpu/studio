@@ -24,7 +24,7 @@ import { categoryDetails } from '@/lib/category-data';
 
 const formSchema = z.object({
   serviceCategory: z.string().min(1, "Please select a service category."),
-  expertise: z.string().min(3, "Please describe your required expertise."),
+  expertise: z.string().min(1, "Please select a required expertise."),
   keywords: z.string().min(1, "Please select a primary keyword."),
   projectDescription: z.string().optional(),
 });
@@ -123,9 +123,18 @@ export default function MatchPage() {
   const [recommendations, setRecommendations] = useState<RecommendedService[] | null>(null);
 
   const categories = Object.keys(categoryDetails).sort();
+  
   const keywordsByCategory = Object.entries(categoryDetails).reduce(
     (acc, [category, details]) => {
       acc[category] = details.keywords;
+      return acc;
+    },
+    {} as Record<string, string[]>
+  );
+
+  const expertiseByCategory = Object.entries(categoryDetails).reduce(
+    (acc, [category, details]) => {
+      acc[category] = details.expertise;
       return acc;
     },
     {} as Record<string, string[]>
@@ -186,6 +195,7 @@ export default function MatchPage() {
                                 <Select onValueChange={(value) => {
                                     field.onChange(value);
                                     form.setValue('keywords', '');
+                                    form.setValue('expertise', '');
                                 }} defaultValue={field.value}>
                                     <FormControl>
                                         <SelectTrigger><SelectValue placeholder="Select a category..." /></SelectTrigger>
@@ -206,9 +216,16 @@ export default function MatchPage() {
                         render={({ field }) => (
                             <FormItem>
                                 <FormLabel>Required Expertise</FormLabel>
-                                <FormControl>
-                                    <Input placeholder="e.g., Cloud Migration, Network Security" {...field} />
-                                </FormControl>
+                                <Select onValueChange={field.onChange} value={field.value} disabled={!selectedCategory}>
+                                    <FormControl>
+                                        <SelectTrigger><SelectValue placeholder="Select expertise..." /></SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                    {(expertiseByCategory[selectedCategory] || []).map(expertise => (
+                                        <SelectItem key={expertise} value={expertise}>{expertise}</SelectItem>
+                                    ))}
+                                    </SelectContent>
+                                </Select>
                                 <FormMessage />
                             </FormItem>
                         )}
