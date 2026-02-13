@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo, Suspense, useEffect } from "react";
@@ -348,6 +349,28 @@ function CommercePageContent() {
                 </div>
             </div>
         </Card>
+
+        <Card className="bg-primary/5 border-primary/20">
+            <CardHeader>
+                <div className="flex items-center gap-3">
+                    <Sparkles className="h-6 w-6 text-primary" />
+                    <CardTitle>Need Help Choosing?</CardTitle>
+                </div>
+            </CardHeader>
+            <CardContent>
+                <p className="text-muted-foreground">
+                    Use our guided wizard to configure the perfect solution for your needs.
+                </p>
+            </CardContent>
+            <CardFooter>
+                <Button asChild>
+                    <Link href="/configure/firewall">
+                        Launch Firewall Wizard <ArrowRight className="ml-2 h-4 w-4" />
+                    </Link>
+                </Button>
+            </CardFooter>
+        </Card>
+
         <Card className="sticky top-[65px] md:top-[80px] z-20 shadow-md bg-background/80 backdrop-blur-sm p-4">
           <div className="flex flex-col sm:flex-row gap-4">
               <Select value={selectedCategory} onValueChange={handleCategoryChange}>

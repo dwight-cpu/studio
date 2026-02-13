@@ -1,6 +1,9 @@
+
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
 import { useForm, FormProvider } from 'react-hook-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -10,9 +13,11 @@ import { Slider } from '@/components/ui/slider';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, MessageSquare, Star } from 'lucide-react';
 import type { Service } from '@/lib/types';
 import { allGeneratedServices } from "@/lib/providers";
+import { useCart, type CartItem } from '@/context/cart-context';
+import { CartControls } from '@/components/cart-controls';
 
 // Types from the JSON structure
 type Question = {
@@ -169,6 +174,101 @@ const renderQuestion = (question: Question, control: any) => {
   }
 };
 
+type Recommendation = {
+    service: Service;
+    reason: string;
+    score: number;
+}
+
+const getRecommendation = (formData: any, serviceCategory: string): Recommendation | null => {
+    const servicesInCategory = allGeneratedServices.filter(s => s.category === serviceCategory);
+    if(servicesInCategory.length === 0) return null;
+    
+    const scoredServices = servicesInCategory.map(service => {
+        let score = 0;
+        const formFeatures = formData.securityFeatures || [];
+        
+        // Score based on matching security features
+        formFeatures.forEach((feature: string) => {
+            if (service.features.some(sf => sf.toLowerCase().includes(feature.toLowerCase()))) {
+                score += 10;
+            }
+        });
+
+        // Add rating as a tie-breaker
+        score += service.rating;
+
+        return { service, score };
+    });
+
+    const sortedServices = scoredServices.sort((a,b) => b.score - a.score);
+    
+    if (sortedServices.length > 0) {
+        return {
+            service: sortedServices[0].service,
+            score: sortedServices[0].score,
+            reason: `This provider is recommended based on its high rating and support for your selected security features.`
+        };
+    }
+    
+    return null;
+}
+
+function RecommendationCard({ recommendation }: { recommendation: Recommendation }) {
+    const { service, reason } = recommendation;
+    const { useCart } = require('@/context/cart-context');
+
+    const cartItem: CartItem = {
+        id: service.id,
+        name: service.title,
+        provider: service.seller.name,
+        price: service.price,
+        quantity: 1,
+        logoPath: service.logoPath,
+        logoHint: service.logoHint,
+    };
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>Our Top Recommendation</CardTitle>
+                <CardDescription>{reason}</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                 <div className="flex flex-col sm:flex-row gap-6">
+                    <div className="relative w-full sm:w-1/3 h-40 rounded-md overflow-hidden">
+                        <Image src={service.imageUrl} alt={service.title} fill className="object-cover" />
+                    </div>
+                    <div className="flex-1 space-y-2">
+                        <h3 className="text-xl font-bold">{service.title}</h3>
+                        <p className="text-muted-foreground">by {service.seller.name}</p>
+                        <div className="flex items-center gap-1">
+                            <Star className="w-5 h-5 text-primary fill-primary" />
+                            <span className="font-bold">{service.rating.toFixed(1)}</span>
+                            <span className="text-muted-foreground">({service.reviews} reviews)</span>
+                        </div>
+                        <p className="text-2xl font-bold pt-2">${service.price.toLocaleString()}/mo</p>
+                    </div>
+                 </div>
+                 <div className="flex flex-col sm:flex-row gap-2 pt-4">
+                    <CartControls item={cartItem} />
+                    <Button asChild variant="secondary" className="w-full sm:w-auto">
+                        <Link href={`/dashboard/messages?recipient=${service.seller.id}`}>
+                            <MessageSquare className="mr-2 h-4 w-4" />
+                            Chat with Seller
+                        </Link>
+                    </Button>
+                    <Button asChild variant="outline" className="w-full sm:w-auto">
+                        <Link href={`/services/${service.id}`}>
+                            View Details
+                        </Link>
+                    </Button>
+                </div>
+            </CardContent>
+        </Card>
+    );
+}
+
 export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceConfiguratorWizardProps) {
   const [step, setStep] = useState(0);
   const [isComplete, setIsComplete] = useState(false);
@@ -201,7 +301,6 @@ export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceCo
       if (step < totalSteps - 1) {
         setStep(step + 1);
       } else {
-        // This is the final step, go to summary
         setIsComplete(true);
       }
     }
@@ -221,37 +320,43 @@ export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceCo
       setIsComplete(false);
   }
 
-  // NOTE: This is a placeholder for the Phase 3 AI recommendation.
-  const getRecommendation = (): Service | undefined => {
-    const servicesInCategory = allGeneratedServices.filter(s => s.category === serviceCategory);
-    if(servicesInCategory.length === 0) return undefined;
-    // Simple logic: find service with highest rating.
-    return servicesInCategory.sort((a,b) => b.rating - a.rating)[0];
-  }
-
-  const recommendation = getRecommendation();
-
   if (isComplete) {
+    const recommendation = getRecommendation(formData, serviceCategory);
     return (
-        <Card>
-            <CardHeader>
-                <CardTitle>Configuration Summary</CardTitle>
-                <CardDescription>Here is a summary of your selections. We will use this to recommend a solution.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-               {Object.entries(formData).map(([key, value]) => (
-                   value && (
-                    <div key={key} className="flex justify-between border-b pb-2">
-                        <span className="font-medium capitalize">{key.replace(/([A-Z])/g, ' $1')}</span>
-                        <span className="text-muted-foreground">{Array.isArray(value) ? value.join(', ') : String(value)}</span>
-                    </div>
-                   )
-               ))}
-            </CardContent>
-            <CardFooter className="flex flex-col items-start gap-4">
-                <Button onClick={handleStartOver} variant="outline"><ArrowLeft className="mr-2 h-4 w-4" /> Start Over</Button>
-            </CardFooter>
-        </Card>
+        <div className="space-y-6">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Configuration Summary</CardTitle>
+                    <CardDescription>Here is a summary of your selections. Based on this, we have recommended a solution below.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                {Object.entries(formData).map(([key, value]) => {
+                    if (!value || (Array.isArray(value) && value.length === 0)) return null;
+                    return (
+                        <div key={key} className="flex justify-between border-b pb-2">
+                            <span className="font-medium capitalize">{key.replace(/([A-Z])/g, ' $1')}</span>
+                            <span className="text-muted-foreground text-right">{Array.isArray(value) ? value.join(', ') : String(value)}</span>
+                        </div>
+                    )
+                })}
+                </CardContent>
+            </Card>
+
+            {recommendation ? (
+                <RecommendationCard recommendation={recommendation} />
+            ) : (
+                <Card>
+                    <CardHeader>
+                        <CardTitle>No exact match found</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-muted-foreground">We couldn&apos;t find a perfect match based on your specific criteria. You can adjust your selections and try again, or browse all services in this category.</p>
+                    </CardContent>
+                </Card>
+            )}
+
+            <Button onClick={handleStartOver} variant="outline"><ArrowLeft className="mr-2 h-4 w-4" /> Start Over</Button>
+        </div>
     );
   }
 
@@ -277,7 +382,7 @@ export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceCo
             <ArrowLeft className="mr-2 h-4 w-4" /> Back
           </Button>
           <Button onClick={handleNext}>
-            {step === totalSteps - 1 ? 'Finish & View Summary' : 'Next'} <ArrowRight className="ml-2 h-4 w-4" />
+            {step === totalSteps - 1 ? 'Finish & Get Recommendation' : 'Next'} <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
         </CardFooter>
       </Card>
