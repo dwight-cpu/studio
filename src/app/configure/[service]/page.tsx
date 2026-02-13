@@ -1,6 +1,7 @@
 import { Sparkles, AlertCircle } from 'lucide-react';
 import { ServiceConfiguratorWizard } from '@/components/service-configurator-wizard';
-import configuratorData from '@/docs/service-configurators.json';
+import { promises as fs } from 'fs';
+import path from 'path';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { BackButton } from '@/components/back-button';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,7 +14,11 @@ type ConfiguratorData = {
     };
 }
 
-export default function ConfigureServicePage({ params }: { params: { service: string } }) {
+export default async function ConfigureServicePage({ params }: { params: { service: string } }) {
+  const filePath = path.join(process.cwd(), 'docs', 'service-configurators.json');
+  const fileContent = await fs.readFile(filePath, 'utf8');
+  const configuratorData = JSON.parse(fileContent);
+
   const serviceName = params.service;
 
   // Capitalize first letter for display and key lookup
