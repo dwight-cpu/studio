@@ -32,5 +32,48 @@
         ]
       }
     ]
+  },
+  "Data Center": {
+    "title": "Data Center Colocation Wizard",
+    "description": "Define your colocation requirements to find the ideal data center space.",
+    "steps": [
+      {
+        "id": "space",
+        "title": "Space and Power",
+        "questions": [
+          { "name": "rackUnits", "label": "How many rack units (U) do you need?", "type": "slider", "min": 1, "max": 42, "step": 1, "defaultValue": 10 },
+          { "name": "powerDensity", "label": "What is the estimated power density per rack?", "type": "select", "options": ["Low (< 5 kW)", "Medium (5-10 kW)", "High (10-15 kW)", "Very High (15+ kW)"], "defaultValue": "Medium (5-10 kW)" }
+        ]
+      },
+      {
+        "id": "connectivity",
+        "title": "Connectivity",
+        "questions": [
+          { "name": "crossConnects", "label": "Do you require cross-connects to specific carriers?", "type": "radio-group", "options": ["Yes", "No"], "defaultValue": "No" },
+          { "name": "cloudOnRamp", "label": "Do you need direct cloud on-ramps (e.g., to AWS, Azure)?", "type": "checkbox-group", "options": ["AWS Direct Connect", "Azure ExpressRoute", "Google Cloud Interconnect"] }
+        ]
+      }
+    ]
+  },
+  "Internet Access": {
+    "title": "Internet Access Configuration Wizard",
+    "description": "Find the best dedicated internet service for your business needs.",
+    "steps": [
+      {
+        "id": "bandwidth",
+        "title": "Bandwidth Needs",
+        "questions": [
+          { "name": "connectionSpeed", "label": "What symmetrical internet speed do you require?", "type": "select", "options": ["100 Mbps", "500 Mbps", "1 Gbps", "2 Gbps", "10 Gbps"], "defaultValue": "1 Gbps" }
+        ]
+      },
+      {
+        "id": "reliability",
+        "title": "Reliability and Features",
+        "questions": [
+          { "name": "sla", "label": "What is your uptime Service Level Agreement (SLA) requirement?", "type": "radio-group", "options": ["99.9%", "99.99%", "99.999%"], "defaultValue": "99.99%" },
+          { "name": "staticIps", "label": "How many static IP addresses do you need?", "type": "slider", "min": 0, "max": 29, "step": 1, "defaultValue": 5 }
+        ]
+      }
+    ]
   }
 }

@@ -359,13 +359,23 @@ function CommercePageContent() {
             </CardHeader>
             <CardContent>
                 <p className="text-muted-foreground">
-                    Use our guided wizard to configure the perfect solution for your needs.
+                    Use our guided wizards to configure the perfect solution for your specific needs.
                 </p>
             </CardContent>
-            <CardFooter>
+            <CardFooter className="flex flex-wrap gap-2">
                 <Button asChild>
                     <Link href="/configure/firewall">
-                        Launch Firewall Wizard <ArrowRight className="ml-2 h-4 w-4" />
+                        Configure Firewall <ArrowRight className="ml-2 h-4 w-4" />
+                    </Link>
+                </Button>
+                <Button asChild variant="secondary">
+                    <Link href="/configure/data-center">
+                        Configure Data Center <ArrowRight className="ml-2 h-4 w-4" />
+                    </Link>
+                </Button>
+                <Button asChild variant="secondary">
+                    <Link href="/configure/internet-access">
+                        Configure Internet Access <ArrowRight className="ml-2 h-4 w-4" />
                     </Link>
                 </Button>
             </CardFooter>

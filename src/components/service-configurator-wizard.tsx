@@ -181,33 +181,69 @@ type Recommendation = {
 }
 
 const getRecommendation = (formData: any, serviceCategory: string): Recommendation | null => {
-    const servicesInCategory = allGeneratedServices.filter(s => s.category === serviceCategory);
+    let servicesInCategory: Service[] = [];
+    if (serviceCategory === 'Data Center') {
+        servicesInCategory = allGeneratedServices.filter(s => s.category === 'Data Center Services');
+    } else {
+        servicesInCategory = allGeneratedServices.filter(s => s.category === serviceCategory);
+    }
+
     if(servicesInCategory.length === 0) return null;
     
     const scoredServices = servicesInCategory.map(service => {
         let score = 0;
-        const formFeatures = formData.securityFeatures || [];
-        
-        // Score based on matching security features
-        formFeatures.forEach((feature: string) => {
-            if (service.features.some(sf => sf.toLowerCase().includes(feature.toLowerCase()))) {
-                score += 10;
-            }
-        });
+        let reasonParts: string[] = [];
 
-        // Add rating as a tie-breaker
+        // Generic scoring based on rating
         score += service.rating;
 
-        return { service, score };
+        switch(serviceCategory) {
+            case 'Firewall':
+                const formFeatures = formData.securityFeatures || [];
+                const matchingFeatures = service.features.filter(sf => formFeatures.some((ff: string) => sf.toLowerCase().includes(ff.toLowerCase()))).length;
+                if (matchingFeatures > 0) {
+                    score += matchingFeatures * 10;
+                    reasonParts.push(`support for ${matchingFeatures} of your selected features`);
+                }
+                break;
+            case 'Data Center':
+                // Simple logic: higher score for more capacity. This is a placeholder.
+                if (formData.rackUnits) {
+                    score += formData.rackUnits[0] / 5; // e.g. up to ~8 points
+                }
+                reasonParts.push('its capacity options');
+                break;
+            case 'Internet Access':
+                 const speedMap: Record<string, number> = { "100 Mbps": 100, "500 Mbps": 500, "1 Gbps": 1000, "2 Gbps": 2000, "10 Gbps": 10000 };
+                 const requiredSpeed = speedMap[formData.connectionSpeed] || 0;
+                 // A real implementation would parse speed from service.title or a data field
+                 const serviceSpeedMatch = service.title.match(/(\d+)\s*(Mbps|Gbps)/);
+                 if (serviceSpeedMatch) {
+                    let serviceSpeed = parseInt(serviceSpeedMatch[1]);
+                    if (serviceSpeedMatch[2] === 'Gbps') serviceSpeed *= 1000;
+                    
+                    if (serviceSpeed >= requiredSpeed) {
+                        score += 20; // Big boost for meeting speed requirement
+                        reasonParts.push(`meeting the ${formData.connectionSpeed} speed requirement`);
+                    }
+                 }
+                break;
+        }
+
+        const reason = reasonParts.length > 0 
+            ? `This provider is a good fit based on ${reasonParts.join(' and ')}.`
+            : `This provider is recommended based on its high customer rating.`;
+
+        return { service, score, reason };
     });
 
     const sortedServices = scoredServices.sort((a,b) => b.score - a.score);
     
-    if (sortedServices.length > 0) {
+    if (sortedServices.length > 0 && sortedServices[0].score > 5) {
         return {
             service: sortedServices[0].service,
             score: sortedServices[0].score,
-            reason: `This provider is recommended based on its high rating and support for your selected security features.`
+            reason: sortedServices[0].reason,
         };
     }
     

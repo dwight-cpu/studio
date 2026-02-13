@@ -22,7 +22,10 @@ export default async function ConfigureServicePage({ params }: { params: { servi
   const serviceName = params.service;
 
   // Capitalize first letter for display and key lookup
-  const formattedServiceName = serviceName.charAt(0).toUpperCase() + serviceName.slice(1);
+  const formattedServiceName = serviceName
+    .split('-')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
   
   const config = (configuratorData as ConfiguratorData)[formattedServiceName];
 
