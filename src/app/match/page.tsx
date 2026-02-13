@@ -34,17 +34,17 @@ type MatchFormValues = z.infer<typeof formSchema>;
 function ProviderLogo({ name, logoPath }: { name: string, logoPath: string }) {
     const logoUrl = useStorageUrl(logoPath);
     return (
-        <div className="relative h-20 w-20 flex-shrink-0">
+        <div className="relative h-12 w-12 flex-shrink-0 rounded-full overflow-hidden border-2 border-background bg-white shadow-md">
             {logoUrl ? (
                 <Image
                     src={logoUrl}
                     alt={name}
                     fill
-                    className="object-contain rounded-md border bg-white p-1"
+                    className="object-contain p-1"
                 />
             ) : (
-                <div className="h-20 w-20 flex items-center justify-center rounded-md border bg-muted">
-                    <span className="text-xs font-bold text-center text-primary">{name}</span>
+                <div className="h-full w-full flex items-center justify-center bg-muted">
+                    <span className="text-[10px] font-bold text-center text-primary">{name.slice(0, 3)}</span>
                 </div>
             )}
         </div>
@@ -63,56 +63,52 @@ function RecommendationCard({ recommendation }: { recommendation: RecommendedSer
       logoHint: service.logoHint,
   };
   return (
-    <Card className="overflow-hidden">
-        <div className="grid md:grid-cols-3">
-             <div className="relative h-48 md:h-full w-full min-h-[150px]">
-                <Image 
-                    src={service.imageUrl} 
-                    alt={service.title} 
-                    fill 
-                    className="object-cover" 
-                    data-ai-hint={service.imageHint}
-                />
-            </div>
-            <div className="md:col-span-2">
-                <CardHeader>
-                    <div className="flex items-start gap-4">
-                        <ProviderLogo name={service.seller.name} logoPath={service.logoPath} />
-                        <div className="flex-1">
-                            <CardTitle>{service.title}</CardTitle>
-                            <CardDescription>by {service.seller.name}</CardDescription>
-                            <div className="flex items-center gap-2 mt-1">
-                                <Star className="h-4 w-4 text-primary fill-primary" />
-                                <span className="font-bold">{service.rating}</span>
-                                <span className="text-sm text-muted-foreground">({service.reviews} reviews)</span>
-                            </div>
-                        </div>
-                    </div>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                     <div>
-                        <p className="text-sm font-semibold mb-1">Match Score: {Math.round(matchScore * 100)}%</p>
-                        <Progress value={matchScore * 100} />
-                     </div>
-                     <div>
-                        <p className="text-sm font-semibold">Reason for Recommendation:</p>
-                        <p className="text-sm text-muted-foreground">{reason}</p>
-                     </div>
-                </CardContent>
-                <CardFooter className="flex flex-col sm:flex-row gap-2 items-stretch">
-                    <CartControls item={cartItem} />
-                    <Button asChild variant="secondary" className="w-full sm:w-auto">
-                        <Link href={`/dashboard/messages?recipient=${service.seller.id}`}>
-                            <MessageSquare className="mr-2 h-4 w-4" />
-                            Chat with Seller
-                        </Link>
-                    </Button>
-                    <Button asChild variant="outline" className="w-full sm:w-auto">
-                        <Link href={`/services/${service.id}`}>View Details</Link>
-                    </Button>
-                </CardFooter>
+    <Card className="flex flex-col h-full overflow-hidden">
+        <div className="relative h-40 w-full">
+            <Image 
+                src={service.imageUrl} 
+                alt={service.title} 
+                fill 
+                className="object-cover" 
+                data-ai-hint={service.imageHint}
+            />
+            <div className="absolute top-2 right-2">
+                <ProviderLogo name={service.seller.name} logoPath={service.logoPath} />
             </div>
         </div>
+        <CardHeader>
+            <CardTitle className="text-lg">{service.title}</CardTitle>
+            <CardDescription>by {service.seller.name}</CardDescription>
+            <div className="flex items-center gap-2 pt-1">
+                <Star className="h-4 w-4 text-primary fill-primary" />
+                <span className="font-bold">{service.rating}</span>
+                <span className="text-sm text-muted-foreground">({service.reviews} reviews)</span>
+            </div>
+        </CardHeader>
+        <CardContent className="flex-grow space-y-4">
+             <div>
+                <p className="text-sm font-semibold mb-1">Match Score: {Math.round(matchScore * 100)}%</p>
+                <Progress value={matchScore * 100} />
+             </div>
+             <div>
+                <p className="text-sm font-semibold">Reason:</p>
+                <p className="text-sm text-muted-foreground line-clamp-3">{reason}</p>
+             </div>
+        </CardContent>
+        <CardFooter className="flex flex-col gap-2 items-stretch">
+            <div className="flex flex-col sm:flex-row gap-2">
+                <CartControls item={cartItem} size="sm" />
+                 <Button asChild variant="secondary" size="sm" className="w-full flex-grow">
+                    <Link href={`/dashboard/messages?recipient=${service.seller.id}`}>
+                        <MessageSquare className="mr-2 h-4 w-4" />
+                        Chat
+                    </Link>
+                </Button>
+            </div>
+             <Button asChild variant="outline" size="sm" className="w-full">
+                <Link href={`/services/${service.id}`}>View Details</Link>
+            </Button>
+        </CardFooter>
     </Card>
   )
 }
@@ -302,9 +298,11 @@ export default function MatchPage() {
                     <Sparkles className="text-primary h-6 w-6" />
                     <h2 className="text-2xl font-bold">Your Top Matches</h2>
                 </div>
-                {displayedRecommendations?.map(rec => (
-                    <RecommendationCard key={rec.id} recommendation={rec} />
-                ))}
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                    {displayedRecommendations?.map(rec => (
+                        <RecommendationCard key={rec.id} recommendation={rec} />
+                    ))}
+                </div>
                 {hasMoreRecommendations && (
                     <div className="text-center pt-4">
                         <Button variant="secondary" onClick={() => setIsExpanded(!isExpanded)}>
