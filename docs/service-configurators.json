@@ -1,0 +1,36 @@
+{
+  "Firewall": {
+    "title": "Firewall Configuration Wizard",
+    "description": "Find the perfect firewall by answering a few simple questions about your needs.",
+    "steps": [
+      {
+        "id": "basics",
+        "title": "Basic Requirements",
+        "questions": [
+          { "name": "userCount", "label": "How many users will this firewall protect?", "type": "slider", "min": 10, "max": 1000, "step": 10, "defaultValue": 50 },
+          { "name": "internetSpeed", "label": "What is your primary internet connection speed?", "type": "select", "options": ["50 Mbps", "100 Mbps", "500 Mbps", "1 Gbps", "10 Gbps"], "defaultValue": "100 Mbps" }
+        ]
+      },
+      {
+        "id": "features",
+        "title": "Security Features",
+        "questions": [
+          { "name": "securityFeatures", "label": "Which security features are most important?", "type": "checkbox-group", "options": ["VPN Support", "Intrusion Prevention System (IPS)", "Antivirus Gateway", "Application Control", "Web Filtering"] }
+        ]
+      },
+      {
+        "id": "performance",
+        "title": "Performance Needs",
+        "questions": [
+          {
+            "name": "throughput",
+            "label": "What is the minimum firewall throughput you require?",
+            "type": "radio-group",
+            "options": ["1 Gbps", "5 Gbps", "10 Gbps", "20+ Gbps"],
+            "defaultValue": "1 Gbps"
+          }
+        ]
+      }
+    ]
+  }
+}

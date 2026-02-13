@@ -1,0 +1,59 @@
+import { Sparkles, AlertCircle } from 'lucide-react';
+import { ServiceConfiguratorWizard } from '@/components/service-configurator-wizard';
+import configuratorData from '@/docs/service-configurators.json';
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { BackButton } from '@/components/back-button';
+import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+
+type ConfiguratorData = {
+    [key: string]: {
+        title: string;
+        description: string;
+        steps: any[];
+    };
+}
+
+export default function ConfigureServicePage({ params }: { params: { service: string } }) {
+  const serviceName = params.service;
+
+  // Capitalize first letter for display and key lookup
+  const formattedServiceName = serviceName.charAt(0).toUpperCase() + serviceName.slice(1);
+  
+  const config = (configuratorData as ConfiguratorData)[formattedServiceName];
+
+  return (
+    <div className="flex flex-col gap-8 max-w-4xl mx-auto">
+      <BackButton />
+      <div className="flex items-center gap-4">
+        <Sparkles className="h-8 w-8 text-primary" />
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Configure Your Solution</h1>
+          <p className="text-muted-foreground mt-1">
+            Answer a few questions to get a tailored recommendation for your needs.
+          </p>
+        </div>
+      </div>
+      
+      {config ? (
+        <Card className="bg-card/50">
+            <CardHeader>
+                <CardTitle>{config.title}</CardTitle>
+                <CardDescription>{config.description}</CardDescription>
+            </CardHeader>
+        </Card>
+      ) : null}
+
+      {config ? (
+        <ServiceConfiguratorWizard config={config} serviceCategory={formattedServiceName} />
+      ) : (
+        <Alert variant="destructive">
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle>Not Found</AlertTitle>
+            <AlertDescription>
+                A configurator for the service &quot;{formattedServiceName}&quot; could not be found.
+            </AlertDescription>
+        </Alert>
+      )}
+    </div>
+  );
+}
