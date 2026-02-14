@@ -2,10 +2,10 @@
 
 import {genkit} from 'genkit';
 import {googleAI} from '@genkit-ai/google-genai';
-import { firebaseConfig } from '@/firebase/config';
 
+// Let the plugin discover the project ID from the environment, which is more reliable.
 const ai = genkit({
-  plugins: [googleAI({ projectId: firebaseConfig.projectId })],
+  plugins: [googleAI()],
 });
 
 const gemini = googleAI.model('gemini-1.0-pro');
