@@ -7,6 +7,7 @@
  */
 
 import { ai } from '@/ai/genkit';
+import { googleAI } from '@genkit-ai/google-genai';
 import { z } from 'genkit';
 import { allGeneratedServices } from '@/lib/providers';
 import { ServiceRecommendationInputSchema, ServiceRecommendationOutputSchema, type ServiceRecommendationInput, type ServiceRecommendationOutput } from '@/lib/types';
@@ -84,7 +85,7 @@ const serviceRecommendationFlow = ai.defineFlow(
         3.  **Justify:** Write a short, clear justification (2-3 sentences) explaining *why* you chose this service. Mention specific criteria from the user's configuration that the service meets. For example, "This provider is a great fit because it supports the high-throughput you need and includes advanced security features like Intrusion Prevention."
         4.  **Output:** Return the result in the required structured format. Do not add any commentary or introductory text outside of the JSON output structure.
       `,
-      model: 'googleai/gemini-pro',
+      model: googleAI.model('gemini-1.5-flash-latest'),
       output: {
           schema: ServiceRecommendationOutputSchema,
       },
