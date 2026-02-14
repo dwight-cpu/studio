@@ -1,4 +1,5 @@
 
+
 import { z } from 'genkit';
 
 export type User = {
@@ -110,7 +111,8 @@ export type ServiceCategory =
   | 'DevOps & DevSecOps'
   | 'Internet of Things (IoT) Solutions'
   | 'AI & Machine Learning Services'
-  | 'Physical Security Integration';
+  | 'Physical Security Integration'
+  | 'Desk Phones';
 
 export type Service = {
   id: string;

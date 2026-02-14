@@ -514,6 +514,78 @@ export const highestRatedProviders = [
         ]
     },
     {
+        categoryName: "Desk Phones",
+        categoryIcon: "Phone",
+        providers: [
+            {
+                id: 'dp-yealink', name: 'Yealink', url: 'https://www.yealink.com/', logoPath: 'companies/yealink/logo.png',
+                pricing: { model: 'per-device', tiers: [
+                    { id: 'dp-yealink-t3', name: 'T3 Series', price: 80, description: 'The Yealink T3 series provides entry-level IP phones with a focus on ease of use and affordability. They are ideal for common area use or for users with light call volume needs, offering excellent audio quality and essential calling features.' },
+                    { id: 'dp-yealink-t4u', name: 'T4U Series', price: 150, description: 'The T4U Series is a feature-rich IP phone for busy professionals. It offers a premium audio experience, dual USB ports for flexibility, and a high-resolution display. It is designed for enhanced collaboration and productivity.' },
+                    { id: 'dp-yealink-t5w', name: 'T5W Series', price: 250, description: 'The T5W series represents Yealink\'s flagship smart business phones, featuring built-in Bluetooth, Wi-Fi, and an adjustable color touch screen. It is designed for executives and power users who need advanced features and seamless connectivity.' },
+                ]}
+            },
+            {
+                id: 'dp-cisco', name: 'Cisco', url: 'https://www.cisco.com/', logoPath: 'companies/cisco/logo.png',
+                pricing: { model: 'per-device', tiers: [
+                    { id: 'dp-cisco-7800', name: '7800 Series', price: 120, description: 'The Cisco 7800 Series is designed for small to large businesses seeking high-quality, reliable voice communications. These phones are easy to use and budget-friendly, offering excellent audio performance and basic to moderate calling features.' },
+                    { id: 'dp-cisco-8800', name: '8800 Series', price: 280, description: 'The 8800 Series is a portfolio of premium IP phones that deliver superior audio performance, advanced features, and an intuitive user experience. Many models include high-resolution color displays and support for video calling, making them ideal for knowledge workers and executives.' },
+                ]}
+            },
+            {
+                id: 'dp-poly', name: 'Poly', url: 'https://www.poly.com/', logoPath: 'companies/poly/logo.png',
+                pricing: { model: 'per-device', tiers: [
+                    { id: 'dp-poly-vvx-250', name: 'VVX 250', price: 180, description: 'The Poly VVX 250 is a modern, high-quality IP phone for small and medium-sized businesses. It features a color display, Poly HD Voice for crystal-clear conversations, and is easy to deploy and manage.' },
+                    { id: 'dp-poly-vvx-450', name: 'VVX 450', price: 260, description: 'The VVX 450 is a performance business media phone with a larger color display and more feature keys than the 250. It is designed for knowledge workers and call attendants who need high-quality voice and reliable performance.' },
+                ]}
+            },
+            {
+                id: 'dp-grandstream', name: 'Grandstream', url: 'https://www.grandstream.com/', logoPath: 'companies/grandstream/logo.png',
+                pricing: { model: 'per-device', tiers: [
+                    { id: 'dp-grandstream-grp', name: 'GRP Series', price: 90, description: 'The Grandstream GRP series offers carrier-grade IP phones with a sleek design and next-generation features. They are designed for mass deployment and easy management, offering a high-end experience at a competitive price point.' },
+                    { id: 'dp-grandstream-gxp', name: 'GXP Series', price: 160, description: 'The GXP series provides more advanced IP phones for users who need access to additional features like integrated Bluetooth, video support, and more line keys. They are designed for power users and enterprise environments.' },
+                ]}
+            },
+            {
+                id: 'dp-snom', name: 'Snom', url: 'https://www.snom.com/', logoPath: 'companies/snom/logo.png',
+                pricing: { model: 'per-device', tiers: [
+                    { id: 'dp-snom-d717', name: 'D717', price: 130, description: 'The Snom D717 is a professional IP phone with a high-resolution color display and advanced features at an affordable price. It is known for its audio quality and robust build, making it a reliable choice for any business.' },
+                    { id: 'dp-snom-d785', name: 'D785', price: 220, description: 'The D785 belongs to Snom\'s flagship line of IP phones. It features a large color display, a second screen for dynamic contact management, and integrated Bluetooth, providing a premium user experience for demanding users.' },
+                ]}
+            },
+            {
+                id: 'dp-avaya', name: 'Avaya', url: 'https://www.avaya.com/', logoPath: 'companies/avaya/logo.png',
+                pricing: { model: 'per-device', tiers: [
+                    { id: 'dp-avaya-j139', name: 'J139', price: 110, description: 'The Avaya J139 is a cost-effective IP phone for basic business communications. It is ideal for users who make a low volume of calls but need a reliable, high-quality device.' },
+                    { id: 'dp-avaya-j179', name: 'J179', price: 240, description: 'The J179 is a powerful IP phone for users who need a full range of features. It has a color display, more feature keys, and supports Wi-Fi and Bluetooth connectivity, making it a versatile device for the modern workplace.' },
+                ]}
+            }
+        ]
+    },
+    {
+        categoryName: "DevOps & DevSecOps",
+        categoryIcon: "Settings",
+        providers: [
+            {
+                id: 'devops-gitlab',
+                name: 'GitLab',
+                url: 'https://about.gitlab.com/',
+                logoPath: 'companies/gitlab/logo.png',
+                pricing: { model: 'per-user', tiers: [
+                    { id: 'devops-gitlab-premium', name: 'Premium', price: 29, description: 'GitLab Premium is a complete DevOps platform delivered as a single application. It provides project planning, source code management, CI/CD, and monitoring tools in one place, enabling teams to collaborate and deliver software faster.' },
+                    { id: 'devops-gitlab-ultimate', name: 'Ultimate', price: 99, description: 'GitLab Ultimate includes all the features of Premium and adds advanced security capabilities, including Static and Dynamic Application Security Testing (SAST/DAST), dependency scanning, and compliance management, fully integrating security into the DevOps lifecycle.' },
+                ]}
+            },
+            {
+                id: 'devops-hashicorp',
+                name: 'HashiCorp',
+                url: 'https://www.hashicorp.com/',
+                logoPath: 'companies/hashicorp/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'devops-hashicorp-quote', name: 'Terraform & Vault', description: 'HashiCorp provides industry-standard tools for cloud infrastructure automation. Terraform is the leading Infrastructure as Code (IaC) tool for provisioning and managing cloud resources, while Vault provides robust secrets management to secure your applications.\n\nContact us for enterprise pricing for the HashiCorp Cloud Platform.' }] }
+            },
+        ]
+    },
+    {
         categoryName: "ERP",
         categoryIcon: "Building",
         providers: [
@@ -792,6 +864,26 @@ export const highestRatedProviders = [
             { id: 'ia-coeo', name: 'Coeo Solutions', url: 'https://www.coeosolutions.com/', logoPath: 'companies/coeo-solutions/logo.png',
               pricing: { model: 'quote-based', tiers: [{ id: 'ia-coeo-quote', name: 'Connectivity & Cloud', description: 'Coeo Solutions is a technology advisor and managed services provider that helps businesses source and manage connectivity and cloud solutions. They aggregate offerings from hundreds of service providers to find the best fit for your business, acting as an extension of your IT team to manage the entire lifecycle from procurement to support.\n\nContact us to leverage Coeo\'s expertise in sourcing your next IT solution.' }] }
             }
+        ]
+    },
+    {
+        categoryName: "IoT",
+        categoryIcon: "Router",
+        providers: [
+            {
+                id: 'iot-siemens',
+                name: 'Siemens MindSphere',
+                url: 'https://www.siemens.com/mindsphere',
+                logoPath: 'companies/siemens/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'iot-siemens-quote', name: 'Industrial IoT Platform', description: 'MindSphere is Siemens\' industrial IoT as a service solution. It connects real-world machines and physical infrastructure to the digital world, allowing you to collect and analyze data to improve efficiency, reduce downtime, and create new business models. It is designed for the demanding requirements of industrial environments.\n\nContact us for a quote based on your specific industrial IoT needs.' }] }
+            },
+            {
+                id: 'iot-samsara',
+                name: 'Samsara',
+                url: 'https://www.samsara.com/',
+                logoPath: 'companies/samsara/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'iot-samsara-quote', name: 'Connected Operations Cloud', description: 'Samsara is a leader in the Connected Operations Cloud, providing a unified platform for vehicle telematics, video safety, equipment monitoring, and site security. By harnessing IoT data, Samsara helps businesses that depend on physical operations to increase their safety, efficiency, and sustainability.\n\nContact us for a quote on hardware and software subscriptions.' }] }
+            },
         ]
     },
     {
@@ -1220,6 +1312,26 @@ export const highestRatedProviders = [
                 { id: 'hr-rippling-core', name: 'Core Platform', price: 35, description: 'Rippling\'s unique approach starts with a core workforce management platform that unifies all employee data. This becomes the single source of truth for your entire organization. From there, you can add on any service you need, including Payroll, Benefits, and IT management (like app and device management). This modular approach allows you to build a completely custom solution.\n\nThe base price is $35/month. Pricing for add-on services like Payroll starts at $8 per user per month. Contact us for a full quote.' },
               ]}
             }
+        ]
+    },
+    {
+        categoryName: "Physical Security",
+        categoryIcon: "Shield",
+        providers: [
+            {
+                id: 'phys-verkada',
+                name: 'Verkada',
+                url: 'https://www.verkada.com/',
+                logoPath: 'companies/verkada/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'phys-verkada-quote', name: 'Cloud-Based Physical Security', description: 'Verkada offers a modern, cloud-based solution for physical security. Their platform integrates security cameras, access control, and environmental sensors into a single, easy-to-use web dashboard. The hybrid cloud approach makes it simple to manage security across all your locations.\n\nContact us for pricing on cameras, access control hardware, and software licenses.' }] }
+            },
+            {
+                id: 'phys-adt',
+                name: 'ADT Commercial',
+                url: 'https://www.adt.com/commercial',
+                logoPath: 'companies/adt/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'phys-adt-quote', name: 'Commercial Security Integration', description: 'ADT Commercial is a leading provider of integrated security solutions for businesses. They design, install, and monitor systems that include intrusion detection, video surveillance, access control, and fire safety. Their expertise ensures a comprehensive security solution tailored to your business\'s needs.\n\nContact us for a professional security assessment and quote.' }] }
+            },
         ]
     },
     {

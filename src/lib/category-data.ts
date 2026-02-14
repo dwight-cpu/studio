@@ -160,5 +160,9 @@ export const categoryDetails: Record<string, { keywords: string[]; expertise: st
     "Physical Security Integration": {
         keywords: ["IP Cameras", "Access Control Systems", "Video Management Systems (VMS)", "Building Security", "Intrusion Detection"],
         expertise: ["System Installation", "Network Configuration", "Security Assessment", "VMS Integration", "Maintenance & Support"]
+    },
+    "Desk Phones": {
+        keywords: ["VoIP Phones", "IP Phones", "Business Phones", "SIP Phones", "Desktop Phones"],
+        expertise: ["Device Provisioning", "Network Configuration", "UCaaS Integration", "Handset Deployment", "Troubleshooting"]
     }
 };
