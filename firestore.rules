@@ -155,7 +155,7 @@ service cloud.firestore {
 
     match /homepageFeaturedCategories/{categoryId} {
       allow read: if true;
-      allow write: if hasAdminClaim();
+      allow write: if isAdmin();
     }
     
     match /homepageContent/{contentId} {
@@ -164,5 +164,3 @@ service cloud.firestore {
     }
   }
 }
-
-    
