@@ -10,6 +10,7 @@ export function initializeFirebase(): { firebaseApp: App } {
     const firebaseApp = initializeApp({
       credential: applicationDefault(),
       projectId: firebaseConfig.projectId,
+      storageBucket: firebaseConfig.storageBucket,
     });
     return { firebaseApp };
   }
