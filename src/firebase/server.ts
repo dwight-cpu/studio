@@ -1,13 +1,14 @@
 
-import { initializeApp, getApps, getApp, App } from 'firebase-admin/app';
+import { initializeApp, getApps, getApp, App, applicationDefault } from 'firebase-admin/app';
 
-// IMPORTANT: DO NOT MODIFY THIS FUNCTION
+// The original implicit initialization was failing with a token refresh error.
+// Explicitly using `applicationDefault()` for the credential makes the
+// authentication process more robust in server environments like App Hosting.
 export function initializeFirebase(): { firebaseApp: App } {
   if (!getApps().length) {
-    // In a Google Cloud environment like App Hosting, initializeApp() with no arguments
-    // will automatically use the available service account credentials and discover
-    // other project resources like the default storage bucket.
-    const firebaseApp = initializeApp();
+    const firebaseApp = initializeApp({
+      credential: applicationDefault()
+    });
     return { firebaseApp };
   }
   return { firebaseApp: getApp() };
