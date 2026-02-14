@@ -14,10 +14,11 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, PlusCircle, Edit, Trash2, Image as ImageIcon, Link as LinkIcon } from 'lucide-react';
 import { useFirestore, useCollection, useMemoFirebase, useDoc } from '@/firebase';
-import { collection, query, orderBy, doc } from 'firebase/firestore';
+import { collection, query, orderBy, doc, writeBatch, getDocs } from 'firebase/firestore';
 import type { Testimonial, HomepageFeaturedCategory, HomepageContent } from '@/lib/types';
-import { addOrUpdateTestimonial, deleteTestimonial, saveFeaturedCategories, updateHomepageContent } from '@/app/actions/homepage-actions';
+import { addOrUpdateTestimonial, deleteTestimonial, updateHomepageContent } from '@/app/actions/homepage-actions';
 import { categoryDetails } from '@/lib/category-data';
+import { categoryIconMap } from '@/lib/category-icons';
 import { defaultTestimonials } from '@/lib/homepage-data';
 import Image from 'next/image';
 import { Skeleton } from '../ui/skeleton';
@@ -307,38 +308,73 @@ function FeaturedCategoriesManager() {
   const { data: featuredCategoriesFromDB, isLoading } = useCollection<HomepageFeaturedCategory>(categoriesQuery);
 
   useEffect(() => {
-    if (isLoading) {
-        return;
-    }
     if (featuredCategoriesFromDB) {
         const currentFeatured = featuredCategoriesFromDB.map(c => c.name);
         setSelectedCategories(new Set(currentFeatured));
     }
-  }, [featuredCategoriesFromDB, isLoading]);
+  }, [featuredCategoriesFromDB]);
   
   const handleCategoryToggle = (categoryName: string, checked: boolean) => {
-    const newSelection = new Set(selectedCategories);
-    if (checked) {
-        if (newSelection.size >= 6) {
-            toast({ variant: 'destructive', title: 'Limit Reached', description: 'You can only feature up to 6 categories.' });
-            return;
+    setSelectedCategories(prev => {
+        const newSelection = new Set(prev);
+        if (checked) {
+            if (newSelection.size >= 6) {
+                toast({ variant: 'destructive', title: 'Limit Reached', description: 'You can only feature up to 6 categories.' });
+                return prev; // Return previous state without changes
+            }
+            newSelection.add(categoryName);
+        } else {
+            newSelection.delete(categoryName);
         }
-        newSelection.add(categoryName);
-    } else {
-        newSelection.delete(categoryName);
-    }
-    setSelectedCategories(newSelection);
+        return newSelection;
+    });
   }
 
   const handleSaveChanges = async () => {
-    setIsSubmitting(true);
-    const result = await saveFeaturedCategories(Array.from(selectedCategories));
-    if (result.success) {
-        toast({ title: 'Featured Categories Updated'});
-    } else {
-        toast({ variant: 'destructive', title: 'Error', description: result.error });
+    if (!firestore) {
+        toast({ variant: 'destructive', title: 'Error', description: 'Firestore service is not available.' });
+        return;
     }
-    setIsSubmitting(false);
+    setIsSubmitting(true);
+    
+    // This logic finds the correct icon name for a given category name.
+    const findIcon = (categoryName: string) => {
+        const iconKeys = Object.keys(categoryIconMap);
+        const searchName = categoryName.split(' ')[0].toLowerCase();
+        const iconKey = iconKeys.find(key => key.toLowerCase().includes(searchName));
+        return iconKey || 'Globe';
+    };
+
+    try {
+        const batch = writeBatch(firestore);
+        const collectionRef = collection(firestore, 'homepageFeaturedCategories');
+
+        // 1. Get all existing docs to delete them
+        const snapshot = await getDocs(collectionRef);
+        snapshot.docs.forEach(doc => {
+            batch.delete(doc.ref);
+        });
+
+        // 2. Add new docs for the selected categories
+        Array.from(selectedCategories).forEach((name, index) => {
+            const docId = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+            const docRef = doc(collectionRef, docId);
+            batch.set(docRef, {
+                name: name,
+                icon: findIcon(name),
+                order: index
+            });
+        });
+        
+        await batch.commit();
+        toast({ title: 'Featured Categories Updated'});
+
+    } catch (error: any) {
+        console.error("Error saving featured categories:", error);
+        toast({ variant: 'destructive', title: 'Save Failed', description: error.message || 'An unexpected error occurred.' });
+    } finally {
+        setIsSubmitting(false);
+    }
   }
   
   return (

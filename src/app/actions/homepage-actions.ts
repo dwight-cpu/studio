@@ -5,8 +5,6 @@ import { revalidatePath } from 'next/cache';
 import { initializeFirebase as initializeFirebaseAdmin } from '@/firebase/server';
 import { getFirestore } from 'firebase-admin/firestore';
 import { z } from 'zod';
-import { categoryDetails } from '@/lib/category-data';
-import { categoryIconMap } from '@/lib/category-icons';
 
 const testimonialSchema = z.object({
   id: z.string().optional(),
@@ -65,54 +63,6 @@ export async function deleteTestimonial(id: string) {
     }
 }
 
-
-export async function saveFeaturedCategories(categoryNames: string[]) {
-    try {
-        initializeFirebaseAdmin();
-        const firestore = getFirestore();
-        const collectionRef = firestore.collection('homepageFeaturedCategories');
-
-        // 1. Get all category keys from categoryDetails
-        const allPossibleCategories = Object.keys(categoryDetails);
-        const iconKeys = Object.keys(categoryIconMap);
-        
-        // Find the icon for a category name
-        const findIcon = (categoryName: string) => {
-            const searchName = categoryName.split(' ')[0].toLowerCase();
-            const iconKey = iconKeys.find(key => key.toLowerCase().includes(searchName));
-            return iconKey || 'Globe'; // Default icon
-        };
-
-        // 2. Clear existing documents in the collection
-        const batch = firestore.batch();
-        const snapshot = await collectionRef.get();
-        snapshot.docs.forEach(doc => {
-            batch.delete(doc.ref);
-        });
-
-        // 3. Add new documents for the selected categories
-        categoryNames.forEach((name, index) => {
-            if (allPossibleCategories.includes(name)) {
-                const docId = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-                const docRef = collectionRef.doc(docId);
-                batch.set(docRef, {
-                    name: name,
-                    icon: findIcon(name),
-                    order: index
-                });
-            }
-        });
-        
-        await batch.commit();
-
-        revalidatePath('/');
-        revalidatePath('/dashboard/admin/homepage');
-        return { success: true };
-    } catch (error: any) {
-        console.error("Error saving featured categories:", error);
-        return { success: false, error: error.message || 'Failed to save categories.' };
-    }
-}
 
 const homepageContentSchema = z.object({
   id: z.string().min(1),
