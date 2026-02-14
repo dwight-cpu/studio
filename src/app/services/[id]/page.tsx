@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import Image from "next/image";
 import Link from "next/link";
 import { allGeneratedServices } from "@/lib/providers";
-import { notFound, useParams } from "next/navigation";
+import { notFound, useParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -14,7 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { BackButton } from "@/components/back-button";
 import type { Service, Review } from '@/lib/types';
 import { CartControls } from '@/components/cart-controls';
-import type { CartItem } from '@/context/cart-context';
+import { useCart, type CartItem } from '@/context/cart-context';
 import { useStorageUrl } from '@/hooks/use-storage-url';
 import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
@@ -113,6 +113,9 @@ export default function ServiceDetailPage() {
   const params = useParams();
   const [service, setService] = useState<Service | null>(null);
   const [isClient, setIsClient] = useState(false);
+  const { addToCart, isItemInCart } = useCart();
+  const router = useRouter();
+
 
   useEffect(() => {
     setIsClient(true);
@@ -134,14 +137,6 @@ export default function ServiceDetailPage() {
     return <div className="max-w-6xl mx-auto">Loading...</div>;
   }
 
-  const contractUrl = new URLSearchParams({
-    id: service.id,
-    name: service.title,
-    provider: service.seller.name,
-    price: service.price.toString(),
-    quantity: '1',
-  });
-
   const serviceAsCartItem: CartItem = {
       id: service.id,
       name: service.title,
@@ -150,6 +145,13 @@ export default function ServiceDetailPage() {
       quantity: 1,
       logoPath: service.logoPath,
       logoHint: service.logoHint,
+  };
+
+  const handleInitiateRequest = () => {
+    if (!isItemInCart(serviceAsCartItem.id)) {
+      addToCart(serviceAsCartItem);
+    }
+    router.push('/commerce/summary');
   };
 
   return (
@@ -270,10 +272,8 @@ export default function ServiceDetailPage() {
                 {service.price > 0 ? (
                   <>
                     <CartControls item={serviceAsCartItem} />
-                    <Button size="lg" className="w-full" asChild>
-                      <Link href={`/contract?${contractUrl.toString()}`}>
-                          Initiate Service Request
-                      </Link>
+                    <Button size="lg" className="w-full" onClick={handleInitiateRequest}>
+                        Initiate Service Request
                     </Button>
                   </>
                 ) : (
@@ -291,3 +291,5 @@ export default function ServiceDetailPage() {
     </div>
   );
 }
+
+    

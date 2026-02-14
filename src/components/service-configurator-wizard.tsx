@@ -37,6 +37,10 @@ type Step = {
   id: string;
   title: string;
   questions: Question[];
+  dependsOn?: {
+    field: string;
+    value: string;
+  }
 };
 
 export type ConfiguratorConfig = {
@@ -230,7 +234,7 @@ function RecommendationCard({ service, justification }: { service: Service, just
 }
 
 export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceConfiguratorWizardProps) {
-  const [step, setStep] = useState(0);
+  const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [isComplete, setIsComplete] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [recommendation, setRecommendation] = useState<{service: Service, justification: string} | null>(null);
@@ -254,15 +258,28 @@ export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceCo
   
   const formData = methods.watch();
 
-  const totalSteps = config.steps.length;
-  const currentStep = config.steps[step];
-  const progress = ((step + 1) / totalSteps) * 100;
+  const visibleSteps = config.steps.filter(stepConfig => {
+    if (!stepConfig.dependsOn) return true; // Always show steps without dependencies
+    const { field, value } = stepConfig.dependsOn;
+    const fieldValue = formData[field];
+
+    // For radio/select, it's a direct comparison
+    // For checkbox, check if the array includes the value
+    if (Array.isArray(fieldValue)) {
+        return fieldValue.includes(value);
+    }
+    return fieldValue === value;
+  });
+
+  const totalSteps = visibleSteps.length;
+  const currentStep = visibleSteps[currentStepIndex];
+  const progress = ((currentStepIndex + 1) / totalSteps) * 100;
 
   const handleNext = async () => {
     const isStepValid = await methods.trigger(currentStep.questions.map(q => q.name));
     if (isStepValid) {
-      if (step < totalSteps - 1) {
-        setStep(step + 1);
+      if (currentStepIndex < totalSteps - 1) {
+        setCurrentStepIndex(currentStepIndex + 1);
       } else {
         setIsComplete(true);
         startTransition(async () => {
@@ -291,14 +308,15 @@ export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceCo
       setIsComplete(false);
       setRecommendation(null);
       setError(null);
-    } else if (step > 0) {
-      setStep(step - 1);
+      // Don't reset step index, so user returns to the last question
+    } else if (currentStepIndex > 0) {
+      setCurrentStepIndex(currentStepIndex - 1);
     }
   };
 
   const handleStartOver = () => {
       methods.reset();
-      setStep(0);
+      setCurrentStepIndex(0);
       setIsComplete(false);
       setRecommendation(null);
       setError(null);
@@ -315,9 +333,11 @@ export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceCo
                 <CardContent className="space-y-4">
                 {Object.entries(formData).map(([key, value]) => {
                     if (!value || (Array.isArray(value) && value.length === 0)) return null;
+                    const questionLabel = config.steps.flatMap(s => s.questions).find(q => q.name === key)?.label || key.replace(/([A-Z])/g, ' $1');
+
                     return (
                         <div key={key} className="flex justify-between border-b pb-2">
-                            <span className="font-medium capitalize">{key.replace(/([A-Z])/g, ' $1')}</span>
+                            <span className="font-medium capitalize">{questionLabel}</span>
                             <span className="text-muted-foreground text-right">{Array.isArray(value) ? value.join(', ') : String(value)}</span>
                         </div>
                     )
@@ -367,14 +387,16 @@ export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceCo
           </form>
         </CardContent>
         <CardFooter className="flex justify-between">
-          <Button variant="outline" onClick={handleBack} disabled={step === 0}>
+          <Button variant="outline" onClick={handleBack} disabled={currentStepIndex === 0 && !isComplete}>
             <ArrowLeft className="mr-2 h-4 w-4" /> Back
           </Button>
           <Button onClick={handleNext}>
-            {step === totalSteps - 1 ? 'Finish & Get Recommendation' : 'Next'} <ArrowRight className="ml-2 h-4 w-4" />
+            {currentStepIndex === totalSteps - 1 ? 'Finish & Get Recommendation' : 'Next'} <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
         </CardFooter>
       </Card>
     </FormProvider>
   );
 }
+
+    

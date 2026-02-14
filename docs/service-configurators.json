@@ -15,14 +15,16 @@
         "id": "features",
         "title": "Security Features",
         "questions": [
-          { "name": "securityFeatures", "label": "Which security features are most important?", "type": "checkbox-group", "options": ["VPN Support", "Intrusion Prevention System (IPS)", "Antivirus Gateway", "Application Control", "Web Filtering"] }
+          { "name": "securityFeatures", "label": "Which security features are most important?", "type": "checkbox-group", "options": ["VPN Support", "Intrusion Prevention System (IPS)", "Antivirus Gateway", "Application Control", "Web Filtering"] },
+          { "name": "highAvailability", "label": "Do you require High Availability (HA) for failover?", "type": "radio-group", "options": ["Yes", "No"], "defaultValue": "No" }
         ]
       },
       {
-        "id": "performance",
-        "title": "Performance Needs",
+        "id": "management",
+        "title": "Management & Form Factor",
         "questions": [
-          { "name": "throughput", "label": "What is the minimum firewall throughput you require?", "type": "radio-group", "options": ["1 Gbps", "5 Gbps", "10 Gbps", "20+ Gbps"], "defaultValue": "1 Gbps" }
+          { "name": "managementPreference", "label": "What is your management preference?", "type": "radio-group", "options": ["Cloud-managed", "On-premise managed"], "defaultValue": "Cloud-managed" },
+          { "name": "formFactor", "label": "What form factor do you need?", "type": "select", "options": ["Desktop Appliance", "Rack-mountable 1U"], "defaultValue": "Rack-mountable 1U" }
         ]
       }
     ]
@@ -36,15 +38,17 @@
         "title": "Space and Power",
         "questions": [
           { "name": "rackUnits", "label": "How many rack units (U) do you need?", "type": "slider", "min": 1, "max": 42, "step": 1, "defaultValue": 10 },
-          { "name": "powerDensity", "label": "What is the estimated power density per rack?", "type": "select", "options": ["Low (< 5 kW)", "Medium (5-10 kW)", "High (10-15 kW)", "Very High (15+ kW)"], "defaultValue": "Medium (5-10 kW)" }
+          { "name": "powerDensity", "label": "What is the estimated power density per rack?", "type": "select", "options": ["Low (< 5 kW)", "Medium (5-10 kW)", "High (10-15 kW)", "Very High (15+ kW)"], "defaultValue": "Medium (5-10 kW)" },
+          { "name": "redundancy", "label": "What power redundancy level do you need?", "type": "select", "options": ["N+1", "2N"], "defaultValue": "N+1" }
         ]
       },
       {
         "id": "connectivity",
-        "title": "Connectivity",
+        "title": "Connectivity & Security",
         "questions": [
           { "name": "crossConnects", "label": "Do you require cross-connects to specific carriers?", "type": "radio-group", "options": ["Yes", "No"], "defaultValue": "No" },
-          { "name": "cloudOnRamp", "label": "Do you need direct cloud on-ramps (e.g., to AWS, Azure)?", "type": "checkbox-group", "options": ["AWS Direct Connect", "Azure ExpressRoute", "Google Cloud Interconnect"] }
+          { "name": "cloudOnRamp", "label": "Do you need direct cloud on-ramps (e.g., to AWS, Azure)?", "type": "checkbox-group", "options": ["AWS Direct Connect", "Azure ExpressRoute", "Google Cloud Interconnect"] },
+          { "name": "complianceNeeds", "label": "What compliance certifications do you require?", "type": "checkbox-group", "options": ["SOC 2", "HIPAA", "PCI DSS", "ISO 27001"] }
         ]
       }
     ]
@@ -55,17 +59,20 @@
     "steps": [
       {
         "id": "bandwidth",
-        "title": "Bandwidth Needs",
+        "title": "Bandwidth & Reliability",
         "questions": [
-          { "name": "connectionSpeed", "label": "What symmetrical internet speed do you require?", "type": "select", "options": ["100 Mbps", "500 Mbps", "1 Gbps", "2 Gbps", "10 Gbps"], "defaultValue": "1 Gbps" }
+          { "name": "connectionSpeed", "label": "What symmetrical internet speed do you require?", "type": "select", "options": ["100 Mbps", "500 Mbps", "1 Gbps", "2 Gbps", "10 Gbps"], "defaultValue": "1 Gbps" },
+          { "name": "sla", "label": "What is your uptime Service Level Agreement (SLA) requirement?", "type": "radio-group", "options": ["99.9%", "99.99%", "99.999%"], "defaultValue": "99.99%" }
         ]
       },
       {
-        "id": "reliability",
-        "title": "Reliability and Features",
+        "id": "features",
+        "title": "Features & Management",
         "questions": [
-          { "name": "sla", "label": "What is your uptime Service Level Agreement (SLA) requirement?", "type": "radio-group", "options": ["99.9%", "99.99%", "99.999%"], "defaultValue": "99.99%" },
-          { "name": "staticIps", "label": "How many static IP addresses do you need?", "type": "slider", "min": 0, "max": 29, "step": 1, "defaultValue": 5 }
+          { "name": "staticIps", "label": "How many static IP addresses do you need?", "type": "slider", "min": 0, "max": 29, "step": 1, "defaultValue": 5 },
+          { "name": "managedRouter", "label": "Do you require a managed router from the provider?", "type": "radio-group", "options": ["Yes", "No"], "defaultValue": "Yes" },
+          { "name": "backupConnectivity", "label": "Do you need a backup connectivity solution?", "type": "select", "options": ["None", "LTE/5G Failover", "Secondary Fiber Circuit"], "defaultValue": "None" },
+          { "name": "ddosMigation", "label": "Is DDoS mitigation a requirement?", "type": "radio-group", "options": ["Yes", "No"], "defaultValue": "Yes" }
         ]
       }
     ]
@@ -74,61 +81,125 @@
     "title": "VoIP Solutions Wizard",
     "description": "Configure the perfect cloud phone system for your team.",
     "steps": [
-        {
-            "id": "users",
-            "title": "User Count",
-            "questions": [
-                { "name": "userCount", "label": "How many users need a phone line?", "type": "slider", "min": 1, "max": 500, "step": 1, "defaultValue": 10 }
-            ]
-        },
-        {
-            "id": "features",
-            "title": "Key Features",
-            "questions": [
-                { "name": "mustHaveFeatures", "label": "What features are essential for your business?", "type": "checkbox-group", "options": ["Video Conferencing", "Team Messaging", "CRM Integration (e.g., Salesforce)", "Call Recording", "Multi-level Auto-attendant"] }
-            ]
-        }
+      {
+        "id": "users",
+        "title": "User & Call Volume",
+        "questions": [
+            { "name": "userCount", "label": "How many users need a phone line?", "type": "slider", "min": 1, "max": 500, "step": 1, "defaultValue": 10 },
+            { "name": "callVolume", "label": "What is your estimated monthly call volume?", "type": "select", "options": ["Low (Mainly internal)", "Medium (Regular customer calls)", "High (Sales/Support team)"], "defaultValue": "Medium (Regular customer calls)" }
+        ]
+      },
+      {
+        "id": "features",
+        "title": "Key Features",
+        "questions": [
+            { "name": "mustHaveFeatures", "label": "What features are essential for your business?", "type": "checkbox-group", "options": ["Video Conferencing", "Team Messaging", "CRM Integration", "Call Recording", "Multi-level Auto-attendant", "Analytics Dashboard"] },
+            { "name": "physicalPhones", "label": "Do you require physical desk phones?", "type": "radio-group", "options": ["Yes, for all users", "Yes, for some users", "No, we will use softphones"], "defaultValue": "Yes, for some users" }
+        ]
+      },
+      {
+        "id": "integrations",
+        "title": "Integrations",
+        "questions": [
+            { "name": "crmIntegration", "label": "Which CRM do you need to integrate with?", "type": "select", "options": ["None", "Salesforce", "HubSpot", "Zendesk", "Microsoft Dynamics"], "defaultValue": "None" },
+            { "name": "otherIntegrations", "label": "Any other critical integrations?", "type": "checkbox-group", "options": ["Microsoft 365 / Google Workspace", "Slack", "Industry-specific software"] }
+        ]
+      }
     ]
   },
   "CPE": {
     "title": "CPE Configuration Wizard",
     "description": "Select the right hardware for your office network.",
     "steps": [
-        {
-            "id": "deviceType",
-            "title": "Device Type",
-            "questions": [
-                { "name": "deviceType", "label": "What type of equipment do you need?", "type": "radio-group", "options": ["Router", "Switch", "Firewall", "Access Point"], "defaultValue": "Router" }
-            ]
-        },
-        {
-            "id": "performance",
-            "title": "Performance Needs",
-            "questions": [
-                { "name": "userCount", "label": "How many users will this device support?", "type": "slider", "min": 10, "max": 1000, "step": 10, "defaultValue": 50 },
-                { "name": "portCount", "label": "How many wired device connections (ports) do you need?", "type": "select", "options": ["8 Ports", "16 Ports", "24 Ports", "48 Ports"], "defaultValue": "24 Ports" }
-            ]
-        }
+      {
+        "id": "deviceType",
+        "title": "Device Type",
+        "questions": [
+          { "name": "deviceType", "label": "What type of equipment do you need?", "type": "radio-group", "options": ["Router", "Switch", "Firewall", "Access Point"], "defaultValue": "Router" }
+        ]
+      },
+      {
+        "id": "router-details",
+        "title": "Router Details",
+        "dependsOn": { "field": "deviceType", "value": "Router" },
+        "questions": [
+          { "name": "routerUserCount", "label": "How many users will this router support?", "type": "slider", "min": 10, "max": 1000, "step": 10, "defaultValue": 50 },
+          { "name": "routerWan", "label": "What is your primary WAN connection type?", "type": "select", "options": ["Ethernet", "Fiber (SFP)", "LTE/5G Failover"], "defaultValue": "Ethernet" },
+          { "name": "routerSecurity", "label": "What level of integrated security do you need?", "type": "radio-group", "options": ["Basic Stateful Firewall", "Unified Threat Management (UTM)", "None"], "defaultValue": "Basic Stateful Firewall" },
+          { "name": "routerWifi", "label": "Does the router need built-in Wi-Fi?", "type": "radio-group", "options": ["Yes", "No"], "defaultValue": "No" },
+          { "name": "routerManagement", "label": "How do you prefer to manage the router?", "type": "radio-group", "options": ["Cloud-managed", "On-premise / CLI"], "defaultValue": "Cloud-managed" },
+          { "name": "routerVpn", "label": "Do you require site-to-site VPN functionality?", "type": "radio-group", "options": ["Yes", "No"], "defaultValue": "Yes" }
+        ]
+      },
+      {
+        "id": "switch-details",
+        "title": "Switch Details",
+        "dependsOn": { "field": "deviceType", "value": "Switch" },
+        "questions": [
+          { "name": "switchPortCount", "label": "How many ports do you need?", "type": "select", "options": ["8", "16", "24", "48"], "defaultValue": "24" },
+          { "name": "switchPortSpeed", "label": "What is the primary port speed required?", "type": "select", "options": ["1 Gbps (Gigabit)", "2.5 Gbps (Multi-Gig)", "10 Gbps"], "defaultValue": "1 Gbps (Gigabit)" },
+          { "name": "switchPoe", "label": "Do you need Power over Ethernet (PoE)?", "type": "radio-group", "options": ["No", "Yes, PoE+", "Yes, PoE++"], "defaultValue": "No" },
+          { "name": "switchLayer", "label": "Do you require Layer 3 routing capabilities?", "type": "radio-group", "options": ["No (Layer 2)", "Yes (Layer 3)"], "defaultValue": "No (Layer 2)" },
+          { "name": "switchStacking", "label": "Do you need switch stacking for simplified management?", "type": "radio-group", "options": ["Yes", "No"], "defaultValue": "No" },
+          { "name": "switchManagement", "label": "How do you prefer to manage the switch?", "type": "radio-group", "options": ["Cloud-managed", "On-premise / CLI"], "defaultValue": "Cloud-managed" }
+        ]
+      },
+      {
+        "id": "firewall-cpe-details",
+        "title": "Firewall Details",
+        "dependsOn": { "field": "deviceType", "value": "Firewall" },
+        "questions": [
+          { "name": "firewallUserCount", "label": "How many users will this firewall protect?", "type": "slider", "min": 10, "max": 1000, "step": 10, "defaultValue": 50 },
+          { "name": "firewallThroughput", "label": "What is the minimum required firewall throughput?", "type": "select", "options": ["1 Gbps", "5 Gbps", "10 Gbps", "20+ Gbps"], "defaultValue": "1 Gbps" },
+          { "name": "firewallVpnUsers", "label": "How many concurrent remote VPN users do you need to support?", "type": "slider", "min": 0, "max": 500, "step": 5, "defaultValue": 10 },
+          { "name": "firewallFeatures", "label": "Which UTM/security features are most important?", "type": "checkbox-group", "options": ["Intrusion Prevention (IPS)", "Gateway Antivirus", "Application Control", "Web/Content Filtering", "Sandboxing"] },
+          { "name": "firewallHa", "label": "Do you require High Availability (HA) for failover?", "type": "radio-group", "options": ["Yes", "No"], "defaultValue": "No" },
+          { "name": "firewallManagement", "label": "What is your management preference?", "type": "radio-group", "options": ["Cloud-managed", "On-premise managed"], "defaultValue": "Cloud-managed" }
+        ]
+      },
+      {
+        "id": "ap-details",
+        "title": "Access Point Details",
+        "dependsOn": { "field": "deviceType", "value": "Access Point" },
+        "questions": [
+          { "name": "apWifiStandard", "label": "What Wi-Fi standard do you need?", "type": "select", "options": ["Wi-Fi 6 (802.11ax)", "Wi-Fi 6E (6 GHz support)", "Wi-Fi 7"], "defaultValue": "Wi-Fi 6E (6 GHz support)" },
+          { "name": "apDensity", "label": "What is the user density in the coverage area?", "type": "radio-group", "options": ["Low (e.g., small office)", "Medium (e.g., classroom)", "High (e.g., auditorium)"], "defaultValue": "Medium (e.g., classroom)" },
+          { "name": "apEnvironment", "label": "Is the deployment indoor or outdoor?", "type": "radio-group", "options": ["Indoor", "Outdoor"], "defaultValue": "Indoor" },
+          { "name": "apManagement", "label": "How do you prefer to manage the access points?", "type": "radio-group", "options": ["Cloud-managed", "On-premise controller", "Standalone"], "defaultValue": "Cloud-managed" },
+          { "name": "apGuestWifi", "label": "Do you need a separate, secure guest Wi-Fi network?", "type": "radio-group", "options": ["Yes", "No"], "defaultValue": "Yes" },
+          { "name": "apSecurity", "label": "What is your required Wi-Fi security protocol?", "type": "select", "options": ["WPA3", "WPA2"], "defaultValue": "WPA3" }
+        ]
+      }
     ]
   },
   "Extended Detection and Response (XDR)": {
     "title": "XDR Service Wizard",
     "description": "Configure your requirements for an advanced threat detection and response solution.",
     "steps": [
-        {
-            "id": "endpoints",
-            "title": "Environment Size",
-            "questions": [
-                { "name": "endpointCount", "label": "How many endpoints (servers, workstations) need protection?", "type": "slider", "min": 50, "max": 5000, "step": 50, "defaultValue": 250 }
-            ]
-        },
-        {
-            "id": "coverage",
-            "title": "Security Coverage",
-            "questions": [
-                { "name": "dataSources", "label": "Which data sources do you need to integrate?", "type": "checkbox-group", "options": ["Cloud Workloads (AWS, Azure)", "Network Traffic", "Email Security Gateway", "Identity Provider (e.g., Okta)"] }
-            ]
-        }
+      {
+        "id": "endpoints",
+        "title": "Environment Size",
+        "questions": [
+          { "name": "endpointCount", "label": "How many endpoints (servers, workstations) need protection?", "type": "slider", "min": 50, "max": 5000, "step": 50, "defaultValue": 250 },
+          { "name": "deploymentModel", "label": "What is your preferred deployment model?", "type": "radio-group", "options": ["Cloud-native (SaaS)", "Hybrid", "On-premise"], "defaultValue": "Cloud-native (SaaS)" }
+        ]
+      },
+      {
+        "id": "coverage",
+        "title": "Security Coverage",
+        "questions": [
+          { "name": "dataSources", "label": "Which data sources do you need to integrate?", "type": "checkbox-group", "options": ["Cloud Workloads (AWS, Azure)", "Network Traffic", "Email Security Gateway", "Identity Provider (e.g., Okta)", "SaaS applications"] },
+          { "name": "managedHunting", "label": "Do you need a managed threat hunting service included?", "type": "radio-group", "options": ["Yes", "No"], "defaultValue": "No" }
+        ]
+      },
+      {
+        "id": "integration",
+        "title": "Integration & Data",
+        "questions": [
+          { "name": "retentionPeriod", "label": "What is the required data retention period?", "type": "select", "options": ["90 days", "180 days", "1 year", "Longer than 1 year"], "defaultValue": "180 days" },
+          { "name": "keyIntegrations", "label": "Which downstream integrations are most important?", "type": "checkbox-group", "options": ["SIEM (e.g., Splunk)", "SOAR (e.g., Palo Alto XSOAR)", "ITSM (e.g., ServiceNow)"] }
+        ]
+      }
     ]
   },
   "Contact Center": {
@@ -139,21 +210,24 @@
               "id": "agents",
               "title": "Team Size",
               "questions": [
-                  { "name": "agentCount", "label": "How many agents will be using the system?", "type": "slider", "min": 5, "max": 1000, "step": 5, "defaultValue": 25 }
+                  { "name": "agentCount", "label": "How many agents will be using the system?", "type": "slider", "min": 5, "max": 1000, "step": 5, "defaultValue": 25 },
+                  { "name": "outboundDialer", "label": "Do you need an outbound dialer?", "type": "select", "options": ["No", "Yes, for preview/progressive dialing", "Yes, for predictive dialing"], "defaultValue": "No" }
               ]
           },
           {
               "id": "channels",
               "title": "Communication Channels",
               "questions": [
-                  { "name": "channels", "label": "Which channels do you need to support?", "type": "checkbox-group", "options": ["Voice", "Email", "Web Chat", "SMS", "Social Media"] }
+                  { "name": "channels", "label": "Which channels do you need to support?", "type": "checkbox-group", "options": ["Voice", "Email", "Web Chat", "SMS", "Social Media"] },
+                  { "name": "crmIntegration", "label": "Which CRM do you need to integrate with?", "type": "select", "options": ["None", "Salesforce", "Zendesk", "HubSpot", "Microsoft Dynamics"], "defaultValue": "None" }
               ]
           },
           {
               "id": "advanced",
               "title": "Advanced Capabilities",
               "questions": [
-                  { "name": "advancedFeatures", "label": "Which advanced capabilities are important to you?", "type": "checkbox-group", "options": ["AI-Powered Chatbots", "Workforce Management (WFM)", "Quality Management (QM)", "Advanced Analytics"] }
+                  { "name": "advancedFeatures", "label": "Which advanced capabilities are important to you?", "type": "checkbox-group", "options": ["AI-Powered Chatbots", "Workforce Management (WFM)", "Quality Management (QM)", "Advanced Analytics", "Voice Biometrics"] },
+                  { "name": "reportingNeeds", "label": "What are your reporting needs?", "type": "radio-group", "options": ["Standard historical reports", "Real-time dashboards", "Customizable reports"], "defaultValue": "Real-time dashboards" }
               ]
           }
       ]
@@ -166,7 +240,8 @@
               "id": "endpoints",
               "title": "Environment Size",
               "questions": [
-                  { "name": "endpointCount", "label": "How many endpoints (desktops, laptops, servers) do you need to protect?", "type": "slider", "min": 50, "max": 5000, "step": 50, "defaultValue": 250 }
+                  { "name": "endpointCount", "label": "How many endpoints (desktops, laptops, servers) do you need to protect?", "type": "slider", "min": 50, "max": 5000, "step": 50, "defaultValue": 250 },
+                  { "name": "assetsToCover", "label": "Besides endpoints, what other assets need coverage?", "type": "checkbox-group", "options": ["Cloud Infrastructure (IaaS)", "SaaS Applications", "Network Devices", "Identity Systems (AD/Okta)"] }
               ]
           },
           {
@@ -174,8 +249,16 @@
               "title": "Compliance & Monitoring",
               "questions": [
                   { "name": "monitoringLevel", "label": "What level of monitoring do you require?", "type": "radio-group", "options": ["24/7 Monitoring", "Business Hours Only"], "defaultValue": "24/7 Monitoring" },
-                  { "name": "complianceNeeds", "label": "Do you have specific compliance requirements?", "type": "checkbox-group", "options": ["PCI DSS", "HIPAA", "SOC 2", "GDPR"] }
+                  { "name": "complianceNeeds", "label": "Do you have specific compliance requirements?", "type": "checkbox-group", "options": ["PCI DSS", "HIPAA", "SOC 2", "GDPR", "CMMC"] }
               ]
+          },
+          {
+            "id": "response",
+            "title": "Response Actions",
+            "questions": [
+                { "name": "responsePreference", "label": "How do you want the MDR provider to respond to threats?", "type": "radio-group", "options": ["Notify and provide guidance", "Actively contain threats on our behalf"], "defaultValue": "Actively contain threats on our behalf" },
+                { "name": "reportingFrequency", "label": "How often do you need formal reports?", "type": "select", "options": ["Weekly", "Monthly", "Quarterly"], "defaultValue": "Monthly" }
+            ]
           }
       ]
   },
@@ -200,7 +283,7 @@
       }
     ]
   },
-    "SD-WAN": {
+  "SD-WAN": {
     "title": "SD-WAN Configuration Wizard",
     "description": "Design a software-defined WAN that meets your performance and security needs.",
     "steps": [
@@ -264,7 +347,7 @@
       }
     ]
   },
-   "Data Analytics": {
+  "Data Analytics": {
     "title": "Data Analytics Platform Wizard",
     "description": "Find the right business intelligence and analytics tool for your organization.",
     "steps": [
@@ -436,5 +519,66 @@
         ]
       }
     ]
+  },
+  "Mobile Services": {
+    "title": "Mobile Services Configuration Wizard",
+    "description": "Find the best mobile plan for your business team.",
+    "steps": [
+      {
+        "id": "lines",
+        "title": "Lines & Data",
+        "questions": [
+          { "name": "lineCount", "label": "How many mobile lines do you need?", "type": "slider", "min": 1, "max": 200, "step": 1, "defaultValue": 5 },
+          { "name": "dataPerLine", "label": "How much data per line do you anticipate needing?", "type": "select", "options": ["Low (Under 5GB)", "Medium (5-20GB)", "High (Unlimited)", "Pooled Data Plan"], "defaultValue": "Medium (5-20GB)" }
+        ]
+      },
+      {
+        "id": "usage",
+        "title": "Usage Patterns",
+        "questions": [
+          { "name": "primaryUsage", "label": "What is the primary use case?", "type": "radio-group", "options": ["Mainly Talk & Text", "Heavy Data & App Usage", "Field Service & GPS"], "defaultValue": "Heavy Data & App Usage" },
+          { "name": "hotspot", "label": "Is mobile hotspot functionality a requirement?", "type": "radio-group", "options": ["Yes, frequently", "Yes, occasionally", "No"], "defaultValue": "Yes, occasionally" }
+        ]
+      },
+      {
+        "id": "devices",
+        "title": "Devices & Travel",
+        "questions": [
+          { "name": "deviceOwnership", "label": "Will employees bring their own devices (BYOD) or will the company provide them?", "type": "radio-group", "options": ["BYOD", "Company-provided", "Mixed"], "defaultValue": "Mixed" },
+          { "name": "international", "label": "How often will users require international calling or data?", "type": "select", "options": ["Never", "Rarely", "Frequently"], "defaultValue": "Rarely" }
+        ]
+      }
+    ]
+  },
+  "POTS Solutions": {
+    "title": "POTS Line Replacement Wizard",
+    "description": "Find a modern solution for your legacy analog phone lines.",
+    "steps": [
+      {
+        "id": "lines",
+        "title": "Line Inventory",
+        "questions": [
+          { "name": "lineCount", "label": "How many analog POTS lines do you need to replace?", "type": "slider", "min": 1, "max": 100, "step": 1, "defaultValue": 4 },
+          { "name": "lineUsage", "label": "What are these lines used for?", "type": "checkbox-group", "options": ["Fire Alarm Panel", "Elevator Phone", "Fax Machine", "Voice Calls", "Security System", "Point of Sale (POS) Modem"] }
+        ]
+      },
+      {
+        "id": "site",
+        "title": "Site Requirements",
+        "questions": [
+          { "name": "batteryBackup", "label": "Do you require battery backup for power outages?", "type": "radio-group", "options": ["Yes, essential", "No"], "defaultValue": "Yes, essential" },
+          { "name": "siteConnectivity", "label": "What is the primary internet connectivity at the site?", "type": "select", "options": ["Fiber / Cable", "Cellular only", "Unreliable or None"], "defaultValue": "Fiber / Cable" }
+        ]
+      },
+      {
+        "id": "management",
+        "title": "Management & Compliance",
+        "questions": [
+          { "name": "managementPreference", "label": "What is your management preference?", "type": "radio-group", "options": ["Fully managed solution", "I will manage the hardware/service"], "defaultValue": "Fully managed solution" },
+          { "name": "compliance", "label": "Are there specific compliance needs?", "type": "checkbox-group", "options": ["UL 864 (Fire)", "NFPA 72 (Fire)", "ASME A17.1 (Elevator)", "HIPAA (Fax)"] }
+        ]
+      }
+    ]
   }
 }
+    
