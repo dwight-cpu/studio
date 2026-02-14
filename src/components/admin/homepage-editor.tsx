@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -337,7 +338,6 @@ function FeaturedCategoriesManager() {
     }
     setIsSubmitting(true);
     
-    // This logic finds the correct icon name for a given category name.
     const findIcon = (categoryName: string) => {
         const iconKeys = Object.keys(categoryIconMap);
         const searchName = categoryName.split(' ')[0].toLowerCase();
@@ -349,13 +349,11 @@ function FeaturedCategoriesManager() {
         const batch = writeBatch(firestore);
         const collectionRef = collection(firestore, 'homepageFeaturedCategories');
 
-        // 1. Get all existing docs to delete them
         const snapshot = await getDocs(collectionRef);
         snapshot.docs.forEach(doc => {
             batch.delete(doc.ref);
         });
 
-        // 2. Add new docs for the selected categories
         Array.from(selectedCategories).forEach((name, index) => {
             const docId = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
             const docRef = doc(collectionRef, docId);
