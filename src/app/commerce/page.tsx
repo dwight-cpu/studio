@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo, Suspense, useEffect } from "react";
@@ -32,8 +31,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
 import { motion } from 'framer-motion';
-import { promises as fs } from 'fs';
-import path from 'path';
+import { configuratorData } from '@/lib/service-configurators';
 
 function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { service: Service; onSelect: () => void; isSelected: boolean; selectionDisabled: boolean; }) {
     const { seller, title, price, priceModel, id, logoPath, rating, reviews, description } = service;
@@ -437,11 +435,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
   );
 }
 
-export default async function ECommercePage() {
-    const filePath = path.join(process.cwd(), 'docs', 'service-configurators.json');
-    const fileContent = await fs.readFile(filePath, 'utf8');
-    const configuratorData = JSON.parse(fileContent);
-
+export default function ECommercePage() {
     const slugify = (str: string) => {
         return str
             .toLowerCase()

@@ -1,11 +1,10 @@
 
 import { Sparkles, AlertCircle } from 'lucide-react';
 import { ServiceConfiguratorWizard } from '@/components/service-configurator-wizard';
-import { promises as fs } from 'fs';
-import path from 'path';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { BackButton } from '@/components/back-button';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { configuratorData } from '@/lib/service-configurators';
 
 type ConfiguratorData = {
     [key: string]: {
@@ -25,10 +24,6 @@ const slugify = (str: string) => {
 
 
 export default async function ConfigureServicePage({ params }: { params: { service: string } }) {
-  const filePath = path.join(process.cwd(), 'docs', 'service-configurators.json');
-  const fileContent = await fs.readFile(filePath, 'utf8');
-  const configuratorData = JSON.parse(fileContent) as ConfiguratorData;
-
   const serviceNameSlug = params.service;
 
   // Find the correct key in the JSON file by matching the slug
@@ -36,7 +31,7 @@ export default async function ConfigureServicePage({ params }: { params: { servi
     key => slugify(key) === serviceNameSlug
   );
 
-  const config = configKey ? configuratorData[configKey] : null;
+  const config = configKey ? (configuratorData as ConfiguratorData)[configKey] : null;
 
   return (
     <div className="flex flex-col gap-8 max-w-4xl mx-auto">
