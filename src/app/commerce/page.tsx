@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo, Suspense, useEffect } from "react";
@@ -232,7 +231,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
       current.set('category', category);
     }
     const search = current.toString();
-    router.push(`/commerce${search ? `?${search}` : ''}`);
+    router.replace(`/commerce${search ? `?${search}` : ''}`, { scroll: false });
   };
 
   const handleSelectService = (service: Service) => {
@@ -459,7 +458,7 @@ export default function ECommercePage() {
             .replace(/&/g, 'and'); // Replace & with 'and'
     };
 
-    const configuratorCategories = Object.keys(configuratorData).map(name => ({
+    const configuratorCategories = Object.keys(configuratorData).sort().map(name => ({
         name: name,
         slug: slugify(name),
     }));
