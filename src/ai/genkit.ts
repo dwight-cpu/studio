@@ -6,6 +6,6 @@ const ai = genkit({
   plugins: [googleAI()],
 });
 
-const gemini = googleAI.model('gemini-1.5-flash-latest');
+const gemini = googleAI.model('gemini-1.5-flash');
 
 export {ai, gemini};

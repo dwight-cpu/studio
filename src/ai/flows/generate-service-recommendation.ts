@@ -85,7 +85,7 @@ const serviceRecommendationFlow = ai.defineFlow(
         3.  **Justify:** Write a short, clear justification (2-3 sentences) explaining *why* you chose this service. Mention specific criteria from the user's configuration that the service meets. For example, "This provider is a great fit because it supports the high-throughput you need and includes advanced security features like Intrusion Prevention."
         4.  **Output:** Return the result in the required structured format. Do not add any commentary or introductory text outside of the JSON output structure.
       `,
-      model: googleAI.model('gemini-1.5-flash-latest'),
+      model: googleAI.model('gemini-1.5-flash'),
       output: {
           schema: ServiceRecommendationOutputSchema,
       },
