@@ -1,11 +1,12 @@
 
 import {genkit} from 'genkit';
 import {googleAI} from '@genkit-ai/google-genai';
+import { firebaseConfig } from '@/firebase/config';
 
 const ai = genkit({
-  plugins: [googleAI()],
+  plugins: [googleAI({ projectId: firebaseConfig.projectId })],
 });
 
-const gemini = googleAI.model('gemini-1.5-flash');
+const gemini = googleAI.model('gemini-pro');
 
 export {ai, gemini};
