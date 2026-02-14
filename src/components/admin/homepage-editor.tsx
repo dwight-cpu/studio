@@ -18,7 +18,7 @@ import { collection, query, orderBy, doc } from 'firebase/firestore';
 import type { Testimonial, HomepageFeaturedCategory, HomepageContent } from '@/lib/types';
 import { addOrUpdateTestimonial, deleteTestimonial, saveFeaturedCategories, updateHomepageContent } from '@/app/actions/homepage-actions';
 import { categoryDetails } from '@/lib/category-data';
-import { defaultTestimonials, defaultFeaturedCategories } from '@/lib/homepage-data';
+import { defaultTestimonials } from '@/lib/homepage-data';
 import Image from 'next/image';
 import { Skeleton } from '../ui/skeleton';
 
@@ -307,14 +307,14 @@ function FeaturedCategoriesManager() {
   const { data: featuredCategoriesFromDB, isLoading } = useCollection<HomepageFeaturedCategory>(categoriesQuery);
 
   useEffect(() => {
-    let currentFeatured: string[];
-    if (featuredCategoriesFromDB && featuredCategoriesFromDB.length > 0) {
-      currentFeatured = featuredCategoriesFromDB.map(c => c.name);
-    } else {
-      currentFeatured = defaultFeaturedCategories.map(c => c.name);
+    if (isLoading) {
+        return;
     }
-    setSelectedCategories(new Set(currentFeatured));
-  }, [featuredCategoriesFromDB]);
+    if (featuredCategoriesFromDB) {
+        const currentFeatured = featuredCategoriesFromDB.map(c => c.name);
+        setSelectedCategories(new Set(currentFeatured));
+    }
+  }, [featuredCategoriesFromDB, isLoading]);
   
   const handleCategoryToggle = (categoryName: string, checked: boolean) => {
     const newSelection = new Set(selectedCategories);
