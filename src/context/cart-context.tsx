@@ -29,37 +29,44 @@ interface CartContextType {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [cartItems, setCartItems] = useState<CartItem[]>(() => {
-    if (typeof window === 'undefined') {
-      return [];
-    }
-    try {
-      const storedCart = window.localStorage.getItem('letnix-cart');
-      return storedCart ? JSON.parse(storedCart) : [];
-    } catch (error) {
-      console.error("Failed to load cart from localStorage", error);
-      return [];
-    }
-  });
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
   const { toast } = useToast();
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-        try {
-            window.localStorage.setItem('letnix-cart', JSON.stringify(cartItems));
-        } catch (error) {
-            console.error("Failed to save cart to localStorage", error);
-        }
+    // This effect runs only once on the client after initial mount.
+    try {
+      const storedCart = window.localStorage.getItem('letnix-cart');
+      if (storedCart) {
+        setCartItems(JSON.parse(storedCart));
+      }
+    } catch (error) {
+      console.error("Failed to load cart from localStorage", error);
     }
-  }, [cartItems]);
+    // Mark initial load as complete.
+    setIsInitialLoad(false);
+  }, []);
+
+  useEffect(() => {
+    // This effect saves to localStorage, but not on the very first render cycle.
+    if (!isInitialLoad) {
+      try {
+        window.localStorage.setItem('letnix-cart', JSON.stringify(cartItems));
+      } catch (error) {
+        console.error("Failed to save cart to localStorage", error);
+      }
+    }
+  }, [cartItems, isInitialLoad]);
 
   const isItemInCart = useCallback((itemId: string) => {
+    if (isInitialLoad) return false;
     return cartItems.some(i => i.id === itemId);
-  }, [cartItems]);
+  }, [cartItems, isInitialLoad]);
   
   const getItemQuantity = useCallback((itemId: string) => {
+    if (isInitialLoad) return 0;
     return cartItems.find(i => i.id === itemId)?.quantity || 0;
-  }, [cartItems]);
+  }, [cartItems, isInitialLoad]);
 
   const addToCart = useCallback((item: CartItem) => {
     setCartItems((prevItems) => {

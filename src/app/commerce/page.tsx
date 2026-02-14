@@ -33,6 +33,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
 import { motion } from 'framer-motion';
 import { configuratorData } from '@/lib/service-configurators';
+import { Label } from "@/components/ui/label";
 
 function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { service: Service; onSelect: () => void; isSelected: boolean; selectionDisabled: boolean; }) {
     const { seller, title, price, priceModel, id, logoPath, rating, reviews, description } = service;
@@ -326,6 +327,13 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
 
   const selectionDisabled = selectedServices.length >= 4;
 
+  const handleConfiguratorSelect = (slug: string) => {
+    if (slug) {
+        router.push(`/configure/${slug}`);
+    }
+  };
+
+
   return (
     <>
       <BackButton />
@@ -365,14 +373,20 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                     Use our guided wizards to configure the perfect solution for your specific needs.
                 </p>
             </CardContent>
-            <CardFooter className="flex flex-wrap gap-2">
-                 {configuratorCategories.map(({ name, slug }, index) => (
-                    <Button key={name} asChild variant={index === 0 ? 'default' : 'secondary'}>
-                        <Link href={`/configure/${slug}`}>
-                            Configure {name} <ArrowRight className="ml-2 h-4 w-4" />
-                        </Link>
-                    </Button>
-                ))}
+            <CardFooter className="flex flex-wrap items-center gap-4">
+                 <Label htmlFor="service-configurator" className="text-base font-semibold">Configure:</Label>
+                 <Select onValueChange={handleConfiguratorSelect}>
+                    <SelectTrigger id="service-configurator" className="w-full sm:w-auto min-w-[250px]">
+                        <SelectValue placeholder="Select a service to configure..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                    {configuratorCategories.map(({ name, slug }) => (
+                        <SelectItem key={name} value={slug}>
+                        {name}
+                        </SelectItem>
+                    ))}
+                    </SelectContent>
+                </Select>
             </CardFooter>
         </Card>
 
