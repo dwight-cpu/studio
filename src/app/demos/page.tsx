@@ -9,16 +9,17 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { AspectRatio } from '@/components/ui/aspect-ratio';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Video } from 'lucide-react';
+import { Loader2, Video, Rocket } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { sendDemoRequestEmail } from '../actions/send-demo-request-email';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-
+import Link from 'next/link';
+import { motion } from 'framer-motion';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const demoRequestSchema = z.object({
   name: z.string().min(2, "Name is required."),
@@ -135,7 +136,6 @@ function DemoRequestDialog({ service, children }: { service: Service; children: 
 }
 
 function ServiceDemoCard({ service }: { service: Service }) {
-  const isDemoAvailable = !!service.demoUrl;
   const [isDemoOpen, setIsDemoOpen] = useState(false);
 
   return (
@@ -157,8 +157,8 @@ function ServiceDemoCard({ service }: { service: Service }) {
             />
           </AspectRatio>
         </CardContent>
-        <CardFooter className="p-4 pt-0">
-          {isDemoAvailable ? (
+        <CardFooter className="p-4 pt-0 flex flex-col gap-2">
+          {service.demoUrl ? (
             <Button className="w-full" onClick={() => setIsDemoOpen(true)}>
               <Video className="mr-2 h-4 w-4" />
               Watch Demo
@@ -168,9 +168,17 @@ function ServiceDemoCard({ service }: { service: Service }) {
               <Button className="w-full">Request a Demo</Button>
             </DemoRequestDialog>
           )}
+          {service.trialUrl && (
+             <Button asChild variant="secondary" className="w-full">
+                <Link href={service.trialUrl} target="_blank">
+                    <Rocket className="mr-2 h-4 w-4" />
+                    Start Free Trial
+                </Link>
+             </Button>
+          )}
         </CardFooter>
       </Card>
-      {isDemoAvailable && (
+      {service.demoUrl && (
         <Dialog open={isDemoOpen} onOpenChange={setIsDemoOpen}>
           <DialogContent className="max-w-4xl p-0 border-0">
             <DialogHeader className="sr-only">
@@ -209,36 +217,55 @@ export default function DemosPage() {
 
   return (
     <div className="flex flex-col gap-8 max-w-6xl mx-auto">
-      <div className="flex items-center gap-4">
-        <Video className="h-8 w-8 text-primary" />
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Product Demos</h1>
-          <p className="text-muted-foreground mt-1">
-            Watch live demos or request one for services you're interested in.
-          </p>
-        </div>
-      </div>
-
-      <Accordion type="single" collapsible defaultValue={sortedCategories[0]} className="w-full space-y-2">
-        {sortedCategories.map(category => (
-          <AccordionItem key={category} value={category} className="border-b-0">
-             <Card>
-                <CardHeader className="p-0">
-                     <AccordionTrigger className="text-xl font-semibold p-6 hover:no-underline">
-                        {category}
-                     </AccordionTrigger>
-                </CardHeader>
-                <AccordionContent>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-6 pt-0">
-                        {servicesByCategory[category].map(service => (
-                        <ServiceDemoCard key={service.id} service={service} />
-                        ))}
+       <Card className="overflow-hidden">
+            <div className="grid md:grid-cols-2">
+                <div className="p-8">
+                    <div className="flex items-center gap-4 mb-4">
+                        <Video className="h-8 w-8 text-primary" />
+                        <h1 className="text-3xl font-bold tracking-tight">Product Demos</h1>
                     </div>
-                </AccordionContent>
-            </Card>
-          </AccordionItem>
-        ))}
-      </Accordion>
+                    <p className="text-muted-foreground mt-1">
+                        Watch live demos or request one for services you're interested in.
+                    </p>
+                </div>
+                <div className="relative h-48 md:h-full w-full min-h-[150px]">
+                    <Image 
+                        src="https://images.unsplash.com/photo-1556740738-b6a63e27c4df?q=80&w=1470&auto=format&fit=crop" 
+                        alt="Product Demos" 
+                        fill 
+                        className="object-cover"
+                        data-ai-hint="IT services"
+                    />
+                </div>
+            </div>
+        </Card>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {sortedCategories.map((category, index) => (
+                <motion.div
+                    key={category}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: index * 0.05 }}
+                >
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="text-lg">{category}</CardTitle>
+                        </CardHeader>
+                        <CardContent className="grid grid-cols-1 gap-4">
+                            {servicesByCategory[category].slice(0, 1).map(service => ( // Show first service as example
+                               <ServiceDemoCard key={service.id} service={service} />
+                            ))}
+                        </CardContent>
+                         <CardFooter>
+                            <Button variant="link" asChild className="p-0 h-auto">
+                                <Link href={`/demos/category/${category.toLowerCase().replace(/\s/g, '-')}`}>View all in {category}</Link>
+                            </Button>
+                        </CardFooter>
+                    </Card>
+                </motion.div>
+            ))}
+        </div>
     </div>
   );
 }
