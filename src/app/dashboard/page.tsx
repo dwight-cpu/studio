@@ -18,6 +18,7 @@ import {
 import {
   BarChart,
   Bar,
+  Cell,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -224,6 +225,14 @@ function AdminDashboard({ user }: { user: FirebaseUser | null }) {
     const totalSiteVisits = visitsData.reduce((acc, data) => acc + data.visits, 0);
     const avgSessionDuration = '8m 21s';
 
+    const chartColors = [
+        'hsl(var(--chart-1))',
+        'hsl(var(--chart-2))',
+        'hsl(var(--chart-3))',
+        'hsl(var(--chart-4))',
+        'hsl(var(--chart-5))',
+    ];
+
 
     return (
         <div className="flex flex-col gap-8">
@@ -235,7 +244,7 @@ function AdminDashboard({ user }: { user: FirebaseUser | null }) {
                  <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
-                        <DollarSign className="h-4 w-4 text-muted-foreground" />
+                        <DollarSign className="h-4 w-4 text-chart-1" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">${totalRevenue.toLocaleString()}</div>
@@ -246,7 +255,7 @@ function AdminDashboard({ user }: { user: FirebaseUser | null }) {
                   <Card>
                       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                           <CardTitle className="text-sm font-medium">Total Users</CardTitle>
-                          <UsersIcon className="h-4 w-4 text-muted-foreground" />
+                          <UsersIcon className="h-4 w-4 text-chart-2" />
                       </CardHeader>
                       <CardContent>
                           <div className="text-2xl font-bold">{totalUsers}</div>
@@ -257,7 +266,7 @@ function AdminDashboard({ user }: { user: FirebaseUser | null }) {
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Services Sold</CardTitle>
-                        <ShoppingCart className="h-4 w-4 text-muted-foreground" />
+                        <ShoppingCart className="h-4 w-4 text-chart-3" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">+{servicesSold}</div>
@@ -267,7 +276,7 @@ function AdminDashboard({ user }: { user: FirebaseUser | null }) {
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Active Projects</CardTitle>
-                        <Activity className="h-4 w-4 text-muted-foreground" />
+                        <Activity className="h-4 w-4 text-chart-4" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">+{activeProjects}</div>
@@ -277,7 +286,7 @@ function AdminDashboard({ user }: { user: FirebaseUser | null }) {
                  <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Total Site Visits</CardTitle>
-                        <Eye className="h-4 w-4 text-muted-foreground" />
+                        <Eye className="h-4 w-4 text-chart-5" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{totalSiteVisits.toLocaleString()}</div>
@@ -287,7 +296,7 @@ function AdminDashboard({ user }: { user: FirebaseUser | null }) {
                  <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Avg. Session Duration</CardTitle>
-                        <Clock className="h-4 w-4 text-muted-foreground" />
+                        <Clock className="h-4 w-4 text-primary" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{avgSessionDuration}</div>
@@ -329,8 +338,11 @@ function AdminDashboard({ user }: { user: FirebaseUser | null }) {
                                 <XAxis type="number" stroke="#888888" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `$${value/1000}k`} />
                                 <YAxis type="category" dataKey="category" stroke="#888888" fontSize={10} tickLine={false} axisLine={false} width={120} />
                                 <Tooltip formatter={(value: number) => `$${value.toLocaleString()}`} />
-                                <Legend />
-                                <Bar dataKey="revenue" fill="hsl(var(--chart-2))" radius={[0, 4, 4, 0]} />
+                                <Bar dataKey="revenue" radius={[0, 4, 4, 0]}>
+                                    {categoryChartData.map((entry, index) => (
+                                        <Cell key={`cell-${index}`} fill={chartColors[index % chartColors.length]} />
+                                    ))}
+                                </Bar>
                             </BarChart>
                         </ResponsiveContainer>
                     </CardContent>
