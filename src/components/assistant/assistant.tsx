@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useRef, useEffect, useTransition } from 'react';
@@ -94,7 +95,13 @@ export function AssistantChatWindow() {
 
       recognition.onerror = (event) => {
         console.error('Speech recognition error:', event.error);
-        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+        if (event.error === 'no-speech') {
+            toast({
+                variant: 'destructive',
+                title: 'No Speech Detected',
+                description: "We couldn't hear you. Please make sure your microphone is unmuted and try again.",
+            });
+        } else if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
              toast({
                 variant: 'destructive',
                 title: 'Microphone Access Denied',
