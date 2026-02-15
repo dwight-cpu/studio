@@ -62,6 +62,7 @@ export type HomepageFeaturedCategory = {
   name: string; // e.g., 'SD-WAN'
   icon: string; // e.g., 'Globe'
   order: number;
+  color?: string;
 };
 
 export type HomepageContent = {

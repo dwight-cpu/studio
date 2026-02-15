@@ -345,6 +345,8 @@ function FeaturedCategoriesManager() {
         return iconKey || 'Globe';
     };
 
+    const colors = ['text-chart-1', 'text-chart-2', 'text-chart-3', 'text-chart-4', 'text-chart-5', 'text-primary'];
+
     try {
         const batch = writeBatch(firestore);
         const collectionRef = collection(firestore, 'homepageFeaturedCategories');
@@ -360,7 +362,8 @@ function FeaturedCategoriesManager() {
             batch.set(docRef, {
                 name: name,
                 icon: findIcon(name),
-                order: index
+                order: index,
+                color: colors[index % colors.length]
             });
         });
         

@@ -1,12 +1,13 @@
+
 import type { HomepageFeaturedCategory, Testimonial } from './types';
 
 export const defaultFeaturedCategories: Omit<HomepageFeaturedCategory, 'id' | 'order'>[] = [
-    { name: 'SD-WAN', icon: 'Globe' },
-    { name: 'Cloud Security Services (SSE)', icon: 'Shield' },
-    { name: 'Contact Center', icon: 'Headset' },
-    { name: 'Managed Detection and Response (MDR)', icon: 'ShieldAlert' },
-    { name: 'Data Center Services', icon: 'Server' },
-    { name: 'VoIP Solutions', icon: 'Phone' },
+    { name: 'SD-WAN', icon: 'Globe', color: 'text-chart-1' },
+    { name: 'Cloud Security Services (SSE)', icon: 'Shield', color: 'text-chart-2' },
+    { name: 'Contact Center', icon: 'Headset', color: 'text-chart-3' },
+    { name: 'Managed Detection and Response (MDR)', icon: 'ShieldAlert', color: 'text-chart-4' },
+    { name: 'Data Center Services', icon: 'Server', color: 'text-chart-5' },
+    { name: 'VoIP Solutions', icon: 'Phone', color: 'text-primary' },
 ];
 
 export const defaultTestimonials: Omit<Testimonial, 'id'>[] = [

@@ -15,11 +15,25 @@ import { collection, orderBy, query, doc } from 'firebase/firestore';
 import type { HomepageFeaturedCategory, Testimonial, HomepageContent } from '@/lib/types';
 import { defaultFeaturedCategories, defaultTestimonials } from '@/lib/homepage-data';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 
-function CategoryCard({ category }: { category: { name: string, icon: string } }) {
+function CategoryCard({ category }: { category: { name: string; icon: string; color?: string } }) {
     const Icon = categoryIconMap[category.icon] || Globe;
     const details = categoryDetails[category.name];
     const description = details ? `${details.keywords.slice(0, 3).join(', ')}...` : 'Explore solutions';
+    const colorClass = category.color || 'text-primary';
+
+    // This mapping ensures we use full, static class names that Tailwind can detect.
+    const colorStyles: { [key: string]: { icon: string; bg: string; hoverBg: string } } = {
+        'text-chart-1': { icon: 'text-chart-1', bg: 'bg-chart-1/10', hoverBg: 'group-hover:bg-chart-1' },
+        'text-chart-2': { icon: 'text-chart-2', bg: 'bg-chart-2/10', hoverBg: 'group-hover:bg-chart-2' },
+        'text-chart-3': { icon: 'text-chart-3', bg: 'bg-chart-3/10', hoverBg: 'group-hover:bg-chart-3' },
+        'text-chart-4': { icon: 'text-chart-4', bg: 'bg-chart-4/10', hoverBg: 'group-hover:bg-chart-4' },
+        'text-chart-5': { icon: 'text-chart-5', bg: 'bg-chart-5/10', hoverBg: 'group-hover:bg-chart-5' },
+        'text-primary': { icon: 'text-primary', bg: 'bg-primary/10', hoverBg: 'group-hover:bg-primary' },
+    };
+
+    const styles = colorStyles[colorClass] || colorStyles['text-primary'];
 
     return (
         <Link href={`/commerce?category=${encodeURIComponent(category.name)}`} className="block h-full">
@@ -28,8 +42,8 @@ function CategoryCard({ category }: { category: { name: string, icon: string } }
                 whileHover={{ y: -8, scale: 1.03 }}
             >
                 <Card className="group h-full flex flex-col items-center text-center p-6 transition-colors duration-300 ease-in-out hover:bg-accent">
-                    <div className="bg-primary/10 p-4 rounded-full mb-4 group-hover:bg-primary transition-colors">
-                        <Icon className="h-8 w-8 text-primary group-hover:text-primary-foreground transition-colors" />
+                    <div className={cn("p-4 rounded-full mb-4 transition-colors", styles.bg, styles.hoverBg)}>
+                        <Icon className={cn("h-8 w-8 transition-colors", styles.icon, "group-hover:text-primary-foreground")} />
                     </div>
                     <CardTitle className="text-lg font-semibold">{category.name}</CardTitle>
                     <CardDescription className="mt-2 text-sm text-muted-foreground flex-grow">{description}</CardDescription>
@@ -163,7 +177,7 @@ export default function HomePage() {
                             viewport={{ once: true }}
                             transition={{ duration: 0.5, delay: i * 0.05 }}
                         >
-                            <CategoryCard category={category as {name: string, icon: string}} />
+                            <CategoryCard category={category as {name: string, icon: string, color?: string}} />
                         </motion.div>
                     ))}
                   </div>
