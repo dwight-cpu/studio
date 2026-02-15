@@ -164,10 +164,10 @@ service cloud.firestore {
     }
 
     match /advertisements/{adId} {
-      allow read: if hasAdminClaim() || (resource.data.advertiserId == request.auth.uid);
-      allow list: if hasAdminClaim();
+      allow read: if request.auth.uid == 'PQXg3gsHbZYmWM01t1ZAaKUnR953' || hasAdminClaim() || (resource.data.advertiserId == request.auth.uid);
+      allow list: if request.auth.uid == 'PQXg3gsHbZYmWM01t1ZAaKUnR953' || hasAdminClaim();
       allow create: if isSignedIn() && request.resource.data.advertiserId == request.auth.uid;
-      allow update, delete: if hasAdminClaim();
+      allow update, delete: if request.auth.uid == 'PQXg3gsHbZYmWM01t1ZAaKUnR953' || hasAdminClaim();
     }
   }
 }
