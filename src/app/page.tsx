@@ -112,71 +112,64 @@ export default function HomePage() {
         <Card className="overflow-hidden">
           <div className="grid md:grid-cols-2 items-center">
             <div className="p-8 md:p-12">
-              <h1 className="text-4xl md:text-6xl font-extrabold tracking-tighter text-foreground">
+              <h1 className="text-4xl md:text-5xl font-extrabold tracking-tighter text-foreground">
                 Intelligence that Connects IT Buyers and Sellers
               </h1>
+                <div className="relative h-48 w-full my-6 rounded-lg overflow-hidden">
+                 {isLoadingHero ? <Skeleton className="h-full w-full"/> : (
+                      <Image 
+                        src={heroContent.imageUrl} 
+                        alt={heroContent.imageHint} 
+                        fill 
+                        className="object-cover"
+                        data-ai-hint={heroContent.imageHint}
+                        priority
+                      />
+                  )}
+                </div>
               <p className="max-w-xl mt-4 text-muted-foreground text-lg">
                 A marketplace dedicated for sourcing and providing high-quality technology solutions. Connect with experts and grow your business.
               </p>
+                <div className="mt-8 flex flex-col sm:flex-row gap-4">
+                  <Button asChild size="lg" className="transition-all hover:scale-105">
+                    <Link href="/commerce">
+                      <ShoppingCart className="mr-2" /> Browse Marketplace
+                    </Link>
+                  </Button>
+                  <Button asChild size="lg" variant="secondary" className="transition-all hover:scale-105 hover:bg-accent">
+                    <Link href="/match">
+                      <Sparkles className="mr-2" /> Find a Provider
+                    </Link>
+                  </Button>
+                </div>
             </div>
-            <div className="relative h-64 md:h-[450px] w-full">
-              {isLoadingHero ? <Skeleton className="h-full w-full"/> : (
-                  <Image 
-                    src={heroContent.imageUrl} 
-                    alt={heroContent.imageHint} 
-                    fill 
-                    className="object-cover"
-                    data-ai-hint={heroContent.imageHint}
-                    priority
-                  />
-              )}
+             <div className="p-8 md:p-12 bg-accent/50 h-full">
+                <div className="text-center mb-8">
+                    <h2 className="text-3xl font-bold">Explore Our Marketplace</h2>
+                    <p className="text-muted-foreground mt-2">Find expert solutions across a wide range of IT categories.</p>
+                </div>
+                {isLoadingCategories ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-40" />)}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {featuredCategories.slice(0,6).map((category, i) => (
+                        <motion.div
+                            key={category.name}
+                            initial={{ opacity: 0, y: 20 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 0.5, delay: i * 0.05 }}
+                        >
+                            <CategoryCard category={category as {name: string, icon: string}} />
+                        </motion.div>
+                    ))}
+                  </div>
+                )}
             </div>
           </div>
-          <div className="py-8 flex flex-col sm:flex-row gap-4 justify-center">
-              <Button asChild size="lg" className="transition-all hover:scale-105">
-                <Link href="/commerce">
-                  <ShoppingCart className="mr-2" /> Browse Marketplace
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="secondary" className="transition-all hover:scale-105 hover:bg-accent">
-                <Link href="/match">
-                  <Sparkles className="mr-2" /> Find a Provider
-                </Link>
-              </Button>
-            </div>
         </Card>
-      </motion.section>
-
-      {/* Featured Categories Section */}
-      <motion.section
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.5 }}
-      >
-        <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold">Explore Our Marketplace</h2>
-            <p className="text-muted-foreground mt-2">Find expert solutions across a wide range of IT categories.</p>
-        </div>
-        {isLoadingCategories ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-48" />)}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {featuredCategories.map((category, i) => (
-                <motion.div
-                    key={category.name}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.5, delay: i * 0.05 }}
-                >
-                    <CategoryCard category={category as {name: string, icon: string}} />
-                </motion.div>
-            ))}
-          </div>
-        )}
       </motion.section>
 
       {/* How It Works Section */}
