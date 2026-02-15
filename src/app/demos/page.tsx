@@ -1,5 +1,5 @@
 'use client';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useUser } from '@/firebase';
 import { allGeneratedServices } from '@/lib/providers';
 import type { Service } from '@/lib/types';
@@ -7,7 +7,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { AspectRatio } from '@/components/ui/aspect-ratio';
 import { useToast } from '@/hooks/use-toast';
@@ -43,6 +42,18 @@ function DemoRequestDialog({ service, children }: { service: Service; children: 
       productName: service.title,
     },
   });
+
+  useEffect(() => {
+    if (user && open) {
+        form.reset({
+            name: user.displayName || '',
+            email: user.email || '',
+            company: '',
+            productName: service.title,
+        });
+    }
+  }, [user, open, form, service.title]);
+
 
   const onSubmit = async (values: DemoRequestFormValues) => {
     setIsSubmitting(true);
@@ -125,14 +136,14 @@ function ServiceDemoCard({ service }: { service: Service }) {
   const isDemoAvailable = !!service.demoUrl;
 
   return (
-    <Card className="flex flex-col">
-      <CardHeader>
-        <CardTitle className="text-lg">{service.title}</CardTitle>
-        <CardDescription>by {service.seller.name}</CardDescription>
+    <Card className="flex flex-col h-full overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+      <CardHeader className="p-4">
+        <CardTitle className="text-base font-bold line-clamp-2">{service.title}</CardTitle>
+        <CardDescription className="text-xs">by {service.seller.name}</CardDescription>
       </CardHeader>
-      <CardContent className="flex-grow">
+      <CardContent className="p-4 pt-0 flex-grow">
         {isDemoAvailable ? (
-          <AspectRatio ratio={16 / 9} className="bg-muted rounded-md overflow-hidden">
+          <AspectRatio ratio={16 / 9} className="bg-muted rounded-md overflow-hidden border">
             <iframe
               src={service.demoUrl}
               title={service.title}
@@ -140,17 +151,18 @@ function ServiceDemoCard({ service }: { service: Service }) {
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
               className="w-full h-full"
+              loading="lazy"
             ></iframe>
           </AspectRatio>
         ) : (
-          <div className="flex flex-col items-center justify-center h-full text-center p-4 bg-muted/50 rounded-md">
+          <div className="flex flex-col items-center justify-center h-full text-center p-4 bg-muted/30 rounded-md border-dashed border-2 aspect-video">
             <Film className="h-10 w-10 text-muted-foreground mb-2" />
             <p className="text-sm font-semibold">No Demo Available</p>
-            <p className="text-xs text-muted-foreground">A demo for this product is not yet available.</p>
+            <p className="text-xs text-muted-foreground">Request a personalized demo below.</p>
           </div>
         )}
       </CardContent>
-      <CardFooter>
+      <CardFooter className="p-4 pt-0">
         {!isDemoAvailable && (
           <DemoRequestDialog service={service}>
             <Button className="w-full">Request a Demo</Button>
@@ -186,17 +198,23 @@ export default function DemosPage() {
         </div>
       </div>
 
-      <Accordion type="multiple" defaultValue={sortedCategories} className="w-full">
+      <Accordion type="single" collapsible defaultValue={sortedCategories[0]} className="w-full space-y-2">
         {sortedCategories.map(category => (
-          <AccordionItem key={category} value={category}>
-            <AccordionTrigger className="text-xl font-semibold">{category}</AccordionTrigger>
-            <AccordionContent>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-4">
-                {servicesByCategory[category].map(service => (
-                  <ServiceDemoCard key={service.id} service={service} />
-                ))}
-              </div>
-            </AccordionContent>
+          <AccordionItem key={category} value={category} className="border-b-0">
+             <Card>
+                <CardHeader className="p-0">
+                     <AccordionTrigger className="text-xl font-semibold p-6 hover:no-underline">
+                        {category}
+                     </AccordionTrigger>
+                </CardHeader>
+                <AccordionContent>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-6 pt-0">
+                        {servicesByCategory[category].map(service => (
+                        <ServiceDemoCard key={service.id} service={service} />
+                        ))}
+                    </div>
+                </AccordionContent>
+            </Card>
           </AccordionItem>
         ))}
       </Accordion>
