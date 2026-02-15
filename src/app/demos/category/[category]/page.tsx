@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo, Suspense, useEffect } from 'react';
@@ -191,7 +192,7 @@ function ServiceDemoCard({ service, onSelect, isSelected, selectionDisabled }: {
                 </Button>
               ) : (
                 <DemoRequestDialog service={service}>
-                  <Button className="w-full">Request a Demo</Button>
+                  <Button className="w-full" variant="outline">Request a Demo</Button>
                 </DemoRequestDialog>
               )}
               {service.trialUrl && (
@@ -258,7 +259,7 @@ function CategoryPageContent() {
         if (!name) return { categoryName: null, services: [] };
 
         const filteredServices = allGeneratedServices.filter(
-            service => service.category === name && (service.demoUrl || service.trialUrl)
+            service => service.category === name
         );
         return { categoryName: name, services: filteredServices };
     }, [categorySlug]);

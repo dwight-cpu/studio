@@ -111,8 +111,8 @@ export default function HomePage() {
         transition={{ duration: 0.5 }}
       >
         <Card className="overflow-hidden">
-          <div className="grid grid-cols-1 md:grid-cols-5 items-center">
-            <div className="p-8 md:p-12 md:col-span-2">
+          <div className="grid grid-cols-1 lg:grid-cols-2 items-center">
+            <div className="p-8 md:p-12">
               <h1 className="text-4xl md:text-5xl font-extrabold tracking-tighter text-foreground">
                 Intelligence that Connects IT Buyers and Sellers
               </h1>
@@ -144,17 +144,17 @@ export default function HomePage() {
                   </Button>
                 </div>
             </div>
-             <div className="p-8 md:p-12 bg-accent/50 h-full md:col-span-3">
+             <div className="p-8 md:p-12 bg-accent/50 h-full">
                 <div className="text-center mb-8">
                     <h2 className="text-3xl font-bold">Explore Our Marketplace</h2>
                     <p className="text-muted-foreground mt-2">Find expert solutions across a wide range of IT categories.</p>
                 </div>
                 {isLoadingCategories ? (
-                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                     {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-40" />)}
                   </div>
                 ) : (
-                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                     {featuredCategories.slice(0,6).map((category, i) => (
                         <motion.div
                             key={category.name}
