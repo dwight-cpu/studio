@@ -5,7 +5,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Briefcase, Sparkles, LogOut, User, ShoppingCart, UserPlus, LogIn, Home, Bot, Mail, Users as UsersIcon, LayoutGrid, FileText, Shield, UserCog, FolderUp, Building, LifeBuoy, MessageSquare, LayoutTemplate } from 'lucide-react';
+import { LayoutDashboard, Briefcase, Sparkles, LogOut, User, ShoppingCart, UserPlus, LogIn, Home, Bot, Mail, Users as UsersIcon, LayoutGrid, FileText, Shield, UserCog, FolderUp, Building, LifeBuoy, MessageSquare, LayoutTemplate, Video } from 'lucide-react';
 import {
   SidebarProvider,
   Sidebar,
@@ -53,6 +53,7 @@ const marketplaceNavItems = [
   { href: '/', label: 'Home', icon: Home },
   { href: '/match', label: 'Find Providers', icon: Sparkles },
   { href: '/commerce', label: 'Marketplace', icon: ShoppingCart },
+  { href: '/demos', label: 'Product Demos', icon: Video },
 ];
 
 const dashboardNavItems = [
@@ -71,7 +72,6 @@ const adminNavItems = [
     { href: '/dashboard/admin/orders', label: 'All Orders', icon: LayoutGrid },
     { href: '/dashboard/admin/users', label: 'User Management', icon: UserCog },
     { href: '/dashboard/admin/homepage', label: 'Homepage', icon: LayoutTemplate },
-    { href: '/dashboard/admin/files', label: 'Shared Files', icon: FolderUp },
     { href: '/dashboard/admin/company-logos', label: 'Company Logos', icon: Building },
 ];
 

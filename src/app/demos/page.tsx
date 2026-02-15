@@ -1,0 +1,205 @@
+'use client';
+import { useState, useMemo } from 'react';
+import { useUser } from '@/firebase';
+import { allGeneratedServices } from '@/lib/providers';
+import type { Service } from '@/lib/types';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { AspectRatio } from '@/components/ui/aspect-ratio';
+import { useToast } from '@/hooks/use-toast';
+import { Loader2, Video, Film } from 'lucide-react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { sendDemoRequestEmail } from '../actions/send-demo-request-email';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+
+
+const demoRequestSchema = z.object({
+  name: z.string().min(2, "Name is required."),
+  email: z.string().email("A valid email is required."),
+  company: z.string().optional(),
+  productName: z.string(),
+});
+
+type DemoRequestFormValues = z.infer<typeof demoRequestSchema>;
+
+function DemoRequestDialog({ service, children }: { service: Service; children: React.ReactNode }) {
+  const { user } = useUser();
+  const { toast } = useToast();
+  const [open, setOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  
+  const form = useForm<DemoRequestFormValues>({
+    resolver: zodResolver(demoRequestSchema),
+    defaultValues: {
+      name: user?.displayName || '',
+      email: user?.email || '',
+      company: '',
+      productName: service.title,
+    },
+  });
+
+  const onSubmit = async (values: DemoRequestFormValues) => {
+    setIsSubmitting(true);
+    const result = await sendDemoRequestEmail(values);
+    if (result.success) {
+      toast({
+        title: "Request Sent!",
+        description: `Your demo request for ${service.title} has been submitted.`,
+      });
+      setOpen(false);
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Request Failed",
+        description: result.error || "There was an issue submitting your request.",
+      });
+    }
+    setIsSubmitting(false);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogContent className="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>Request a Demo</DialogTitle>
+          <DialogDescription>
+            Request a personalized demo for <strong>{service.title}</strong>. Our team will get back to you shortly.
+          </DialogDescription>
+        </DialogHeader>
+        <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                 <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Full Name</FormLabel>
+                            <FormControl><Input {...field} /></FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                 <FormField
+                    control={form.control}
+                    name="email"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Email</FormLabel>
+                            <FormControl><Input type="email" {...field} /></FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                 <FormField
+                    control={form.control}
+                    name="company"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Company (Optional)</FormLabel>
+                            <FormControl><Input {...field} /></FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                <DialogFooter>
+                    <Button type="submit" disabled={isSubmitting}>
+                         {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        Submit Request
+                    </Button>
+                </DialogFooter>
+            </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ServiceDemoCard({ service }: { service: Service }) {
+  const isDemoAvailable = !!service.demoUrl;
+
+  return (
+    <Card className="flex flex-col">
+      <CardHeader>
+        <CardTitle className="text-lg">{service.title}</CardTitle>
+        <CardDescription>by {service.seller.name}</CardDescription>
+      </CardHeader>
+      <CardContent className="flex-grow">
+        {isDemoAvailable ? (
+          <AspectRatio ratio={16 / 9} className="bg-muted rounded-md overflow-hidden">
+            <iframe
+              src={service.demoUrl}
+              title={service.title}
+              frameBorder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              className="w-full h-full"
+            ></iframe>
+          </AspectRatio>
+        ) : (
+          <div className="flex flex-col items-center justify-center h-full text-center p-4 bg-muted/50 rounded-md">
+            <Film className="h-10 w-10 text-muted-foreground mb-2" />
+            <p className="text-sm font-semibold">No Demo Available</p>
+            <p className="text-xs text-muted-foreground">A demo for this product is not yet available.</p>
+          </div>
+        )}
+      </CardContent>
+      <CardFooter>
+        {!isDemoAvailable && (
+          <DemoRequestDialog service={service}>
+            <Button className="w-full">Request a Demo</Button>
+          </DemoRequestDialog>
+        )}
+      </CardFooter>
+    </Card>
+  );
+}
+
+export default function DemosPage() {
+  const servicesByCategory = useMemo(() => {
+    return allGeneratedServices.reduce((acc, service) => {
+      if (!acc[service.category]) {
+        acc[service.category] = [];
+      }
+      acc[service.category].push(service);
+      return acc;
+    }, {} as Record<string, Service[]>);
+  }, []);
+
+  const sortedCategories = Object.keys(servicesByCategory).sort();
+
+  return (
+    <div className="flex flex-col gap-8 max-w-6xl mx-auto">
+      <div className="flex items-center gap-4">
+        <Video className="h-8 w-8 text-primary" />
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Product Demos</h1>
+          <p className="text-muted-foreground mt-1">
+            Watch live demos or request one for services you're interested in.
+          </p>
+        </div>
+      </div>
+
+      <Accordion type="multiple" defaultValue={sortedCategories} className="w-full">
+        {sortedCategories.map(category => (
+          <AccordionItem key={category} value={category}>
+            <AccordionTrigger className="text-xl font-semibold">{category}</AccordionTrigger>
+            <AccordionContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-4">
+                {servicesByCategory[category].map(service => (
+                  <ServiceDemoCard key={service.id} service={service} />
+                ))}
+              </div>
+            </AccordionContent>
+          </AccordionItem>
+        ))}
+      </Accordion>
+    </div>
+  );
+}

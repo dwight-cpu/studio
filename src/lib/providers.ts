@@ -248,7 +248,7 @@ export const highestRatedProviders = [
         providers: [
             { id: 'cc-nice', name: 'NICE', url: 'https://www.nice.com/', logoPath: 'companies/nice/logo.png',
               pricing: { model: 'per-user', tiers: [
-                { id: 'cc-nice-essentials', name: 'Essentials', price: 90, description: 'The NICE Essentials plan provides a robust, cloud-native contact center solution ideal for small to mid-sized teams. It delivers powerful omnichannel routing capabilities, ensuring that customer interactions from voice, email, and chat are directed to the right agent every time. Key features include a sophisticated IVR for self-service and standard reporting to track key performance metrics.' },
+                { id: 'cc-nice-essentials', name: 'Essentials', price: 90, description: 'The NICE Essentials plan provides a robust, cloud-native contact center solution ideal for small to mid-sized teams. It delivers powerful omnichannel routing capabilities, ensuring that customer interactions from voice, email, and chat are directed to the right agent every time. Key features include a sophisticated IVR for self-service and standard reporting to track key performance metrics.', demoUrl: 'https://www.youtube.com/embed/watch?v=668nU4sgk-c' },
                 { id: 'cc-nice-advanced', name: 'Advanced', price: 110, description: 'Building on the Essentials plan, the Advanced tier integrates a full Workforce Optimization (WFO) suite. This includes tools for performance management, quality management, and agent coaching. It is designed for businesses focused on improving agent productivity and the overall quality of customer interactions, providing managers with the insights needed to effectively lead their teams.' },
                 { id: 'cc-nice-complete', name: 'Complete', price: 130, description: 'The Complete plan is the ultimate enterprise-grade suite, offering advanced analytics and AI-driven insights. This tier includes customer journey orchestration to map and improve the entire customer experience, as well as proactive outreach capabilities for sales and service. It\'s designed for large organizations that want to leverage data to create highly personalized and efficient customer interactions.' },
               ]}
@@ -867,7 +867,7 @@ export const highestRatedProviders = [
         ]
     },
     {
-        categoryName: "IoT",
+        categoryName: "Internet of Things (IoT) Solutions",
         categoryIcon: "Router",
         providers: [
             {
@@ -1315,7 +1315,7 @@ export const highestRatedProviders = [
         ]
     },
     {
-        categoryName: "Physical Security",
+        categoryName: "Physical Security Integration",
         categoryIcon: "Shield",
         providers: [
             {
@@ -1396,7 +1396,7 @@ export const highestRatedProviders = [
         providers: [
             { id: 'sdwan-cisco', name: 'Cisco', url: 'https://www.cisco.com/', logoPath: 'companies/cisco/logo.png',
               pricing: { model: 'per-user', tiers: [
-                { id: 'sdwan-cisco-50', name: 'Up to 50 Users', description: 'Cisco\'s SD-WAN solution, powered by Viptela, provides secure, automated, and intelligent network management for small to medium-sized branch offices. This plan enables you to optimize application performance over any connection (MPLS, internet, 4G) and simplify your WAN architecture with centralized, cloud-based control.' },
+                { id: 'sdwan-cisco-50', name: 'Up to 50 Users', description: 'Cisco\'s SD-WAN solution, powered by Viptela, provides secure, automated, and intelligent network management for small to medium-sized branch offices. This plan enables you to optimize application performance over any connection (MPLS, internet, 4G) and simplify your WAN architecture with centralized, cloud-based control.', demoUrl: 'https://www.youtube.com/embed/a-rAx-wzQ4U' },
                 { id: 'sdwan-cisco-100', name: 'Up to 100 Users', description: 'This scalable SD-WAN solution is designed for mid-sized deployments. It offers advanced application performance visibility and ensures a high-quality user experience for critical cloud applications. The platform\'s advanced security features provide robust protection for your branch offices and remote users.' },
                 { id: 'sdwan-cisco-500', name: '500+ Users', description: 'Our enterprise-scale SD-WAN solution provides comprehensive security, advanced analytics, and centralized policy control for large, global organizations. It enables you to build a secure access service edge (SASE) architecture, combining networking and security into a single, cloud-delivered service to protect your distributed workforce.' },
               ]}
@@ -1544,7 +1544,7 @@ export const highestRatedProviders = [
         providers: [
             { id: 'voip-ringcentral', name: 'RingCentral', url: 'https://www.ringcentral.com/', logoPath: 'companies/ringcentral/logo.png',
               pricing: { model: 'per-user', tiers: [
-                { id: 'voip-rc-core', name: 'Core', price: 20, description: 'The RingCentral Core plan provides an essential, all-in-one business phone system. It includes unlimited calling within the US and Canada, robust team messaging capabilities, and business SMS. This plan is perfect for small businesses and teams that need a reliable and professional communications platform to connect with customers and collaborate internally.' },
+                { id: 'voip-rc-core', name: 'Core', price: 20, description: 'The RingCentral Core plan provides an essential, all-in-one business phone system. It includes unlimited calling within the US and Canada, robust team messaging capabilities, and business SMS. This plan is perfect for small businesses and teams that need a reliable and professional communications platform to connect with customers and collaborate internally.', demoUrl: 'https://www.youtube.com/embed/DFR1A3p_a-g' },
                 { id: 'voip-rc-advanced', name: 'Advanced', price: 25, description: 'The Advanced plan builds on the Core features by adding powerful capabilities for managing a higher volume of calls and more complex workflows. This includes a multi-level auto-attendant for sophisticated call routing, real-time call monitoring for quality assurance, and out-of-the-box integrations with popular business applications like Salesforce and Zendesk.' },
                 { id: 'voip-rc-ultra', name: 'Ultra', price: 35, description: 'Our top-tier Ultra plan is designed for data-driven organizations. It includes all the features of the Advanced plan and adds unlimited cloud storage for call recordings and messages, advanced device analytics, and business intelligence features for deep insights into your communication patterns. It offers the most comprehensive set of tools for optimizing your business communications.' },
               ]}
@@ -1620,69 +1620,6 @@ export const highestRatedProviders = [
                 url: 'https://h2o.ai/',
                 logoPath: 'companies/h2o-ai/logo.png',
                 pricing: { model: 'quote-based', tiers: [{ id: 'ai-h2o-quote', name: 'H2O AI Cloud', description: 'H2O.ai offers an advanced AI platform designed to help organizations build and operate their own AI models. Their open-source tools are widely used by data scientists globally. The H2O AI Cloud provides a comprehensive solution for making, operating, and innovating with AI, enabling businesses to tackle complex challenges.\n\nContact us for information on their enterprise offerings.' }] }
-            },
-        ]
-    },
-    {
-        categoryName: "DevOps & DevSecOps",
-        categoryIcon: "Settings",
-        providers: [
-            {
-                id: 'devops-gitlab',
-                name: 'GitLab',
-                url: 'https://about.gitlab.com/',
-                logoPath: 'companies/gitlab/logo.png',
-                pricing: { model: 'per-user', tiers: [
-                    { id: 'devops-gitlab-premium', name: 'Premium', price: 29, description: 'GitLab Premium is a complete DevOps platform delivered as a single application. It provides project planning, source code management, CI/CD, and monitoring tools in one place, enabling teams to collaborate and deliver software faster.' },
-                    { id: 'devops-gitlab-ultimate', name: 'Ultimate', price: 99, description: 'GitLab Ultimate includes all the features of Premium and adds advanced security capabilities, including Static and Dynamic Application Security Testing (SAST/DAST), dependency scanning, and compliance management, fully integrating security into the DevOps lifecycle.' },
-                ]}
-            },
-            {
-                id: 'devops-hashicorp',
-                name: 'HashiCorp',
-                url: 'https://www.hashicorp.com/',
-                logoPath: 'companies/hashicorp/logo.png',
-                pricing: { model: 'quote-based', tiers: [{ id: 'devops-hashicorp-quote', name: 'Terraform & Vault', description: 'HashiCorp provides industry-standard tools for cloud infrastructure automation. Terraform is the leading Infrastructure as Code (IaC) tool for provisioning and managing cloud resources, while Vault provides robust secrets management to secure your applications.\n\nContact us for enterprise pricing for the HashiCorp Cloud Platform.' }] }
-            },
-        ]
-    },
-    {
-        categoryName: "Internet of Things (IoT) Solutions",
-        categoryIcon: "Router",
-        providers: [
-            {
-                id: 'iot-siemens',
-                name: 'Siemens MindSphere',
-                url: 'https://www.siemens.com/mindsphere',
-                logoPath: 'companies/siemens/logo.png',
-                pricing: { model: 'quote-based', tiers: [{ id: 'iot-siemens-quote', name: 'Industrial IoT Platform', description: 'MindSphere is Siemens\' industrial IoT as a service solution. It connects real-world machines and physical infrastructure to the digital world, allowing you to collect and analyze data to improve efficiency, reduce downtime, and create new business models. It is designed for the demanding requirements of industrial environments.\n\nContact us for a quote based on your specific industrial IoT needs.' }] }
-            },
-            {
-                id: 'iot-samsara',
-                name: 'Samsara',
-                url: 'https://www.samsara.com/',
-                logoPath: 'companies/samsara/logo.png',
-                pricing: { model: 'quote-based', tiers: [{ id: 'iot-samsara-quote', name: 'Connected Operations Cloud', description: 'Samsara is a leader in the Connected Operations Cloud, providing a unified platform for vehicle telematics, video safety, equipment monitoring, and site security. By harnessing IoT data, Samsara helps businesses that depend on physical operations to increase their safety, efficiency, and sustainability.\n\nContact us for a quote on hardware and software subscriptions.' }] }
-            },
-        ]
-    },
-    {
-        categoryName: "Physical Security Integration",
-        categoryIcon: "Shield",
-        providers: [
-            {
-                id: 'phys-verkada',
-                name: 'Verkada',
-                url: 'https://www.verkada.com/',
-                logoPath: 'companies/verkada/logo.png',
-                pricing: { model: 'quote-based', tiers: [{ id: 'phys-verkada-quote', name: 'Cloud-Based Physical Security', description: 'Verkada offers a modern, cloud-based solution for physical security. Their platform integrates security cameras, access control, and environmental sensors into a single, easy-to-use web dashboard. The hybrid cloud approach makes it simple to manage security across all your locations.\n\nContact us for pricing on cameras, access control hardware, and software licenses.' }] }
-            },
-            {
-                id: 'phys-adt',
-                name: 'ADT Commercial',
-                url: 'https://www.adt.com/commercial',
-                logoPath: 'companies/adt/logo.png',
-                pricing: { model: 'quote-based', tiers: [{ id: 'phys-adt-quote', name: 'Commercial Security Integration', description: 'ADT Commercial is a leading provider of integrated security solutions for businesses. They design, install, and monitor systems that include intrusion detection, video surveillance, access control, and fire safety. Their expertise ensures a comprehensive security solution tailored to your business\'s needs.\n\nContact us for a professional security assessment and quote.' }] }
             },
         ]
     }
@@ -1810,6 +1747,7 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
                         benefits: getBenefits(serviceId),
                         imageUrl: `https://picsum.photos/seed/${serviceId}/600/400`,
                         imageHint: getCategoryHint(category.categoryName),
+                        demoUrl: tier.demoUrl,
                     };
                 })
             );
@@ -1834,6 +1772,7 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
                     benefits: getBenefits(serviceId),
                     imageUrl: `https://picsum.photos/seed/${serviceId}/600/400`,
                     imageHint: getCategoryHint(category.categoryName),
+                    demoUrl: tier.demoUrl,
                 };
             });
         }

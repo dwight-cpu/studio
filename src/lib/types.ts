@@ -131,6 +131,7 @@ export type Service = {
   imageUrl: string;
   imageHint: string;
   priceModel: string;
+  demoUrl?: string;
 };
 
 export type Transaction = {
