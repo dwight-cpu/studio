@@ -164,8 +164,13 @@ service cloud.firestore {
       allow write: if hasAdminClaim();
     }
 
+    match /publicContent/{contentId} {
+      allow read: if true;
+      allow write: if hasAdminClaim();
+    }
+
     match /advertisements/{adId} {
-      allow get: if request.auth.uid == 'PQXg3gsHbZYmWM01t1ZAaKUnR953' || hasAdminClaim() || (resource.data.advertiserId == request.auth.uid);
+      allow get: if request.auth.uid == 'PQXg3gsHbZYmWM01t1ZAaKUnR953' || hasAdminClaim() || (resource.data.status == 'approved') || (resource.data.advertiserId == request.auth.uid);
       allow list: if request.auth.uid == 'PQXg3gsHbZYmWM01t1ZAaKUnR953' || hasAdminClaim();
       allow create: if isSignedIn() && request.resource.data.advertiserId == request.auth.uid;
       allow update, delete: if request.auth.uid == 'PQXg3gsHbZYmWM01t1ZAaKUnR953' || hasAdminClaim();

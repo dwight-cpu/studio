@@ -1,8 +1,8 @@
 
 'use client';
 
-import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query, where, limit } from "firebase/firestore";
+import { useFirestore, useDoc, useMemoFirebase } from "@/firebase";
+import { doc } from "firebase/firestore";
 import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
 import { Advertisement } from "@/lib/types";
@@ -13,19 +13,13 @@ import { Badge } from "./ui/badge";
 export function AdvertisementCard() {
     const firestore = useFirestore();
 
-    const adQuery = useMemoFirebase(() => 
+    const adDocRef = useMemoFirebase(() => 
         firestore 
-            ? query(
-                collection(firestore, 'advertisements'), 
-                where('status', '==', 'approved'),
-                limit(1)
-              ) 
+            ? doc(firestore, 'publicContent', 'currentAdvertisement')
             : null, 
     [firestore]);
     
-    const { data: ads, isLoading } = useCollection<Advertisement>(adQuery);
-    
-    const ad = ads?.[0];
+    const { data: ad, isLoading } = useDoc<Advertisement>(adDocRef);
 
     if (isLoading) {
         return (

@@ -180,9 +180,26 @@ export async function updateAdvertisementStatus(adId: string, status: 'approved'
         initializeFirebaseAdmin();
         const firestore = getFirestoreAdmin();
         
-        await firestore.collection('advertisements').doc(adId).update({
+        const adRef = firestore.collection('advertisements').doc(adId);
+        await adRef.update({
             status: validatedStatus
         });
+
+        // Update the public document that holds the currently approved ad
+        const publicAdRef = firestore.collection('publicContent').doc('currentAdvertisement');
+        if (validatedStatus === 'approved') {
+            const adDoc = await adRef.get();
+            if (adDoc.exists) {
+                // Set the approved ad to the public document
+                await publicAdRef.set(adDoc.data()!);
+            }
+        } else {
+            // If the ad being rejected/updated is the one currently public, delete it.
+            const publicAdDoc = await publicAdRef.get();
+            if (publicAdDoc.exists && publicAdDoc.data()?.id === adId) {
+                await publicAdRef.delete();
+            }
+        }
         
         revalidatePath('/dashboard/admin/advertisements');
         revalidatePath('/commerce');
@@ -198,6 +215,14 @@ export async function deleteAdvertisement(adId: string) {
         initializeFirebaseAdmin();
         const firestore = getFirestoreAdmin();
         await firestore.collection('advertisements').doc(adId).delete();
+
+        // Also check if this ad was the public one and delete it if so.
+        const publicAdRef = firestore.collection('publicContent').doc('currentAdvertisement');
+        const publicAdDoc = await publicAdRef.get();
+        if (publicAdDoc.exists && publicAdDoc.data()?.id === adId) {
+            await publicAdRef.delete();
+        }
+
         revalidatePath('/dashboard/admin/advertisements');
         revalidatePath('/commerce');
         return { success: true, message: 'Advertisement deleted.' };
@@ -206,4 +231,3 @@ export async function deleteAdvertisement(adId: string) {
         return { success: false, error: error.message || 'Failed to delete advertisement.' };
     }
 }
-    
