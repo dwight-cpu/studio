@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { FileText, UploadCloud, Trash2, Download, HardDriveUpload, FolderUp, DownloadCloud } from 'lucide-react';
+import { FileText, UploadCloud, Trash2, Download, HardDriveUpload, FolderUp } from 'lucide-react';
 import { format } from 'date-fns';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
@@ -131,16 +131,6 @@ export default function PublicFilesPage() {
 
   return (
     <div className="space-y-8">
-      <Alert>
-        <DownloadCloud className="h-4 w-4" />
-        <AlertTitle>Download Test</AlertTitle>
-        <AlertDescription>
-          To help diagnose the file upload issue, please try downloading this test file. 
-          <a href="/test-download.txt" download className="font-semibold underline ml-2">
-            Download Test File
-          </a>
-        </AlertDescription>
-      </Alert>
       <div className="flex items-center gap-4">
         <FolderUp className="h-8 w-8 text-primary" />
         <div>
