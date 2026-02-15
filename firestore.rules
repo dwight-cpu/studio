@@ -32,7 +32,8 @@ service cloud.firestore {
     
     function hasAdminClaim() {
       // Use this for list rules as it doesn't perform a 'get()'
-      return request.auth != null && request.auth.token.admin == true;
+      // This safer check prevents errors if the token object is null.
+      return request.auth != null && request.auth.token != null && request.auth.token.admin == true;
     }
 
     /**
