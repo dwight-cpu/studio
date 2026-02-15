@@ -1,5 +1,7 @@
+
 'use client';
 import { useState, useMemo, useEffect } from 'react';
+import Image from 'next/image';
 import { useUser } from '@/firebase';
 import { allGeneratedServices } from '@/lib/providers';
 import type { Service } from '@/lib/types';
@@ -10,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { AspectRatio } from '@/components/ui/aspect-ratio';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Video, Film } from 'lucide-react';
+import { Loader2, Video } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -134,44 +136,63 @@ function DemoRequestDialog({ service, children }: { service: Service; children: 
 
 function ServiceDemoCard({ service }: { service: Service }) {
   const isDemoAvailable = !!service.demoUrl;
+  const [isDemoOpen, setIsDemoOpen] = useState(false);
 
   return (
-    <Card className="flex flex-col h-full overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
-      <CardHeader className="p-4">
-        <CardTitle className="text-base font-bold line-clamp-2">{service.title}</CardTitle>
-        <CardDescription className="text-xs">by {service.seller.name}</CardDescription>
-      </CardHeader>
-      <CardContent className="p-4 pt-0 flex-grow">
-        {isDemoAvailable ? (
+    <>
+      <Card className="flex flex-col h-full overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+        <CardHeader className="p-4">
+          <CardTitle className="text-base font-bold line-clamp-2">{service.title}</CardTitle>
+          <CardDescription className="text-xs">by {service.seller.name}</CardDescription>
+        </CardHeader>
+        <CardContent className="p-4 pt-0 flex-grow">
           <AspectRatio ratio={16 / 9} className="bg-muted rounded-md overflow-hidden border">
-            <iframe
-              src={service.demoUrl}
-              title={service.title}
-              frameBorder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              className="w-full h-full"
+            <Image
+              src={service.imageUrl}
+              alt={service.title}
+              fill
+              className="object-cover"
+              data-ai-hint={service.imageHint}
               loading="lazy"
-            ></iframe>
+            />
           </AspectRatio>
-        ) : (
-          <div className="flex flex-col items-center justify-center h-full text-center p-4 bg-muted/30 rounded-md border-dashed border-2 aspect-video">
-            <Film className="h-10 w-10 text-muted-foreground mb-2" />
-            <p className="text-sm font-semibold">No Demo Available</p>
-            <p className="text-xs text-muted-foreground">Request a personalized demo below.</p>
-          </div>
-        )}
-      </CardContent>
-      <CardFooter className="p-4 pt-0">
-        {!isDemoAvailable && (
-          <DemoRequestDialog service={service}>
-            <Button className="w-full">Request a Demo</Button>
-          </DemoRequestDialog>
-        )}
-      </CardFooter>
-    </Card>
+        </CardContent>
+        <CardFooter className="p-4 pt-0">
+          {isDemoAvailable ? (
+            <Button className="w-full" onClick={() => setIsDemoOpen(true)}>
+              <Video className="mr-2 h-4 w-4" />
+              Watch Demo
+            </Button>
+          ) : (
+            <DemoRequestDialog service={service}>
+              <Button className="w-full">Request a Demo</Button>
+            </DemoRequestDialog>
+          )}
+        </CardFooter>
+      </Card>
+      {isDemoAvailable && (
+        <Dialog open={isDemoOpen} onOpenChange={setIsDemoOpen}>
+          <DialogContent className="max-w-4xl p-0 border-0">
+            <DialogHeader className="sr-only">
+              <DialogTitle>{service.title} Demo</DialogTitle>
+            </DialogHeader>
+            <AspectRatio ratio={16 / 9}>
+              <iframe
+                src={service.demoUrl}
+                title={service.title}
+                frameBorder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+                className="w-full h-full rounded-lg"
+              ></iframe>
+            </AspectRatio>
+          </DialogContent>
+        </Dialog>
+      )}
+    </>
   );
 }
+
 
 export default function DemosPage() {
   const servicesByCategory = useMemo(() => {
