@@ -32,7 +32,7 @@ service cloud.firestore {
     
     function hasAdminClaim() {
       // Use this for list rules as it doesn't perform a 'get()'
-      return request.auth.token.admin == true;
+      return request.auth != null && request.auth.token.admin == true;
     }
 
     /**
@@ -164,7 +164,7 @@ service cloud.firestore {
     }
 
     match /advertisements/{adId} {
-      allow read: if request.auth.uid == 'PQXg3gsHbZYmWM01t1ZAaKUnR953' || hasAdminClaim() || (resource.data.advertiserId == request.auth.uid);
+      allow get: if request.auth.uid == 'PQXg3gsHbZYmWM01t1ZAaKUnR953' || hasAdminClaim() || (resource.data.advertiserId == request.auth.uid);
       allow list: if request.auth.uid == 'PQXg3gsHbZYmWM01t1ZAaKUnR953' || hasAdminClaim();
       allow create: if isSignedIn() && request.resource.data.advertiserId == request.auth.uid;
       allow update, delete: if request.auth.uid == 'PQXg3gsHbZYmWM01t1ZAaKUnR953' || hasAdminClaim();
