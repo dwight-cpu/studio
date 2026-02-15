@@ -32,9 +32,9 @@ async function toWav(
   });
 }
 
-export const textToSpeech = ai.defineFlow(
+const textToSpeechFlow = ai.defineFlow(
   {
-    name: 'textToSpeech',
+    name: 'textToSpeechFlow',
     inputSchema: z.string(),
     outputSchema: z.string(),
   },
@@ -62,3 +62,8 @@ export const textToSpeech = ai.defineFlow(
     return `data:audio/wav;base64,${base64Wav}`;
   }
 );
+
+// Export an async wrapper function that is a valid Server Action
+export async function textToSpeech(query: string): Promise<string> {
+    return textToSpeechFlow(query);
+}
