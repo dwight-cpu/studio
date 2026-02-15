@@ -162,5 +162,12 @@ service cloud.firestore {
       allow read: if true;
       allow write: if hasAdminClaim();
     }
+
+    match /advertisements/{adId} {
+      allow read: if hasAdminClaim() || (resource.data.advertiserId == request.auth.uid);
+      allow list: if hasAdminClaim();
+      allow create: if isSignedIn() && request.resource.data.advertiserId == request.auth.uid;
+      allow update, delete: if hasAdminClaim();
+    }
   }
 }

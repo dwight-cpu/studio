@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo, Suspense, useEffect } from "react";
@@ -33,6 +34,7 @@ import { Separator } from "@/components/ui/separator";
 import { motion } from 'framer-motion';
 import { configuratorData } from '@/lib/service-configurators';
 import { Label } from "@/components/ui/label";
+import { AdvertisementCard } from "@/components/advertisement-card";
 
 function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { service: Service; onSelect: () => void; isSelected: boolean; selectionDisabled: boolean; }) {
     const { seller, title, price, priceModel, id, logoPath, rating, reviews, description } = service;
@@ -359,6 +361,8 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                 </div>
             </div>
         </Card>
+
+        <AdvertisementCard />
 
         <Card className="bg-card">
             <CardHeader>

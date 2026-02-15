@@ -171,4 +171,39 @@ export async function deleteCompanyLogo(logoPath: string) {
         return { success: false, error: error.message || 'Failed to delete logo.' };
     }
 }
+
+const adStatusSchema = z.enum(['approved', 'rejected']);
+
+export async function updateAdvertisementStatus(adId: string, status: 'approved' | 'rejected') {
+    try {
+        const validatedStatus = adStatusSchema.parse(status);
+        initializeFirebaseAdmin();
+        const firestore = getFirestoreAdmin();
+        
+        await firestore.collection('advertisements').doc(adId).update({
+            status: validatedStatus
+        });
+        
+        revalidatePath('/dashboard/admin/advertisements');
+        revalidatePath('/commerce');
+        return { success: true, message: `Ad status updated to ${validatedStatus}.` };
+    } catch (error: any) {
+        console.error("Error updating ad status:", error);
+        return { success: false, error: error.message || 'Failed to update ad status.' };
+    }
+}
+
+export async function deleteAdvertisement(adId: string) {
+    try {
+        initializeFirebaseAdmin();
+        const firestore = getFirestoreAdmin();
+        await firestore.collection('advertisements').doc(adId).delete();
+        revalidatePath('/dashboard/admin/advertisements');
+        revalidatePath('/commerce');
+        return { success: true, message: 'Advertisement deleted.' };
+    } catch (error: any) {
+        console.error("Error deleting advertisement:", error);
+        return { success: false, error: error.message || 'Failed to delete advertisement.' };
+    }
+}
     

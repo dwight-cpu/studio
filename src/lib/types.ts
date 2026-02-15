@@ -71,6 +71,18 @@ export type HomepageContent = {
   updatedAt?: any;
 };
 
+export type Advertisement = {
+  id: string;
+  advertiserId: string;
+  companyName: string;
+  adCopy: string;
+  imageUrl: string;
+  imageHint: string;
+  targetUrl: string;
+  status: 'pending' | 'approved' | 'rejected';
+  createdAt: any; // Firestore Timestamp
+};
+
 export type ServiceCategory = 
   | 'SD-WAN'
   | 'Data Center Services'
