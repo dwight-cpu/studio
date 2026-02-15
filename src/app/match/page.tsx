@@ -7,21 +7,24 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Progress } from "@/components/ui/progress";
-import { Loader2, Sparkles, AlertCircle, Star, MessageSquare } from 'lucide-react';
+import { Loader2, Sparkles, AlertCircle, Star, MessageSquare, Briefcase, Award, KeyRound } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { findMatchingProviders, RecommendedService } from './action';
 import { useStorageUrl } from '@/hooks/use-storage-url';
 import { CartControls } from '@/components/cart-controls';
-import type { CartItem } from '@/context/cart-context';
+import type { CartItem, Service } from '@/lib/types';
 import { categoryDetails } from '@/lib/category-data';
+import { Checkbox } from '@/components/ui/checkbox';
+import { useToast } from '@/hooks/use-toast';
+import { ComparisonToolbar } from '@/components/comparison-toolbar';
 
 const formSchema = z.object({
   serviceCategory: z.string().min(1, "Please select a service category."),
@@ -52,7 +55,7 @@ function ProviderLogo({ name, logoPath }: { name: string, logoPath: string }) {
     );
 }
 
-function RecommendationCard({ recommendation }: { recommendation: RecommendedService }) {
+function RecommendationCard({ recommendation, onSelect, isSelected, selectionDisabled }: { recommendation: RecommendedService, onSelect: () => void, isSelected: boolean, selectionDisabled: boolean }) {
   const { matchScore, reason, ...service } = recommendation;
   const cartItem: CartItem = {
       id: service.id,
@@ -109,6 +112,20 @@ function RecommendationCard({ recommendation }: { recommendation: RecommendedSer
              <Button asChild variant="outline" size="sm" className="w-full">
                 <Link href={`/services/${service.id}`}>View Details</Link>
             </Button>
+             <div className="flex items-center space-x-2 pt-2 border-t w-full mt-2">
+                <Checkbox
+                    id={`compare-${service.id}`}
+                    onCheckedChange={onSelect}
+                    checked={isSelected}
+                    disabled={selectionDisabled && !isSelected}
+                />
+                <label
+                    htmlFor={`compare-${service.id}`}
+                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                >
+                    Compare
+                </label>
+            </div>
         </CardFooter>
     </Card>
   )
@@ -119,6 +136,9 @@ export default function MatchPage() {
   const [error, setError] = useState<string | null>(null);
   const [recommendations, setRecommendations] = useState<RecommendedService[] | null>(null);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [selectedForComparison, setSelectedForComparison] = useState<Service[]>([]);
+  const router = useRouter();
+  const { toast } = useToast();
 
   const categories = Object.keys(categoryDetails).sort();
   
@@ -168,6 +188,29 @@ export default function MatchPage() {
   const displayedRecommendations = isExpanded ? recommendations : recommendations?.slice(0, 3);
   const hiddenCount = recommendations ? recommendations.length - 3 : 0;
 
+  const handleSelectService = (service: Service) => {
+    const isSelected = selectedForComparison.some(s => s.id === service.id);
+
+    if (isSelected) {
+        setSelectedForComparison(selectedForComparison.filter(s => s.id !== service.id));
+    } else {
+        if (selectedForComparison.length >= 4) {
+            toast({
+                variant: 'destructive',
+                title: 'Selection Limit Reached',
+                description: 'You can compare a maximum of 4 services.'
+            });
+            return;
+        }
+        setSelectedForComparison([...selectedForComparison, service]);
+    }
+  };
+  
+  const handleCompare = () => {
+    const ids = selectedForComparison.map(s => s.id).join(',');
+    router.push(`/compare?ids=${ids}`);
+  };
+
   return (
     <div className="flex flex-col gap-8">
       <div className="flex items-center gap-4">
@@ -194,7 +237,10 @@ export default function MatchPage() {
                         name="serviceCategory"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Service Category</FormLabel>
+                                <FormLabel className="flex items-center gap-2">
+                                    <Briefcase className="h-4 w-4" />
+                                    Service Category
+                                </FormLabel>
                                 <Select onValueChange={(value) => {
                                     field.onChange(value);
                                     form.setValue('keywords', '');
@@ -218,7 +264,10 @@ export default function MatchPage() {
                         name="expertise"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Required Expertise</FormLabel>
+                                <FormLabel className="flex items-center gap-2">
+                                    <Award className="h-4 w-4" />
+                                    Required Expertise
+                                </FormLabel>
                                 <Select onValueChange={field.onChange} value={field.value} disabled={!selectedCategory}>
                                     <FormControl>
                                         <SelectTrigger><SelectValue placeholder="Select expertise..." /></SelectTrigger>
@@ -238,7 +287,10 @@ export default function MatchPage() {
                         name="keywords"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Primary Keyword</FormLabel>
+                                <FormLabel className="flex items-center gap-2">
+                                    <KeyRound className="h-4 w-4" />
+                                    Primary Keyword
+                                </FormLabel>
                                  <Select onValueChange={field.onChange} value={field.value} disabled={!selectedCategory}>
                                     <FormControl>
                                         <SelectTrigger><SelectValue placeholder="Select a keyword..." /></SelectTrigger>
@@ -301,7 +353,13 @@ export default function MatchPage() {
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                     {displayedRecommendations?.map(rec => (
-                        <RecommendationCard key={rec.id} recommendation={rec} />
+                        <RecommendationCard 
+                            key={rec.id} 
+                            recommendation={rec}
+                            onSelect={() => handleSelectService(rec)}
+                            isSelected={selectedForComparison.some(s => s.id === rec.id)}
+                            selectionDisabled={selectedForComparison.length >= 4 && !selectedForComparison.some(s => s.id === rec.id)}
+                        />
                     ))}
                 </div>
                 {hasMoreRecommendations && (
@@ -313,6 +371,13 @@ export default function MatchPage() {
                 )}
             </div>
         )}
+        <ComparisonToolbar 
+            selectedServices={selectedForComparison}
+            onCompare={handleCompare}
+            onClear={() => setSelectedForComparison([])}
+        />
     </div>
   );
 }
+
+    
