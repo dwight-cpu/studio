@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useTransition } from 'react';
@@ -238,7 +237,7 @@ export default function MatchPage() {
                         render={({ field }) => (
                             <FormItem>
                                 <FormLabel className="flex items-center gap-2">
-                                    <Briefcase className="h-4 w-4 text-primary" />
+                                    <Briefcase className="h-4 w-4 text-chart-1" />
                                     Service Category
                                 </FormLabel>
                                 <Select onValueChange={(value) => {
@@ -265,7 +264,7 @@ export default function MatchPage() {
                         render={({ field }) => (
                             <FormItem>
                                 <FormLabel className="flex items-center gap-2">
-                                    <Award className="h-4 w-4 text-primary" />
+                                    <Award className="h-4 w-4 text-chart-2" />
                                     Required Expertise
                                 </FormLabel>
                                 <Select onValueChange={field.onChange} value={field.value} disabled={!selectedCategory}>
@@ -288,7 +287,7 @@ export default function MatchPage() {
                         render={({ field }) => (
                             <FormItem>
                                 <FormLabel className="flex items-center gap-2">
-                                    <KeyRound className="h-4 w-4 text-primary" />
+                                    <KeyRound className="h-4 w-4 text-chart-3" />
                                     Primary Keyword
                                 </FormLabel>
                                  <Select onValueChange={field.onChange} value={field.value} disabled={!selectedCategory}>
