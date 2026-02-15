@@ -1,3 +1,4 @@
+
 'use client';
 import { useMemo } from 'react';
 import Image from 'next/image';
@@ -6,7 +7,7 @@ import { allGeneratedServices } from '@/lib/providers';
 import type { Service } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Video } from 'lucide-react';
+import { Video, Sparkles, ShoppingCart } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 function DemoCategoryCard({ category, services }: { category: string; services: Service[] }) {
@@ -74,8 +75,20 @@ export default function DemosPage() {
                         <h1 className="text-3xl font-bold tracking-tight">Product Demos & Trials</h1>
                     </div>
                     <p className="text-muted-foreground mt-1">
-                        Aggregate demo access, centralize vendor evaluation, and compare solutions side-by-side.
+                        Watch demos, compare solutions, and start free trials all in one place.
                     </p>
+                     <div className="mt-8 flex flex-col sm:flex-row gap-4">
+                        <Button asChild size="lg" className="transition-all hover:scale-105">
+                            <Link href="/commerce">
+                            <ShoppingCart className="mr-2" /> Browse Marketplace
+                            </Link>
+                        </Button>
+                        <Button asChild size="lg" variant="secondary" className="transition-all hover:scale-105 hover:bg-accent">
+                            <Link href="/match">
+                            <Sparkles className="mr-2" /> Find a Provider
+                            </Link>
+                        </Button>
+                    </div>
                 </div>
                 <div className="relative h-48 md:h-full w-full min-h-[150px]">
                     <Image 
