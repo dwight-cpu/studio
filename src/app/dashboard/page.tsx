@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
   Card,
   CardContent,
@@ -183,37 +183,53 @@ function UserDashboard({ user }: { user: FirebaseUser | null }) {
 
 // --- Admin Dashboard ---
 function AdminDashboard({ user }: { user: FirebaseUser | null }) {
-    // --- Data Processing ---
-    const totalRevenue = allTransactions.reduce((acc, t) => acc + t.amount, 0);
-    const totalUsers = users.length;
-    const servicesSold = allTransactions.length;
-    const activeProjects = allTransactions.filter(t => t.status === 'In Progress').length;
-
-    // Monthly revenue for chart
-    const monthlyRevenue = allTransactions.reduce((acc, transaction) => {
-        const month = format(parseISO(transaction.date), 'MMM');
-        acc[month] = (acc[month] || 0) + transaction.amount;
-        return acc;
-    }, {} as Record<string, number>);
-
-    const revenueChartData = Object.keys(monthlyRevenue).map(month => ({
-        month,
-        revenue: monthlyRevenue[month],
-    })).sort((a,b) => new Date(`1 ${a.month} 2023`) > new Date(`1 ${b.month} 2023`) ? 1 : -1);
-
-    // Sales by category for chart
-    const salesByCategory = allTransactions.reduce((acc, transaction) => {
-        const category = transaction.service.category;
-        acc[category] = (acc[category] || 0) + transaction.amount;
-        return acc;
-    }, {} as Record<string, number>);
     
-    const categoryChartData = Object.keys(salesByCategory).map(category => ({
-        category,
-        revenue: salesByCategory[category]
-    })).sort((a, b) => b.revenue - a.revenue);
+    // --- Data Processing ---
+    const { revenueChartData, totalRevenue, categoryChartData, servicesSold, activeProjects } = useMemo(() => {
+        const revenueData = [];
+        let currentRevenue = 10000;
+        let currentDate = new Date('2025-01-01T08:00:00Z');
 
-    // Mock data for new charts
+        for (let i = 0; i < 14; i++) {
+            revenueData.push({
+                month: format(currentDate, 'MMM yy'),
+                revenue: currentRevenue
+            });
+            currentRevenue += 15000;
+            currentDate.setMonth(currentDate.getMonth() + 1);
+        }
+
+        const calculatedTotalRevenue = revenueData.reduce((acc, item) => acc + item.revenue, 0);
+
+        const categories = [
+            'SD-WAN', 
+            'Data Center Services', 
+            'Cloud Security Services (SSE)', 
+            'VoIP Solutions', 
+            'Managed Detection and Response (MDR)',
+            'Internet Access'
+        ];
+        const proportions = [0.25, 0.20, 0.18, 0.15, 0.12, 0.10];
+        
+        const categoryData = categories.map((category, index) => ({
+            category,
+            revenue: calculatedTotalRevenue * proportions[index]
+        })).sort((a, b) => b.revenue - a.revenue);
+
+        const calculatedServicesSold = Math.floor(calculatedTotalRevenue / 7500);
+        const calculatedActiveProjects = Math.floor(calculatedServicesSold * 0.4);
+
+        return {
+            revenueChartData: revenueData,
+            totalRevenue: calculatedTotalRevenue,
+            categoryChartData: categoryData,
+            servicesSold: calculatedServicesSold,
+            activeProjects: calculatedActiveProjects
+        };
+    }, []);
+
+    const totalUsers = users.length;
+    
     const visitsData = [
         { month: 'Jun', visits: 8241 },
         { month: 'Jul', visits: 9523 },
