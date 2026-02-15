@@ -5,6 +5,7 @@ import React, { useState, useTransition } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useForm, FormProvider } from 'react-hook-form';
+import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -14,12 +15,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { ArrowLeft, ArrowRight, MessageSquare, Star, Loader2, Sparkles } from 'lucide-react';
-import type { Service } from '@/lib/types';
-import { allGeneratedServices } from "@/lib/providers";
+import type { Service, RecommendedService } from '@/lib/types';
 import type { CartItem } from '@/context/cart-context';
 import { CartControls } from '@/components/cart-controls';
 import { generateServiceRecommendation } from '@/ai/flows/generate-service-recommendation';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
+import { ComparisonToolbar } from '@/components/comparison-toolbar';
+import { useToast } from '@/hooks/use-toast';
 
 // Types from the JSON structure
 type Question = {
@@ -180,7 +182,7 @@ const renderQuestion = (question: Question, control: any) => {
   }
 };
 
-function RecommendationCard({ service, justification }: { service: Service, justification: string }) {
+function RecommendationCard({ service, onSelect, isSelected, selectionDisabled }: { service: RecommendedService, onSelect: () => void, isSelected: boolean, selectionDisabled: boolean }) {
 
     const cartItem: CartItem = {
         id: service.id,
@@ -193,42 +195,54 @@ function RecommendationCard({ service, justification }: { service: Service, just
     };
 
     return (
-        <Card>
+        <Card className="flex flex-col h-full overflow-hidden">
             <CardHeader>
-                <CardTitle className="flex items-center gap-2"><Sparkles className="text-primary"/> Our Top Recommendation</CardTitle>
-                <CardDescription>{justification}</CardDescription>
+                <CardTitle className="text-lg">{service.title}</CardTitle>
+                <CardDescription>by {service.seller.name}</CardDescription>
+                <div className="flex items-center gap-2 pt-1">
+                    <Star className="h-4 w-4 text-primary fill-primary" />
+                    <span className="font-bold">{service.rating}</span>
+                    <span className="text-sm text-muted-foreground">({service.reviews} reviews)</span>
+                </div>
             </CardHeader>
-            <CardContent className="space-y-4">
-                 <div className="flex flex-col sm:flex-row gap-6">
-                    <div className="relative w-full sm:w-1/3 h-40 rounded-md overflow-hidden">
-                        <Image src={service.imageUrl} alt={service.title} fill className="object-cover" />
-                    </div>
-                    <div className="flex-1 space-y-2">
-                        <h3 className="text-xl font-bold">{service.title}</h3>
-                        <p className="text-muted-foreground">by {service.seller.name}</p>
-                        <div className="flex items-center gap-1">
-                            <Star className="w-5 h-5 text-primary fill-primary" />
-                            <span className="font-bold">{service.rating.toFixed(1)}</span>
-                            <span className="text-muted-foreground">({service.reviews} reviews)</span>
-                        </div>
-                        <p className="text-2xl font-bold pt-2">${service.price.toLocaleString()}/mo</p>
-                    </div>
+            <CardContent className="flex-grow space-y-4">
+                 <div>
+                    <p className="text-sm font-semibold mb-1">Match Score: {Math.round(service.matchScore)}%</p>
+                    <Progress value={service.matchScore} />
                  </div>
-                 <div className="flex flex-col sm:flex-row gap-2 pt-4">
+                 <div>
+                    <p className="text-sm font-semibold">Reason:</p>
+                    <p className="text-sm text-muted-foreground line-clamp-3">{service.justification}</p>
+                 </div>
+            </CardContent>
+            <CardFooter className="flex flex-col gap-2 items-stretch">
+                <div className="flex flex-col sm:flex-row gap-2">
                     <CartControls item={cartItem} />
-                    <Button asChild variant="secondary" className="w-full sm:w-auto">
+                     <Button asChild variant="secondary" size="sm" className="w-full flex-grow">
                         <Link href={`/dashboard/messages?recipient=${service.seller.id}`}>
                             <MessageSquare className="mr-2 h-4 w-4" />
-                            Chat with Seller
-                        </Link>
-                    </Button>
-                    <Button asChild variant="outline" className="w-full sm:w-auto">
-                        <Link href={`/services/${service.id}`}>
-                            View Details
+                            Chat
                         </Link>
                     </Button>
                 </div>
-            </CardContent>
+                 <Button asChild variant="outline" size="sm" className="w-full">
+                    <Link href={`/services/${service.id}`}>View Details</Link>
+                </Button>
+                <div className="flex items-center space-x-2 pt-2 border-t w-full mt-2">
+                    <Checkbox
+                        id={`compare-${service.id}`}
+                        onCheckedChange={onSelect}
+                        checked={isSelected}
+                        disabled={selectionDisabled && !isSelected}
+                    />
+                    <label
+                        htmlFor={`compare-${service.id}`}
+                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                    >
+                        Compare
+                    </label>
+                </div>
+            </CardFooter>
         </Card>
     );
 }
@@ -237,8 +251,11 @@ export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceCo
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [isComplete, setIsComplete] = useState(false);
   const [isPending, startTransition] = useTransition();
-  const [recommendation, setRecommendation] = useState<{service: Service, justification: string} | null>(null);
+  const [recommendations, setRecommendations] = useState<RecommendedService[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [selectedForComparison, setSelectedForComparison] = useState<Service[]>([]);
+  const router = useRouter();
+  const { toast } = useToast();
   
   const methods = useForm({
       defaultValues: config.steps.flatMap(s => s.questions).reduce((acc, q) => {
@@ -259,12 +276,9 @@ export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceCo
   const formData = methods.watch();
 
   const visibleSteps = config.steps.filter(stepConfig => {
-    if (!stepConfig.dependsOn) return true; // Always show steps without dependencies
+    if (!stepConfig.dependsOn) return true;
     const { field, value } = stepConfig.dependsOn;
     const fieldValue = formData[field];
-
-    // For radio/select, it's a direct comparison
-    // For checkbox, check if the array includes the value
     if (Array.isArray(fieldValue)) {
         return fieldValue.includes(value);
     }
@@ -288,12 +302,7 @@ export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceCo
                  serviceCategory,
                  userConfiguration: formData
              });
-             const recommendedService = allGeneratedServices.find(s => s.id === result.recommendedServiceId);
-             if (recommendedService) {
-                 setRecommendation({service: recommendedService, justification: result.justification});
-             } else {
-                 setError('The AI recommended a service that could not be found.');
-             }
+             setRecommendations(result.recommendations);
           } catch(e: any) {
               console.error(e);
               setError(e.message || "An error occurred while generating the recommendation.");
@@ -306,9 +315,8 @@ export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceCo
   const handleBack = () => {
     if (isComplete) {
       setIsComplete(false);
-      setRecommendation(null);
+      setRecommendations(null);
       setError(null);
-      // Don't reset step index, so user returns to the last question
     } else if (currentStepIndex > 0) {
       setCurrentStepIndex(currentStepIndex - 1);
     }
@@ -318,9 +326,34 @@ export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceCo
       methods.reset();
       setCurrentStepIndex(0);
       setIsComplete(false);
-      setRecommendation(null);
+      setRecommendations(null);
       setError(null);
+      setSelectedForComparison([]);
   }
+
+  const handleSelectService = (service: Service) => {
+    const isSelected = selectedForComparison.some(s => s.id === service.id);
+
+    if (isSelected) {
+        setSelectedForComparison(selectedForComparison.filter(s => s.id !== service.id));
+    } else {
+        if (selectedForComparison.length >= 4) {
+            toast({
+                variant: 'destructive',
+                title: 'Selection Limit Reached',
+                description: 'You can compare a maximum of 4 services.'
+            });
+            return;
+        }
+        setSelectedForComparison([...selectedForComparison, service]);
+    }
+  };
+  
+  const handleCompare = () => {
+    const ids = selectedForComparison.map(s => s.id).join(',');
+    router.push(`/compare?ids=${ids}`);
+  };
+
 
   if (isComplete) {
     return (
@@ -328,7 +361,7 @@ export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceCo
             <Card>
                 <CardHeader>
                     <CardTitle>Configuration Summary</CardTitle>
-                    <CardDescription>Here is a summary of your selections. Based on this, we are generating a recommendation for you.</CardDescription>
+                    <CardDescription>Here is a summary of your selections. Based on this, we have generated our top recommendations for you.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                 {Object.entries(formData).map(([key, value]) => {
@@ -349,7 +382,7 @@ export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceCo
                 <Card className="flex flex-col items-center justify-center p-8 text-center min-h-[200px]">
                     <Loader2 className="h-12 w-12 text-primary animate-spin mb-4" />
                     <h3 className="text-xl font-semibold">Analyzing your needs...</h3>
-                    <p className="text-muted-foreground mt-2">Our AI is finding the best provider for you.</p>
+                    <p className="text-muted-foreground mt-2">Our AI is finding the best providers for you.</p>
                 </Card>
             )}
 
@@ -360,11 +393,32 @@ export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceCo
                 </Alert>
             )}
 
-            {recommendation && (
-                <RecommendationCard service={recommendation.service} justification={recommendation.justification} />
+            {recommendations && (
+                 <div className="space-y-6">
+                    <div className="flex items-center gap-2">
+                        <Sparkles className="text-primary h-6 w-6" />
+                        <h2 className="text-2xl font-bold">Your Top Matches</h2>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                        {recommendations.map(rec => (
+                            <RecommendationCard 
+                                key={rec.id} 
+                                service={rec} 
+                                onSelect={() => handleSelectService(rec)}
+                                isSelected={selectedForComparison.some(s => s.id === rec.id)}
+                                selectionDisabled={selectedForComparison.length >= 4 && !selectedForComparison.some(s => s.id === rec.id)}
+                            />
+                        ))}
+                    </div>
+                </div>
             )}
 
             <Button onClick={handleStartOver} variant="outline"><ArrowLeft className="mr-2 h-4 w-4" /> Start Over</Button>
+            <ComparisonToolbar 
+                selectedServices={selectedForComparison}
+                onCompare={handleCompare}
+                onClear={() => setSelectedForComparison([])}
+            />
         </div>
     );
   }
@@ -398,5 +452,3 @@ export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceCo
     </FormProvider>
   );
 }
-
-    

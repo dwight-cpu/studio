@@ -187,6 +187,11 @@ export interface AssistantMessage {
   audio?: string;
 }
 
+export type RecommendedService = Service & {
+  justification: string;
+  matchScore: number;
+};
+
 // Schemas for Service Recommendation Flow
 export const ServiceRecommendationInputSchema = z.object({
   serviceCategory: z.string().describe('The category of service the user is looking for.'),
@@ -194,8 +199,6 @@ export const ServiceRecommendationInputSchema = z.object({
 });
 export type ServiceRecommendationInput = z.infer<typeof ServiceRecommendationInputSchema>;
 
-export const ServiceRecommendationOutputSchema = z.object({
-  recommendedServiceId: z.string().describe('The unique ID of the single best service provider that matches the user\'s needs.'),
-  justification: z.string().describe('A concise, user-friendly explanation of why this specific service was recommended, highlighting how it meets the user\'s criteria.'),
-});
-export type ServiceRecommendationOutput = z.infer<typeof ServiceRecommendationOutputSchema>;
+export type ServiceRecommendationOutput = {
+  recommendations: RecommendedService[];
+};

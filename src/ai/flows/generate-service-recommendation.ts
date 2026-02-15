@@ -6,13 +6,14 @@
  */
 
 import { allGeneratedServices } from '@/lib/providers';
-import { type ServiceRecommendationInput, type ServiceRecommendationOutput } from '@/lib/types';
+import { type ServiceRecommendationInput, type ServiceRecommendationOutput, type RecommendedService } from '@/lib/types';
 import type { Service } from '@/lib/types';
 
 
 /**
- * Finds the best service provider by scoring them against the user's configuration.
+ * Finds the best service providers by scoring them against the user's configuration.
  * This function runs locally without calling an external AI service.
+ * It now returns the top 3 recommendations.
  */
 export async function generateServiceRecommendation(input: ServiceRecommendationInput): Promise<ServiceRecommendationOutput> {
   const { serviceCategory, userConfiguration } = input;
@@ -27,7 +28,7 @@ export async function generateServiceRecommendation(input: ServiceRecommendation
   }
 
   // 2. Score each service based on the user's configuration
-  const scoredServices = availableServices.map(service => {
+  let scoredServices = availableServices.map(service => {
     let score = 0;
     const reasons: string[] = [];
 
@@ -38,7 +39,7 @@ export async function generateServiceRecommendation(input: ServiceRecommendation
       }
       
       const checkAndScore = (val: string) => {
-        const lowerVal = val.toLowerCase();
+        const lowerVal = String(val).toLowerCase();
 
         // Higher score for feature/keyword matches
         if (service.features.some(f => f.toLowerCase().includes(lowerVal))) {
@@ -68,34 +69,36 @@ export async function generateServiceRecommendation(input: ServiceRecommendation
     return { service, score, reasons };
   });
 
-  // 3. Sort by score to find the best match
+  // 3. Sort by score to find the best matches
   scoredServices.sort((a, b) => b.score - a.score);
 
-  const topRecommendation = scoredServices[0];
-
-  if (!topRecommendation || topRecommendation.score <= 5) { // Threshold to ensure a meaningful match
-    // If no good match, recommend the highest-rated service in the category as a fallback
-    const highestRated = availableServices.sort((a,b) => b.rating - a.rating)[0];
-    return {
-        recommendedServiceId: highestRated.id,
-        justification: `While no single provider was a perfect match for all your criteria, this is the highest-rated service in the "${serviceCategory}" category. It is a strong, general-purpose solution worth considering.`
-    };
-  }
+  const topRecommendations = scoredServices.slice(0, 3);
   
-  // 4. Create justification text
-  let justification = `This service is our top recommendation.`;
-  if (topRecommendation.reasons.length > 0) {
-      const uniqueReasons = [...new Set(topRecommendation.reasons)];
-       if (uniqueReasons.length > 1) {
-            const lastReason = uniqueReasons.pop();
-            justification = `A strong match because it ${uniqueReasons.join(', ')} and ${lastReason}.`;
-        } else {
-            justification = `A great choice because it ${uniqueReasons[0]}.`;
-        }
+  if (topRecommendations.length === 0) {
+     throw new Error(`Could not determine a good match for your configuration.`);
   }
 
-  return {
-    recommendedServiceId: topRecommendation.service.id,
-    justification: justification,
-  };
+  const maxScore = topRecommendations[0].score > 0 ? topRecommendations[0].score : 100;
+
+  // 4. Format the output
+  const recommendations: RecommendedService[] = topRecommendations.map(rec => {
+      let justification = `This service is a strong recommendation.`;
+      if (rec.reasons.length > 0) {
+          const uniqueReasons = [...new Set(rec.reasons)];
+           if (uniqueReasons.length > 1) {
+                const lastReason = uniqueReasons.pop();
+                justification = `A strong match because it ${uniqueReasons.join(', ')} and ${lastReason}.`;
+            } else {
+                justification = `A great choice because it ${uniqueReasons[0]}.`;
+            }
+      }
+      return {
+          ...rec.service,
+          justification: justification,
+          matchScore: Math.min(100, Math.round((rec.score / maxScore) * 100))
+      }
+  });
+
+
+  return { recommendations };
 }
