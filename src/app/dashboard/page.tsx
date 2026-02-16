@@ -1,3 +1,4 @@
+
 'use client';
 import { useState, useEffect, useMemo } from 'react';
 import {
@@ -191,7 +192,9 @@ function AdminDashboard({ user }: { user: FirebaseUser | null }) {
         categoryChartData, 
         servicesSold, 
         activeProjects,
-        recentSalesData 
+        recentSalesData,
+        janYoYGrowth,
+        febYoYGrowth,
     } = useMemo(() => {
         const revenueData = [];
         let currentRevenue = 10000;
@@ -207,6 +210,14 @@ function AdminDashboard({ user }: { user: FirebaseUser | null }) {
         }
 
         const calculatedTotalRevenue = revenueData.reduce((acc, item) => acc + item.revenue, 0);
+        
+        const jan25Revenue = revenueData[0].revenue;
+        const jan26Revenue = revenueData[12].revenue;
+        const calculatedJanYoY = ((jan26Revenue - jan25Revenue) / jan25Revenue) * 100;
+
+        const feb25Revenue = revenueData[1].revenue;
+        const feb26Revenue = revenueData[13].revenue;
+        const calculatedFebYoY = ((feb26Revenue - feb25Revenue) / feb25Revenue) * 100;
 
         const categories = [
             'SD-WAN', 
@@ -250,7 +261,9 @@ function AdminDashboard({ user }: { user: FirebaseUser | null }) {
             categoryChartData: categoryData,
             servicesSold: calculatedServicesSold,
             activeProjects: calculatedActiveProjects,
-            recentSalesData: generatedRecentSales
+            recentSalesData: generatedRecentSales,
+            janYoYGrowth: calculatedJanYoY,
+            febYoYGrowth: calculatedFebYoY,
         };
     }, []);
 
@@ -275,6 +288,7 @@ function AdminDashboard({ user }: { user: FirebaseUser | null }) {
         'hsl(var(--chart-5))',
     ];
 
+    const blueShades = ['hsl(220 70% 85%)', 'hsl(220 70% 70%)', 'hsl(220 70% 55%)', 'hsl(220 70% 40%)'];
 
     return (
         <div className="flex flex-col gap-8">
@@ -362,9 +376,23 @@ function AdminDashboard({ user }: { user: FirebaseUser | null }) {
                                 <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `$${value/1000}k`} />
                                 <Tooltip formatter={(value: number) => `$${value.toLocaleString()}`} />
                                 <Legend />
-                                <Bar dataKey="revenue" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} />
+                                <Bar dataKey="revenue" radius={[4, 4, 0, 0]}>
+                                    {revenueChartData.map((entry, index) => (
+                                        <Cell key={`cell-${index}`} fill={blueShades[index % blueShades.length]} />
+                                    ))}
+                                </Bar>
                             </BarChart>
                         </ResponsiveContainer>
+                         <div className="mt-6 flex justify-around p-4 border-t">
+                            <div className="text-center">
+                                <p className="text-sm text-muted-foreground">Jan YoY Growth</p>
+                                <p className="text-2xl font-bold text-chart-2">+{janYoYGrowth.toFixed(0)}%</p>
+                            </div>
+                            <div className="text-center">
+                                <p className="text-sm text-muted-foreground">Feb YoY Growth</p>
+                                <p className="text-2xl font-bold text-chart-2">+{febYoYGrowth.toFixed(0)}%</p>
+                            </div>
+                        </div>
                     </CardContent>
                 </Card>
 
