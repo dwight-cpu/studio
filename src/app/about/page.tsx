@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Button } from "@/components/ui/button";
@@ -16,7 +17,7 @@ const leadershipTeam = [
         name: "Dwight Nelson",
         title: "President and CEO",
         bio: "Dwight is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $125M in revenue growth at leading companies, including IBM, MCI, and Verizon.",
-        imageUrl: "https://images.unsplash.com/photo-1568602471122-7832951cc4c5?q=80&w=800&auto=format&fit=crop",
+        imageUrl: "https://storage.googleapis.com/project-sparkle/v1/user_request_images/1d47155d-1638-4344-95a9-346d14878a87.jpeg",
         imageHint: "male CEO portrait"
     },
     {
@@ -252,3 +253,4 @@ export default function AboutPage() {
     </div>
   );
 }
+    
