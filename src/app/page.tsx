@@ -1,4 +1,3 @@
-
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
@@ -128,7 +127,7 @@ export default function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 items-center">
             <div className="p-8 md:p-12">
               <h1 className="text-4xl md:text-5xl font-extrabold tracking-tighter text-foreground">
-                Intelligence that Connects IT Buyers and Sellers
+                The AI Marketplace That Simplifies IT Purchasing
               </h1>
                 <div className="relative h-48 w-full my-6 rounded-lg overflow-hidden">
                  {isLoadingHero ? <Skeleton className="h-full w-full"/> : (
@@ -143,7 +142,7 @@ export default function HomePage() {
                   )}
                 </div>
               <p className="max-w-xl mt-4 text-muted-foreground text-lg">
-                A marketplace dedicated for sourcing and providing high-quality technology solutions. Connect with experts and grow your business.
+                Compare vendors. Accelerate decisions. Gain cost visibility. Optimize spend.
               </p>
                 <div className="mt-8 flex flex-col sm:flex-row gap-4">
                   <Button asChild size="lg" className="transition-all hover:scale-105">
