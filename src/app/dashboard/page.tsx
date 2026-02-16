@@ -185,18 +185,25 @@ function UserDashboard({ user }: { user: FirebaseUser | null }) {
 function AdminDashboard({ user }: { user: FirebaseUser | null }) {
     
     // --- Data Processing ---
-    const { revenueChartData, totalRevenue, categoryChartData, servicesSold, activeProjects } = useMemo(() => {
+    const { 
+        revenueChartData, 
+        totalRevenue, 
+        categoryChartData, 
+        servicesSold, 
+        activeProjects,
+        recentSalesData 
+    } = useMemo(() => {
         const revenueData = [];
         let currentRevenue = 10000;
         let currentDate = new Date('2025-01-01T08:00:00Z');
 
         for (let i = 0; i < 14; i++) {
             revenueData.push({
-                month: format(currentDate, 'MMM yy'),
+                month: format(currentDate, 'MMM yy').replace(' ', "'"),
                 revenue: currentRevenue
             });
-            currentRevenue += 15000;
             currentDate.setMonth(currentDate.getMonth() + 1);
+            currentRevenue += 15000;
         }
 
         const calculatedTotalRevenue = revenueData.reduce((acc, item) => acc + item.revenue, 0);
@@ -219,12 +226,31 @@ function AdminDashboard({ user }: { user: FirebaseUser | null }) {
         const calculatedServicesSold = Math.floor(calculatedTotalRevenue / 7500);
         const calculatedActiveProjects = Math.floor(calculatedServicesSold * 0.4);
 
+        // Generate Recent Sales Data
+        const feb2026Revenue = revenueData.find(d => d.month === "Feb'26")?.revenue || 205000;
+        const avgDailySales = feb2026Revenue / 20; // Assume 20 business days in Feb
+        
+        const generatedRecentSales = [];
+        const today = new Date();
+        for (let i = 9; i >= 0; i--) {
+            // Fluctuate by +/- 15%
+            const fluctuation = (Math.random() - 0.5) * 0.3; 
+            const daySales = Math.round(avgDailySales * (1 + fluctuation));
+            const date = new Date(today);
+            date.setDate(today.getDate() - i);
+            generatedRecentSales.push({
+                day: format(date, 'MMM d'),
+                sales: daySales
+            });
+        }
+
         return {
             revenueChartData: revenueData,
             totalRevenue: calculatedTotalRevenue,
             categoryChartData: categoryData,
             servicesSold: calculatedServicesSold,
-            activeProjects: calculatedActiveProjects
+            activeProjects: calculatedActiveProjects,
+            recentSalesData: generatedRecentSales
         };
     }, []);
 
@@ -364,6 +390,25 @@ function AdminDashboard({ user }: { user: FirebaseUser | null }) {
                     </CardContent>
                 </Card>
                 
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Recent Sales Trend</CardTitle>
+                        <CardDescription>Sales activity over the last 10 business days.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="pl-2">
+                        <ResponsiveContainer width="100%" height={350}>
+                            <LineChart data={recentSalesData}>
+                                <CartesianGrid strokeDasharray="3 3" />
+                                <XAxis dataKey="day" stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
+                                <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `$${Math.round(value / 1000)}k`} />
+                                <Tooltip formatter={(value: number) => `$${value.toLocaleString()}`} />
+                                <Legend />
+                                <Line type="monotone" dataKey="sales" name="Sales" stroke="hsl(var(--chart-3))" strokeWidth={2} dot={{ r: 4, fill: "hsl(var(--chart-3))" }} activeDot={{ r: 8 }} />
+                            </LineChart>
+                        </ResponsiveContainer>
+                    </CardContent>
+                </Card>
+
                  <Card>
                     <CardHeader>
                         <CardTitle>Site Visits Over Time</CardTitle>
@@ -377,39 +422,12 @@ function AdminDashboard({ user }: { user: FirebaseUser | null }) {
                                 <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `${value/1000}k`} />
                                 <Tooltip formatter={(value: number) => value.toLocaleString()} />
                                 <Legend />
-                                <Line type="monotone" dataKey="visits" stroke="hsl(var(--chart-3))" strokeWidth={2} dot={{ r: 4, fill: "hsl(var(--chart-3))" }} activeDot={{ r: 8 }} />
+                                <Line type="monotone" dataKey="visits" stroke="hsl(var(--chart-5))" strokeWidth={2} dot={{ r: 4, fill: "hsl(var(--chart-5))" }} activeDot={{ r: 8 }} />
                            </LineChart>
                         </ResponsiveContainer>
                     </CardContent>
                 </Card>
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Recent Sales</CardTitle>
-                        <CardDescription>The last 5 transactions on the platform.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>Service</TableHead>
-                                    <TableHead className="text-right">Amount</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {allTransactions.slice(0, 5).map(transaction => (
-                                    <TableRow key={transaction.id}>
-                                        <TableCell>
-                                            <div className="font-medium">{transaction.service.title}</div>
-                                            <div className="text-sm text-muted-foreground">{transaction.buyer.name}</div>
-                                        </TableCell>
-                                        <TableCell className="text-right">${transaction.amount.toFixed(2)}</TableCell>
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    </CardContent>
-                </Card>
             </div>
         </div>
     );
