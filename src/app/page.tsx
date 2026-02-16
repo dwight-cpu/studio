@@ -1,3 +1,4 @@
+
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
@@ -5,7 +6,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Handshake, Search, Sparkles, Globe, UserPlus, ShoppingCart, Edit } from 'lucide-react';
+import { Handshake, Search, Sparkles, Globe, UserPlus, ShoppingCart, Edit, GitCompareArrows, Rocket, DollarSign } from 'lucide-react';
 import { categoryIconMap } from '@/lib/category-icons';
 import { categoryDetails } from '@/lib/category-data';
 import { motion } from 'framer-motion';
@@ -141,9 +142,22 @@ export default function HomePage() {
                       />
                   )}
                 </div>
-              <p className="max-w-xl mt-4 text-muted-foreground text-lg">
-                Compare vendors. Accelerate decisions. Gain cost visibility. Optimize spend.
-              </p>
+                <div className="max-w-xl mt-4 space-y-4 text-lg">
+                  <ul className="space-y-3">
+                    <li className="flex items-center gap-3">
+                      <GitCompareArrows className="h-5 w-5 text-primary" />
+                      <span className="text-muted-foreground">Compare vendors.</span>
+                    </li>
+                    <li className="flex items-center gap-3">
+                      <Rocket className="h-5 w-5 text-primary" />
+                      <span className="text-muted-foreground">Accelerate decisions.</span>
+                    </li>
+                    <li className="flex items-center gap-3">
+                      <DollarSign className="h-5 w-5 text-primary" />
+                      <span className="text-muted-foreground">Gain cost visibility.</span>
+                    </li>
+                  </ul>
+                </div>
                 <div className="mt-8 flex flex-col sm:flex-row gap-4">
                   <Button asChild size="lg" className="transition-all hover:scale-105">
                     <Link href="/commerce">
