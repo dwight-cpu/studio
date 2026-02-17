@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useRef, Suspense } from 'react';
@@ -164,7 +165,7 @@ function MessagesPageContent() {
 
 
     return (
-        <div className="h-[calc(100vh-150px)]">
+        <div className="h-[calc(100svh-150px)]">
             <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4 h-full">
                 {/* Conversations List */}
                 <Card className="md:col-span-1 xl:col-span-1 h-full flex flex-col">
