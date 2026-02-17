@@ -7,7 +7,7 @@ export const defaultFeaturedCategories: Omit<HomepageFeaturedCategory, 'id' | 'o
     { name: 'Contact Center', icon: 'Headset', color: 'text-chart-3' },
     { name: 'Managed Detection and Response (MDR)', icon: 'ShieldAlert', color: 'text-chart-4' },
     { name: 'Data Center Services', icon: 'Server', color: 'text-chart-5' },
-    { name: 'VoIP Solutions', icon: 'Phone', color: 'text-primary' },
+    { name: 'VoIP Solutions', icon: 'Phone', color: 'text-chart-1' },
 ];
 
 export const defaultTestimonials: Omit<Testimonial, 'id'>[] = [
