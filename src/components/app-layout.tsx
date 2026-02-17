@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from 'react';
@@ -90,10 +89,10 @@ function Header() {
 
     if (isUserLoading) {
         return (
-            <header className="flex h-16 items-center gap-4 border-b bg-card px-4 md:px-6 sticky top-0 z-30 md:h-20">
+            <header className="flex h-16 items-center gap-4 border-b bg-card px-4 lg:px-6 sticky top-0 z-30 lg:h-20">
                  <div className="flex items-center gap-4">
-                    <SidebarTrigger className="md:hidden" />
-                    <div className="md:hidden">
+                    <SidebarTrigger className="lg:hidden" />
+                    <div className="lg:hidden">
                         <CompanyLogo />
                     </div>
                  </div>
@@ -102,15 +101,15 @@ function Header() {
     }
 
   return (
-    <header className="flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6 sticky top-0 z-30 md:h-20">
+    <header className="flex h-16 items-center gap-4 border-b bg-background px-4 lg:px-6 sticky top-0 z-30 lg:h-20">
       <div className="flex items-center gap-4">
-        <SidebarTrigger className="md:hidden" />
-        <div className="md:hidden">
+        <SidebarTrigger className="lg:hidden" />
+        <div className="lg:hidden">
             <CompanyLogo />
         </div>
       </div>
       <div className="flex w-full items-center justify-end gap-1">
-        <Button asChild variant="ghost" size="icon" className="md:hidden h-8 w-8">
+        <Button asChild variant="ghost" size="icon" className="lg:hidden h-8 w-8">
             <Link href="/">
                 <Home className="h-5 w-5" />
                 <span className="sr-only">Home</span>
@@ -163,13 +162,13 @@ function Header() {
             </DropdownMenu>
         ) : (
             <>
-                <Button asChild variant="ghost" size="icon" className="md:hidden h-8 w-8">
+                <Button asChild variant="ghost" size="icon" className="lg:hidden h-8 w-8">
                     <Link href="/login">
                         <LogIn className="h-5 w-5" />
                         <span className="sr-only">Login</span>
                     </Link>
                 </Button>
-                <div className="hidden md:flex items-center gap-2">
+                <div className="hidden lg:flex items-center gap-2">
                     <Button asChild>
                         <Link href="/login">Login</Link>
                     </Button>
@@ -355,10 +354,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <SidebarInset>
         <div className="flex flex-col min-h-screen">
             <Header />
-            <main className="p-4 md:p-6 lg:p-8 flex-grow">
+            <main className="p-4 lg:p-6 lg:p-8 flex-grow">
             {children}
             </main>
-            <footer className="p-4 md:p-6 border-t bg-background">
+            <footer className="p-4 lg:p-6 border-t bg-background">
               <div className="container mx-auto flex flex-col sm:flex-row justify-between items-center text-sm text-muted-foreground">
                 <p>&copy; {new Date().getFullYear()} Letnix Marketplace. All rights reserved.</p>
                 <div className="flex gap-4 mt-2 sm:mt-0">
