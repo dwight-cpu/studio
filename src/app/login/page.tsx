@@ -11,12 +11,15 @@ import { LogIn, Loader, Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useAuth } from '@/firebase';
+import { useAuth, useDoc, useFirestore, useMemoFirebase } from '@/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import Link from 'next/link';
 import Image from 'next/image';
 import { BackButton } from '@/components/back-button';
 import CompanyLogo from '@/components/company-logo';
+import { doc } from 'firebase/firestore';
+import type { HomepageContent } from '@/lib/types';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const formSchema = z.object({
   email: z.string().email("Please enter a valid email address."),
@@ -32,6 +35,17 @@ export default function LoginPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const auth = useAuth();
+  const firestore = useFirestore();
+
+  const loginImageQuery = useMemoFirebase(() => firestore ? doc(firestore, 'homepageContent', 'loginPageHeroImage') : null, [firestore]);
+  const { data: loginImageData, isLoading: isLoadingLoginImage } = useDoc<HomepageContent>(loginImageQuery);
+
+  const defaultLoginImage = {
+    imageUrl: "https://picsum.photos/seed/loginpage/1470/800",
+    imageHint: "secure login"
+  };
+  
+  const loginContent = loginImageData || defaultLoginImage;
 
   const form = useForm<LoginInput>({
     resolver: zodResolver(formSchema),
@@ -90,13 +104,15 @@ export default function LoginPage() {
             </div>
         </div>
         <div className="relative h-64 md:h-full w-full rounded-lg overflow-hidden min-h-[200px]">
-            <Image 
-                src="https://picsum.photos/seed/loginpage/1470/800" 
-                alt="Login" 
-                fill 
-                className="object-cover" 
-                data-ai-hint="secure login"
-            />
+            {isLoadingLoginImage ? <Skeleton className="h-full w-full"/> : (
+              <Image 
+                  src={loginContent.imageUrl} 
+                  alt="Login" 
+                  fill 
+                  className="object-cover" 
+                  data-ai-hint={loginContent.imageHint}
+              />
+            )}
         </div>
       </div>
       <div className="max-w-2xl mx-auto w-full">

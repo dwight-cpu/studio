@@ -181,6 +181,12 @@ function HomepageContentManager() {
                 defaultImageUrl="https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=1470&auto=format&fit=crop"
                 defaultImageHint="business handshake"
             />
+             <ImageManagerCard 
+                contentId="loginPageHeroImage"
+                title="Login Page Hero"
+                defaultImageUrl="https://picsum.photos/seed/loginpage/1470/800"
+                defaultImageHint="secure login"
+            />
         </CardContent>
     </Card>
   );
