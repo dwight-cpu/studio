@@ -18,6 +18,7 @@ import { useUser } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { submitAdvertisement } from '../actions/advertisement-actions';
 import Image from 'next/image';
+import { Badge } from '@/components/ui/badge';
 
 const adSchema = z.object({
   companyName: z.string().min(2, "Company name is required."),
