@@ -1,15 +1,11 @@
 
 import { initializeApp, getApps, getApp, App } from 'firebase-admin/app';
-import { firebaseConfig } from '@/firebase/config';
 
-// The most reliable way to initialize in a managed environment like App Hosting
-// is to call initializeApp() without arguments. However, to resolve potential
-// ambiguity, we can explicitly provide the project ID.
+// In a managed Google Cloud environment, it's best to initialize without arguments.
+// The SDK will automatically detect the project credentials.
 export function initializeFirebase(): { firebaseApp: App } {
   if (!getApps().length) {
-    const firebaseApp = initializeApp({
-        projectId: firebaseConfig.projectId,
-    });
+    const firebaseApp = initializeApp();
     return { firebaseApp };
   }
   return { firebaseApp: getApp() };
