@@ -1,12 +1,14 @@
 
-import { initializeApp, getApps, getApp, App } from 'firebase-admin/app';
+import { initializeApp, getApps, getApp, App, applicationDefault } from 'firebase-admin/app';
 
 // In a managed Google Cloud environment like App Hosting or Cloud Run,
-// calling initializeApp() with no arguments will automatically use the
-// environment's service account and project ID. This is the most reliable method.
+// using applicationDefault() is the most reliable method to use the
+// environment's service account.
 export function initializeFirebase(): { firebaseApp: App } {
   if (!getApps().length) {
-    const firebaseApp = initializeApp();
+    const firebaseApp = initializeApp({
+        credential: applicationDefault(),
+    });
     return { firebaseApp };
   }
   return { firebaseApp: getApp() };
