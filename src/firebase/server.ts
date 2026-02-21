@@ -1,6 +1,4 @@
 
-'use server';
-
 import { initializeApp, getApps, getApp, App } from 'firebase-admin/app';
 
 // In a managed Google Cloud environment like App Hosting or Cloud Run,
