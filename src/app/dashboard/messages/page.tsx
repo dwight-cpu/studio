@@ -165,7 +165,7 @@ function MessagesPageContent() {
 
 
     return (
-        <div className="h-[calc(100svh-150px)]">
+        <div className="h-full">
             <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4 h-full">
                 {/* Conversations List */}
                 <Card className="md:col-span-1 xl:col-span-1 h-full flex flex-col">
@@ -313,7 +313,7 @@ function MessagesPageContent() {
 export default function MessagesPage() {
     return (
         <Suspense fallback={
-            <div className="flex h-[calc(100vh-150px)] items-center justify-center">
+            <div className="flex h-full items-center justify-center">
                 <Loader2 className="h-8 w-8 animate-spin" />
             </div>
         }>

@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { FileText, Download, Trash2, LogIn, Loader2, UploadCloud, HardDriveUpload, AlertCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useUser, useFirestore, useStorage, useMemoFirebase } from '@/firebase';
+import { useUser, useFirestore, useStorage, useMemoFirebase, errorEmitter, FirestorePermissionError } from '@/firebase';
 import { ref, uploadBytesResumable, getDownloadURL, deleteObject, type UploadTaskSnapshot } from 'firebase/storage';
 import { doc, setDoc, collection, serverTimestamp, deleteDoc } from 'firebase/firestore';
 import Link from 'next/link';
@@ -88,20 +88,30 @@ export default function DocumentsPage() {
       },
       async () => {
         const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-
         const docRef = doc(firestore, "users", user.uid, "documents", uploadId);
-        await setDoc(docRef, {
-          uploadId,
-          ownerUid: user.uid,
-          storagePath,
-          downloadURL,
-          originalName: selectedFile.name,
-          fileName: cleanName,
-          contentType: selectedFile.type,
-          sizeBytes: selectedFile.size,
-          createdAt: serverTimestamp(),
-        });
         
+        const dataToSave = {
+            uploadId,
+            ownerUid: user.uid,
+            storagePath,
+            downloadURL,
+            originalName: selectedFile.name,
+            fileName: cleanName,
+            contentType: selectedFile.type,
+            sizeBytes: selectedFile.size,
+            createdAt: serverTimestamp(),
+        };
+
+        setDoc(docRef, dataToSave).catch((serverError) => {
+            console.error("Firestore write failed:", serverError);
+            const permissionError = new FirestorePermissionError({
+                path: docRef.path,
+                operation: 'create',
+                requestResourceData: dataToSave
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        });
+
         toast({ title: 'Upload Successful', description: `${selectedFile.name} has been uploaded.` });
         setIsUploading(false);
         setUploadProgress(null);
@@ -280,5 +290,3 @@ export default function DocumentsPage() {
     </div>
   );
 }
-
-    
