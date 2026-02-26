@@ -1,5 +1,3 @@
-
-
 export const categoryDetails: Record<string, { keywords: string[]; expertise: string[] }> = {
     "SD-WAN": {
         keywords: ["Network Optimization", "MPLS Replacement", "Cloud Access", "Application Performance", "SASE"],
@@ -164,5 +162,13 @@ export const categoryDetails: Record<string, { keywords: string[]; expertise: st
     "Desk Phones": {
         keywords: ["VoIP Phones", "IP Phones", "Business Phones", "SIP Phones", "Desktop Phones"],
         expertise: ["Device Provisioning", "Network Configuration", "UCaaS Integration", "Handset Deployment", "Troubleshooting"]
+    },
+    "Structured Cabling": {
+        keywords: ["Fiber Optic", "Conduit", "Low Voltage", "Rack Management", "Patch Panels", "Site Survey"],
+        expertise: ["Data Center Infrastructure", "Network Design", "Project Management", "Inside Plant (ISP)", "Outside Plant (OSP)"]
+    },
+    "Data Certifications & Attestations": {
+        keywords: ["ISO 27001", "SOC 2 Type II", "PCI DSS", "HIPAA", "NIST", "Compliance Audit"],
+        expertise: ["Compliance Readiness", "Risk Assessment", "IT Attestation", "Gap Analysis", "Internal Audit"]
     }
 };

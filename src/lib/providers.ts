@@ -285,7 +285,7 @@ export const highestRatedProviders = [
               ]}
             },
             { id: 'cc-ringcentral', name: 'RingCentral Contact Center', url: 'https://www.ringcentral.com/', logoPath: 'companies/ringcentral/logo.png',
-              pricing: { model: 'quote-based', tiers: [{ id: 'cc-ringcentral-quote', name: 'Custom Packages', description: 'RingCentral offers highly customizable contact center solutions that are tightly integrated with its award-winning MVP (Message, Video, Phone) platform. This unified approach streamlines workflows and provides a seamless experience for both agents and administrators. Whether you need a voice-only solution or a full omnichannel suite with advanced AI and workforce management, RingCentral can build a package to fit.\n\nDue to the high degree of customization, pricing is provided on a quote basis. Contact us to discuss your specific needs regarding agent count, required features, and integration points.' }] }
+              pricing: { model: 'quote-based', tiers: [{ id: 'cc-ringcentral-quote', name: 'Custom Packages', description: 'RingCentral offers highly customizable contact center solutions that are tightly integrated with its award-winning MVP (Message, Video, Phone) platform. This unified approach streamlines workflows and provides a seamless experience for both agents and administrators. Whether you need a voice-only solution or a full omnichannel suite with advanced AI and workforce management, RingCentral can build a package to fit.\n\nDue to the host of degree of customization, pricing is provided on a quote basis. Contact us to discuss your specific needs regarding agent count, required features, and integration points.' }] }
             },
             { id: 'cc-dialpad', name: 'Dialpad Contact Center', url: 'https://www.dialpad.com/', logoPath: 'companies/dialpad/logo.png',
               pricing: { model: 'per-user', tiers: [
@@ -514,6 +514,24 @@ export const highestRatedProviders = [
         ]
     },
     {
+        categoryName: "Data Certifications & Attestations",
+        categoryIcon: "BadgeCheck",
+        providers: [
+            {
+                id: 'cert-align', name: 'A-LIGN', url: 'https://www.a-lign.com/', logoPath: 'companies/a-lign/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'cert-align-quote', name: 'SOC 2 & ISO 27001 Readiness', description: 'A-LIGN is a technology-enabled cybersecurity and compliance firm that helps organizations navigate the complexities of certifications. We specialize in providing readiness assessments and audits for SOC 2 Type I and II, as well as ISO 27001. Our platform-driven approach streamlines the evidence collection process and ensures you are audit-ready.\n\nContact us for a custom quote for your compliance journey.' }] }
+            },
+            {
+                id: 'cert-coalfire', name: 'Coalfire', url: 'https://www.coalfire.com/', logoPath: 'companies/coalfire/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'cert-coalfire-quote', name: 'PCI DSS & Risk Assessment', description: 'Coalfire is a leading cybersecurity advisory and assessment firm. We provide comprehensive PCI DSS compliance services, as well as broader cybersecurity risk assessments and vulnerability management. Our experts work with you to identify risks, implement controls, and achieve the certifications needed to protect your business and your customers.\n\nContact us for a consultation and custom quote for PCI and risk assessment services.' }] }
+            },
+            {
+                id: 'cert-schellman', name: 'Schellman', url: 'https://www.schellman.com/', logoPath: 'companies/schellman/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'cert-schellman-quote', name: 'IT Attestation Services', description: 'Schellman is a top-tier global provider of attestation and compliance services. We offer a wide range of services including SOC, ISO, HIPAA, and FedRAMP assessments. Our team of experienced auditors provides the rigorous independent verification needed to build trust with your stakeholders and demonstrate your commitment to security.\n\nContact us for a detailed proposal for your organization\'s attestation and certification needs.' }] }
+            }
+        ]
+    },
+    {
         categoryName: "Desk Phones",
         categoryIcon: "Phone",
         providers: [
@@ -639,7 +657,7 @@ export const highestRatedProviders = [
                 pricing: { model: 'tiered', sections: [
                     { title: 'Per User Pricing', unit: 'user', tiers: [
                         { id: 'xdr-pa-50u', name: '50 Users', price: 2000, description: 'Cortex XDR Prevent provides foundational security for up to 50 users, offering industry-leading next-generation antivirus capabilities and robust endpoint protection to stop malware, exploits, and ransomware before they can cause damage.' },
-                        { id: 'xdr-pa-100u', name: '100 Users', price: 4000, description: 'Scaling up to 100 users, Cortex XDR Prevent ensures comprehensive threat prevention for growing businesses. It combines machine learning and behavioral analytics to provide a strong defensive posture for all your endpoints.' },
+                        { id: 'xdr-pa-100u', name: '100 Users', price: 4000, description: 'Scaling to 100 users, Cortex XDR Prevent ensures comprehensive threat prevention for growing businesses. It combines machine learning and behavioral analytics to provide a strong defensive posture for all your endpoints.' },
                         { id: 'xdr-pa-500u', name: '500 Users', price: 18000, description: 'Cortex XDR Pro extends beyond prevention to include powerful detection and response capabilities. For 500 users, this plan integrates data from endpoint, network, and cloud sources, using AI-driven analytics to uncover stealthy attacks and simplify investigations.' },
                         { id: 'xdr-pa-1000u', name: '1000 Users', price: 35000, description: 'This plan offers comprehensive enterprise-wide visibility and response with Cortex XDR Pro for 1000 users. It provides a complete picture of an attack, from root cause to impact, enabling security teams to respond faster and more effectively.' },
                         { id: 'xdr-pa-5000u', name: '5000 Users', price: 150000, description: 'Designed for large-scale enterprise deployments, this 5000-user Cortex XDR Pro plan provides market-leading detection and response capabilities. It includes significant volume discounts and ensures your entire organization is protected by a unified security operations platform.' },
@@ -1034,7 +1052,7 @@ export const highestRatedProviders = [
             },
             { 
                 id: 'esentire', name: 'eSentire', url: 'https://www.esentire.com/', logoPath: 'companies/esentire/logo.png',
-                pricing: { model: 'quote-based', tiers: [{ id: 'mdr-esentire-quote', name: 'Custom Quote', description: 'eSentire is a leading Managed Detection and Response provider that delivers its services through its multi-signal Atlas XDR platform. The platform ingests telemetry from your network, endpoints, logs, and cloud services, combining this data with live threat intelligence. This information is then analyzed by a combination of AI and eSentire\'s 24/7 Security Operations Center (SOC) to hunt for, investigate, and respond to threats.\n\nTheir service is designed to contain threats in minutes. Contact us for a custom quote based on your specific needs.' }] }
+                pricing: { model: 'quote-based', tiers: [{ id: 'mdr-esentire-quote', name: 'Custom Quote', description: 'eSentire is a leading Managed Detection and Response provider that delivers its services through its multi-signal Atlas XDR platform. The platform ingests telemetry from your network, endpoints, logs, and cloud services, combining this data with live threat intelligence. This information is then correlated and analyzed by a combination of AI and eSentire\'s 24/7 Security Operations Center (SOC) to hunt for, investigate, and respond to threats.\n\nTheir service is designed to contain threats in minutes. Contact us for a custom quote based on your specific needs.' }] }
             },
         ]
     },
@@ -1350,7 +1368,7 @@ export const highestRatedProviders = [
                 pricing: { model: 'quote-based', tiers: [{ id: 'pots-dataremote-quote', name: 'POTS-in-a-Box', description: 'DataRemote is a manufacturer of specialized hardware designed to facilitate the transition from analog POTS lines to cellular networks. Their "POTS-in-a-Box" solutions are gateways that connect to existing analog devices (like alarm panels or fax machines) and provide connectivity over an LTE or 5G network. This allows businesses to keep their existing equipment while modernizing the underlying connection.\n\nContact us for pricing on DataRemote hardware solutions.' }] }
             },
             { id: 'pots-digi', name: 'Digi', url: 'https://www.digi.com/', logoPath: 'companies/digi/logo.png',
-                pricing: { model: 'quote-based', tiers: [{ id: 'pots-digi-quote', name: 'IoT Connectivity for POTS', description: 'Digi offers a wide range of industrial-grade cellular routers and gateways that are well-suited for connecting critical POTS devices to modern networks. Their hardware is known for its reliability and security features, making it a solid choice for connecting life-safety systems and other important analog devices over an LTE or 5G network. This approach allows for remote monitoring and management that is not possible with traditional copper lines.\n\nContact us for pricing on Digi hardware.' }] }
+                pricing: { model: 'quote-based', tiers: [{ id: 'pots-digi-quote', name: 'IoT Connectivity for POTS', description: 'Digi offers a wide range of industrial-grade cellular routers and gateways that are well-suited for connecting critical POTS devices to modern networks. Their hardware is known for its reliability and security features, making it a solid choice for connecting life-safety systems and other important analog devices over an an LTE or 5G network. This approach allows for remote monitoring and management that is not possible with traditional copper lines.\n\nContact us for pricing on Digi hardware.' }] }
             },
             { id: 'pots-granite', name: 'Granite Telecommunications', url: 'https://www.granitenet.com/', logoPath: 'companies/granite-telecommunications/logo.png',
                 pricing: { model: 'quote-based', tiers: [{ id: 'pots-granite-quote', name: 'POTS Replacement', description: 'Granite is a leader in managing and consolidating Plain Old Telephone Service (POTS) lines for large, multi-location businesses. As traditional copper lines are being retired, Granite provides comprehensive replacement strategies, utilizing a range of alternative technologies like wireless and IP-based solutions to ensure continuity for critical services like alarms, elevators, and fax lines.\n\nTheir service simplifies the management of thousands of lines into a single point of contact and a single invoice. Contact us for a custom quote.' }] }
@@ -1513,6 +1531,24 @@ export const highestRatedProviders = [
             { id: 'shw-oracle-x86', name: 'Oracle', url: 'https://www.oracle.com/', logoPath: 'companies/oracle/logo.png',
               pricing: { model: 'quote-based', tiers: [{ id: 'shw-oracle-x86-quote', name: 'X86 Servers', description: 'Oracle\'s x86 servers are engineered, tested, and optimized to run Oracle software, including the Oracle Database, with the highest levels of performance and reliability. While they are standard x86 servers, they are designed to provide the best experience for customers running an Oracle-centric IT environment. They offer unique features that can improve the performance and manageability of Oracle workloads.\n\nContact us for pricing on an Oracle server optimized for your software stack.' }] }
             },
+        ]
+    },
+    {
+        categoryName: "Structured Cabling",
+        categoryIcon: "Network",
+        providers: [
+            {
+                id: 'cable-commscope', name: 'CommScope', url: 'https://www.commscope.com/', logoPath: 'companies/commscope/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'cable-commscope-quote', name: 'Fiber & Copper Infrastructure', description: 'CommScope is a global leader in structured cabling solutions, providing high-performance fiber and copper infrastructure for data centers and enterprise networks. Our systems are designed for reliability and scalability, supporting the ever-increasing bandwidth demands of modern businesses.\n\nContact us for a comprehensive site survey and custom quote for your structured cabling needs.' }] }
+            },
+            {
+                id: 'cable-panduit', name: 'Panduit', url: 'https://www.panduit.com/', logoPath: 'companies/panduit/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'cable-panduit-quote', name: 'Physical Infrastructure Solutions', description: 'Panduit offers complete physical infrastructure solutions that help businesses optimize their data centers and office spaces. Our portfolio includes high-quality cabling, conduit, racks, and management systems that work together to simplify deployment and ensure maximum performance.\n\nContact us for a detailed quote tailored to your facility\'s physical infrastructure requirements.' }] }
+            },
+            {
+                id: 'cable-corning', name: 'Corning', url: 'https://www.corning.com/', logoPath: 'companies/corning/logo.png',
+                pricing: { model: 'quote-based', tiers: [{ id: 'cable-corning-quote', name: 'Optical Connectivity', description: 'Corning is world-renowned for its innovation in fiber optics. We provide cutting-edge optical connectivity solutions that power some of the world\'s largest data centers and communication networks. Our products are designed for high density and rapid installation, minimizing downtime and maximizing capacity.\n\nContact us for a specialized quote for your fiber-to-the-desk or data center interconnect project.' }] }
+            }
         ]
     },
     {
