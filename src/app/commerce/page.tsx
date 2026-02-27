@@ -317,20 +317,20 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
   };
 
   return (
-    <>
-      <BackButton />
-      <div className="flex flex-col gap-6 pb-24">
-        {/* Hero Section */}
+    <div className="flex flex-col gap-6 pb-24 md:pb-32">
+        <BackButton />
+        
+        {/* Hero Section - Optimized for height */}
         <Card className="overflow-hidden bg-card border-none shadow-sm">
             <div className="grid md:grid-cols-2">
-                <div className="p-8 flex flex-col justify-center">
-                    <div className="flex items-center gap-3 mb-4">
+                <div className="p-6 md:p-8 flex flex-col justify-center">
+                    <div className="flex items-center gap-3 mb-3">
                         <div className="bg-primary/10 p-2 rounded-lg">
-                            <ShoppingCart className="h-6 w-6 text-primary" />
+                            <ShoppingCart className="h-5 w-5 md:h-6 md:w-6 text-primary" />
                         </div>
-                        <h1 className="text-2xl font-black tracking-tight uppercase italic">The Marketplace</h1>
+                        <h1 className="text-xl md:text-2xl font-black tracking-tight uppercase italic">The Marketplace</h1>
                     </div>
-                    <p className="text-muted-foreground text-sm max-w-md mb-6">
+                    <p className="text-muted-foreground text-xs md:text-sm max-w-md mb-6">
                         The world&apos;s most intelligent procurement engine for IT hardware, connectivity, and security.
                     </p>
                     <div className="flex flex-wrap gap-3">
@@ -344,7 +344,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                             <DropdownMenuTrigger asChild>
                                 <Button variant="outline" size="sm" className="h-9 gap-2 border-primary/20 hover:bg-primary/5">
                                     <SlidersHorizontal className="h-4 w-4 text-primary" />
-                                    Configure Solution
+                                    Configure
                                     <ChevronDown className="h-3 w-3 opacity-50" />
                                 </Button>
                             </DropdownMenuTrigger>
@@ -360,28 +360,28 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                         </DropdownMenu>
                     </div>
                 </div>
-                <div className="relative h-32 md:h-full w-full opacity-80">
+                <div className="relative h-24 md:h-full w-full opacity-60 md:opacity-80">
                     <Image src="https://images.unsplash.com/photo-1556740738-b6a63e27c4df?q=80&w=1470&auto=format&fit=crop" alt="Marketplace" fill className="object-cover" data-ai-hint="IT background" />
                 </div>
             </div>
         </Card>
 
-        {/* Global Toolbar */}
+        {/* Global Toolbar - More compact on mobile */}
         <div className="sticky top-[65px] md:top-[80px] z-30 flex flex-col gap-4">
-            <Card className="p-3 shadow-lg border-primary/20 backdrop-blur-md bg-background/90">
-                <div className="flex flex-col lg:flex-row gap-4 items-center">
+            <Card className="p-2 md:p-3 shadow-lg border-primary/20 backdrop-blur-md bg-background/90">
+                <div className="flex flex-col lg:flex-row gap-2 md:gap-4 items-center">
                     <div className="relative flex-grow w-full">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input 
                             placeholder="What technology are you looking for?" 
-                            className="pl-10 h-11 border-muted focus-visible:ring-primary" 
+                            className="pl-10 h-10 md:h-11 border-muted focus-visible:ring-primary text-sm" 
                             value={searchTerm} 
                             onChange={(e) => setSearchTerm(e.target.value)} 
                         />
                     </div>
                     <div className="flex items-center gap-2 w-full lg:w-auto">
                         <Select value={sortBy} onValueChange={setSortBy}>
-                            <SelectTrigger className="h-11 w-full lg:w-[180px]">
+                            <SelectTrigger className="h-10 md:h-11 w-full lg:w-[180px] text-sm">
                                 <SelectValue placeholder="Sort By" />
                             </SelectTrigger>
                             <SelectContent>
@@ -394,16 +394,16 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                         
                         <Sheet>
                             <SheetTrigger asChild>
-                                <Button variant="outline" size="icon" className="h-11 w-11 lg:hidden">
+                                <Button variant="outline" size="icon" className="h-10 w-10 md:h-11 md:w-11 lg:hidden shrink-0">
                                     <Filter className="h-4 w-4" />
                                 </Button>
                             </SheetTrigger>
-                            <SheetContent side="left">
+                            <SheetContent side="left" className="w-[300px] sm:w-[400px]">
                                 <SheetHeader>
                                     <SheetTitle>Filter Services</SheetTitle>
                                     <SheetDescription>Narrow down your search</SheetDescription>
                                 </SheetHeader>
-                                <div className="mt-8">
+                                <div className="mt-8 overflow-y-auto max-h-[calc(100vh-150px)] pr-2">
                                     <FilterSidebar 
                                         categories={uniqueCategories}
                                         selectedCategory={selectedCategory}
@@ -461,9 +461,9 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
 
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                        <h2 className="text-lg font-bold">Results ({filteredServices.length})</h2>
+                        <h2 className="text-sm md:text-lg font-bold">Results ({filteredServices.length})</h2>
                         {selectedCategory !== 'all' && (
-                            <Badge variant="secondary" className="gap-1 px-2 h-6 cursor-pointer" onClick={() => setSelectedCategory('all')}>
+                            <Badge variant="secondary" className="gap-1 px-2 h-6 cursor-pointer text-[10px]" onClick={() => setSelectedCategory('all')}>
                                 {selectedCategory} <XSmall />
                             </Badge>
                         )}
@@ -475,7 +475,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                 </div>
 
                 {filteredServices.length > 0 ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-4">
                         <AnimatePresence mode="popLayout">
                             {filteredServices.map((service) => {
                                 const isSelected = selectedServices.some(s => s.id === service.id);
@@ -492,12 +492,12 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                         </AnimatePresence>
                     </div>
                 ) : (
-                    <Card className="flex flex-col items-center justify-center p-12 text-center border-dashed">
+                    <Card className="flex flex-col items-center justify-center p-8 md:p-12 text-center border-dashed">
                         <div className="bg-muted p-4 rounded-full mb-4">
-                            <Search className="h-8 w-8 text-muted-foreground" />
+                            <Search className="h-6 w-6 md:h-8 md:w-8 text-muted-foreground" />
                         </div>
-                        <h3 className="text-lg font-bold">No results found</h3>
-                        <p className="text-sm text-muted-foreground max-w-xs mt-2">
+                        <h3 className="text-base md:text-lg font-bold">No results found</h3>
+                        <p className="text-xs md:text-sm text-muted-foreground max-w-xs mt-2">
                             Try adjusting your filters or search terms to find what you&apos;re looking for.
                         </p>
                         <Button variant="outline" className="mt-6" onClick={() => {
@@ -512,13 +512,12 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                 )}
             </main>
         </div>
-      </div>
       <ComparisonToolbar 
         selectedServices={selectedServices}
         onCompare={() => router.push(`/compare?ids=${selectedServices.map(s => s.id).join(',')}`)}
         onClear={() => setSelectedServices([])}
       />
-    </>
+    </div>
   );
 }
 

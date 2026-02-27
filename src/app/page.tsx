@@ -23,7 +23,6 @@ function CategoryCard({ category }: { category: { name: string; icon: string; co
     const description = details ? `${details.keywords.slice(0, 3).join(', ')}...` : 'Explore solutions';
     const colorClass = category.color || 'text-primary';
 
-    // This mapping ensures we use full, static class names that Tailwind can detect.
     const colorStyles: { [key: string]: { icon: string; bg: string; hoverBg: string } } = {
         'text-chart-1': { icon: 'text-chart-1', bg: 'bg-chart-1/10', hoverBg: 'group-hover:bg-chart-1' },
         'text-chart-2': { icon: 'text-chart-2', bg: 'bg-chart-2/10', hoverBg: 'group-hover:bg-chart-2' },
@@ -41,12 +40,12 @@ function CategoryCard({ category }: { category: { name: string; icon: string; co
                 className="h-full"
                 whileHover={{ y: -8, scale: 1.03 }}
             >
-                <Card className="group h-full flex flex-col items-center text-center p-6 transition-colors duration-300 ease-in-out hover:bg-accent">
-                    <div className={cn("p-4 rounded-full mb-4 transition-colors", styles.bg, styles.hoverBg)}>
-                        <Icon className={cn("h-8 w-8 transition-colors", styles.icon, "group-hover:text-primary-foreground")} />
+                <Card className="group h-full flex flex-col items-center text-center p-4 md:p-6 transition-colors duration-300 ease-in-out hover:bg-accent">
+                    <div className={cn("p-3 md:p-4 rounded-full mb-3 md:mb-4 transition-colors", styles.bg, styles.hoverBg)}>
+                        <Icon className={cn("h-6 w-6 md:h-8 md:w-8 transition-colors", styles.icon, "group-hover:text-primary-foreground")} />
                     </div>
-                    <CardTitle className="text-lg font-semibold">{category.name}</CardTitle>
-                    <CardDescription className="mt-2 text-sm text-muted-foreground flex-grow">{description}</CardDescription>
+                    <CardTitle className="text-sm md:text-lg font-semibold leading-tight">{category.name}</CardTitle>
+                    <CardDescription className="mt-2 text-[10px] md:text-sm text-muted-foreground flex-grow line-clamp-2 md:line-clamp-none">{description}</CardDescription>
                 </Card>
             </motion.div>
         </Link>
@@ -114,23 +113,22 @@ export default function HomePage() {
   const partnerContent = partnerImageData || defaultPartnerImage;
 
   const isUserAdmin = user && !user.isAnonymous && (profile?.role === 'Admin' || user.email === 'dwight@volicron.com');
-  const isLoading = isLoadingCategories || isLoadingTestimonials || isLoadingHero || isLoadingPartner;
 
   return (
-    <div className="relative flex flex-col gap-16 md:gap-24">
+    <div className="relative flex flex-col gap-12 md:gap-24 pb-16 md:pb-24">
       {/* Hero Section */}
       <motion.section
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
-        <Card className="overflow-hidden">
+        <Card className="overflow-hidden border-none shadow-none lg:border lg:shadow-sm">
           <div className="grid grid-cols-1 lg:grid-cols-2 items-center">
-            <div className="p-8 md:p-12">
-              <h1 className="text-4xl md:text-5xl font-extrabold tracking-tighter text-foreground">
+            <div className="p-6 md:p-12">
+              <h1 className="text-3xl md:text-5xl font-extrabold tracking-tighter text-foreground leading-tight">
                 The AI Marketplace That Simplifies IT Purchasing
               </h1>
-                <div className="relative h-48 w-full my-6 rounded-lg overflow-hidden">
+                <div className="relative h-40 md:h-64 w-full my-6 rounded-xl overflow-hidden">
                  {isLoadingHero ? <Skeleton className="h-full w-full"/> : (
                       <Image 
                         src={heroContent.imageUrl} 
@@ -142,59 +140,57 @@ export default function HomePage() {
                       />
                   )}
                 </div>
-                <div className="max-w-xl mt-4 space-y-4 text-lg">
-                  <ul className="space-y-3">
-                    <li className="flex items-center gap-3">
-                      <GitCompareArrows className="h-5 w-5 text-primary" />
-                      <span className="text-muted-foreground">Compare vendors.</span>
+                <div className="max-w-xl mt-4 space-y-4 text-base md:text-lg">
+                  <ul className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <li className="flex items-center gap-2">
+                      <GitCompareArrows className="h-4 w-4 text-primary shrink-0" />
+                      <span className="text-muted-foreground text-sm">Compare vendors</span>
                     </li>
-                    <li className="flex items-center gap-3">
-                      <Rocket className="h-5 w-5 text-primary" />
-                      <span className="text-muted-foreground">Accelerate decisions.</span>
+                    <li className="flex items-center gap-2">
+                      <Rocket className="h-4 w-4 text-primary shrink-0" />
+                      <span className="text-muted-foreground text-sm">Fast decisions</span>
                     </li>
-                    <li className="flex items-center gap-3">
-                      <DollarSign className="h-5 w-5 text-primary" />
-                      <span className="text-muted-foreground">Gain cost visibility.</span>
+                    <li className="flex items-center gap-2">
+                      <DollarSign className="h-4 w-4 text-primary shrink-0" />
+                      <span className="text-muted-foreground text-sm">Cost visibility</span>
                     </li>
                   </ul>
                 </div>
-                <div className="mt-8 flex flex-col sm:flex-row gap-4">
-                  <Button asChild size="lg" className="transition-all hover:scale-105">
+                <div className="mt-8 flex flex-col sm:flex-row gap-3">
+                  <Button asChild size="lg" className="transition-all hover:scale-105 w-full sm:w-auto h-12">
                     <Link href="/commerce">
-                      <ShoppingCart className="mr-2" /> Browse Marketplace
+                      <ShoppingCart className="mr-2 h-5 w-5" /> Browse Marketplace
                     </Link>
                   </Button>
-                  <Button asChild size="lg" variant="secondary" className="transition-all hover:scale-105 hover:bg-accent">
+                  <Button asChild size="lg" variant="secondary" className="transition-all hover:scale-105 hover:bg-accent w-full sm:w-auto h-12">
                     <Link href="/match">
-                      <Sparkles className="mr-2" /> Find a Provider
+                      <Sparkles className="mr-2 h-5 w-5" /> Find a Provider
                     </Link>
                   </Button>
                 </div>
             </div>
-             <div className="p-8 md:p-12 bg-accent/50 h-full">
+             <div className="p-6 md:p-12 bg-accent/30 h-full">
                 <div className="text-center mb-8">
-                    <h2 className="text-3xl font-bold">Explore Our Marketplace</h2>
-                    <p className="text-muted-foreground mt-2">Find expert solutions across a wide range of IT categories.</p>
+                    <h2 className="text-2xl md:text-3xl font-bold">Explore Categories</h2>
+                    <p className="text-sm text-muted-foreground mt-2">Vetted solutions for every enterprise need.</p>
                 </div>
-                {isLoadingCategories ? (
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                    {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-40" />)}
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                    {featuredCategories.slice(0,6).map((category, i) => (
-                        <motion.div
-                            key={category.name}
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ duration: 0.5, delay: i * 0.05 }}
-                        >
-                            <CategoryCard category={category as {name: string, icon: string, color?: string}} />
-                        </motion.div>
-                    ))}
-                  </div>
-                )}
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 md:gap-4">
+                    {isLoadingCategories ? (
+                        [...Array(6)].map((_, i) => <Skeleton key={i} className="h-32 md:h-40 rounded-xl" />)
+                    ) : (
+                        featuredCategories.slice(0,6).map((category, i) => (
+                            <motion.div
+                                key={category.name}
+                                initial={{ opacity: 0, scale: 0.9 }}
+                                whileInView={{ opacity: 1, scale: 1 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.3, delay: i * 0.05 }}
+                            >
+                                <CategoryCard category={category as {name: string, icon: string, color?: string}} />
+                            </motion.div>
+                        ))
+                    )}
+                </div>
             </div>
           </div>
         </Card>
@@ -206,12 +202,13 @@ export default function HomePage() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.5 }}
+        className="px-4"
       >
         <div className="text-center mb-12">
             <h2 className="text-3xl font-bold">How It Works</h2>
             <p className="text-muted-foreground mt-2">A streamlined process to connect you with the right technology partner.</p>
         </div>
-        <div className="grid md:grid-cols-3 gap-8 text-center">
+        <div className="grid md:grid-cols-3 gap-8">
             {howItWorksSteps.map((step, i) => {
                 const Icon = step.icon;
                 return (
@@ -221,13 +218,13 @@ export default function HomePage() {
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
                         transition={{ duration: 0.5, delay: i * 0.1 }}
-                        className="flex flex-col items-center"
+                        className="flex flex-col items-center text-center group"
                     >
-                        <div className="border-2 border-primary/20 bg-card p-6 rounded-full mb-4">
+                        <div className="border-2 border-primary/20 bg-card p-6 rounded-full mb-4 group-hover:bg-primary/5 transition-colors">
                             <Icon className="h-10 w-10 text-primary" />
                         </div>
                         <h3 className="text-xl font-semibold">{step.title}</h3>
-                        <p className="text-muted-foreground mt-2">{step.description}</p>
+                        <p className="text-muted-foreground mt-2 text-sm md:text-base">{step.description}</p>
                     </motion.div>
                 )
             })}
@@ -240,9 +237,10 @@ export default function HomePage() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.5 }}
+        className="px-4"
       >
         <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold">Trusted by Industry Leaders</h2>
+            <h2 className="text-3xl font-bold">Industry Trust</h2>
             <p className="text-muted-foreground mt-2">Hear what our customers are saying about Letnix.</p>
         </div>
          {isLoadingTestimonials ? (
@@ -250,7 +248,7 @@ export default function HomePage() {
               {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-52" />)}
             </div>
           ) : (
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
               {testimonials.map((testimonial, i) => (
                   <motion.div
                       key={(testimonial as Testimonial).id || i}
@@ -259,18 +257,18 @@ export default function HomePage() {
                       viewport={{ once: true }}
                       transition={{ duration: 0.5, delay: i * 0.1 }}
                   >
-                      <Card className="flex flex-col h-full">
+                      <Card className="flex flex-col h-full hover:shadow-md transition-shadow">
                           <CardContent className="pt-6 flex-grow">
-                              <p className="italic text-muted-foreground">&quot;{testimonial.testimonial}&quot;</p>
+                              <p className="italic text-muted-foreground text-sm md:text-base leading-relaxed">&quot;{testimonial.testimonial}&quot;</p>
                           </CardContent>
-                          <CardHeader className="flex-row items-center gap-4">
-                              <Avatar className="h-12 w-12 border">
+                          <CardHeader className="flex-row items-center gap-4 pt-0">
+                              <Avatar className="h-10 w-10 border shrink-0">
                                   <AvatarImage src={testimonial.avatar} alt={testimonial.name} />
                                   <AvatarFallback>{testimonial.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
                               </Avatar>
-                              <div>
-                                  <CardTitle className="text-base">{testimonial.name}</CardTitle>
-                                  <CardDescription>{testimonial.title}</CardDescription>
+                              <div className="min-w-0">
+                                  <CardTitle className="text-sm font-bold truncate">{testimonial.name}</CardTitle>
+                                  <CardDescription className="text-xs truncate">{testimonial.title}</CardDescription>
                               </div>
                           </CardHeader>
                       </Card>
@@ -286,21 +284,22 @@ export default function HomePage() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.5 }}
+        className="px-4 md:px-0"
       >
-        <Card className="overflow-hidden">
+        <Card className="overflow-hidden border-none lg:border lg:shadow-sm">
             <div className="grid md:grid-cols-2 items-center">
                 <div className="p-8 md:p-12">
-                     <h2 className="text-3xl font-bold">Become a Letnix Partner</h2>
-                     <p className="text-muted-foreground mt-4 max-w-xl">Are you an IT service provider looking to expand your reach? Join our network to connect with high-intent clients and grow your business.</p>
+                     <h2 className="text-2xl md:text-3xl font-bold">Become a Letnix Partner</h2>
+                     <p className="text-muted-foreground mt-4 max-w-xl text-sm md:text-base">Are you an IT service provider looking to expand your reach? Join our network to connect with high-intent clients and grow your business.</p>
                      <div className="mt-8">
-                        <Button asChild size="lg">
+                        <Button asChild size="lg" className="w-full sm:w-auto h-12">
                             <Link href="/listings/create">
-                                <UserPlus className="mr-2" /> Join the Marketplace
+                                <UserPlus className="mr-2 h-5 w-5" /> Join the Marketplace
                             </Link>
                         </Button>
                      </div>
                 </div>
-                <div className="relative h-64 md:h-full w-full min-h-[250px] order-first md:order-last">
+                <div className="relative h-48 md:h-full w-full min-h-[250px] order-first md:order-last">
                     {isLoadingPartner ? <Skeleton className="h-full w-full"/> : (
                         <Image 
                             src={partnerContent.imageUrl}
@@ -316,10 +315,10 @@ export default function HomePage() {
       </motion.section>
 
       {isUserAdmin && (
-        <div className="fixed bottom-4 right-24 z-50">
-            <Button asChild size="icon">
+        <div className="fixed bottom-4 right-4 md:right-24 z-50">
+            <Button asChild size="icon" className="h-12 w-12 rounded-full shadow-lg">
                 <Link href="/dashboard/admin/homepage">
-                    <Edit className="h-4 w-4" />
+                    <Edit className="h-5 w-5" />
                     <span className="sr-only">Edit Page Content</span>
                 </Link>
             </Button>
