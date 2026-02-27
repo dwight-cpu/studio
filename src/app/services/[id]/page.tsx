@@ -27,7 +27,42 @@ const mockReviews: Review[] = [
     { id: 'rev3', author: 'David C.', avatarUrl: 'https://source.unsplash.com/random/100x100/?person,portrait', rating: 5, comment: 'A truly professional and top-tier provider. They delivered exactly what was promised, on time and on budget. Will definitely work with them again.', date: '2023-09-15' },
 ];
 
+const brandColorMap: Record<string, string> = {
+    'verizon': 'linear-gradient(135deg, #FF0000, #CD0000)',
+    't-mobile': 'linear-gradient(135deg, #E20074, #B1005C)',
+    'cisco': 'linear-gradient(135deg, #00BCEB, #0096C1)',
+    'microsoft': 'linear-gradient(135deg, #00A4EF, #0078D7)',
+    'amazon': 'linear-gradient(135deg, #FF9900, #E47911)',
+    'aws': 'linear-gradient(135deg, #FF9900, #E47911)',
+    'google': 'linear-gradient(135deg, #4285F4, #34A853)',
+    'crowdstrike': 'linear-gradient(135deg, #FF0000, #000000)',
+    'palo alto': 'linear-gradient(135deg, #00ADEF, #008BCE)',
+    'equinix': 'linear-gradient(135deg, #E31B23, #0054A6)',
+    'at&t': 'linear-gradient(135deg, #00A8E0, #007EB3)',
+    'comcast': 'linear-gradient(135deg, #E30613, #00529B)',
+    'ringcentral': 'linear-gradient(135deg, #0073AE, #FF8B01)',
+    'zscaler': 'linear-gradient(135deg, #0072C6, #005A9E)',
+    'fortinet': 'linear-gradient(135deg, #ED1C24, #C1121C)',
+    'checkpoint': 'linear-gradient(135deg, #CC0000, #990000)',
+    'deloitte': 'linear-gradient(135deg, #86BC25, #628D19)',
+    'pwc': 'linear-gradient(135deg, #D04A02, #EB8C00)',
+    'ey': 'linear-gradient(135deg, #FFE600, #FFDB00)',
+    'kpmg': 'linear-gradient(135deg, #00338D, #005EB8)',
+    'nice': 'linear-gradient(135deg, #00AEEF, #0087BD)',
+    'genesys': 'linear-gradient(135deg, #FF4F19, #E33600)',
+    'talkdesk': 'linear-gradient(135deg, #4B0082, #3A006D)',
+    'five9': 'linear-gradient(135deg, #00AEEF, #0087BD)',
+    'salesforce': 'linear-gradient(135deg, #00A1E0, #0070D2)',
+    'hubspot': 'linear-gradient(135deg, #FF7A59, #FF5C35)',
+    'zoom': 'linear-gradient(135deg, #2D8CFF, #0B5FFF)',
+};
+
 function getBrandColor(name: string) {
+    const lowerName = name.toLowerCase();
+    for (const [brand, color] of Object.entries(brandColorMap)) {
+        if (lowerName.includes(brand)) return color;
+    }
+    
     let hash = 0;
     for (let i = 0; i < name.length; i++) {
         hash = name.charCodeAt(i) + ((hash << 5) - hash);
@@ -69,8 +104,6 @@ function ReviewForm() {
             toast({ variant: 'destructive', title: 'Comment Too Short', description: 'Please provide a more detailed comment.' });
             return;
         }
-        // In a real app, you would submit this data to a server.
-        // For now, we'll just simulate success.
         toast({ title: 'Review Submitted', description: 'Thank you for your feedback!' });
         setRating(0);
         setComment('');
@@ -102,13 +135,16 @@ function ReviewForm() {
 function SellerAvatar({ url, name }: { url?: string, name: string }) {
     const [hasError, setHasError] = useState(false);
     
-    // Synchronized Abbreviation Logic
+    // Intelligent Brand Stamp logic (8 characters)
     const initials = useMemo(() => {
         const clean = name.replace(/(Inc\.|Inc|Corp\.|Corp|LLC|Ltd\.|Ltd|Networks|Systems|Solutions|Business|Platform|Services)$/i, '').trim();
+        if (clean.length <= 8) return clean.toUpperCase();
+        
         const words = clean.split(/[\s-]+/).filter(w => w.length > 0);
-        if (words.length >= 2) return words.map(w => w[0]).join('').toUpperCase().substring(0, 4);
-        if (clean.length <= 5) return clean.toUpperCase();
-        return clean.substring(0, 4).toUpperCase();
+        if (words.length >= 2) {
+            return words.map(w => w[0]).join('').toUpperCase().substring(0, 8);
+        }
+        return clean.substring(0, 8).toUpperCase();
     }, [name]);
 
     const brandGradient = useMemo(() => getBrandColor(name), [name]);
@@ -125,8 +161,8 @@ function SellerAvatar({ url, name }: { url?: string, name: string }) {
             ) : (
                 <AvatarFallback 
                     className={cn(
-                        "font-bold text-white uppercase tracking-tighter",
-                        initials.length > 3 ? "text-sm" : "text-xl"
+                        "font-black text-white uppercase tracking-tighter text-center leading-none px-1",
+                        initials.length > 6 ? "text-[8px]" : initials.length > 4 ? "text-[10px]" : "text-[14px]"
                     )}
                     style={{ background: brandGradient }}
                 >
@@ -159,7 +195,6 @@ export default function ServiceDetailPage() {
     if (foundService) {
       setService(foundService);
     } else {
-      // Defer notFound call to client-side to avoid issues
       if (typeof window !== 'undefined') {
         notFound();
       }
@@ -167,7 +202,6 @@ export default function ServiceDetailPage() {
   }, [params.id]);
 
   if (!isClient || !service) {
-    // Render a skeleton or loading state on the server and initial client render
     return <div className="max-w-6xl mx-auto">Loading...</div>;
   }
 
