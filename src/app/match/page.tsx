@@ -15,7 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
-import { Loader2, Sparkles, AlertCircle, Star, MessageSquare, Briefcase, Award, KeyRound, ArrowRight, ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { Loader2, Sparkles, AlertCircle, Star, MessageSquare, Briefcase, Award, KeyRound, ArrowRight, ArrowLeft, CheckCircle2, DollarSign, Clock, Users } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { findMatchingProviders, RecommendedService } from './action';
 import { useStorageUrl } from '@/hooks/use-storage-url';
@@ -31,6 +31,9 @@ const formSchema = z.object({
   serviceCategory: z.string().min(1, "Please select a service category."),
   expertise: z.string().min(1, "Please select a required expertise."),
   keywords: z.string().min(1, "Please select a primary keyword."),
+  budget: z.string().optional(),
+  timeline: z.string().optional(),
+  companySize: z.string().optional(),
   projectDescription: z.string().optional(),
 });
 
@@ -103,7 +106,7 @@ function RecommendationCard({ recommendation, onSelect, isSelected, selectionDis
              <div>
                 <p className="text-xs font-bold mb-1 flex items-center gap-1.5 uppercase text-muted-foreground">
                     <CheckCircle2 className="h-3 w-3 text-primary" />
-                    Why this match?
+                    Consultant Note
                 </p>
                 <p className="text-sm text-muted-foreground leading-relaxed italic">&quot;{reason}&quot;</p>
              </div>
@@ -176,6 +179,9 @@ export default function MatchPage() {
         serviceCategory: '',
         expertise: '',
         keywords: '',
+        budget: 'undisclosed',
+        timeline: 'undetermined',
+        companySize: 'undisclosed',
         projectDescription: ''
     }
   });
@@ -192,7 +198,7 @@ export default function MatchPage() {
         setError(result.error);
       } else if (result.recommendations) {
         setRecommendations(result.recommendations);
-        setStep(2); // Move to results step
+        setStep(2);
       }
     });
   }
@@ -234,7 +240,7 @@ export default function MatchPage() {
             <div>
                 <h1 className="text-3xl font-black tracking-tight uppercase italic">Smart Match</h1>
                 <p className="text-muted-foreground text-sm font-medium">
-                    {step === 1 ? "Guided consultant for technology partners." : "Optimized recommendations based on your needs."}
+                    {step === 1 ? "Guided consultant for technology partners." : "Optimized recommendations based on your requirements."}
                 </p>
             </div>
         </div>
@@ -258,114 +264,203 @@ export default function MatchPage() {
                         <motion.div className="h-full bg-primary" initial={{ width: "0%" }} animate={{ width: "50%" }} />
                     </div>
                     <CardHeader className="p-8">
-                        <CardTitle className="text-2xl font-bold">What are you looking for?</CardTitle>
+                        <CardTitle className="text-2xl font-bold">Project Consultation</CardTitle>
                         <CardDescription>Tell our engine about your project to unlock the most relevant technology matches.</CardDescription>
                     </CardHeader>
                     <CardContent className="p-8 pt-0">
                     <Form {...form}>
-                        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-                            <div className="grid md:grid-cols-3 gap-8">
+                        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-10">
+                            {/* Technical Requirements */}
+                            <div className="space-y-6">
+                                <h3 className="text-xs font-black uppercase tracking-[0.2em] text-primary/60 border-b pb-2">1. Technical Scope</h3>
+                                <div className="grid md:grid-cols-3 gap-8">
+                                    <FormField
+                                        control={form.control}
+                                        name="serviceCategory"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel className="flex items-center gap-2 font-bold uppercase text-[10px] tracking-widest text-muted-foreground">
+                                                    <Briefcase className="h-3.5 w-3.5 text-primary" />
+                                                    Category
+                                                </FormLabel>
+                                                <Select onValueChange={(value) => {
+                                                    field.onChange(value);
+                                                    form.setValue('keywords', '');
+                                                    form.setValue('expertise', '');
+                                                }} defaultValue={field.value}>
+                                                    <FormControl>
+                                                        <SelectTrigger className="h-12 text-sm font-semibold border-muted-foreground/20 focus:ring-primary"><SelectValue placeholder="Industry domain..." /></SelectTrigger>
+                                                    </FormControl>
+                                                    <SelectContent className="max-h-[300px]">
+                                                    {categories.map(category => (
+                                                        <SelectItem key={category} value={category}>{category}</SelectItem>
+                                                    ))}
+                                                    </SelectContent>
+                                                </Select>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                    <FormField
+                                        control={form.control}
+                                        name="expertise"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel className="flex items-center gap-2 font-bold uppercase text-[10px] tracking-widest text-muted-foreground">
+                                                    <Award className="h-3.5 w-3.5 text-primary" />
+                                                    Expertise
+                                                </FormLabel>
+                                                <Select onValueChange={field.onChange} value={field.value} disabled={!selectedCategory}>
+                                                    <FormControl>
+                                                        <SelectTrigger className="h-12 text-sm font-semibold border-muted-foreground/20 focus:ring-primary"><SelectValue placeholder="Technical focus..." /></SelectTrigger>
+                                                    </FormControl>
+                                                    <SelectContent>
+                                                    {(expertiseByCategory[selectedCategory] || []).map(expertise => (
+                                                        <SelectItem key={expertise} value={expertise}>{expertise}</SelectItem>
+                                                    ))}
+                                                    </SelectContent>
+                                                </Select>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                    <FormField
+                                        control={form.control}
+                                        name="keywords"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel className="flex items-center gap-2 font-bold uppercase text-[10px] tracking-widest text-muted-foreground">
+                                                    <KeyRound className="h-3.5 w-3.5 text-primary" />
+                                                    Primary Need
+                                                </FormLabel>
+                                                <Select onValueChange={field.onChange} value={field.value} disabled={!selectedCategory}>
+                                                    <FormControl>
+                                                        <SelectTrigger className="h-12 text-sm font-semibold border-muted-foreground/20 focus:ring-primary"><SelectValue placeholder="Key capability..." /></SelectTrigger>
+                                                    </FormControl>
+                                                    <SelectContent>
+                                                    {(keywordsByCategory[selectedCategory] || []).map(keyword => (
+                                                        <SelectItem key={keyword} value={keyword}>{keyword}</SelectItem>
+                                                    ))}
+                                                    </SelectContent>
+                                                </Select>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                </div>
+                            </div>
+
+                            {/* Business Context */}
+                            <div className="space-y-6">
+                                <h3 className="text-xs font-black uppercase tracking-[0.2em] text-primary/60 border-b pb-2">2. Business Context</h3>
+                                <div className="grid md:grid-cols-3 gap-8">
+                                    <FormField
+                                        control={form.control}
+                                        name="budget"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel className="flex items-center gap-2 font-bold uppercase text-[10px] tracking-widest text-muted-foreground">
+                                                    <DollarSign className="h-3.5 w-3.5 text-primary" />
+                                                    Monthly Budget
+                                                </FormLabel>
+                                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                                    <FormControl>
+                                                        <SelectTrigger className="h-12 text-sm font-semibold border-muted-foreground/20">
+                                                            <SelectValue placeholder="Select range..." />
+                                                        </SelectTrigger>
+                                                    </FormControl>
+                                                    <SelectContent>
+                                                        <SelectItem value="undisclosed">Not Disclosed</SelectItem>
+                                                        <SelectItem value="<$1k">Under $1,000</SelectItem>
+                                                        <SelectItem value="$1k-$5k">$1,000 - $5,000</SelectItem>
+                                                        <SelectItem value="$5k-$20k">$5,000 - $20,000</SelectItem>
+                                                        <SelectItem value="$20k+">$20,000+</SelectItem>
+                                                    </SelectContent>
+                                                </Select>
+                                            </FormItem>
+                                        )}
+                                    />
+                                    <FormField
+                                        control={form.control}
+                                        name="timeline"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel className="flex items-center gap-2 font-bold uppercase text-[10px] tracking-widest text-muted-foreground">
+                                                    <Clock className="h-3.5 w-3.5 text-primary" />
+                                                    Target Timeline
+                                                </FormLabel>
+                                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                                    <FormControl>
+                                                        <SelectTrigger className="h-12 text-sm font-semibold border-muted-foreground/20">
+                                                            <SelectValue placeholder="Select target..." />
+                                                        </SelectTrigger>
+                                                    </FormControl>
+                                                    <SelectContent>
+                                                        <SelectItem value="undetermined">Undetermined</SelectItem>
+                                                        <SelectItem value="Immediate">Immediate / ASAP</SelectItem>
+                                                        <SelectItem value="1-3 months">1-3 Months</SelectItem>
+                                                        <SelectItem value="3-6 months">3-6 Months</SelectItem>
+                                                        <SelectItem value="6+ months">6+ Months</SelectItem>
+                                                    </SelectContent>
+                                                </Select>
+                                            </FormItem>
+                                        )}
+                                    />
+                                    <FormField
+                                        control={form.control}
+                                        name="companySize"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel className="flex items-center gap-2 font-bold uppercase text-[10px] tracking-widest text-muted-foreground">
+                                                    <Users className="h-3.5 w-3.5 text-primary" />
+                                                    Organization Size
+                                                </FormLabel>
+                                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                                    <FormControl>
+                                                        <SelectTrigger className="h-12 text-sm font-semibold border-muted-foreground/20">
+                                                            <SelectValue placeholder="Employee count..." />
+                                                        </SelectTrigger>
+                                                    </FormControl>
+                                                    <SelectContent>
+                                                        <SelectItem value="undisclosed">Not Disclosed</SelectItem>
+                                                        <SelectItem value="1-50">1-50 Employees</SelectItem>
+                                                        <SelectItem value="51-200">51-200 Employees</SelectItem>
+                                                        <SelectItem value="201-1000">201-1000 Employees</SelectItem>
+                                                        <SelectItem value="1000+">1000+ Employees</SelectItem>
+                                                    </SelectContent>
+                                                </Select>
+                                            </FormItem>
+                                        )}
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="space-y-6">
+                                <h3 className="text-xs font-black uppercase tracking-[0.2em] text-primary/60 border-b pb-2">3. Project Summary</h3>
                                 <FormField
                                     control={form.control}
-                                    name="serviceCategory"
+                                    name="projectDescription"
                                     render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel className="flex items-center gap-2 font-bold uppercase text-[10px] tracking-widest text-muted-foreground">
-                                                <Briefcase className="h-3.5 w-3.5 text-primary" />
-                                                1. Select Category
-                                            </FormLabel>
-                                            <Select onValueChange={(value) => {
-                                                field.onChange(value);
-                                                form.setValue('keywords', '');
-                                                form.setValue('expertise', '');
-                                            }} defaultValue={field.value}>
-                                                <FormControl>
-                                                    <SelectTrigger className="h-12 text-sm font-semibold border-muted-foreground/20 focus:ring-primary"><SelectValue placeholder="Industry domain..." /></SelectTrigger>
-                                                </FormControl>
-                                                <SelectContent className="max-h-[300px]">
-                                                {categories.map(category => (
-                                                    <SelectItem key={category} value={category}>{category}</SelectItem>
-                                                ))}
-                                                </SelectContent>
-                                            </Select>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                                <FormField
-                                    control={form.control}
-                                    name="expertise"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel className="flex items-center gap-2 font-bold uppercase text-[10px] tracking-widest text-muted-foreground">
-                                                <Award className="h-3.5 w-3.5 text-primary" />
-                                                2. Required Expertise
-                                            </FormLabel>
-                                            <Select onValueChange={field.onChange} value={field.value} disabled={!selectedCategory}>
-                                                <FormControl>
-                                                    <SelectTrigger className="h-12 text-sm font-semibold border-muted-foreground/20 focus:ring-primary"><SelectValue placeholder="Technical focus..." /></SelectTrigger>
-                                                </FormControl>
-                                                <SelectContent>
-                                                {(expertiseByCategory[selectedCategory] || []).map(expertise => (
-                                                    <SelectItem key={expertise} value={expertise}>{expertise}</SelectItem>
-                                                ))}
-                                                </SelectContent>
-                                            </Select>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                                <FormField
-                                    control={form.control}
-                                    name="keywords"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel className="flex items-center gap-2 font-bold uppercase text-[10px] tracking-widest text-muted-foreground">
-                                                <KeyRound className="h-3.5 w-3.5 text-primary" />
-                                                3. Primary Requirement
-                                            </FormLabel>
-                                            <Select onValueChange={field.onChange} value={field.value} disabled={!selectedCategory}>
-                                                <FormControl>
-                                                    <SelectTrigger className="h-12 text-sm font-semibold border-muted-foreground/20 focus:ring-primary"><SelectValue placeholder="Key capability..." /></SelectTrigger>
-                                                </FormControl>
-                                                <SelectContent>
-                                                {(keywordsByCategory[selectedCategory] || []).map(keyword => (
-                                                    <SelectItem key={keyword} value={keyword}>{keyword}</SelectItem>
-                                                ))}
-                                                </SelectContent>
-                                            </Select>
+                                            <FormControl>
+                                                <Textarea 
+                                                    placeholder="Describe your specific goals and any legacy systems we should be aware of. Our AI analyzes this text to improve provider relevance." 
+                                                    className="min-h-[140px] resize-none border-muted-foreground/20 focus:ring-primary text-sm p-4 leading-relaxed bg-muted/20" 
+                                                    {...field} 
+                                                />
+                                            </FormControl>
                                             <FormMessage />
                                         </FormItem>
                                     )}
                                 />
                             </div>
-                            
-                            <Separator className="bg-muted/50" />
-
-                            <FormField
-                                control={form.control}
-                                name="projectDescription"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel className="font-bold uppercase text-[10px] tracking-widest text-muted-foreground">Additional Context (Optional)</FormLabel>
-                                        <FormControl>
-                                            <Textarea 
-                                                placeholder="Describe your goals, constraints, and timeline. Our matching engine analyzes this text to improve provider relevance." 
-                                                className="min-h-[120px] resize-none border-muted-foreground/20 focus:ring-primary text-sm p-4 leading-relaxed" 
-                                                {...field} 
-                                            />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
 
                             <div className="flex justify-end pt-4">
                                 <Button type="submit" size="lg" disabled={isPending} className="h-14 px-10 font-black uppercase tracking-widest text-xs group shadow-lg shadow-primary/20">
                                     {isPending ? (
                                         <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                                     ) : (
-                                        <>Analyze & Match <Sparkles className="ml-2 h-4 w-4 transition-transform group-hover:scale-125" /></>
+                                        <>Match with Partners <Sparkles className="ml-2 h-4 w-4 transition-transform group-hover:scale-125" /></>
                                     )}
                                 </Button>
                             </div>
@@ -420,8 +515,8 @@ export default function MatchPage() {
                 >
                     <Sparkles className="h-16 w-16 text-primary mb-6" />
                 </motion.div>
-                <h3 className="text-2xl font-black uppercase italic tracking-tight">Processing Requirements</h3>
-                <p className="text-muted-foreground mt-2 max-w-xs font-medium">Scanning marketplace providers and evaluating technical alignment...</p>
+                <h3 className="text-2xl font-black uppercase italic tracking-tight">Consulting AI</h3>
+                <p className="text-muted-foreground mt-2 max-w-xs font-medium">Evaluating provider alignment against your business and technical profile...</p>
                 <div className="w-48 mt-8">
                     <Progress value={undefined} className="h-1" />
                 </div>

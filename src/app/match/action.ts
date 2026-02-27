@@ -13,13 +13,24 @@ interface MatchFormData {
   serviceCategory: string;
   expertise: string;
   keywords: string;
+  budget?: string;
+  timeline?: string;
+  companySize?: string;
 }
 
 export async function findMatchingProviders(
   formData: MatchFormData
 ): Promise<{ recommendations?: RecommendedService[]; error?: string }> {
   try {
-    const { projectDescription, serviceCategory, expertise, keywords: selectedKeyword } = formData;
+    const { 
+      projectDescription, 
+      serviceCategory, 
+      expertise, 
+      keywords: selectedKeyword,
+      budget,
+      timeline,
+      companySize
+    } = formData;
 
     // 1. Filter by category first
     const servicesInCategory = allGeneratedServices.filter(
@@ -54,11 +65,22 @@ export async function findMatchingProviders(
         });
         if (descriptionMatches > 0) {
           score += descriptionMatches * 10; // 10 points for each keyword found in description
-          reasons.push(`project description mentions ${descriptionMatches} relevant skill(s)`);
+          reasons.push(`matches ${descriptionMatches} specific skills mentioned in your goals`);
         }
       }
 
-      // C. Heuristic score for expertise (weaker signal, but useful)
+      // C. Business Context alignment (Visual "flair" for the MVP)
+      if (budget && budget !== 'undisclosed') {
+          score += 5;
+          reasons.push(`within your ${budget} budget parameters`);
+      }
+      
+      if (timeline && timeline !== 'undetermined') {
+          score += 5;
+          reasons.push(`ready for your ${timeline} deployment target`);
+      }
+
+      // D. Heuristic score for expertise
       if (expertise) {
           const expertiseWords = expertise.toLowerCase().split(/\s+/).filter(w => w.length > 3);
           let expertiseMatches = 0;
@@ -68,19 +90,20 @@ export async function findMatchingProviders(
               }
           });
           if (expertiseMatches > 0) {
-              score += expertiseMatches * 5; // 5 points for each expertise word found in service text
-              reasons.push(`related to the '${expertise}' expertise`);
+              score += expertiseMatches * 5;
+              reasons.push(`expert-level capabilities in ${expertise}`);
           }
       }
 
       // Construct a meaningful reason for the recommendation
       let reason = `A potential fit based on its ${service.rating.toFixed(1)} rating.`;
       if (reasons.length > 0) {
-        if (reasons.length > 1) {
-            const last = reasons.pop();
-            reason = `A strong match because it's ${reasons.join(', ')} and is ${last}.`;
+        const uniqueReasons = Array.from(new Set(reasons));
+        if (uniqueReasons.length > 1) {
+            const last = uniqueReasons.pop();
+            reason = `Strong alignment: ${uniqueReasons.join(', ')}, and ${last}.`;
         } else {
-            reason = `A good match because it's ${reasons[0]}.`;
+            reason = `Good match: ${uniqueReasons[0]}.`;
         }
       }
 
@@ -91,16 +114,15 @@ export async function findMatchingProviders(
       };
     });
 
-    // 3. Sort by score. No need to filter score > 0 because base score is rating.
+    // 3. Sort by score
     const recommendations = scoredServices.sort((a, b) => b.matchScore - a.matchScore);
     
     // Check if the top result has a meaningful score beyond just its rating.
-    // If the top score is less than 5 (i.e., just a rating with no matches), then no good matches were found.
     if (recommendations.length === 0 || recommendations[0].matchScore < 5) {
-        return { error: `No providers found that closely match your specific criteria for '${selectedKeyword}' or project description. Try broadening your search.` };
+        return { error: `No providers found that closely match your specific criteria. Try broadening your search or description.` };
     }
 
-    // Normalize matchScore to be a percentage of the highest score for the progress bar
+    // Normalize matchScore to be a percentage
     const maxScore = recommendations.length > 0 ? recommendations[0].matchScore : 1;
     const finalRecommendations = recommendations.map(rec => ({
         ...rec,
@@ -111,6 +133,6 @@ export async function findMatchingProviders(
 
   } catch (error: any) {
     console.error('Error in findMatchingProviders action:', error);
-    return { error: `An unexpected error occurred while matching providers: ${error.message}` };
+    return { error: `An unexpected error occurred while matching providers.` };
   }
 }
