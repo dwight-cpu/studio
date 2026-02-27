@@ -221,12 +221,12 @@ export default function HomePage() {
             <div className="flex flex-wrap justify-center items-center gap-6 md:gap-12">
                 {partnerLogos.map(logo => (
                     <div key={logo.name} className="relative h-12 w-32 hover:scale-105 transition-transform duration-300 bg-white rounded-lg p-2 shadow-sm flex items-center justify-center">
-                        <Image 
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img 
                             src={logo.url} 
                             alt={logo.name} 
-                            fill
-                            className="object-contain p-2"
-                            unoptimized
+                            className="h-full w-full object-contain p-2"
+                            referrerPolicy="no-referrer"
                         />
                     </div>
                 ))}

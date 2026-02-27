@@ -16,7 +16,6 @@ import { ShoppingCart, Search, Star, ArrowRight, Sparkles, Filter, SlidersHorizo
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCart, type CartItem } from "@/context/cart-context";
 import { allGeneratedServices } from "@/lib/providers";
-import { useStorageUrl } from "@/hooks/use-storage-url";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useDebounce } from 'use-debounce';
@@ -34,30 +33,38 @@ import { Slider } from "@/components/ui/slider";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { cn } from "@/lib/utils";
+
+/**
+ * Robust logo renderer that avoids Next.js Image optimization for external CDN assets
+ * which often fail due to header restrictions in cloud workstations.
+ */
+function ProviderLogoSmall({ url, name, size = "h-12 w-12" }: { url?: string, name: string, size?: string }) {
+    if (!url) return <div className={cn("flex items-center justify-center rounded border bg-muted text-[8px] font-bold text-center uppercase", size)}>{name.substring(0, 3)}</div>;
+    
+    return (
+        <div className={cn("shrink-0 relative rounded border bg-white p-1", size)}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img 
+                src={url} 
+                alt={name} 
+                className="h-full w-full object-contain" 
+                referrerPolicy="no-referrer"
+            />
+        </div>
+    );
+}
 
 function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { service: Service; onSelect: () => void; isSelected: boolean; selectionDisabled: boolean; }) {
-    const { seller, title, price, priceModel, id, logoUrl, logoPath, rating, reviews, features } = service;
+    const { seller, title, price, priceModel, id, logoUrl, rating, reviews, features } = service;
 
-    const renderUnit = (model: string) => {
-        switch (model) {
-            case 'per-user': return '/user/mo';
-            case 'per-device': return '/device/mo';
-            case 'bandwidth': return '/mo';
-            case 'user': return '/user/mo';
-            case 'GB': return '/GB/day';
-            case 'project': return ' flat rate';
-            case 'feature': return ' /mo';
-            default: return '/mo';
-        }
-    };
-    
     const cartItem: CartItem = {
         id: id,
         name: title,
         provider: seller.name,
         price: price,
         quantity: 1,
-        logoPath: logoUrl || logoPath,
+        logoPath: logoUrl || "",
         logoHint: `logo ${seller.name}`,
     };
 
@@ -74,9 +81,7 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
                                 </CardTitle>
                             </Link>
                         </div>
-                        <div className="h-10 w-10 shrink-0 relative rounded border bg-white p-1">
-                             <ProviderLogoSmall url={logoUrl} name={seller.name} />
-                        </div>
+                        <ProviderLogoSmall url={logoUrl} name={seller.name} />
                     </div>
                     <div className="flex items-center gap-1.5 text-xs">
                         <div className="flex items-center bg-primary/10 px-1.5 py-0.5 rounded text-primary font-bold">
@@ -101,7 +106,7 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
                             {price > 0 ? (
                                 <>
                                     <span className="text-xl font-black">${price.toLocaleString()}</span>
-                                    <span className="text-[10px] text-muted-foreground font-medium uppercase">{renderUnit(priceModel)}</span>
+                                    <span className="text-[10px] text-muted-foreground font-medium uppercase">/{priceModel}</span>
                                 </>
                             ) : (
                                 <span className="text-sm font-bold text-muted-foreground">Contact for Quote</span>
@@ -138,11 +143,48 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
     );
 }
 
-function ProviderLogoSmall({ url, name }: { url?: string, name: string }) {
-    if (!url) return <div className="flex items-center justify-center h-full text-[8px] font-bold text-center uppercase">{name.substring(0, 3)}</div>;
-    
+function ServiceRow({ service, onSelect, isSelected, selectionDisabled }: { service: Service; onSelect: () => void; isSelected: boolean; selectionDisabled: boolean; }) {
+    const { seller, title, price, priceModel, id, logoUrl, rating } = service;
+    const cartItem: CartItem = { id, name: title, provider: seller.name, price, quantity: 1, logoPath: logoUrl || "", logoHint: seller.name };
+
     return (
-        <Image src={url} alt={name} fill className="object-contain p-1" unoptimized />
+        <Card className="overflow-hidden border-muted/60 hover:shadow-sm transition-shadow">
+            <CardContent className="p-4 flex flex-col sm:flex-row items-center gap-4">
+                <ProviderLogoSmall url={logoUrl} name={seller.name} size="h-14 w-14" />
+                <div className="flex-grow min-w-0 text-center sm:text-left">
+                    <div className="flex flex-wrap justify-center sm:justify-start items-center gap-2 mb-1">
+                        <Badge variant="outline" className="text-[10px] uppercase h-5">{service.category}</Badge>
+                        <div className="flex items-center text-xs font-bold text-primary">
+                            <Star className="w-3 h-3 fill-primary mr-1" />
+                            {rating.toFixed(1)}
+                        </div>
+                    </div>
+                    <Link href={`/services/${id}`} className="block">
+                        <h3 className="font-bold text-base hover:text-primary transition-colors truncate">{title}</h3>
+                    </Link>
+                    <p className="text-xs text-muted-foreground">Provider: {seller.name}</p>
+                </div>
+                <div className="flex flex-col items-center sm:items-end sm:px-6 min-w-[120px]">
+                    {price > 0 ? (
+                        <>
+                            <p className="text-xl font-black">${price.toLocaleString()}</p>
+                            <p className="text-[10px] text-muted-foreground uppercase font-bold">/{priceModel}</p>
+                        </>
+                    ) : (
+                        <p className="text-sm font-bold text-muted-foreground">Contact Sales</p>
+                    )}
+                </div>
+                <div className="flex items-center gap-3 w-full sm:w-auto border-t sm:border-none pt-3 sm:pt-0">
+                    <div className="flex-grow sm:flex-grow-0">
+                        <CartControls item={cartItem} size="sm" className="w-full" />
+                    </div>
+                    <div className="flex flex-col items-center gap-1">
+                        <Checkbox checked={isSelected} onCheckedChange={onSelect} disabled={selectionDisabled && !isSelected} id={`row-comp-${id}`} />
+                        <label htmlFor={`row-comp-${id}`} className="text-[9px] uppercase font-bold text-muted-foreground">Comp</label>
+                    </div>
+                </div>
+            </CardContent>
+        </Card>
     );
 }
 
@@ -250,6 +292,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
   const [minRating, setMinRating] = useState(0);
   const [sortBy, setSortBy] = useState('rating-desc');
   const [selectedServices, setSelectedServices] = useState<Service[]>([]);
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
 
   useEffect(() => {
       const cat = searchParams.get('category');
@@ -276,14 +319,12 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
 
     let final = results.map(item => item.service);
 
-    // Faceted Filtering
     if (selectedCategory && selectedCategory !== 'all') {
         final = final.filter(s => s.category === selectedCategory);
     }
     final = final.filter(s => s.price >= priceRange[0] && (priceRange[1] >= 10000 ? true : s.price <= priceRange[1]));
     final = final.filter(s => s.rating >= minRating);
 
-    // Sorting
     final.sort((a, b) => {
         switch (sortBy) {
             case 'price-asc': return a.price - b.price;
@@ -318,7 +359,6 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
     <div className="flex flex-col gap-6 pb-24 md:pb-32">
         <BackButton />
         
-        {/* Hero Section - Optimized for height */}
         <Card className="overflow-hidden bg-card border-none shadow-sm">
             <div className="grid md:grid-cols-2">
                 <div className="p-6 md:p-8 flex flex-col justify-center">
@@ -364,7 +404,6 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
             </div>
         </Card>
 
-        {/* Global Toolbar - More compact on mobile */}
         <div className="sticky top-[65px] md:top-[80px] z-30 flex flex-col gap-4">
             <Card className="p-2 md:p-3 shadow-lg border-primary/20 backdrop-blur-md bg-background/90">
                 <div className="flex flex-col lg:flex-row gap-2 md:gap-4 items-center">
@@ -421,7 +460,6 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Desktop Sidebar */}
             <aside className="hidden lg:block lg:col-span-3 space-y-6 sticky top-[160px]">
                 <Card className="p-6 border-muted/60 shadow-sm">
                     <FilterSidebar 
@@ -453,7 +491,6 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                 </Card>
             </aside>
 
-            {/* Main Content Area */}
             <main className="lg:col-span-9 space-y-6">
                 <AdvertisementCard />
 
@@ -467,18 +504,44 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                         )}
                     </div>
                     <div className="hidden sm:flex items-center gap-1 border rounded-md p-1 bg-muted/30">
-                        <Button variant="ghost" size="icon" className="h-7 w-7 bg-background shadow-sm"><LayoutGrid className="h-3.5 w-3.5" /></Button>
-                        <Button variant="ghost" size="icon" className="h-7 w-7 opacity-50"><List className="h-3.5 w-3.5" /></Button>
+                        <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className={cn("h-7 w-7", viewMode === 'grid' ? "bg-background shadow-sm" : "opacity-50")}
+                            onClick={() => setViewMode('grid')}
+                        >
+                            <LayoutGrid className="h-3.5 w-3.5" />
+                        </Button>
+                        <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className={cn("h-7 w-7", viewMode === 'list' ? "bg-background shadow-sm" : "opacity-50")}
+                            onClick={() => setViewMode('list')}
+                        >
+                            <List className="h-3.5 w-3.5" />
+                        </Button>
                     </div>
                 </div>
 
                 {filteredServices.length > 0 ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-4">
+                    <div className={cn(
+                        viewMode === 'grid' 
+                            ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-4"
+                            : "flex flex-col gap-3"
+                    )}>
                         <AnimatePresence mode="popLayout">
                             {filteredServices.map((service) => {
                                 const isSelected = selectedServices.some(s => s.id === service.id);
-                                return (
+                                return viewMode === 'grid' ? (
                                     <ServiceCard 
+                                        key={service.id} 
+                                        service={service} 
+                                        onSelect={() => handleSelectService(service)}
+                                        isSelected={isSelected}
+                                        selectionDisabled={selectedServices.length >= 4}
+                                    />
+                                ) : (
+                                    <ServiceRow 
                                         key={service.id} 
                                         service={service} 
                                         onSelect={() => handleSelectService(service)}
@@ -496,7 +559,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                         </div>
                         <h3 className="text-base md:text-lg font-bold">No results found</h3>
                         <p className="text-xs md:text-sm text-muted-foreground max-w-xs mt-2">
-                            Try adjusting your filters or search terms to find what you&apos;re looking for.
+                            Try adjusting your filters or search terms.
                         </p>
                         <Button variant="outline" className="mt-6" onClick={() => {
                             setSearchTerm('');
