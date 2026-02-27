@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -90,12 +89,11 @@ function ReviewForm() {
     );
 }
 
-function SellerAvatar({ path, name }: { path: string | null | undefined, name: string }) {
-    const url = useStorageUrl(path);
+function SellerAvatar({ url, name }: { url?: string, name: string }) {
     return (
-        <Avatar className="h-16 w-16 border-2">
+        <Avatar className="h-16 w-16 border-2 bg-white">
             {url ? (
-                <AvatarImage src={url} alt={name} />
+                <AvatarImage src={url} alt={name} className="object-contain p-1" />
             ) : (
                 <AvatarFallback className="text-xl font-bold bg-muted text-primary">{getInitials(name)}</AvatarFallback>
             )}
@@ -143,7 +141,7 @@ export default function ServiceDetailPage() {
       provider: service.seller.name,
       price: service.price,
       quantity: 1,
-      logoPath: service.logoPath,
+      logoPath: service.logoUrl || service.logoPath,
       logoHint: service.logoHint,
   };
 
@@ -240,7 +238,7 @@ export default function ServiceDetailPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex items-center gap-4">
-                <SellerAvatar path={service.seller.avatarPath} name={service.seller.name} />
+                <SellerAvatar url={service.logoUrl} name={service.seller.name} />
                 <div>
                   <p className="font-bold text-lg">{service.seller.name}</p>
                   <p className="text-sm text-muted-foreground">Pro Seller</p>
@@ -291,5 +289,3 @@ export default function ServiceDetailPage() {
     </div>
   );
 }
-
-    

@@ -36,7 +36,7 @@ import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { service: Service; onSelect: () => void; isSelected: boolean; selectionDisabled: boolean; }) {
-    const { seller, title, price, priceModel, id, logoPath, rating, reviews, features } = service;
+    const { seller, title, price, priceModel, id, logoUrl, logoPath, rating, reviews, features } = service;
 
     const renderUnit = (model: string) => {
         switch (model) {
@@ -57,7 +57,7 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
         provider: seller.name,
         price: price,
         quantity: 1,
-        logoPath: logoPath,
+        logoPath: logoUrl || logoPath,
         logoHint: `logo ${seller.name}`,
     };
 
@@ -75,7 +75,7 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
                             </Link>
                         </div>
                         <div className="h-10 w-10 shrink-0 relative rounded border bg-white p-1">
-                             <ProviderLogoSmall path={logoPath} name={seller.name} />
+                             <ProviderLogoSmall url={logoUrl} name={seller.name} />
                         </div>
                     </div>
                     <div className="flex items-center gap-1.5 text-xs">
@@ -138,12 +138,11 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
     );
 }
 
-function ProviderLogoSmall({ path, name }: { path: string, name: string }) {
-    const url = useStorageUrl(path);
-    return url ? (
-        <Image src={url} alt={name} fill className="object-contain p-1" />
-    ) : (
-        <div className="flex items-center justify-center h-full text-[8px] font-bold text-center uppercase">{name.substring(0, 3)}</div>
+function ProviderLogoSmall({ url, name }: { url?: string, name: string }) {
+    if (!url) return <div className="flex items-center justify-center h-full text-[8px] font-bold text-center uppercase">{name.substring(0, 3)}</div>;
+    
+    return (
+        <Image src={url} alt={name} fill className="object-contain p-1" unoptimized />
     );
 }
 

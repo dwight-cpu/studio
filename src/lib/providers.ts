@@ -1693,6 +1693,7 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
     const processProvider = (provider: any) => {
         
         const logoPath = provider.logoPath;
+        const logoUrl = createLogoSvg(provider.name);
 
         const baseService = {
             seller: { 
@@ -1704,6 +1705,7 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
             },
             category: category.categoryName as Service['category'],
             logoPath: logoPath,
+            logoUrl: logoUrl,
             logoHint: `logo ${provider.name}`,
             keywords: categoryDetails[category.categoryName]?.keywords || [],
         };

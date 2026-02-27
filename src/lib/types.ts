@@ -137,6 +137,7 @@ export type Service = {
   rating: number;
   reviews: number;
   logoPath: string;
+  logoUrl?: string;
   logoHint: string;
   keywords: string[];
   features: string[];

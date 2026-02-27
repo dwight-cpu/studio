@@ -39,16 +39,16 @@ const formSchema = z.object({
 
 type MatchFormValues = z.infer<typeof formSchema>;
 
-function ProviderLogo({ name, logoPath }: { name: string, logoPath: string }) {
-    const logoUrl = useStorageUrl(logoPath);
+function ProviderLogo({ name, url }: { name: string, url?: string }) {
     return (
         <div className="relative h-12 w-12 flex-shrink-0 rounded-full overflow-hidden border-2 border-background bg-white shadow-md">
-            {logoUrl ? (
+            {url ? (
                 <Image
-                    src={logoUrl}
+                    src={url}
                     alt={name}
                     fill
                     className="object-contain p-1"
+                    unoptimized
                 />
             ) : (
                 <div className="h-full w-full flex items-center justify-center bg-muted">
@@ -67,7 +67,7 @@ function RecommendationCard({ recommendation, onSelect, isSelected, selectionDis
       provider: service.seller.name,
       price: service.price,
       quantity: 1,
-      logoPath: service.logoPath,
+      logoPath: service.logoUrl || service.logoPath,
       logoHint: service.logoHint,
   };
   return (
@@ -81,7 +81,7 @@ function RecommendationCard({ recommendation, onSelect, isSelected, selectionDis
                 data-ai-hint={service.imageHint}
             />
             <div className="absolute top-3 right-3">
-                <ProviderLogo name={service.seller.name} logoPath={service.logoPath} />
+                <ProviderLogo name={service.seller.name} url={service.logoUrl} />
             </div>
             <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-background/90 to-transparent p-4">
                 <div className="flex items-center gap-2">
