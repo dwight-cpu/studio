@@ -1,4 +1,3 @@
-
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
@@ -222,13 +221,12 @@ export default function HomePage() {
             </p>
             <div className="flex flex-wrap justify-center items-center gap-6 md:gap-12 opacity-80 hover:opacity-100 transition-all duration-500">
                 {partnerLogos.map(logo => (
-                    <div key={logo.name} className="relative h-10 w-28 md:h-12 md:w-36 bg-white rounded-lg p-2 shadow-sm border border-white/10 hover:scale-105 transition-transform">
-                        <Image 
+                    <div key={logo.name} className="relative h-10 w-28 md:h-12 md:w-36 bg-white rounded-lg p-2 shadow-sm border border-white/10 hover:scale-105 transition-transform flex items-center justify-center">
+                        <img 
                             src={logo.imageUrl} 
                             alt={logo.name} 
-                            fill 
-                            className="object-contain p-1" 
-                            unoptimized
+                            className="max-h-full max-w-full object-contain p-1" 
+                            crossOrigin="anonymous"
                         />
                     </div>
                 ))}

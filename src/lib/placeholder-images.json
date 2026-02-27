@@ -75,37 +75,37 @@
     {
       "id": "partner-cisco",
       "description": "Cisco Logo",
-      "imageUrl": "https://logo.clearbit.com/cisco.com?size=200",
+      "imageUrl": "https://logo.clearbit.com/cisco.com",
       "imageHint": "cisco logo"
     },
     {
       "id": "partner-aws",
       "description": "AWS Logo",
-      "imageUrl": "https://logo.clearbit.com/aws.amazon.com?size=200",
+      "imageUrl": "https://logo.clearbit.com/aws.amazon.com",
       "imageHint": "aws logo"
     },
     {
       "id": "partner-microsoft",
       "description": "Microsoft Logo",
-      "imageUrl": "https://logo.clearbit.com/microsoft.com?size=200",
+      "imageUrl": "https://logo.clearbit.com/microsoft.com",
       "imageHint": "microsoft logo"
     },
     {
       "id": "partner-google",
       "description": "Google Logo",
-      "imageUrl": "https://logo.clearbit.com/google.com?size=200",
+      "imageUrl": "https://logo.clearbit.com/google.com",
       "imageHint": "google logo"
     },
     {
       "id": "partner-crowdstrike",
       "description": "CrowdStrike Logo",
-      "imageUrl": "https://logo.clearbit.com/crowdstrike.com?size=200",
+      "imageUrl": "https://logo.clearbit.com/crowdstrike.com",
       "imageHint": "crowdstrike logo"
     },
     {
       "id": "partner-paloalto",
       "description": "Palo Alto Networks Logo",
-      "imageUrl": "https://logo.clearbit.com/paloaltonetworks.com?size=200",
+      "imageUrl": "https://logo.clearbit.com/paloaltonetworks.com",
       "imageHint": "palo alto logo"
     }
   ]
