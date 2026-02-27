@@ -412,6 +412,7 @@ highestRatedProviders.forEach(category => {
 
 // Helper function to create a consistent hash from a string
 const simpleHash = (str: string) => {
+  if (!str) return 0;
   let hash = 0;
   for (let i = 0; i < str.length; i++) {
     const char = str.charCodeAt(i);
@@ -422,6 +423,7 @@ const simpleHash = (str: string) => {
 };
 
 const getCategoryHint = (category: string) => {
+    if (!category) return 'tech';
     return category.split(' ')[0].toLowerCase().replace(/[^a-z]/g, '');
 }
 
@@ -540,7 +542,7 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
             ...baseService,
             id: provider.id,
             title: provider.name,
-            description: provider.pricing.tiers[0].description,
+            description: provider.pricing?.tiers?.[0]?.description || provider.pricing?.sections?.[0]?.tiers?.[0]?.description || 'Verified enterprise infrastructure solution.',
             price: 0,
             rating: rating,
             reviews: reviews,

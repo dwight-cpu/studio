@@ -411,7 +411,12 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
     let final = results.map(item => item.service);
 
     if (selectedCategory && selectedCategory !== 'all') {
-        final = final.filter(s => s.category === selectedCategory);
+        const normalizedSelected = selectedCategory.toLowerCase().trim();
+        final = final.filter(s => {
+            const catName = s.category.toLowerCase().trim();
+            // Lenient matching to handle acronym suffixes like (MDR) or (XDR)
+            return catName === normalizedSelected || catName.includes(normalizedSelected) || normalizedSelected.includes(catName);
+        });
     }
     final = final.filter(s => s.price >= priceRange[0] && (priceRange[1] >= 10000 ? true : s.price <= priceRange[1]));
     final = final.filter(s => s.rating >= minRating);
