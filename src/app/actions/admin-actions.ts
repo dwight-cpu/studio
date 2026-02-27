@@ -115,56 +115,6 @@ export async function deleteUser(userId: string) {
     }
 }
 
-export async function uploadCompanyLogo(formData: FormData) {
-    try {
-        const file = formData.get('logo') as File | null;
-        const logoPath = formData.get('logoPath') as string | null;
-
-        if (!file || !logoPath) {
-            throw new Error('Asset payload corrupted.');
-        }
-
-        initializeFirebaseAdmin();
-        const storage = getAdminStorage();
-        const bucket = storage.bucket(firebaseConfig.storageBucket);
-
-        const buffer = Buffer.from(await file.arrayBuffer());
-        const storageFile = bucket.file(logoPath);
-        await storageFile.save(buffer, {
-            contentType: file.type,
-            public: true,
-        });
-        
-        revalidatePath('/dashboard/admin/company-logos');
-        revalidatePath('/services');
-        revalidatePath('/commerce');
-        
-        return { success: true, message: `Brand asset synchronized to ${logoPath}` };
-    } catch (error: any) {
-        console.error("Error uploading company logo:", error);
-        return { success: false, error: error.message || 'Asset synchronization failed.' };
-    }
-}
-
-export async function deleteCompanyLogo(logoPath: string) {
-    try {
-        initializeFirebaseAdmin();
-        const storage = getAdminStorage();
-        const bucket = storage.bucket(firebaseConfig.storageBucket);
-
-        await bucket.file(logoPath).delete({ ignoreNotFound: true });
-
-        revalidatePath('/dashboard/admin/company-logos');
-        revalidatePath('/services');
-        revalidatePath('/commerce');
-
-        return { success: true, message: 'Brand asset purged.' };
-    } catch (error: any) {
-        console.error("Error deleting company logo:", error);
-        return { success: false, error: error.message || 'Asset purge failed.' };
-    }
-}
-
 const adStatusSchema = z.enum(['approved', 'rejected']);
 
 export async function updateAdvertisementStatus(adId: string, status: 'approved' | 'rejected') {

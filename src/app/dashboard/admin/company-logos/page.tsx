@@ -1,8 +1,7 @@
-
 'use client';
 
 import { useState, useRef } from 'react';
-import { useUser } from '@/firebase';
+import { useUser, useStorage } from '@/firebase';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,7 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useStorageUrl } from '@/hooks/use-storage-url';
 import { useRouter } from 'next/navigation';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { uploadCompanyLogo, deleteCompanyLogo } from '@/app/actions/admin-actions';
+import { ref, uploadBytes, deleteObject, getDownloadURL } from 'firebase/storage';
 
 const uniqueProviders = [...new Map(highestRatedProviders.flatMap(c => c.providers).map(p => [p.logoPath, p])).values()].sort((a, b) => a.name.localeCompare(b.name));
 
@@ -31,10 +30,13 @@ interface Provider {
 
 function ProviderLogoUploader({ provider }: { provider: Provider }) {
   const { user, profile, isUserLoading } = useUser();
+  const storage = useStorage();
   const { toast } = useToast();
   const router = useRouter();
   
-  const logoUrl = useStorageUrl(provider.logoPath);
+  const fetchedUrl = useStorageUrl(provider.logoPath);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const logoUrl = previewUrl || fetchedUrl;
   
   const [isUploading, setIsUploading] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -63,59 +65,59 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
   };
 
   const handleUpload = async (file: File) => {
-    if (!user) {
-      toast({ variant: 'destructive', title: 'Error', description: 'Cannot upload file. Please ensure you are logged in.'});
+    if (!user || !storage) {
+      toast({ variant: 'destructive', title: 'Error', description: 'Storage service unavailable.'});
       return;
     };
     
     setIsUploading(true);
 
     try {
-        const formData = new FormData();
-        formData.append('logo', file);
-        formData.append('logoPath', provider.logoPath);
+        const storageRef = ref(storage, provider.logoPath);
+        await uploadBytes(storageRef, file, { contentType: file.type });
         
-        const result = await uploadCompanyLogo(formData);
-
-        if (result.success) {
-            toast({ title: 'Upload Successful', description: `${provider.name} logo has been updated.` });
-            router.refresh();
-        } else {
-            toast({ variant: 'destructive', title: 'Upload Failed', description: result.error });
-        }
+        // Fetch new URL immediately to update preview
+        const newUrl = await getDownloadURL(storageRef);
+        setPreviewUrl(newUrl);
+        
+        toast({ title: 'Upload Successful', description: `${provider.name} logo has been updated.` });
     } catch (error: any) {
-        toast({ variant: 'destructive', title: 'Client-side Error', description: error.message || 'An unexpected error occurred during upload preparation.' });
+        console.error("Upload error:", error);
+        toast({ variant: 'destructive', title: 'Upload Failed', description: error.message || 'An unexpected error occurred.' });
     } finally {
         setIsUploading(false);
     }
   };
 
   const handleDelete = async () => {
-      if (!user || !logoUrl) {
-          toast({ variant: 'destructive', title: 'Not authorized or no logo to delete', description: 'You must be logged in to delete logos.'});
+      if (!user || !storage || !logoUrl) {
+          toast({ variant: 'destructive', title: 'Error', description: 'No logo to delete or unauthorized.'});
           return;
       }
       if (!confirm(`Are you sure you want to delete the logo for ${provider.name}?`)) return;
 
       setIsDeleting(true);
-      const result = await deleteCompanyLogo(provider.logoPath);
-      if (result.success) {
-        toast({ title: 'Logo Deleted', description: `${provider.name}'s logo has been removed.` });
-        router.refresh();
-      } else {
-        toast({ variant: 'destructive', title: 'Delete Failed', description: result.error });
+      try {
+          const storageRef = ref(storage, provider.logoPath);
+          await deleteObject(storageRef);
+          setPreviewUrl(null);
+          toast({ title: 'Logo Deleted', description: `${provider.name}'s logo has been removed.` });
+      } catch (error: any) {
+          console.error("Delete error:", error);
+          toast({ variant: 'destructive', title: 'Delete Failed', description: error.message || 'An unexpected error occurred.' });
+      } finally {
+          setIsDeleting(false);
       }
-      setIsDeleting(false);
   };
 
   const triggerFileSelect = () => fileInputRef.current?.click();
   
   const isActionInProgress = isUploading || isDeleting;
   const isDisabled = isUserLoading || isActionInProgress || !canManage;
-  const showIsLoading = useStorageUrl(provider.logoPath) === null && provider.logoPath.startsWith('companies/');
+  const showIsLoading = logoUrl === null && provider.logoPath.startsWith('companies/');
 
   return (
-    <Card className="flex flex-col">
+    <Card className="flex flex-col relative overflow-hidden">
       <CardHeader>
         <CardTitle className="text-lg leading-tight truncate h-10 flex items-center justify-between">
             <span className="truncate">{provider.name}</span>
@@ -157,7 +159,7 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
          </div>
       </CardFooter>
       {isUserLoading && (
-        <div className="absolute inset-0 bg-background/80 flex items-center justify-center rounded-lg">
+        <div className="absolute inset-0 bg-background/80 flex items-center justify-center rounded-lg z-10">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Loader2 className="h-4 w-4 animate-spin" />
                 <span>Verifying permissions...</span>
@@ -172,10 +174,12 @@ export default function CompanyLogosPage() {
     return (
         <div className="space-y-8">
             <div className="flex items-center gap-4">
-                <Building className="h-8 w-8 text-primary" />
+                <div className="bg-primary/10 p-3 rounded-xl">
+                    <Building className="h-8 w-8 text-primary" />
+                </div>
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight">Company Logo Management</h1>
-                    <p className="text-muted-foreground mt-1">
+                    <h1 className="text-3xl font-black tracking-tight uppercase italic leading-none">Company Logo Management</h1>
+                    <p className="text-muted-foreground mt-1 text-sm font-medium">
                         Upload and manage logos for service providers. New logos will overwrite existing ones.
                     </p>
                 </div>
