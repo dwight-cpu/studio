@@ -22,11 +22,14 @@ import { cn } from '@/lib/utils';
 
 // --- MOCK DATA ---
 const mockReviews: Review[] = [
-    { id: 'rev1', author: 'Alex R.', avatarUrl: 'https://source.unsplash.com/random/100x100/?man,portrait', rating: 5, comment: 'Exceptional service and seamless integration. The team was knowledgeable and supportive throughout the entire process. Highly recommend!', date: '2023-11-01' },
-    { id: 'rev2', author: 'Samantha B.', avatarUrl: 'https://source.unsplash.com/random/100x100/?woman,portrait', rating: 4, comment: 'Very happy with the outcome. The solution improved our performance significantly. There were some minor delays in the initial phase, but the team communicated well.', date: '2023-10-22' },
-    { id: 'rev3', author: 'David C.', avatarUrl: 'https://source.unsplash.com/random/100x100/?person,portrait', rating: 5, comment: 'A truly professional and top-tier provider. They delivered exactly what was promised, on time and on budget. Will definitely work with them again.', date: '2023-09-15' },
+    { id: 'rev1', author: 'Alex R.', avatarUrl: 'https://picsum.photos/seed/alex/100/100', rating: 5, comment: 'Exceptional service and seamless integration. The team was knowledgeable and supportive throughout the entire process. Highly recommend!', date: '2023-11-01' },
+    { id: 'rev2', author: 'Samantha B.', avatarUrl: 'https://picsum.photos/seed/samantha/100/100', rating: 4, comment: 'Very happy with the outcome. The solution improved our performance significantly. There were some minor delays in the initial phase, but the team communicated well.', date: '2023-10-22' },
+    { id: 'rev3', author: 'David C.', avatarUrl: 'https://picsum.photos/seed/david/100/100', rating: 5, comment: 'A truly professional and top-tier provider. They delivered exactly what was promised, on time and on budget. Will definitely work with them again.', date: '2023-09-15' },
 ];
 
+/**
+ * Standardized Brand Identity Mapping for the Letnix Platform.
+ */
 const brandColorMap: Record<string, string> = {
     'verizon': 'linear-gradient(135deg, #FF0000, #CD0000)',
     't-mobile': 'linear-gradient(135deg, #E20074, #B1005C)',
@@ -62,7 +65,6 @@ function getBrandColor(name: string) {
     for (const [brand, color] of Object.entries(brandColorMap)) {
         if (lowerName.includes(brand)) return color;
     }
-    
     let hash = 0;
     for (let i = 0; i < name.length; i++) {
         hash = name.charCodeAt(i) + ((hash << 5) - hash);
@@ -135,14 +137,15 @@ function ReviewForm() {
 function SellerAvatar({ url, name }: { url?: string, name: string }) {
     const [hasError, setHasError] = useState(false);
     
-    // Intelligent Brand Stamp logic (8 characters)
+    // Intelligent Brand Stamp logic (Up to 8 characters)
     const initials = useMemo(() => {
         const clean = name.replace(/(Inc\.|Inc|Corp\.|Corp|LLC|Ltd\.|Ltd|Networks|Systems|Solutions|Business|Platform|Services)$/i, '').trim();
         if (clean.length <= 8) return clean.toUpperCase();
         
         const words = clean.split(/[\s-]+/).filter(w => w.length > 0);
         if (words.length >= 2) {
-            return words.map(w => w[0]).join('').toUpperCase().substring(0, 8);
+            const abbr = words.map(w => w[0]).join('').toUpperCase();
+            if (abbr.length >= 2) return abbr.substring(0, 8);
         }
         return clean.substring(0, 8).toUpperCase();
     }, [name]);
@@ -161,7 +164,7 @@ function SellerAvatar({ url, name }: { url?: string, name: string }) {
             ) : (
                 <AvatarFallback 
                     className={cn(
-                        "font-black text-white uppercase tracking-tighter text-center leading-none px-1",
+                        "font-black text-white uppercase tracking-tighter text-center leading-none px-1 h-full w-full flex items-center justify-center",
                         initials.length > 6 ? "text-[8px]" : initials.length > 4 ? "text-[10px]" : "text-[14px]"
                     )}
                     style={{ background: brandGradient }}
@@ -172,7 +175,6 @@ function SellerAvatar({ url, name }: { url?: string, name: string }) {
         </Avatar>
     );
 }
-
 
 const getInitials = (name: string) => {
     if (!name) return "";
@@ -185,7 +187,6 @@ export default function ServiceDetailPage() {
   const [isClient, setIsClient] = useState(false);
   const { addToCart, isItemInCart } = useCart();
   const router = useRouter();
-
 
   useEffect(() => {
     setIsClient(true);

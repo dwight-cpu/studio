@@ -36,7 +36,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { cn } from "@/lib/utils";
 
 /**
- * Brand-specific color schemes for major technology providers.
+ * Standardized Brand Identity Mapping for the Letnix Platform.
+ * Maps technology leaders to their verified corporate color palettes.
  */
 const brandColorMap: Record<string, string> = {
     'verizon': 'linear-gradient(135deg, #FF0000, #CD0000)',
@@ -89,14 +90,16 @@ function getBrandColor(name: string) {
 function ProviderLogoSmall({ url, name, size = "h-12 w-16" }: { url?: string, name: string, size?: string }) {
     const [hasError, setHasError] = useState(false);
 
-    // Intelligent Brand Stamp logic (8 characters)
+    // Intelligent Brand Stamp logic (Up to 8 characters)
     const initials = useMemo(() => {
         const clean = name.replace(/(Inc\.|Inc|Corp\.|Corp|LLC|Ltd\.|Ltd|Networks|Systems|Solutions|Business|Platform|Services)$/i, '').trim();
         if (clean.length <= 8) return clean.toUpperCase();
         
         const words = clean.split(/[\s-]+/).filter(w => w.length > 0);
         if (words.length >= 2) {
-            return words.map(w => w[0]).join('').toUpperCase().substring(0, 8);
+            // Try to get a clean abbreviation from multi-word names
+            const abbr = words.map(w => w[0]).join('').toUpperCase();
+            if (abbr.length >= 2) return abbr.substring(0, 8);
         }
         return clean.substring(0, 8).toUpperCase();
     }, [name]);

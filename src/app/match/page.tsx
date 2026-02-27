@@ -40,6 +40,9 @@ const formSchema = z.object({
 
 type MatchFormValues = z.infer<typeof formSchema>;
 
+/**
+ * Standardized Brand Identity Mapping for the Letnix Platform.
+ */
 const brandColorMap: Record<string, string> = {
     'verizon': 'linear-gradient(135deg, #FF0000, #CD0000)',
     't-mobile': 'linear-gradient(135deg, #E20074, #B1005C)',
@@ -87,14 +90,15 @@ function getBrandColor(name: string) {
 function ProviderLogo({ name, url }: { name: string, url?: string }) {
     const [hasError, setHasError] = useState(false);
 
-    // Intelligent Brand Stamp logic (8 characters)
+    // Intelligent Brand Stamp logic (Up to 8 characters)
     const initials = useMemo(() => {
         const clean = name.replace(/(Inc\.|Inc|Corp\.|Corp|LLC|Ltd\.|Ltd|Networks|Systems|Solutions|Business|Platform|Services)$/i, '').trim();
         if (clean.length <= 8) return clean.toUpperCase();
         
         const words = clean.split(/[\s-]+/).filter(w => w.length > 0);
         if (words.length >= 2) {
-            return words.map(w => w[0]).join('').toUpperCase().substring(0, 8);
+            const abbr = words.map(w => w[0]).join('').toUpperCase();
+            if (abbr.length >= 2) return abbr.substring(0, 8);
         }
         return clean.substring(0, 8).toUpperCase();
     }, [name]);
