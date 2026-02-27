@@ -37,21 +37,32 @@ import { cn } from "@/lib/utils";
 
 /**
  * Robust logo renderer that uses standard img tags to bypass cloud proxy issues.
- * Includes a stylistic fallback SVG if the image fails to load.
+ * Includes a stylistic "Brand Stamp" fallback if the image fails to load.
  */
 function ProviderLogoSmall({ url, name, size = "h-12 w-16" }: { url?: string, name: string, size?: string }) {
     const [hasError, setHasError] = useState(false);
 
+    // Generate intelligent initials for the brand stamp fallback
+    const initials = name
+        .split(/[\s-]+/)
+        .map(word => word[0])
+        .join('')
+        .substring(0, 3)
+        .toUpperCase();
+
     if (hasError || !url) {
         return (
-            <div className={cn("flex items-center justify-center rounded border bg-muted text-[10px] font-black text-center uppercase p-1 leading-none shadow-inner", size)}>
-                <span className="truncate w-full">{name.substring(0, 4)}</span>
+            <div className={cn(
+                "flex items-center justify-center rounded-lg border bg-gradient-to-br from-muted/80 to-muted text-[11px] font-black text-center uppercase p-1 leading-none shadow-inner ring-1 ring-inset ring-white/5", 
+                size
+            )}>
+                <span className="tracking-tighter opacity-80">{initials || name.substring(0, 2).toUpperCase()}</span>
             </div>
         );
     }
     
     return (
-        <div className={cn("shrink-0 relative rounded border bg-white p-1 shadow-sm overflow-hidden", size)}>
+        <div className={cn("shrink-0 relative rounded-lg border bg-white p-1.5 shadow-sm overflow-hidden", size)}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img 
                 src={url} 
@@ -79,11 +90,11 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
 
     return (
         <motion.div layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="h-full">
-            <Card className="flex flex-col h-full overflow-hidden transition-all duration-300 hover:shadow-md border-muted/60 group">
+            <Card className="flex flex-col h-full overflow-hidden transition-all duration-300 hover:shadow-md border-muted/60 group bg-card/40 backdrop-blur-sm">
                 <CardHeader className="p-4 space-y-3">
                     <div className="flex justify-between items-start gap-2">
                         <div className="space-y-1 min-w-0">
-                            <Badge variant="outline" className="text-[10px] uppercase tracking-wider h-5">{service.category}</Badge>
+                            <Badge variant="outline" className="text-[10px] uppercase tracking-wider h-5 bg-background/50 border-primary/20 text-primary font-bold">{service.category}</Badge>
                             <Link href={`/services/${id}`} className="block">
                                 <CardTitle className="text-sm font-bold line-clamp-2 group-hover:text-primary transition-colors min-h-[40px] leading-tight">
                                     {title}
@@ -125,7 +136,7 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
                 </CardContent>
                 <CardFooter className="p-4 pt-0 flex flex-col gap-2">
                     <div className="w-full">
-                        <CartControls item={cartItem} size="sm" className="w-full h-9" />
+                        <CartControls item={cartItem} size="sm" className="w-full h-9 font-bold" />
                     </div>
                     <div className="flex items-center justify-between w-full pt-2 mt-auto">
                         <div className="flex items-center space-x-2">
@@ -136,11 +147,11 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
                                 disabled={selectionDisabled && !isSelected}
                                 className="h-3.5 w-3.5"
                             />
-                            <label htmlFor={`compare-${id}`} className="text-[11px] font-medium leading-none cursor-pointer">
+                            <label htmlFor={`compare-${id}`} className="text-[11px] font-bold uppercase tracking-tight leading-none cursor-pointer opacity-70">
                                 Compare
                             </label>
                         </div>
-                        <Button asChild size="sm" variant="ghost" className="h-7 text-[11px] px-2 text-primary font-semibold">
+                        <Button asChild size="sm" variant="ghost" className="h-7 text-[11px] px-2 text-primary font-bold uppercase">
                             <Link href={`/services/${id}`}>
                                 Details <ArrowRight className="ml-1 h-3 w-3" />
                             </Link>
@@ -157,12 +168,12 @@ function ServiceRow({ service, onSelect, isSelected, selectionDisabled }: { serv
     const cartItem: CartItem = { id, name: title, provider: seller.name, price, quantity: 1, logoPath: logoUrl || "", logoHint: seller.name };
 
     return (
-        <Card className="overflow-hidden border-muted/60 hover:shadow-sm transition-shadow">
+        <Card className="overflow-hidden border-muted/60 hover:shadow-sm transition-shadow bg-card/40">
             <CardContent className="p-4 flex flex-col sm:flex-row items-center gap-4">
                 <ProviderLogoSmall url={logoUrl} name={seller.name} size="h-14 w-20" />
                 <div className="flex-grow min-w-0 text-center sm:text-left">
                     <div className="flex flex-wrap justify-center sm:justify-start items-center gap-2 mb-1">
-                        <Badge variant="outline" className="text-[10px] uppercase h-5">{service.category}</Badge>
+                        <Badge variant="outline" className="text-[10px] uppercase h-5 font-bold border-primary/20 text-primary">{service.category}</Badge>
                         <div className="flex items-center text-xs font-bold text-primary">
                             <Star className="w-3 h-3 fill-primary mr-1" />
                             {rating.toFixed(1)}
@@ -171,7 +182,7 @@ function ServiceRow({ service, onSelect, isSelected, selectionDisabled }: { serv
                     <Link href={`/services/${id}`} className="block">
                         <h3 className="font-bold text-base hover:text-primary transition-colors truncate">{title}</h3>
                     </Link>
-                    <p className="text-xs text-muted-foreground">Provider: {seller.name}</p>
+                    <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Provider: {seller.name}</p>
                 </div>
                 <div className="flex flex-col items-center sm:items-end sm:px-6 min-w-[120px]">
                     {price > 0 ? (
@@ -185,11 +196,11 @@ function ServiceRow({ service, onSelect, isSelected, selectionDisabled }: { serv
                 </div>
                 <div className="flex items-center gap-3 w-full sm:w-auto border-t sm:border-none pt-3 sm:pt-0">
                     <div className="flex-grow sm:flex-grow-0">
-                        <CartControls item={cartItem} size="sm" className="w-full" />
+                        <CartControls item={cartItem} size="sm" className="w-full font-bold" />
                     </div>
                     <div className="flex flex-col items-center gap-1">
                         <Checkbox checked={isSelected} onCheckedChange={onSelect} disabled={selectionDisabled && !isSelected} id={`row-comp-${id}`} />
-                        <label htmlFor={`row-comp-${id}`} className="text-[9px] uppercase font-bold text-muted-foreground">Comp</label>
+                        <label htmlFor={`row-comp-${id}`} className="text-[9px] uppercase font-black text-muted-foreground tracking-widest">Comp</label>
                     </div>
                 </div>
             </CardContent>
@@ -219,11 +230,11 @@ function FilterSidebar({
     return (
         <div className="space-y-8">
             <div>
-                <h3 className="text-sm font-bold uppercase tracking-wider mb-4 flex items-center gap-2">
-                    <Filter className="h-4 w-4 text-chart-1" /> Category
+                <h3 className="text-xs font-black uppercase tracking-[0.2em] mb-4 flex items-center gap-2 text-primary">
+                    <Filter className="h-3.5 w-3.5" /> Category
                 </h3>
                 <Select value={selectedCategory || 'all'} onValueChange={onCategoryChange}>
-                    <SelectTrigger className="w-full h-10">
+                    <SelectTrigger className="w-full h-10 font-bold text-xs uppercase tracking-wider">
                         <SelectValue placeholder="All Categories" />
                     </SelectTrigger>
                     <SelectContent>
@@ -235,11 +246,11 @@ function FilterSidebar({
                 </Select>
             </div>
 
-            <Separator />
+            <Separator className="opacity-50" />
 
             <div>
-                <h3 className="text-sm font-bold uppercase tracking-wider mb-6 flex items-center gap-2">
-                    <SlidersHorizontal className="h-4 w-4 text-chart-3" /> Price Range
+                <h3 className="text-xs font-black uppercase tracking-[0.2em] mb-6 flex items-center gap-2 text-primary">
+                    <SlidersHorizontal className="h-3.5 w-3.5" /> Price Range
                 </h3>
                 <div className="px-2 space-y-4">
                     <Slider 
@@ -249,29 +260,32 @@ function FilterSidebar({
                         value={[priceRange[0], priceRange[1]]}
                         onValueChange={(val) => onPriceChange(val as [number, number])}
                     />
-                    <div className="flex items-center justify-between text-xs font-mono font-bold">
+                    <div className="flex items-center justify-between text-[10px] font-mono font-bold text-muted-foreground">
                         <span>${priceRange[0]}</span>
                         <span>${priceRange[1]}+</span>
                     </div>
                 </div>
             </div>
 
-            <Separator />
+            <Separator className="opacity-50" />
 
             <div>
-                <h3 className="text-sm font-bold uppercase tracking-wider mb-4 flex items-center gap-2">
-                    <Star className="h-4 w-4 text-chart-2" /> Minimum Rating
+                <h3 className="text-xs font-black uppercase tracking-[0.2em] mb-4 flex items-center gap-2 text-primary">
+                    <Star className="h-3.5 w-3.5" /> Rating
                 </h3>
                 <div className="space-y-2">
                     {[4, 3, 2].map((star) => (
                         <button
                             key={star}
                             onClick={() => onRatingChange(star)}
-                            className={`flex items-center gap-2 w-full px-3 py-1.5 rounded-md text-sm transition-colors ${minRating === star ? 'bg-accent font-bold' : 'text-muted-foreground hover:bg-accent/50'}`}
+                            className={cn(
+                                "flex items-center gap-2 w-full px-3 py-2 rounded-md text-[10px] font-black uppercase tracking-widest transition-all",
+                                minRating === star ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20" : "text-muted-foreground hover:bg-muted/50"
+                            )}
                         >
                             <div className="flex">
                                 {[...Array(5)].map((_, i) => (
-                                    <Star key={i} className={`h-3 w-3 ${i < star ? 'fill-primary text-primary' : 'text-muted'}`} />
+                                    <Star key={i} className={cn("h-3 w-3", i < star ? (minRating === star ? "fill-white text-white" : "fill-primary text-primary") : "text-muted")} />
                                 ))}
                             </div>
                             <span>& Up</span>
@@ -279,7 +293,10 @@ function FilterSidebar({
                     ))}
                     <button
                         onClick={() => onRatingChange(0)}
-                        className={`w-full text-left px-3 py-1.5 rounded-md text-sm transition-colors ${minRating === 0 ? 'bg-accent font-bold' : 'text-muted-foreground hover:bg-accent/50'}`}
+                        className={cn(
+                            "w-full text-left px-3 py-2 rounded-md text-[10px] font-black uppercase tracking-widest transition-all",
+                            minRating === 0 ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20" : "text-muted-foreground hover:bg-muted/50"
+                        )}
                     >
                         Any Rating
                     </button>
@@ -368,20 +385,23 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
     <div className="flex flex-col gap-6 pb-24 md:pb-32">
         <BackButton />
         
-        <Card className="overflow-hidden bg-card border-none shadow-sm">
-            <div className="grid md:grid-cols-2">
-                <div className="p-6 md:p-8 flex flex-col justify-center">
-                    <div className="flex items-center gap-3 mb-3">
-                        <div className="bg-primary/10 p-2 rounded-lg">
-                            <ShoppingCart className="h-5 w-5 md:h-6 md:w-6 text-chart-1" />
+        <Card className="overflow-hidden bg-card border-none shadow-sm relative">
+            <div className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none">
+                <ShoppingCart className="h-64 w-64 text-primary" strokeWidth={0.5} />
+            </div>
+            <div className="grid md:grid-cols-2 relative z-10">
+                <div className="p-6 md:p-12 flex flex-col justify-center">
+                    <div className="flex items-center gap-3 mb-4">
+                        <div className="bg-primary/10 p-2.5 rounded-xl">
+                            <ShoppingCart className="h-6 w-6 text-primary" />
                         </div>
-                        <h1 className="text-xl md:text-2xl font-black tracking-tight uppercase italic">The Marketplace</h1>
+                        <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase italic">The Marketplace</h1>
                     </div>
-                    <p className="text-muted-foreground text-xs md:text-sm max-w-md mb-6">
-                        The world&apos;s most intelligent procurement engine for IT hardware, connectivity, and security.
+                    <p className="text-muted-foreground text-sm md:text-base max-w-md mb-8 leading-relaxed">
+                        The world&apos;s most intelligent procurement engine for IT hardware, connectivity, and secure cloud infrastructure.
                     </p>
                     <div className="flex flex-wrap gap-3">
-                        <Button asChild variant="outline" size="sm" className="h-9 gap-2 border-primary/20 hover:bg-primary/5">
+                        <Button asChild variant="outline" className="h-11 px-6 gap-2 border-primary/20 hover:bg-primary/5 font-black uppercase tracking-widest text-[10px]">
                             <Link href="/match">
                                 <Sparkles className="h-4 w-4 text-chart-3" />
                                 Smart Match
@@ -389,17 +409,17 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                         </Button>
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                                <Button variant="outline" size="sm" className="h-9 gap-2 border-primary/20 hover:bg-primary/5">
+                                <Button variant="outline" className="h-11 px-6 gap-2 border-primary/20 hover:bg-primary/5 font-black uppercase tracking-widest text-[10px]">
                                     <SlidersHorizontal className="h-4 w-4 text-chart-4" />
-                                    Configure
+                                    Launch Wizard
                                     <ChevronDown className="h-3 w-3 opacity-50" />
                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="start" className="w-[240px]">
-                                <DropdownMenuLabel>Choose Category</DropdownMenuLabel>
+                                <DropdownMenuLabel className="text-[10px] uppercase font-black tracking-widest text-muted-foreground">Select Domain</DropdownMenuLabel>
                                 <DropdownMenuSeparator />
                                 {configuratorCategories.map(({ name, slug }) => (
-                                    <DropdownMenuItem key={name} asChild>
+                                    <DropdownMenuItem key={name} asChild className="text-xs font-bold uppercase tracking-wider">
                                         <Link href={`/configure/${slug}`}>{name}</Link>
                                     </DropdownMenuItem>
                                 ))}
@@ -407,49 +427,50 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                         </DropdownMenu>
                     </div>
                 </div>
-                <div className="relative h-24 md:h-full w-full opacity-60 md:opacity-80">
+                <div className="relative h-32 md:h-full w-full opacity-40 md:opacity-100 border-l border-white/5">
                     <Image src="https://images.unsplash.com/photo-1556740738-b6a63e27c4df?q=80&w=1470&auto=format&fit=crop" alt="Marketplace" fill className="object-cover" data-ai-hint="IT background" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-card md:from-transparent to-transparent" />
                 </div>
             </div>
         </Card>
 
         <div className="sticky top-[65px] md:top-[80px] z-30 flex flex-col gap-4">
-            <Card className="p-2 md:p-3 shadow-lg border-primary/20 backdrop-blur-md bg-background/90">
+            <Card className="p-2 md:p-3 shadow-2xl border-primary/20 backdrop-blur-xl bg-background/80">
                 <div className="flex flex-col lg:flex-row gap-2 md:gap-4 items-center">
                     <div className="relative flex-grow w-full">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary opacity-50" />
                         <Input 
-                            placeholder="What technology are you looking for?" 
-                            className="pl-10 h-10 md:h-11 border-muted focus-visible:ring-primary text-sm" 
+                            placeholder="What technology are you sourcing today?" 
+                            className="pl-11 h-11 md:h-12 border-none bg-muted/20 focus-visible:ring-primary text-sm font-medium" 
                             value={searchTerm} 
                             onChange={(e) => setSearchTerm(e.target.value)} 
                         />
                     </div>
                     <div className="flex items-center gap-2 w-full lg:w-auto">
                         <Select value={sortBy} onValueChange={setSortBy}>
-                            <SelectTrigger className="h-10 md:h-11 w-full lg:w-[180px] text-sm">
+                            <SelectTrigger className="h-11 md:h-12 w-full lg:w-[200px] text-[10px] font-black uppercase tracking-widest bg-muted/20 border-none">
                                 <SelectValue placeholder="Sort By" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="rating-desc">Top Rated</SelectItem>
-                                <SelectItem value="price-asc">Price: Low to High</SelectItem>
-                                <SelectItem value="price-desc">Price: High to Low</SelectItem>
-                                <SelectItem value="reviews-desc">Most Reviews</SelectItem>
+                                <SelectItem value="rating-desc">Top Rated (Default)</SelectItem>
+                                <SelectItem value="price-asc">Budget: Low to High</SelectItem>
+                                <SelectItem value="price-desc">Budget: High to Low</SelectItem>
+                                <SelectItem value="reviews-desc">Most Verified Reviews</SelectItem>
                             </SelectContent>
                         </Select>
                         
                         <Sheet>
                             <SheetTrigger asChild>
-                                <Button variant="outline" size="icon" className="h-10 w-10 md:h-11 md:w-11 lg:hidden shrink-0">
+                                <Button variant="outline" size="icon" className="h-11 w-11 md:h-12 md:w-12 lg:hidden shrink-0 border-primary/20 bg-muted/20">
                                     <Filter className="h-4 w-4" />
                                 </Button>
                             </SheetTrigger>
                             <SheetContent side="left" className="w-[300px] sm:w-[400px]">
-                                <SheetHeader>
-                                    <SheetTitle>Filter Services</SheetTitle>
-                                    <SheetDescription>Narrow down your search</SheetDescription>
+                                <SheetHeader className="mb-8">
+                                    <SheetTitle className="text-xl font-black uppercase italic">Marketplace Filters</SheetTitle>
+                                    <SheetDescription className="font-medium">Refine your technology search criteria.</SheetDescription>
                                 </SheetHeader>
-                                <div className="mt-8 overflow-y-auto max-h-[calc(100vh-150px)] pr-2">
+                                <div className="overflow-y-auto max-h-[calc(100vh-150px)] pr-2">
                                     <FilterSidebar 
                                         categories={uniqueCategories}
                                         selectedCategory={selectedCategory}
@@ -470,7 +491,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <aside className="hidden lg:block lg:col-span-3 space-y-6 sticky top-[160px]">
-                <Card className="p-6 border-muted/60 shadow-sm">
+                <Card className="p-6 border-muted/60 shadow-xl bg-card/30 backdrop-blur-sm">
                     <FilterSidebar 
                         categories={uniqueCategories}
                         selectedCategory={selectedCategory}
@@ -483,51 +504,49 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                     />
                 </Card>
                 
-                <Card className="p-6 bg-primary/5 border-primary/20">
-                    <div className="flex items-center gap-2 mb-3">
-                        <Sparkles className="h-5 w-5 text-chart-3" />
-                        <h4 className="font-bold text-sm uppercase">Wizard Search</h4>
+                <Card className="p-6 bg-primary text-primary-foreground border-none shadow-2xl relative overflow-hidden">
+                    <div className="absolute -bottom-4 -right-4 opacity-10">
+                        <Sparkles className="h-24 w-24" />
                     </div>
-                    <p className="text-xs text-muted-foreground mb-4">Can&apos;t find what you need? Let our guided configurator build it for you.</p>
-                    <Select onValueChange={handleConfiguratorSelect}>
-                        <SelectTrigger className="w-full bg-background"><SelectValue placeholder="Launch Wizard..." /></SelectTrigger>
-                        <SelectContent>
-                            {configuratorCategories.map(({ name, slug }) => (
-                                <SelectItem key={name} value={slug}>{name}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
+                    <div className="flex items-center gap-2 mb-3 relative z-10">
+                        <Sparkles className="h-5 w-5" />
+                        <h4 className="font-black text-xs uppercase tracking-widest">Discovery Engine</h4>
+                    </div>
+                    <p className="text-xs text-primary-foreground/80 mb-6 font-medium relative z-10">Can&apos;t find what you need? Let our guided assistant build your scope.</p>
+                    <Button asChild variant="secondary" className="w-full font-black uppercase tracking-widest text-[10px] h-10 shadow-lg relative z-10">
+                        <Link href="/match">Launch Assistant</Link>
+                    </Button>
                 </Card>
             </aside>
 
             <main className="lg:col-span-9 space-y-6">
                 <AdvertisementCard />
 
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                        <h2 className="text-sm md:text-lg font-bold">Results ({filteredServices.length})</h2>
+                <div className="flex items-center justify-between px-1">
+                    <div className="flex items-center gap-3">
+                        <h2 className="text-sm md:text-xl font-black uppercase italic tracking-tight">Available Solutions ({filteredServices.length})</h2>
                         {selectedCategory !== 'all' && (
-                            <Badge variant="secondary" className="gap-1 px-2 h-6 cursor-pointer text-[10px]" onClick={() => setSelectedCategory('all')}>
+                            <Badge variant="secondary" className="gap-1.5 px-3 h-7 cursor-pointer text-[10px] font-bold uppercase tracking-wider bg-primary/10 text-primary hover:bg-primary/20 transition-colors" onClick={() => setSelectedCategory('all')}>
                                 {selectedCategory} <XSmall />
                             </Badge>
                         )}
                     </div>
-                    <div className="hidden sm:flex items-center gap-1 border rounded-md p-1 bg-muted/30">
+                    <div className="hidden sm:flex items-center gap-1 border rounded-xl p-1.5 bg-muted/20 border-white/5">
                         <Button 
                             variant="ghost" 
                             size="icon" 
-                            className={cn("h-7 w-7", viewMode === 'grid' ? "bg-background shadow-sm" : "opacity-50")}
+                            className={cn("h-8 w-8 rounded-lg", viewMode === 'grid' ? "bg-background shadow-md text-primary" : "opacity-40")}
                             onClick={() => setViewMode('grid')}
                         >
-                            <LayoutGrid className="h-3.5 w-3.5" />
+                            <LayoutGrid className="h-4 w-4" />
                         </Button>
                         <Button 
                             variant="ghost" 
                             size="icon" 
-                            className={cn("h-7 w-7", viewMode === 'list' ? "bg-background shadow-sm" : "opacity-50")}
+                            className={cn("h-8 w-8 rounded-lg", viewMode === 'list' ? "bg-background shadow-md text-primary" : "opacity-40")}
                             onClick={() => setViewMode('list')}
                         >
-                            <List className="h-3.5 w-3.5" />
+                            <List className="h-4 w-4" />
                         </Button>
                     </div>
                 </div>
@@ -535,8 +554,8 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                 {filteredServices.length > 0 ? (
                     <div className={cn(
                         viewMode === 'grid' 
-                            ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-4"
-                            : "flex flex-col gap-3"
+                            ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6"
+                            : "flex flex-col gap-4"
                     )}>
                         <AnimatePresence mode="popLayout">
                             {filteredServices.map((service) => {
@@ -562,21 +581,21 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                         </AnimatePresence>
                     </div>
                 ) : (
-                    <Card className="flex flex-col items-center justify-center p-8 md:p-12 text-center border-dashed">
-                        <div className="bg-muted p-4 rounded-full mb-4">
-                            <Search className="h-6 w-6 md:h-8 md:w-8 text-muted-foreground" />
+                    <Card className="flex flex-col items-center justify-center p-12 md:p-24 text-center border-dashed border-2 bg-card/20">
+                        <div className="bg-muted/30 p-6 rounded-full mb-6 ring-8 ring-muted/10">
+                            <Search className="h-10 w-10 md:h-12 md:w-12 text-muted-foreground opacity-50" />
                         </div>
-                        <h3 className="text-base md:text-lg font-bold">No results found</h3>
-                        <p className="text-xs md:text-sm text-muted-foreground max-w-xs mt-2">
-                            Try adjusting your filters or search terms.
+                        <h3 className="text-xl md:text-2xl font-black uppercase italic tracking-tight">Zero Alignment</h3>
+                        <p className="text-sm text-muted-foreground max-w-xs mt-3 font-medium leading-relaxed">
+                            No verified services match your current filters. Try broadening your criteria.
                         </p>
-                        <Button variant="outline" className="mt-6" onClick={() => {
+                        <Button variant="outline" className="mt-8 font-black uppercase tracking-widest text-[10px] h-11 px-8 border-primary/20" onClick={() => {
                             setSearchTerm('');
                             setSelectedCategory('all');
                             setPriceRange([0, 10000]);
                             setMinRating(0);
                         }}>
-                            Clear All Filters
+                            Reset Infrastructure Search
                         </Button>
                     </Card>
                 )}
@@ -593,7 +612,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
 
 const XSmall = () => (
     <svg width="8" height="8" viewBox="0 0 8 8" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M1 1L7 7M1 7L7 1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+        <path d="M1 1L7 7M1 7L7 1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
     </svg>
 )
 
@@ -605,7 +624,7 @@ export default function ECommercePage() {
     }));
 
     return (
-        <Suspense fallback={<div className="flex h-screen items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>}>
+        <Suspense fallback={<div className="flex h-screen items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>}>
             <CommercePageContent configuratorCategories={configuratorCategories} />
         </Suspense>
     )

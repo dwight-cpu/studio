@@ -18,7 +18,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { allTransactions, currentUser } from '@/lib/data';
 import type { Transaction } from '@/lib/types';
-import { ShoppingCart, LogIn, Loader2, ArrowRight, FileText, Search } from 'lucide-react';
+import { ShoppingCart, LogIn, Loader2, FileText, Search, ExternalLink, MessageSquare } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
 import { format } from 'date-fns';
 import { useUser } from '@/firebase';
@@ -63,16 +63,18 @@ export default function MyOrdersPage() {
   if (!user) {
     return (
          <div className="flex h-full items-center justify-center p-4">
-          <Card className="w-full max-w-md text-center p-8 border-dashed">
+          <Card className="w-full max-w-md text-center p-8 border-dashed bg-card/20 border-2">
             <CardHeader className="space-y-4">
-              <div className="mx-auto bg-muted rounded-full p-4 w-fit">
-                <LogIn className="h-8 w-8 text-muted-foreground" />
+              <div className="mx-auto bg-muted rounded-full p-4 w-fit ring-8 ring-muted/5">
+                <LogIn className="h-8 w-8 text-muted-foreground opacity-50" />
               </div>
-              <CardTitle className="text-2xl font-black uppercase italic">Session Expired</CardTitle>
-              <CardDescription className="text-sm font-medium">Please authenticate to view your procurement history and active contracts.</CardDescription>
+              <CardTitle className="text-2xl font-black uppercase italic tracking-tight">Identity Required</CardTitle>
+              <CardDescription className="text-sm font-medium leading-relaxed">
+                Please authenticate to access your professional procurement history and managed service contracts.
+              </CardDescription>
             </CardHeader>
             <CardContent>
-              <Button asChild className="w-full h-12 font-bold uppercase tracking-widest text-xs">
+              <Button asChild className="w-full h-12 font-black uppercase tracking-[0.1em] text-xs shadow-lg shadow-primary/20">
                 <Link href="/login">Initialize Session</Link>
               </Button>
             </CardContent>
@@ -85,15 +87,27 @@ export default function MyOrdersPage() {
     <div className="flex flex-col gap-8 max-w-6xl mx-auto pb-24">
       <BackButton />
       
-      <div className="flex items-center gap-4">
-        <div className="bg-primary/10 p-3 rounded-xl">
-            <ShoppingCart className="h-8 w-8 text-primary" />
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="flex items-center gap-4">
+            <div className="bg-primary/10 p-3.5 rounded-2xl shadow-inner">
+                <ShoppingCart className="h-8 w-8 text-primary" />
+            </div>
+            <div>
+              <h1 className="text-3xl font-black tracking-tight uppercase italic leading-none mb-1">Order Repository</h1>
+              <p className="text-muted-foreground text-sm font-semibold tracking-wide">
+                Historical log of technology deployments and active service profiles.
+              </p>
+            </div>
         </div>
-        <div>
-          <h1 className="text-3xl font-black tracking-tight uppercase italic leading-none">Order Repository</h1>
-          <p className="text-muted-foreground mt-1 font-medium">
-            Historical log of all service requests, contracts, and deployments.
-          </p>
+        <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary opacity-50" />
+            <input 
+                type="text" 
+                placeholder="Search repository..." 
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10 h-11 w-full md:w-72 rounded-xl border-none bg-card/50 px-4 py-2 text-xs font-bold uppercase tracking-wider ring-1 ring-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shadow-xl"
+            />
         </div>
       </div>
 
@@ -101,34 +115,26 @@ export default function MyOrdersPage() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
       >
-        <Card className="border-none shadow-2xl bg-card/30">
-            <CardHeader className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <CardTitle className="text-xl font-bold">Transaction History</CardTitle>
-                    <CardDescription>
-                        Displaying {userTransactions.length} unique procurement records.
-                    </CardDescription>
-                </div>
-                <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <input 
-                        type="text" 
-                        placeholder="Search orders or vendors..." 
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="pl-9 h-10 w-full md:w-64 rounded-md border bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                    />
-                </div>
+        <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
+            <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
+            <CardHeader className="pb-4">
+                <CardTitle className="text-lg font-black uppercase tracking-widest flex items-center gap-2">
+                    <FileText className="h-4 w-4 text-primary" />
+                    Transaction Journal
+                </CardTitle>
+                <CardDescription className="font-medium">
+                    Displaying {userTransactions.length} unique procurement records.
+                </CardDescription>
             </CardHeader>
             <CardContent>
             <Table>
                 <TableHeader>
-                <TableRow className="hover:bg-transparent">
-                    <TableHead className="text-[10px] font-black uppercase tracking-widest">Service Profile</TableHead>
-                    <TableHead className="text-[10px] font-black uppercase tracking-widest">Ecosystem Partner</TableHead>
-                    <TableHead className="text-[10px] font-black uppercase tracking-widest">Status</TableHead>
-                    <TableHead className="text-[10px] font-black uppercase tracking-widest">Timestamp</TableHead>
-                    <TableHead className="text-right text-[10px] font-black uppercase tracking-widest">Value</TableHead>
+                <TableRow className="hover:bg-transparent border-white/5">
+                    <TableHead className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">Service Identity</TableHead>
+                    <TableHead className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">Ecosystem Partner</TableHead>
+                    <TableHead className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">Deployment Status</TableHead>
+                    <TableHead className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">Timestamp</TableHead>
+                    <TableHead className="text-right text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">Contract Value</TableHead>
                     <TableHead className="w-[50px]"></TableHead>
                 </TableRow>
                 </TableHeader>
@@ -136,31 +142,32 @@ export default function MyOrdersPage() {
                 {userTransactions.length > 0 ? userTransactions.map((transaction: Transaction) => {
                     const partner = transaction.buyer.id === currentUser.id ? transaction.service.seller : transaction.buyer;
                     return (
-                    <TableRow key={transaction.id} className="group">
+                    <TableRow key={transaction.id} className="group border-white/5 hover:bg-white/[0.02] transition-colors">
                         <TableCell>
-                            <div className="font-bold text-sm group-hover:text-primary transition-colors">{transaction.service.title}</div>
-                            <div className="text-[10px] font-mono text-muted-foreground">ID: {transaction.id.split('-')[1]}</div>
+                            <div className="font-black text-sm group-hover:text-primary transition-colors">{transaction.service.title}</div>
+                            <div className="text-[9px] font-mono font-bold text-muted-foreground opacity-60 mt-0.5">TXN_{transaction.id.split('-')[1].toUpperCase()}</div>
                         </TableCell>
                         <TableCell>
                             <div className="flex items-center gap-2">
-                                <span className="text-sm font-semibold">{partner.name}</span>
+                                <span className="text-xs font-black uppercase tracking-wider">{partner.name}</span>
+                                <ExternalLink className="h-2.5 w-2.5 opacity-0 group-hover:opacity-100 transition-opacity text-primary" />
                             </div>
                         </TableCell>
                         <TableCell>
-                            <Badge variant={statusVariant[transaction.status] || 'default'} className="text-[9px] uppercase font-black px-2 py-0">
+                            <Badge variant={statusVariant[transaction.status] || 'default'} className="text-[9px] font-black uppercase px-2.5 py-0.5 rounded-md tracking-[0.05em]">
                                 {transaction.status}
                             </Badge>
                         </TableCell>
-                        <TableCell className="text-xs font-medium text-muted-foreground">
+                        <TableCell className="text-[10px] font-bold text-muted-foreground uppercase">
                             {format(new Date(transaction.date), 'MMM d, yyyy')}
                         </TableCell>
-                        <TableCell className="text-right font-mono font-bold text-sm">
+                        <TableCell className="text-right font-mono font-black text-sm">
                             ${transaction.amount.toLocaleString()}
                         </TableCell>
                         <TableCell>
-                            <Button variant="ghost" size="icon" className="h-8 w-8" asChild>
-                                <Link href={`/dashboard/messages?recipient=${partner.id}`} title="Contact Partner">
-                                    <FileText className="h-4 w-4" />
+                            <Button variant="ghost" size="icon" className="h-9 w-9 rounded-lg hover:bg-primary/10 hover:text-primary" asChild>
+                                <Link href={`/dashboard/messages?recipient=${partner.id}`} title="Contact Partner Assistant">
+                                    <MessageSquare className="h-4 w-4" />
                                 </Link>
                             </Button>
                         </TableCell>
@@ -168,13 +175,17 @@ export default function MyOrdersPage() {
                     );
                 }) : (
                     <TableRow>
-                        <TableCell colSpan={6} className="h-64 text-center">
-                            <div className="flex flex-col items-center gap-4">
-                                <Search className="h-16 w-16 text-muted-foreground/20" />
-                                <h3 className="text-xl font-bold uppercase italic text-muted-foreground">Empty Repository</h3>
-                                <p className="text-sm text-muted-foreground max-w-xs">No procurement records found matching your criteria.</p>
-                                <Button asChild variant="outline" className="mt-4 font-black uppercase tracking-widest text-[10px]" onClick={() => setSearchTerm('')}>
-                                    Clear Filters
+                        <TableCell colSpan={6} className="h-80 text-center">
+                            <div className="flex flex-col items-center gap-6 py-12">
+                                <div className="bg-muted/20 p-8 rounded-full ring-8 ring-muted/5">
+                                    <Search className="h-12 w-12 text-muted-foreground opacity-20" />
+                                </div>
+                                <div className="space-y-2">
+                                    <h3 className="text-2xl font-black uppercase italic text-muted-foreground/40 tracking-tighter">Empty Repository</h3>
+                                    <p className="text-sm text-muted-foreground max-w-xs font-medium">No procurement records found matching your specified filters.</p>
+                                </div>
+                                <Button asChild variant="outline" className="font-black uppercase tracking-widest text-[10px] h-10 px-8 border-primary/20" onClick={() => setSearchTerm('')}>
+                                    Clear Discovery Filters
                                 </Button>
                             </div>
                         </TableCell>
