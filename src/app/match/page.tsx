@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useState, useTransition, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -26,6 +26,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 import { ComparisonToolbar } from '@/components/comparison-toolbar';
 import { motion, AnimatePresence } from 'framer-motion';
+import { cn } from "@/lib/utils";
 
 const formSchema = z.object({
   serviceCategory: z.string().min(1, "Please select a service category."),
@@ -39,20 +40,49 @@ const formSchema = z.object({
 
 type MatchFormValues = z.infer<typeof formSchema>;
 
+function getBrandColor(name: string) {
+    let hash = 0;
+    for (let i = 0; i < name.length; i++) {
+        hash = name.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    const h = Math.abs(hash % 360);
+    return `linear-gradient(135deg, hsl(${h}, 70%, 45%), hsl(${(h + 40) % 360}, 70%, 35%))`;
+}
+
 function ProviderLogo({ name, url }: { name: string, url?: string }) {
+    const [hasError, setHasError] = useState(false);
+
+    // Synchronized Abbreviation Logic
+    const initials = useMemo(() => {
+        const clean = name.replace(/(Inc\.|Inc|Corp\.|Corp|LLC|Ltd\.|Ltd|Networks|Systems|Solutions|Business|Platform|Services)$/i, '').trim();
+        const words = clean.split(/[\s-]+/).filter(w => w.length > 0);
+        if (words.length >= 2) return words.map(w => w[0]).join('').toUpperCase().substring(0, 4);
+        if (clean.length <= 5) return clean.toUpperCase();
+        return clean.substring(0, 4).toUpperCase();
+    }, [name]);
+
+    const brandGradient = useMemo(() => getBrandColor(name), [name]);
+
     return (
-        <div className="relative h-12 w-12 flex-shrink-0 rounded-full overflow-hidden border-2 border-background bg-white shadow-md">
-            {url ? (
+        <div className="relative h-12 w-12 flex-shrink-0 rounded-full overflow-hidden border-2 border-background bg-white shadow-md flex items-center justify-center">
+            {url && !hasError ? (
                 <Image
                     src={url}
                     alt={name}
                     fill
                     className="object-contain p-1"
                     unoptimized
+                    onError={() => setHasError(true)}
                 />
             ) : (
-                <div className="h-full w-full flex items-center justify-center bg-muted">
-                    <span className="text-[10px] font-bold text-center text-primary">{name.slice(0, 3)}</span>
+                <div 
+                    className={cn(
+                        "h-full w-full flex items-center justify-center font-black text-white",
+                        initials.length > 3 ? "text-[9px]" : "text-[11px]"
+                    )}
+                    style={{ background: brandGradient }}
+                >
+                    <span>{initials}</span>
                 </div>
             )}
         </div>
@@ -435,6 +465,7 @@ export default function MatchPage() {
                                 </div>
                             </div>
 
+                            {/* Project Summary */}
                             <div className="space-y-6">
                                 <h3 className="text-xs font-black uppercase tracking-[0.2em] text-primary/60 border-b pb-2">3. Project Summary</h3>
                                 <FormField
@@ -445,7 +476,7 @@ export default function MatchPage() {
                                             <FormControl>
                                                 <Textarea 
                                                     placeholder="Describe your specific goals and any legacy systems we should be aware of. Our AI analyzes this text to improve provider relevance." 
-                                                    className="min-h-[140px] resize-none border-muted-foreground/20 focus:ring-primary text-sm p-4 leading-relaxed bg-muted/20" 
+                                                    className="min-h-[140px] resize-none border-muted-foreground/20 focus-visible:ring-primary text-sm p-4 leading-relaxed bg-muted/20" 
                                                     {...field} 
                                                 />
                                             </FormControl>

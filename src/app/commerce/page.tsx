@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo, Suspense, useEffect } from "react";
 import Image from "next/image";
-import Link from 'next/link';
+import Link from 'link';
 import {
   Card,
   CardContent,
@@ -54,13 +54,21 @@ function getBrandColor(name: string) {
 function ProviderLogoSmall({ url, name, size = "h-12 w-16" }: { url?: string, name: string, size?: string }) {
     const [hasError, setHasError] = useState(false);
 
-    // Generate intelligent initials (e.g. "CrowdStrike" -> "CS", "Cisco" -> "CI")
+    // Intelligent Brand Stamp logic
     const initials = useMemo(() => {
-        const parts = name.split(/[\s-]+/).filter(p => p.length > 0);
-        if (parts.length >= 2) {
-            return (parts[0][0] + parts[1][0]).toUpperCase();
+        // Remove common generic business suffixes to get core brand
+        const clean = name.replace(/(Inc\.|Inc|Corp\.|Corp|LLC|Ltd\.|Ltd|Networks|Systems|Solutions|Business|Platform|Services)$/i, '').trim();
+        const words = clean.split(/[\s-]+/).filter(w => w.length > 0);
+        
+        if (words.length >= 2) {
+            // Multi-word: Use initials (e.g. Bennett Thrasher -> BT)
+            return words.map(w => w[0]).join('').toUpperCase().substring(0, 4);
         }
-        return name.substring(0, 2).toUpperCase();
+        // Single word:
+        // Use full word if 5 letters or less (e.g. NICE, PWC, CISCO)
+        if (clean.length <= 5) return clean.toUpperCase();
+        // Truncate to 4 if longer (e.g. CrowdStrike -> CROW)
+        return clean.substring(0, 4).toUpperCase();
     }, [name]);
 
     const brandGradient = useMemo(() => getBrandColor(name), [name]);
@@ -69,12 +77,13 @@ function ProviderLogoSmall({ url, name, size = "h-12 w-16" }: { url?: string, na
         return (
             <div 
                 className={cn(
-                    "flex items-center justify-center rounded-lg border text-[13px] font-black text-white text-center uppercase p-1 leading-none shadow-lg ring-1 ring-inset ring-white/20", 
-                    size
+                    "flex items-center justify-center rounded-lg border font-black text-white text-center uppercase p-1 leading-none shadow-lg ring-1 ring-inset ring-white/20 overflow-hidden", 
+                    size,
+                    initials.length > 3 ? "text-[10px] tracking-tighter" : "text-[13px] tracking-tight"
                 )}
                 style={{ background: brandGradient }}
             >
-                <span className="tracking-tighter drop-shadow-md">{initials}</span>
+                <span className="drop-shadow-md">{initials}</span>
             </div>
         );
     }

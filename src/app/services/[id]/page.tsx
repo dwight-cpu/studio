@@ -102,10 +102,13 @@ function ReviewForm() {
 function SellerAvatar({ url, name }: { url?: string, name: string }) {
     const [hasError, setHasError] = useState(false);
     
+    // Synchronized Abbreviation Logic
     const initials = useMemo(() => {
-        const parts = name.split(/[\s-]+/).filter(p => p.length > 0);
-        if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
-        return name.substring(0, 2).toUpperCase();
+        const clean = name.replace(/(Inc\.|Inc|Corp\.|Corp|LLC|Ltd\.|Ltd|Networks|Systems|Solutions|Business|Platform|Services)$/i, '').trim();
+        const words = clean.split(/[\s-]+/).filter(w => w.length > 0);
+        if (words.length >= 2) return words.map(w => w[0]).join('').toUpperCase().substring(0, 4);
+        if (clean.length <= 5) return clean.toUpperCase();
+        return clean.substring(0, 4).toUpperCase();
     }, [name]);
 
     const brandGradient = useMemo(() => getBrandColor(name), [name]);
@@ -121,7 +124,10 @@ function SellerAvatar({ url, name }: { url?: string, name: string }) {
                 />
             ) : (
                 <AvatarFallback 
-                    className="text-xl font-bold text-white uppercase tracking-tighter"
+                    className={cn(
+                        "font-bold text-white uppercase tracking-tighter",
+                        initials.length > 3 ? "text-sm" : "text-xl"
+                    )}
                     style={{ background: brandGradient }}
                 >
                     {initials}
