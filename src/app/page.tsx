@@ -48,6 +48,7 @@ const brandColorMap: Record<string, string> = {
     'salesforce': 'linear-gradient(135deg, #00A1E0, #0070D2)',
     'hubspot': 'linear-gradient(135deg, #FF7A59, #FF5C35)',
     'zoom': 'linear-gradient(135deg, #2D8CFF, #0B5FFF)',
+    'ibm': 'linear-gradient(135deg, #006699, #0043ce)',
 };
 
 function getBrandColor(name: string) {
@@ -67,17 +68,18 @@ function getBrandColor(name: string) {
 function TrustBarLogo({ name, url }: { name: string, url: string }) {
     const [hasError, setHasError] = useState(false);
 
-    // Intelligent Brand Stamp logic (Up to 8 characters)
+    // In the Trust Bar, we have more horizontal space, so we spell out more of the name
     const initials = useMemo(() => {
         const clean = name.replace(/(Inc\.|Inc|Corp\.|Corp|LLC|Ltd\.|Ltd|Networks|Systems|Solutions|Business|Platform|Services)$/i, '').trim();
-        if (clean.length <= 8) return clean.toUpperCase();
+        // Allow up to 12 characters for the Trust Bar display
+        if (clean.length <= 12) return clean.toUpperCase();
         
         const words = clean.split(/[\s-]+/).filter(w => w.length > 0);
         if (words.length >= 2) {
             const abbr = words.map(w => w[0]).join('').toUpperCase();
-            if (abbr.length >= 2) return abbr.substring(0, 8);
+            return abbr.substring(0, 12);
         }
-        return clean.substring(0, 8).toUpperCase();
+        return clean.substring(0, 12).toUpperCase();
     }, [name]);
 
     const brandGradient = useMemo(() => getBrandColor(name), [name]);
@@ -86,8 +88,8 @@ function TrustBarLogo({ name, url }: { name: string, url: string }) {
         return (
             <div 
                 className={cn(
-                    "flex items-center justify-center h-12 w-32 rounded-lg border font-black text-white text-center uppercase p-2 leading-none shadow-lg ring-1 ring-inset ring-white/20 overflow-hidden", 
-                    initials.length > 6 ? "text-[10px] tracking-tighter" : initials.length > 4 ? "text-[12px] tracking-tight" : "text-[14px] tracking-widest"
+                    "flex items-center justify-center h-12 w-36 rounded-lg border font-black text-white text-center uppercase p-2 leading-none shadow-lg ring-1 ring-inset ring-white/20 overflow-hidden", 
+                    initials.length > 10 ? "text-[8px] tracking-tighter" : initials.length > 8 ? "text-[10px] tracking-tight" : "text-[12px] tracking-widest"
                 )}
                 style={{ background: brandGradient }}
             >
@@ -97,7 +99,7 @@ function TrustBarLogo({ name, url }: { name: string, url: string }) {
     }
 
     return (
-        <div className="relative h-12 w-32 hover:scale-105 transition-transform duration-300 bg-white rounded-lg p-2 shadow-sm flex items-center justify-center">
+        <div className="relative h-12 w-36 hover:scale-105 transition-transform duration-300 bg-white rounded-lg p-2 shadow-sm flex items-center justify-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img 
                 src={url} 
@@ -200,7 +202,9 @@ export default function HomePage() {
     { name: 'Microsoft', url: getCompanyLogoUrl('Microsoft') },
     { name: 'Google', url: getCompanyLogoUrl('Google') },
     { name: 'CrowdStrike', url: getCompanyLogoUrl('CrowdStrike') },
-    { name: 'Palo Alto', url: getCompanyLogoUrl('Palo Alto') },
+    { name: 'Palo Alto Networks', url: getCompanyLogoUrl('Palo Alto Networks') },
+    { name: 'Verizon', url: getCompanyLogoUrl('Verizon') },
+    { name: 'IBM', url: getCompanyLogoUrl('IBM') },
   ], []);
 
   const categoriesQuery = useMemoFirebase(

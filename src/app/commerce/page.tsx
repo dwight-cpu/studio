@@ -67,6 +67,7 @@ const brandColorMap: Record<string, string> = {
     'salesforce': 'linear-gradient(135deg, #00A1E0, #0070D2)',
     'hubspot': 'linear-gradient(135deg, #FF7A59, #FF5C35)',
     'zoom': 'linear-gradient(135deg, #2D8CFF, #0B5FFF)',
+    'ibm': 'linear-gradient(135deg, #006699, #0043ce)',
 };
 
 function getBrandColor(name: string) {
@@ -90,7 +91,7 @@ function getBrandColor(name: string) {
 function ProviderLogoSmall({ url, name, size = "h-12 w-16" }: { url?: string, name: string, size?: string }) {
     const [hasError, setHasError] = useState(false);
 
-    // Intelligent Brand Stamp logic (Up to 8 characters)
+    // Intelligent Brand Stamp logic (Up to 8 characters for Marketplace)
     const initials = useMemo(() => {
         const clean = name.replace(/(Inc\.|Inc|Corp\.|Corp|LLC|Ltd\.|Ltd|Networks|Systems|Solutions|Business|Platform|Services)$/i, '').trim();
         if (clean.length <= 8) return clean.toUpperCase();
