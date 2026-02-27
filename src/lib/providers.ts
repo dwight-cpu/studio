@@ -249,6 +249,154 @@ export const highestRatedProviders = [
               ]}
             },
         ]
+    },
+    {
+        categoryName: "Firewall",
+        categoryIcon: "Shield",
+        providers: [
+            { id: 'fw-fortinet', name: 'Fortinet', url: 'https://www.fortinet.com/', logoPath: 'companies/fortinet/logo.png',
+              pricing: { model: 'quote-based', tiers: [
+                { id: 'fw-fortinet-60f', name: 'FortiGate 60F Series', price: 150, description: 'Industry-leading Next-Generation Firewall (NGFW) for small offices and branches.' },
+                { id: 'fw-fortinet-100f', name: 'FortiGate 100F Series', price: 450, description: 'High-performance NGFW with integrated SD-WAN and advanced threat protection for mid-sized organizations.' },
+              ]}
+            },
+            { id: 'fw-paloalto', name: 'Palo Alto Networks', url: 'https://www.paloaltonetworks.com/', logoPath: 'companies/palo-alto-networks/logo.png',
+              pricing: { model: 'quote-based', tiers: [
+                { id: 'fw-pa-440', name: 'PA-440 Series', price: 200, description: 'AI-powered Next-Generation Firewall designed for distributed enterprise branches and small businesses.' },
+                { id: 'fw-pa-1410', name: 'PA-1410 Series', price: 800, description: 'Purpose-built hardware for campus and medium enterprise environments, delivering superior visibility and control.' },
+              ]}
+            },
+            { id: 'fw-checkpoint', name: 'Check Point', url: 'https://www.checkpoint.com/', logoPath: 'companies/checkpoint/logo.png',
+              pricing: { model: 'quote-based', tiers: [
+                { id: 'fw-cp-1500', name: 'Quantum Spark 1500', price: 180, description: 'All-in-one security gateway providing enterprise-grade security for small to medium businesses.' },
+              ]}
+            }
+        ]
+    },
+    {
+        categoryName: "Internet Access",
+        categoryIcon: "Globe",
+        providers: [
+            { id: 'dia-att', name: 'AT&T Business', url: 'https://www.business.att.com/', logoPath: 'companies/at-t/logo.png',
+              pricing: { model: 'quote-based', tiers: [
+                { id: 'dia-att-100', name: 'Dedicated Internet 100M', price: 400, description: 'Symmetrical, reliable fiber internet with proactive monitoring and 99.99% uptime SLA.' },
+                { id: 'dia-att-1g', name: 'Dedicated Internet 1G', price: 950, description: 'High-speed fiber connectivity for data-intensive enterprise applications and heavy cloud usage.' },
+              ]}
+            },
+            { id: 'dia-verizon', name: 'Verizon Business', url: 'https://www.verizon.com/business/', logoPath: 'companies/verizon/logo.png',
+              pricing: { model: 'quote-based', tiers: [
+                { id: 'dia-verizon-100', name: 'Business DIA 100M', price: 420, description: 'Premier dedicated fiber connectivity with guaranteed bandwidth and industry-leading SLAs.' },
+              ]}
+            }
+        ]
+    },
+    {
+        categoryName: "CPE",
+        categoryIcon: "Router",
+        providers: [
+            { id: 'cpe-cisco', name: 'Cisco', url: 'https://www.cisco.com/', logoPath: 'companies/cisco/logo.png',
+              pricing: { model: 'quote-based', tiers: [
+                { id: 'cpe-cisco-isr', name: 'Cisco ISR 4000 Series', price: 120, description: 'Integrated Services Routers that provide a high-performance, secure, and reliable branch office experience.' },
+                { id: 'cpe-cisco-cat', name: 'Cisco Catalyst 9300', price: 80, description: 'The next generation of industry-leading stackable enterprise switching for security, IoT, and cloud.' },
+              ]}
+            },
+            { id: 'cpe-fortinet', name: 'Fortinet', url: 'https://www.fortinet.com/', logoPath: 'companies/fortinet/logo.png',
+              pricing: { model: 'quote-based', tiers: [
+                { id: 'cpe-forti-ap', name: 'FortiAP Series', price: 40, description: 'High-performance wireless access points designed for secure and efficient indoor and outdoor deployments.' },
+              ]}
+            }
+        ]
+    },
+    {
+        categoryName: "Extended Detection and Response (XDR)",
+        categoryIcon: "ShieldCheck",
+        providers: [
+            { id: 'xdr-paloalto', name: 'Palo Alto Networks', url: 'https://www.paloaltonetworks.com/', logoPath: 'companies/palo-alto-networks/logo.png',
+              pricing: { model: 'per-user', tiers: [
+                { id: 'xdr-pa-cortex', name: 'Cortex XDR', price: 45, description: 'The industry’s first extended detection and response platform that integrates endpoint, network and cloud data.' },
+              ]}
+            },
+            { id: 'xdr-crowdstrike', name: 'CrowdStrike', url: 'https://www.crowdstrike.com/', logoPath: 'companies/crowdstrike/logo.png',
+              pricing: { model: 'per-user', tiers: [
+                { id: 'xdr-cs-falcon', name: 'Falcon Insight XDR', price: 42, description: 'Unify detection and response across your entire enterprise with the world’s leading cloud-native XDR platform.' },
+              ]}
+            }
+        ]
+    },
+    {
+        categoryName: "Data Center Services",
+        categoryIcon: "Server",
+        providers: [
+            { id: 'dc-equinix', name: 'Equinix', url: 'https://www.equinix.com/', logoPath: 'companies/equinix/logo.png',
+              pricing: { model: 'quote-based', tiers: [
+                { id: 'dc-eq-colo', name: 'Retail Colocation', price: 1200, description: 'World-class colocation services in the world’s most interconnected data centers.' },
+              ]}
+            },
+            { id: 'dc-digital-realty', name: 'Digital Realty', url: 'https://www.digitalrealty.com/', logoPath: 'companies/digital-realty/logo.png',
+              pricing: { model: 'quote-based', tiers: [
+                { id: 'dc-dr-colo', name: 'Cloud-Enabled Colocation', price: 1100, description: 'Scalable data center solutions designed to support your hybrid cloud strategy and interconnection needs.' },
+              ]}
+            }
+        ]
+    },
+    {
+        categoryName: "Mobile Services",
+        categoryIcon: "Smartphone",
+        providers: [
+            { id: 'mob-verizon', name: 'Verizon Business', url: 'https://www.verizon.com/business/', logoPath: 'companies/verizon/logo.png',
+              pricing: { model: 'per-user', tiers: [
+                { id: 'mob-verizon-unl', name: 'Business Unlimited Plus', price: 45, description: 'Essential unlimited talk, text, and data for business teams with premium network access.' },
+              ]}
+            },
+            { id: 'mob-att', name: 'AT&T Business', url: 'https://www.business.att.com/', logoPath: 'companies/at-t/logo.png',
+              pricing: { model: 'per-user', tiers: [
+                { id: 'mob-att-unl', name: 'Business Unlimited Elite', price: 50, description: 'High-speed unlimited data with the most hotspot data and advanced security features.' },
+              ]}
+            }
+        ]
+    },
+    {
+        categoryName: "POTS Solutions",
+        categoryIcon: "Signal",
+        providers: [
+            { id: 'pots-granite', name: 'Granite Telecommunications', url: 'https://www.granitenet.com/', logoPath: 'companies/granite/logo.png',
+              pricing: { model: 'quote-based', tiers: [
+                { id: 'pots-granite-epots', name: 'EPIK POTS Replacement', price: 40, description: 'Reliable, wireless POTS replacement solution for voice, fire, alarm, and elevator lines.' },
+              ]}
+            },
+            { id: 'pots-mettel', name: 'MetTel', url: 'https://www.mettel.net/', logoPath: 'companies/mettel/logo.png',
+              pricing: { model: 'quote-based', tiers: [
+                { id: 'pots-mettel-pots', name: 'MetTel POTS Transformation', price: 45, description: 'Digital transformation of legacy analog lines into secure, managed cloud-based connections.' },
+              ]}
+            }
+        ]
+    },
+    {
+        categoryName: "Structured Cabling",
+        categoryIcon: "Network",
+        providers: [
+            { id: 'cable-blackbox', name: 'Black Box', url: 'https://www.blackbox.com/', logoPath: 'companies/black-box/logo.png',
+              pricing: { model: 'quote-based', tiers: [
+                { id: 'cable-bb-inst', name: 'Structured Cabling Services', price: 0, description: 'Global design and installation services for copper and fiber optic network infrastructure.' },
+              ]}
+            }
+        ]
+    },
+    {
+        categoryName: "Data Certifications & Attestations",
+        categoryIcon: "BadgeCheck",
+        providers: [
+            { id: 'cert-vanta', name: 'Vanta', url: 'https://www.vanta.com/', logoPath: 'companies/vanta/logo.png',
+              pricing: { model: 'quote-based', tiers: [
+                { id: 'cert-vanta-soc2', name: 'SOC 2 Automation', price: 500, description: 'Automate your SOC 2, ISO 27001, and HIPAA compliance readiness with continuous monitoring.' },
+              ]}
+            },
+            { id: 'cert-drata', name: 'Drata', url: 'https://drata.com/', logoPath: 'companies/drata/logo.png',
+              pricing: { model: 'quote-based', tiers: [
+                { id: 'cert-drata-comp', name: 'Compliance Autopilot', price: 550, description: 'Streamline your audit readiness and maintain continuous compliance across multiple security frameworks.' },
+              ]}
+            }
+        ]
     }
 ];
 
