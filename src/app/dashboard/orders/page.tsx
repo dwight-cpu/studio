@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
   Card,
   CardContent,
@@ -36,6 +36,7 @@ const statusVariant: { [key: string]: 'default' | 'secondary' | 'destructive' | 
 export default function MyOrdersPage() {
   const { user, isUserLoading } = useUser();
   const [isClient, setIsClient] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
     setIsClient(true);
@@ -44,8 +45,12 @@ export default function MyOrdersPage() {
   const userTransactions = useMemo(() => {
       return allTransactions
         .filter(t => t.buyer.id === currentUser.id || t.service.seller.id === currentUser.id)
+        .filter(t => 
+            t.service.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
+            t.service.seller.name.toLowerCase().includes(searchTerm.toLowerCase())
+        )
         .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-  }, []);
+  }, [searchTerm]);
 
   if (isUserLoading || !isClient) {
     return (
@@ -97,19 +102,21 @@ export default function MyOrdersPage() {
         animate={{ opacity: 1, y: 0 }}
       >
         <Card className="border-none shadow-2xl bg-card/30">
-            <CardHeader className="flex flex-row items-center justify-between">
+            <CardHeader className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                     <CardTitle className="text-xl font-bold">Transaction History</CardTitle>
                     <CardDescription>
                         Displaying {userTransactions.length} unique procurement records.
                     </CardDescription>
                 </div>
-                <div className="relative hidden md:block">
+                <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <input 
                         type="text" 
-                        placeholder="Search orders..." 
-                        className="pl-9 h-10 w-64 rounded-md border bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        placeholder="Search orders or vendors..." 
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="pl-9 h-10 w-full md:w-64 rounded-md border bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     />
                 </div>
             </CardHeader>
@@ -165,9 +172,9 @@ export default function MyOrdersPage() {
                             <div className="flex flex-col items-center gap-4">
                                 <Search className="h-16 w-16 text-muted-foreground/20" />
                                 <h3 className="text-xl font-bold uppercase italic text-muted-foreground">Empty Repository</h3>
-                                <p className="text-sm text-muted-foreground max-w-xs">You haven&apos;t initiated any service requests yet.</p>
-                                <Button asChild variant="outline" className="mt-4 font-black uppercase tracking-widest text-[10px]">
-                                    <Link href="/commerce">Launch Marketplace <ArrowRight className="ml-2 h-3 w-3" /></Link>
+                                <p className="text-sm text-muted-foreground max-w-xs">No procurement records found matching your criteria.</p>
+                                <Button asChild variant="outline" className="mt-4 font-black uppercase tracking-widest text-[10px]" onClick={() => setSearchTerm('')}>
+                                    Clear Filters
                                 </Button>
                             </div>
                         </TableCell>
@@ -180,13 +187,4 @@ export default function MyOrdersPage() {
       </motion.div>
     </div>
   );
-}
-
-function useMemo(factory: () => any, deps: any[]) {
-    const [val, setVal] = useState(factory);
-    useEffect(() => {
-        setVal(factory());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, deps);
-    return val;
 }

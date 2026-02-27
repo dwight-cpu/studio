@@ -36,20 +36,29 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { cn } from "@/lib/utils";
 
 /**
- * Robust logo renderer that avoids Next.js Image optimization for external CDN assets
- * which often fail due to header restrictions in cloud workstations.
+ * Robust logo renderer that uses standard img tags to bypass cloud proxy issues.
+ * Includes a stylistic fallback SVG if the image fails to load.
  */
-function ProviderLogoSmall({ url, name, size = "h-12 w-12" }: { url?: string, name: string, size?: string }) {
-    if (!url) return <div className={cn("flex items-center justify-center rounded border bg-muted text-[8px] font-bold text-center uppercase", size)}>{name.substring(0, 3)}</div>;
+function ProviderLogoSmall({ url, name, size = "h-12 w-16" }: { url?: string, name: string, size?: string }) {
+    const [hasError, setHasError] = useState(false);
+
+    if (hasError || !url) {
+        return (
+            <div className={cn("flex items-center justify-center rounded border bg-muted text-[10px] font-black text-center uppercase p-1 leading-none shadow-inner", size)}>
+                <span className="truncate w-full">{name.substring(0, 4)}</span>
+            </div>
+        );
+    }
     
     return (
-        <div className={cn("shrink-0 relative rounded border bg-white p-1", size)}>
+        <div className={cn("shrink-0 relative rounded border bg-white p-1 shadow-sm overflow-hidden", size)}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img 
                 src={url} 
                 alt={name} 
                 className="h-full w-full object-contain" 
                 referrerPolicy="no-referrer"
+                onError={() => setHasError(true)}
             />
         </div>
     );
@@ -150,7 +159,7 @@ function ServiceRow({ service, onSelect, isSelected, selectionDisabled }: { serv
     return (
         <Card className="overflow-hidden border-muted/60 hover:shadow-sm transition-shadow">
             <CardContent className="p-4 flex flex-col sm:flex-row items-center gap-4">
-                <ProviderLogoSmall url={logoUrl} name={seller.name} size="h-14 w-14" />
+                <ProviderLogoSmall url={logoUrl} name={seller.name} size="h-14 w-20" />
                 <div className="flex-grow min-w-0 text-center sm:text-left">
                     <div className="flex flex-wrap justify-center sm:justify-start items-center gap-2 mb-1">
                         <Badge variant="outline" className="text-[10px] uppercase h-5">{service.category}</Badge>
