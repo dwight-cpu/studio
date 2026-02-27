@@ -14,6 +14,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Progress } from "@/components/ui/progress";
+import { Separator } from "@/components/ui/separator";
 import { Loader2, Sparkles, AlertCircle, Star, MessageSquare, Briefcase, Award, KeyRound, ArrowRight, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { findMatchingProviders, RecommendedService } from './action';
@@ -196,13 +197,6 @@ export default function MatchPage() {
     });
   }
   
-  const handleNextStep = async () => {
-      const isValid = await form.trigger(['serviceCategory', 'expertise', 'keywords']);
-      if (isValid) {
-          setStep(2);
-      }
-  }
-
   const hasMoreRecommendations = recommendations && recommendations.length > 3;
   const displayedRecommendations = isExpanded ? recommendations : recommendations?.slice(0, 3);
   const hiddenCount = recommendations ? recommendations.length - 3 : 0;
