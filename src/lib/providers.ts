@@ -3,21 +3,24 @@ import { categoryDetails } from './category-data';
 
 const slugify = (str: string) => str.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 
-const createLogoSvg = (name: string) => {
-    // Sanitize name for display if needed, e.g., remove "(Google)"
+/**
+ * Generates a professional SVG logo as a Data URI.
+ * This is 100% reliable as it doesn't depend on external network requests.
+ */
+export const createLogoSvg = (name: string) => {
     const displayName = name.replace(/\s*\(.*\)/, '').trim();
-    const fontSize = 28;
-    const padding = 10;
-    // Estimate width based on characters.
-    const width = (displayName.length * (fontSize * 0.55)) + (padding * 2);
-    const height = fontSize * 1.5;
+    const fontSize = 24;
+    const padding = 12;
+    const width = (displayName.length * (fontSize * 0.6)) + (padding * 2);
+    const height = 48;
 
-    // Primary color: hsl(348 83% 55%) which is ~ #e52451
+    // Use the primary theme color for the text
     const color = '#e52451';
 
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">` +
-                `<text x="${padding}" y="${fontSize + (padding / 2)}" font-family="Helvetica, Arial, sans-serif" font-size="${fontSize}" font-weight="bold" fill="${color}">${displayName}</text>` +
-                `</svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+        <rect width="100%" height="100%" fill="white" rx="8" />
+        <text x="50%" y="55%" font-family="system-ui, sans-serif" font-size="${fontSize}" font-weight="800" fill="${color}" text-anchor="middle" dominant-baseline="middle">${displayName}</text>
+    </svg>`;
     
     return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }

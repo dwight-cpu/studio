@@ -5,7 +5,6 @@ import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase';
 import { AssistantProvider } from '@/components/assistant/assistant-context';
 import { CartProvider } from '@/context/cart-context';
-import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: 'Letnix IT Marketplace',

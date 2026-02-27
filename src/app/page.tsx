@@ -15,15 +15,15 @@ import type { HomepageFeaturedCategory, Testimonial, HomepageContent } from '@/l
 import { defaultFeaturedCategories, defaultTestimonials } from '@/lib/homepage-data';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { createLogoSvg } from '@/lib/providers';
 
 const partnerLogos = [
-    { name: 'Cisco', imageUrl: PlaceHolderImages.find(img => img.id === 'partner-cisco')?.imageUrl || '' },
-    { name: 'AWS', imageUrl: PlaceHolderImages.find(img => img.id === 'partner-aws')?.imageUrl || '' },
-    { name: 'Microsoft', imageUrl: PlaceHolderImages.find(img => img.id === 'partner-microsoft')?.imageUrl || '' },
-    { name: 'Google', imageUrl: PlaceHolderImages.find(img => img.id === 'partner-google')?.imageUrl || '' },
-    { name: 'CrowdStrike', imageUrl: PlaceHolderImages.find(img => img.id === 'partner-crowdstrike')?.imageUrl || '' },
-    { name: 'Palo Alto', imageUrl: PlaceHolderImages.find(img => img.id === 'partner-paloalto')?.imageUrl || '' },
+    { name: 'Cisco', logo: createLogoSvg('Cisco') },
+    { name: 'AWS', logo: createLogoSvg('AWS') },
+    { name: 'Microsoft', logo: createLogoSvg('Microsoft') },
+    { name: 'Google', logo: createLogoSvg('Google') },
+    { name: 'CrowdStrike', logo: createLogoSvg('CrowdStrike') },
+    { name: 'Palo Alto', logo: createLogoSvg('Palo Alto') },
 ];
 
 const whyUsItems = [
@@ -213,20 +213,19 @@ export default function HomePage() {
         </div>
       </motion.section>
 
-      {/* Trust Bar */}
+      {/* Trust Bar - Optimized with high-contrast inline SVGs */}
       <section className="bg-muted/30 py-12 -mx-4 md:-mx-8">
         <div className="container mx-auto px-4">
             <p className="text-center text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground mb-8">
                 Partnering with Global Technology Leaders
             </p>
-            <div className="flex flex-wrap justify-center items-center gap-6 md:gap-12 opacity-80 hover:opacity-100 transition-all duration-500">
+            <div className="flex flex-wrap justify-center items-center gap-6 md:gap-12">
                 {partnerLogos.map(logo => (
-                    <div key={logo.name} className="relative h-10 w-28 md:h-12 md:w-36 bg-white rounded-lg p-2 shadow-sm border border-white/10 hover:scale-105 transition-transform flex items-center justify-center">
+                    <div key={logo.name} className="relative h-12 hover:scale-105 transition-transform duration-300">
                         <img 
-                            src={logo.imageUrl} 
+                            src={logo.logo} 
                             alt={logo.name} 
-                            className="max-h-full max-w-full object-contain p-1" 
-                            crossOrigin="anonymous"
+                            className="h-full w-auto object-contain rounded-lg shadow-sm" 
                         />
                     </div>
                 ))}
