@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -13,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, PlusCircle, Edit, Trash2, Image as ImageIcon, Link as LinkIcon } from 'lucide-react';
+import { Loader2, PlusCircle, Edit, Trash2, Image as ImageIcon, Link as LinkIcon, LayoutTemplate, Star, Layers, Sparkles, Monitor, Quote } from 'lucide-react';
 import { useFirestore, useCollection, useMemoFirebase, useDoc } from '@/firebase';
 import { collection, query, orderBy, doc, writeBatch, getDocs } from 'firebase/firestore';
 import type { Testimonial, HomepageFeaturedCategory, HomepageContent } from '@/lib/types';
@@ -21,8 +20,11 @@ import { addOrUpdateTestimonial, deleteTestimonial, updateHomepageContent } from
 import { categoryDetails } from '@/lib/category-data';
 import { categoryIconMap } from '@/lib/category-icons';
 import { defaultTestimonials } from '@/lib/homepage-data';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import Image from 'next/image';
 import { Skeleton } from '../ui/skeleton';
+import { Badge } from '../ui/badge';
+import { cn } from '@/lib/utils';
 
 const testimonialSchema = z.object({
   id: z.string().optional(),
@@ -45,8 +47,19 @@ const homepageContentSchema = z.object({
 
 type HomepageContentFormValues = z.infer<typeof homepageContentSchema>;
 
-
-function ImageManagerCard({ contentId, title, defaultImageUrl, defaultImageHint }: { contentId: string, title: string, defaultImageUrl: string, defaultImageHint: string }) {
+function ImageManagerCard({ 
+    contentId, 
+    title, 
+    context,
+    defaultImageUrl, 
+    defaultImageHint 
+}: { 
+    contentId: string, 
+    title: string, 
+    context: string,
+    defaultImageUrl: string, 
+    defaultImageHint: string 
+}) {
     const { toast } = useToast();
     const firestore = useFirestore();
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -77,9 +90,9 @@ function ImageManagerCard({ contentId, title, defaultImageUrl, defaultImageHint 
         setIsSubmitting(true);
         const result = await updateHomepageContent(values);
         if (result.success) {
-            toast({ title: 'Success', description: `${title} image has been updated.` });
+            toast({ title: 'Asset Synchronized', description: `${title} has been updated globally.` });
         } else {
-            toast({ variant: 'destructive', title: 'Error', description: result.error });
+            toast({ variant: 'destructive', title: 'Update Failed', description: result.error });
         }
         setIsSubmitting(false);
     };
@@ -88,59 +101,72 @@ function ImageManagerCard({ contentId, title, defaultImageUrl, defaultImageHint 
 
     return (
          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                <Card>
-                    <CardHeader>
-                        <CardTitle>{title}</CardTitle>
+            <form onSubmit={form.handleSubmit(onSubmit)}>
+                <Card className="overflow-hidden border-none shadow-lg bg-card/50">
+                    <CardHeader className="bg-muted/30 pb-4">
+                        <div className="flex justify-between items-start">
+                            <div>
+                                <CardTitle className="text-base font-bold uppercase tracking-tight">{title}</CardTitle>
+                                <CardDescription className="text-[10px] font-black uppercase text-primary/60 tracking-widest mt-1">Context: {context}</CardDescription>
+                            </div>
+                            <Monitor className="h-4 w-4 text-muted-foreground opacity-20" />
+                        </div>
                     </CardHeader>
-                    <CardContent className="space-y-4">
+                    <CardContent className="p-6 space-y-4">
                         {isLoading ? (
-                            <Skeleton className="h-40 w-full" />
+                            <Skeleton className="aspect-video w-full rounded-xl" />
                         ) : (
-                            <div className="relative h-40 w-full rounded-md border bg-muted overflow-hidden">
+                            <div className="relative aspect-video w-full rounded-xl border border-white/5 bg-black/20 overflow-hidden group">
                                 {imageUrl ? (
-                                    <Image src={imageUrl} alt={title} fill className="object-cover" />
+                                    <Image src={imageUrl} alt={title} fill className="object-cover group-hover:scale-105 transition-transform duration-500" />
                                 ) : (
                                     <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
-                                        <ImageIcon className="h-8 w-8" />
-                                        <span className="text-xs mt-1">No image</span>
+                                        <ImageIcon className="h-8 w-8 opacity-20" />
+                                        <span className="text-[10px] font-bold uppercase tracking-widest mt-2">Zero Asset Detected</span>
                                     </div>
                                 )}
+                                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                    <Badge variant="secondary" className="font-black uppercase text-[9px] tracking-widest">Active Preview</Badge>
+                                </div>
                             </div>
                         )}
-                         <div>
-                            <a href="https://unsplash.com/s/photos/business" target="_blank" rel="noopener noreferrer" className="text-sm text-primary hover:underline flex items-center gap-1">
-                                Find images on Unsplash <LinkIcon className="h-3 w-3"/>
-                            </a>
-                            <p className="text-xs text-muted-foreground">Right-click on an image and select &quot;Copy Image Address&quot; to get the URL.</p>
+                        
+                        <div className="space-y-4">
+                            <FormField
+                                control={form.control}
+                                name="imageUrl"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Source URL</FormLabel>
+                                        <FormControl>
+                                            <div className="relative">
+                                                <Input placeholder="https://..." className="h-9 text-xs pr-8" {...field} />
+                                                <a href="https://unsplash.com/s/photos/technology" target="_blank" rel="noopener noreferrer" className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors">
+                                                    <LinkIcon className="h-3 w-3" />
+                                                </a>
+                                            </div>
+                                        </FormControl>
+                                        <FormMessage className="text-[10px]" />
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="imageHint"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">SEO/AI Semantic Hint</FormLabel>
+                                        <FormControl><Input placeholder="e.g. data center" className="h-9 text-xs" {...field} /></FormControl>
+                                        <FormMessage className="text-[10px]" />
+                                    </FormItem>
+                                )}
+                            />
                         </div>
-                        <FormField
-                            control={form.control}
-                            name="imageUrl"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Image URL</FormLabel>
-                                    <FormControl><Input placeholder="https://images.unsplash.com/..." {...field} /></FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                         <FormField
-                            control={form.control}
-                            name="imageHint"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Image AI Hint</FormLabel>
-                                    <FormControl><Input placeholder="e.g. business meeting" {...field} /></FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
                     </CardContent>
-                    <CardFooter>
-                         <Button type="submit" disabled={isSubmitting}>
-                            {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                            Save Changes
+                    <CardFooter className="bg-muted/10 p-4">
+                         <Button type="submit" disabled={isSubmitting} size="sm" className="w-full font-black uppercase tracking-widest text-[10px] h-9">
+                            {isSubmitting ? <Loader2 className="mr-2 h-3 w-3 animate-spin" /> : <Sparkles className="mr-2 h-3 w-3" />}
+                            Apply Global Update
                         </Button>
                     </CardFooter>
                 </Card>
@@ -148,50 +174,6 @@ function ImageManagerCard({ contentId, title, defaultImageUrl, defaultImageHint 
         </Form>
     )
 }
-
-function HomepageContentManager() {
-  return (
-    <Card>
-        <CardHeader>
-            <CardTitle>Manage Page Images</CardTitle>
-            <CardDescription>Update the main hero images displayed on various pages.</CardDescription>
-        </CardHeader>
-        <CardContent className="grid md:grid-cols-2 gap-6">
-            <ImageManagerCard 
-                contentId="heroImage"
-                title="Homepage Hero"
-                defaultImageUrl="https://images.unsplash.com/photo-1556740738-b6a63e27c4df?q=80&w=1470&auto=format&fit=crop"
-                defaultImageHint="IT services marketplace"
-            />
-            <ImageManagerCard 
-                contentId="partnerCtaImage"
-                title="Homepage Partner CTA"
-                defaultImageUrl="https://images.unsplash.com/photo-1521791136064-7986c2920216?q=80&w=1470&auto=format&fit=crop"
-                defaultImageHint="business partnership meeting"
-            />
-             <ImageManagerCard 
-                contentId="aboutUsHeroImage"
-                title="About Us Page Hero"
-                defaultImageUrl="https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=800&auto=format&fit=crop"
-                defaultImageHint="team meeting"
-            />
-             <ImageManagerCard 
-                contentId="listingsCreateHeroImage"
-                title="Partner Page Hero"
-                defaultImageUrl="https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=1470&auto=format&fit=crop"
-                defaultImageHint="business handshake"
-            />
-             <ImageManagerCard 
-                contentId="loginPageHeroImage"
-                title="Login Page Hero"
-                defaultImageUrl="https://picsum.photos/seed/loginpage/1470/800"
-                defaultImageHint="secure login"
-            />
-        </CardContent>
-    </Card>
-  );
-}
-
 
 function TestimonialsManager() {
   const firestore = useFirestore();
@@ -216,7 +198,13 @@ function TestimonialsManager() {
     if (testimonial) {
       form.reset(testimonial);
     } else {
-      form.reset({ name: '', title: '', testimonial: '', avatar: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?q=80&w=800&auto=format&fit=crop', imageHint: 'person portrait' });
+      form.reset({ 
+          name: '', 
+          title: '', 
+          testimonial: '', 
+          avatar: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?q=80&w=800&auto=format&fit=crop', 
+          imageHint: 'person portrait' 
+      });
     }
     setIsDialogOpen(true);
   };
@@ -225,83 +213,107 @@ function TestimonialsManager() {
     setIsSubmitting(true);
     const result = await addOrUpdateTestimonial(values);
     if (result.success) {
-      toast({ title: result.id ? 'Testimonial Updated' : 'Testimonial Added' });
+      toast({ title: result.id ? 'Identity Verified' : 'Success Story Published' });
       setIsDialogOpen(false);
     } else {
-      toast({ variant: 'destructive', title: 'Error', description: result.error });
+      toast({ variant: 'destructive', title: 'Update Failed', description: result.error });
     }
     setIsSubmitting(false);
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this testimonial?')) return;
+    if (!confirm('Purge this testimonial from the public index?')) return;
     setIsDeleting(id);
     const result = await deleteTestimonial(id);
     if (result.success) {
-      toast({ title: 'Testimonial Deleted' });
+      toast({ title: 'Record Purged' });
     } else {
-      toast({ variant: 'destructive', title: 'Error', description: result.error });
+      toast({ variant: 'destructive', title: 'Purge Failed', description: result.error });
     }
     setIsDeleting(null);
   };
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
         <div>
-          <CardTitle>Manage Testimonials</CardTitle>
-          <CardDescription>Add, edit, or delete testimonials shown on the homepage.</CardDescription>
+            <h3 className="text-lg font-black uppercase italic tracking-tight">Social Proof Hub</h3>
+            <p className="text-xs text-muted-foreground font-medium">Manage verified customer narratives and testimonials.</p>
         </div>
-        <Button onClick={() => handleOpenDialog()}><PlusCircle className="mr-2 h-4 w-4" /> Add New</Button>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-4">
-          {isLoading && <p>Loading testimonials...</p>}
-          {testimonials.map(t => (
-            <Card key={t.id || t.name} className="p-4 flex items-center justify-between">
-              <div>
-                <p className="font-semibold">{t.name} <span className="font-normal text-muted-foreground">- {t.title}</span></p>
-                <p className="text-sm text-muted-foreground italic">&quot;{t.testimonial.substring(0, 50)}...&quot;</p>
-              </div>
-              <div className="flex gap-2">
-                <Button variant="ghost" size="icon" onClick={() => handleOpenDialog(t)}><Edit className="h-4 w-4" /></Button>
-                <Button variant="ghost" size="icon" onClick={() => handleDelete(t.id)} disabled={isDeleting === t.id}>
-                  {isDeleting === t.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4 text-destructive" />}
-                </Button>
-              </div>
-            </Card>
-          ))}
-        </div>
-      </CardContent>
+        <Button onClick={() => handleOpenDialog()} size="sm" className="font-black uppercase tracking-widest text-[10px] h-9">
+            <PlusCircle className="mr-2 h-3.5 w-3.5" /> 
+            Add New Story
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {isLoading ? (
+              [...Array(3)].map((_, i) => <Skeleton key={i} className="h-48 w-full rounded-2xl" />)
+          ) : (
+              testimonials.map(t => (
+                <Card key={t.id || t.name} className="overflow-hidden border-none shadow-lg bg-card/50 flex flex-col">
+                  <CardHeader className="pb-4">
+                    <div className="flex items-center gap-3">
+                        <div className="relative h-10 w-10 rounded-full overflow-hidden border-2 border-primary/20 bg-muted">
+                            <Image src={t.avatar} alt={t.name} fill className="object-cover" />
+                        </div>
+                        <div className="min-w-0">
+                            <p className="font-bold text-sm truncate leading-tight">{t.name}</p>
+                            <p className="text-[9px] font-black uppercase text-primary/70 tracking-widest truncate">{t.title}</p>
+                        </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="flex-grow pt-0">
+                    <div className="bg-muted/20 p-3 rounded-xl relative">
+                        <Quote className="h-3 w-3 text-primary/20 absolute top-2 left-2" />
+                        <p className="text-xs text-muted-foreground italic line-clamp-4 pl-4">&quot;{t.testimonial}&quot;</p>
+                    </div>
+                  </CardContent>
+                  <CardFooter className="bg-muted/10 p-3 flex justify-end gap-2">
+                    <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-primary/10 hover:text-primary" onClick={() => handleOpenDialog(t)}><Edit className="h-3.5 w-3.5" /></Button>
+                    <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-destructive/10 hover:text-destructive" onClick={() => handleDelete(t.id)} disabled={isDeleting === t.id}>
+                      {isDeleting === t.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+                    </Button>
+                  </CardFooter>
+                </Card>
+              ))
+          )}
+      </div>
+
        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent>
+        <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>{editingTestimonial ? 'Edit' : 'Add'} Testimonial</DialogTitle>
-            <DialogDescription>Fill in the details for the customer testimonial.</DialogDescription>
+            <DialogTitle className="text-xl font-black uppercase italic tracking-tight">{editingTestimonial ? 'Update' : 'Capture'} success Story</DialogTitle>
+            <DialogDescription className="font-medium">Define the customer persona and their specific feedback narrative.</DialogDescription>
           </DialogHeader>
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-4">
-              <FormField control={form.control} name="name" render={({ field }) => (
-                <FormItem><FormLabel>Author Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
-              )} />
-              <FormField control={form.control} name="title" render={({ field }) => (
-                <FormItem><FormLabel>Author Title</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
-              )} />
+            <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-5 pt-4">
+              <div className="grid grid-cols-2 gap-4">
+                <FormField control={form.control} name="name" render={({ field }) => (
+                    <FormItem><FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Author Name</FormLabel><FormControl><Input placeholder="Alex Ray" className="h-10 text-sm" {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+                <FormField control={form.control} name="title" render={({ field }) => (
+                    <FormItem><FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Professional Title</FormLabel><FormControl><Input placeholder="CTO, TechCorp" className="h-10 text-sm" {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+              </div>
               <FormField control={form.control} name="testimonial" render={({ field }) => (
-                <FormItem><FormLabel>Testimonial</FormLabel><FormControl><Textarea {...field} rows={4} /></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">The Narrative</FormLabel><FormControl><Textarea placeholder="How did Letnix help their business?" className="min-h-[120px] text-sm resize-none" {...field} /></FormControl><FormMessage /></FormItem>
               )} />
               <FormField control={form.control} name="avatar" render={({ field }) => (
-                <FormItem><FormLabel>Avatar URL</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Avatar Identity URL</FormLabel><FormControl><Input placeholder="https://..." className="h-10 text-sm" {...field} /></FormControl><FormMessage /></FormItem>
               )} />
-              <DialogFooter>
-                <DialogClose asChild><Button type="button" variant="outline">Cancel</Button></DialogClose>
-                <Button type="submit" disabled={isSubmitting}>{isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Save</Button>
+              <DialogFooter className="pt-4">
+                <DialogClose asChild><Button type="button" variant="ghost" className="font-bold uppercase tracking-widest text-[10px]">Cancel</Button></DialogClose>
+                <Button type="submit" disabled={isSubmitting} className="font-black uppercase tracking-widest text-[10px] px-8 h-11">
+                    {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                    Confirm Publication
+                </Button>
               </DialogFooter>
             </form>
           </Form>
         </DialogContent>
       </Dialog>
-    </Card>
+    </div>
   );
 }
 
@@ -326,8 +338,8 @@ function FeaturedCategoriesManager() {
         const newSelection = new Set(prev);
         if (checked) {
             if (newSelection.size >= 6) {
-                toast({ variant: 'destructive', title: 'Limit Reached', description: 'You can only feature up to 6 categories.' });
-                return prev; // Return previous state without changes
+                toast({ variant: 'destructive', title: 'Selection Overload', description: 'The homepage layout is optimized for a maximum of 6 featured categories.' });
+                return prev;
             }
             newSelection.add(categoryName);
         } else {
@@ -339,7 +351,7 @@ function FeaturedCategoriesManager() {
 
   const handleSaveChanges = async () => {
     if (!firestore) {
-        toast({ variant: 'destructive', title: 'Error', description: 'Firestore service is not available.' });
+        toast({ variant: 'destructive', title: 'Connection Failure', description: 'Database service unavailable.' });
         return;
     }
     setIsSubmitting(true);
@@ -374,57 +386,148 @@ function FeaturedCategoriesManager() {
         });
         
         await batch.commit();
-        toast({ title: 'Featured Categories Updated'});
+        toast({ title: 'Taxonomy Synchronized', description: 'Featured homepage domains updated successfully.' });
 
     } catch (error: any) {
         console.error("Error saving featured categories:", error);
-        toast({ variant: 'destructive', title: 'Save Failed', description: error.message || 'An unexpected error occurred.' });
+        toast({ variant: 'destructive', title: 'Sync Failed', description: error.message || 'Check your permissions.' });
     } finally {
         setIsSubmitting(false);
     }
   }
   
   return (
-    <Card>
-        <CardHeader>
-            <CardTitle>Manage Featured Categories</CardTitle>
-            <CardDescription>Select up to 6 service categories to feature on the homepage.</CardDescription>
-        </CardHeader>
-        <CardContent>
-            {isLoading ? (
-                <p>Loading categories...</p>
-            ) : (
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                    {allCategories.map(name => (
-                        <div key={name} className="flex items-center space-x-2">
-                            <Checkbox 
-                                id={name}
-                                checked={selectedCategories.has(name)}
-                                onCheckedChange={(checked) => handleCategoryToggle(name, !!checked)}
-                            />
-                            <label htmlFor={name} className="text-sm font-medium leading-none cursor-pointer">{name}</label>
-                        </div>
-                    ))}
+    <div className="space-y-8">
+        <div className="flex items-center justify-between border-b border-white/5 pb-6">
+            <div>
+                <h3 className="text-xl font-black uppercase italic tracking-tighter">Strategic Domains</h3>
+                <p className="text-sm text-muted-foreground font-medium">Select exactly 6 high-traffic categories to spotlight on the landing page.</p>
+            </div>
+            <div className="flex items-center gap-4">
+                <div className="flex items-center gap-2 bg-muted/20 px-4 py-2 rounded-xl border border-white/5 shadow-inner">
+                    <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Allocation:</span>
+                    <span className={cn("text-sm font-black", selectedCategories.size === 6 ? "text-primary" : "text-chart-2")}>{selectedCategories.size} / 6</span>
                 </div>
-            )}
-        </CardContent>
-        <CardFooter>
-            <Button onClick={handleSaveChanges} disabled={isSubmitting}>
-                {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Save Changes
-            </Button>
-        </CardFooter>
-    </Card>
+                <Button onClick={handleSaveChanges} disabled={isSubmitting || selectedCategories.size === 0} className="font-black uppercase tracking-widest text-[10px] h-11 px-8 shadow-lg shadow-primary/20">
+                    {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Layers className="mr-2 h-4 w-4" />}
+                    Sync Landing Page
+                </Button>
+            </div>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+            {allCategories.map(name => {
+                const isSelected = selectedCategories.has(name);
+                return (
+                    <Card 
+                        key={name} 
+                        className={cn(
+                            "cursor-pointer transition-all duration-300 border-2",
+                            isSelected ? "bg-primary/10 border-primary shadow-lg shadow-primary/10" : "bg-card/30 border-transparent hover:bg-card/50"
+                        )}
+                        onClick={() => handleCategoryToggle(name, !isSelected)}
+                    >
+                        <CardContent className="p-4 flex items-center gap-3">
+                            <Checkbox 
+                                id={`cat-${name}`}
+                                checked={isSelected}
+                                onCheckedChange={(checked) => handleCategoryToggle(name, !!checked)}
+                                className="pointer-events-none"
+                            />
+                            <label htmlFor={`cat-${name}`} className="text-xs font-bold uppercase tracking-wider cursor-pointer select-none truncate">
+                                {name}
+                            </label>
+                        </CardContent>
+                    </Card>
+                )
+            })}
+        </div>
+    </div>
   )
 }
 
-
 export function HomepageEditor() {
   return (
-    <div className="space-y-8">
-      <HomepageContentManager />
-      <TestimonialsManager />
-      <FeaturedCategoriesManager />
-    </div>
+    <Tabs defaultValue="assets" className="space-y-8">
+        <TabsList className="grid grid-cols-3 w-full max-w-2xl h-12 bg-card/50 border border-white/5 p-1 rounded-2xl backdrop-blur-xl">
+            <TabsTrigger value="assets" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg shadow-primary/20">
+                <ImageIcon className="mr-2 h-3.5 w-3.5" /> Brand Assets
+            </TabsTrigger>
+            <TabsTrigger value="testimonials" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg shadow-primary/20">
+                <Star className="mr-2 h-3.5 w-3.5" /> Social Proof
+            </TabsTrigger>
+            <TabsTrigger value="categories" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg shadow-primary/20">
+                <LayoutTemplate className="mr-2 h-3.5 w-3.5" /> Core Domains
+            </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="assets" className="mt-0">
+            <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
+                <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
+                <CardHeader className="p-8 pb-4">
+                    <CardTitle className="text-xl font-black uppercase italic tracking-tighter flex items-center gap-2">
+                        <ImageIcon className="h-5 w-5 text-primary" />
+                        Global Visibility Assets
+                    </CardTitle>
+                    <CardDescription className="font-medium">Define the primary high-fidelity imagery used across the platform's core conversion funnels.</CardDescription>
+                </CardHeader>
+                <CardContent className="p-8 grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <ImageManagerCard 
+                        contentId="heroImage"
+                        title="Primary Hero"
+                        context="Landing Page Entry"
+                        defaultImageUrl="https://images.unsplash.com/photo-1556740738-b6a63e27c4df?q=80&w=1470&auto=format&fit=crop"
+                        defaultImageHint="IT services marketplace"
+                    />
+                    <ImageManagerCard 
+                        contentId="partnerCtaImage"
+                        title="Partner Drive"
+                        context="Vendor Onboarding CTA"
+                        defaultImageUrl="https://images.unsplash.com/photo-1521791136064-7986c2920216?q=80&w=1470&auto=format&fit=crop"
+                        defaultImageHint="business partnership meeting"
+                    />
+                    <ImageManagerCard 
+                        contentId="aboutUsHeroImage"
+                        title="Mission Vision"
+                        context="About Us Page Identity"
+                        defaultImageUrl="https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=800&auto=format&fit=crop"
+                        defaultImageHint="team meeting"
+                    />
+                    <ImageManagerCard 
+                        contentId="listingsCreateHeroImage"
+                        title="Seller Gateway"
+                        context="Listing Creation Workspace"
+                        defaultImageUrl="https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=1470&auto=format&fit=crop"
+                        defaultImageHint="business handshake"
+                    />
+                    <ImageManagerCard 
+                        contentId="loginPageHeroImage"
+                        title="Secure Auth"
+                        context="Login Page Identity"
+                        defaultImageUrl="https://picsum.photos/seed/loginpage/1470/800"
+                        defaultImageHint="secure login"
+                    />
+                </CardContent>
+            </Card>
+        </TabsContent>
+
+        <TabsContent value="testimonials" className="mt-0">
+            <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
+                <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
+                <CardContent className="p-8">
+                    <TestimonialsManager />
+                </CardContent>
+            </Card>
+        </TabsContent>
+
+        <TabsContent value="categories" className="mt-0">
+            <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
+                <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
+                <CardContent className="p-8">
+                    <FeaturedCategoriesManager />
+                </CardContent>
+            </Card>
+        </TabsContent>
+    </Tabs>
   );
 }
