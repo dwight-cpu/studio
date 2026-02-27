@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import Image from "next/image";
 import Link from "next/link";
 import { allGeneratedServices } from "@/lib/providers";
@@ -18,6 +18,7 @@ import { useStorageUrl } from '@/hooks/use-storage-url';
 import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
 import { Textarea } from '@/components/ui/textarea';
+import { cn } from '@/lib/utils';
 
 // --- MOCK DATA ---
 const mockReviews: Review[] = [
@@ -25,6 +26,15 @@ const mockReviews: Review[] = [
     { id: 'rev2', author: 'Samantha B.', avatarUrl: 'https://source.unsplash.com/random/100x100/?woman,portrait', rating: 4, comment: 'Very happy with the outcome. The solution improved our performance significantly. There were some minor delays in the initial phase, but the team communicated well.', date: '2023-10-22' },
     { id: 'rev3', author: 'David C.', avatarUrl: 'https://source.unsplash.com/random/100x100/?person,portrait', rating: 5, comment: 'A truly professional and top-tier provider. They delivered exactly what was promised, on time and on budget. Will definitely work with them again.', date: '2023-09-15' },
 ];
+
+function getBrandColor(name: string) {
+    let hash = 0;
+    for (let i = 0; i < name.length; i++) {
+        hash = name.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    const h = Math.abs(hash % 360);
+    return `linear-gradient(135deg, hsl(${h}, 70%, 45%), hsl(${(h + 40) % 360}, 70%, 35%))`;
+}
 
 function StarRating({ rating, onRatingChange, readOnly = false }: { rating: number, onRatingChange?: (newRating: number) => void, readOnly?: boolean }) {
     return (
@@ -90,12 +100,32 @@ function ReviewForm() {
 }
 
 function SellerAvatar({ url, name }: { url?: string, name: string }) {
+    const [hasError, setHasError] = useState(false);
+    
+    const initials = useMemo(() => {
+        const parts = name.split(/[\s-]+/).filter(p => p.length > 0);
+        if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+        return name.substring(0, 2).toUpperCase();
+    }, [name]);
+
+    const brandGradient = useMemo(() => getBrandColor(name), [name]);
+
     return (
-        <Avatar className="h-16 w-16 border-2 bg-white">
-            {url ? (
-                <AvatarImage src={url} alt={name} className="object-contain p-1" />
+        <Avatar className="h-16 w-16 border-2 bg-white shadow-sm overflow-hidden">
+            {url && !hasError ? (
+                <AvatarImage 
+                    src={url} 
+                    alt={name} 
+                    className="object-contain p-1" 
+                    onError={() => setHasError(true)}
+                />
             ) : (
-                <AvatarFallback className="text-xl font-bold bg-muted text-primary">{getInitials(name)}</AvatarFallback>
+                <AvatarFallback 
+                    className="text-xl font-bold text-white uppercase tracking-tighter"
+                    style={{ background: brandGradient }}
+                >
+                    {initials}
+                </AvatarFallback>
             )}
         </Avatar>
     );

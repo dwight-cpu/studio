@@ -36,33 +36,51 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { cn } from "@/lib/utils";
 
 /**
+ * Generates a unique but consistent background gradient based on a string hash.
+ */
+function getBrandColor(name: string) {
+    let hash = 0;
+    for (let i = 0; i < name.length; i++) {
+        hash = name.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    const h = Math.abs(hash % 360);
+    return `linear-gradient(135deg, hsl(${h}, 70%, 45%), hsl(${(h + 40) % 360}, 70%, 35%))`;
+}
+
+/**
  * Robust logo renderer that uses standard img tags to bypass cloud proxy issues.
- * Includes a stylistic "Brand Stamp" fallback if the image fails to load.
+ * Includes an "Intelligent Brand Stamp" fallback if the image fails to load.
  */
 function ProviderLogoSmall({ url, name, size = "h-12 w-16" }: { url?: string, name: string, size?: string }) {
     const [hasError, setHasError] = useState(false);
 
-    // Generate intelligent initials for the brand stamp fallback
-    const initials = name
-        .split(/[\s-]+/)
-        .map(word => word[0])
-        .join('')
-        .substring(0, 3)
-        .toUpperCase();
+    // Generate intelligent initials (e.g. "CrowdStrike" -> "CS", "Cisco" -> "CI")
+    const initials = useMemo(() => {
+        const parts = name.split(/[\s-]+/).filter(p => p.length > 0);
+        if (parts.length >= 2) {
+            return (parts[0][0] + parts[1][0]).toUpperCase();
+        }
+        return name.substring(0, 2).toUpperCase();
+    }, [name]);
+
+    const brandGradient = useMemo(() => getBrandColor(name), [name]);
 
     if (hasError || !url) {
         return (
-            <div className={cn(
-                "flex items-center justify-center rounded-lg border bg-gradient-to-br from-muted/80 to-muted text-[11px] font-black text-center uppercase p-1 leading-none shadow-inner ring-1 ring-inset ring-white/5", 
-                size
-            )}>
-                <span className="tracking-tighter opacity-80">{initials || name.substring(0, 2).toUpperCase()}</span>
+            <div 
+                className={cn(
+                    "flex items-center justify-center rounded-lg border text-[13px] font-black text-white text-center uppercase p-1 leading-none shadow-lg ring-1 ring-inset ring-white/20", 
+                    size
+                )}
+                style={{ background: brandGradient }}
+            >
+                <span className="tracking-tighter drop-shadow-md">{initials}</span>
             </div>
         );
     }
     
     return (
-        <div className={cn("shrink-0 relative rounded-lg border bg-white p-1.5 shadow-sm overflow-hidden", size)}>
+        <div className={cn("shrink-0 relative rounded-lg border bg-white p-1.5 shadow-sm overflow-hidden group-hover:shadow-md transition-shadow", size)}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img 
                 src={url} 
@@ -168,7 +186,7 @@ function ServiceRow({ service, onSelect, isSelected, selectionDisabled }: { serv
     const cartItem: CartItem = { id, name: title, provider: seller.name, price, quantity: 1, logoPath: logoUrl || "", logoHint: seller.name };
 
     return (
-        <Card className="overflow-hidden border-muted/60 hover:shadow-sm transition-shadow bg-card/40">
+        <Card className="overflow-hidden border-muted/60 hover:shadow-sm transition-shadow bg-card/40 group">
             <CardContent className="p-4 flex flex-col sm:flex-row items-center gap-4">
                 <ProviderLogoSmall url={logoUrl} name={seller.name} size="h-14 w-20" />
                 <div className="flex-grow min-w-0 text-center sm:text-left">
