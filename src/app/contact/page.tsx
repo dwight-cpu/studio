@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -9,11 +8,12 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Mail, Phone, MapPin, Loader2, Linkedin, Facebook, Instagram, Twitter, Link as LinkIcon } from 'lucide-react';
+import { Mail, Phone, MapPin, Loader2, Linkedin, Facebook, Instagram, Twitter, Link as LinkIcon, MessageSquare, Briefcase, Globe } from 'lucide-react';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { sendContactEmail } from '../actions/send-contact-email';
+import { cn } from '@/lib/utils';
 
 const formSchema = z.object({
   firstName: z.string().min(2, "First name must be at least 2 characters."),
@@ -44,180 +44,117 @@ export default function ContactPage() {
 
   async function onSubmit(values: ContactFormValues) {
     setIsSubmitting(true);
-    
     const result = await sendContactEmail(values);
-
     if (result.success) {
-        toast({
-            title: "Message Sent!",
-            description: "Thank you for contacting us. We will get back to you shortly.",
-        });
+        toast({ title: "Message Sent!", description: "A consultant will contact you shortly." });
         form.reset();
     } else {
-        toast({
-            title: "Submission Failed",
-            description: result.error || "There was a problem sending your message. Please try again.",
-            variant: "destructive",
-        });
+        toast({ title: "Error", description: result.error || "Failed to send message.", variant: "destructive" });
     }
-    
     setIsSubmitting(false);
   }
 
   return (
-    <div className="flex flex-col gap-8 max-w-6xl mx-auto">
-        <div className="space-y-2">
-            <h1 className="text-3xl font-bold tracking-tight">Get in Touch</h1>
-            <p className="text-muted-foreground">
-                We’d love to hear from you. Please fill out the form below or use our contact details to reach out.
+    <div className="max-w-6xl mx-auto space-y-12 pb-24">
+        {/* Hero Header */}
+        <div className="text-center space-y-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-black uppercase tracking-widest">
+                <MessageSquare className="h-3 w-3" />
+                Let's Talk Technology
+            </div>
+            <h1 className="text-4xl md:text-6xl font-black tracking-tight uppercase italic">Get in Touch</h1>
+            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+                Whether you're looking for enterprise infrastructure or specialized compliance audits, our consultants are ready to help.
             </p>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-8">
-            <Card>
-                <CardHeader>
-                    <CardTitle>Contact Form</CardTitle>
-                    <CardDescription>Send us a message directly.</CardDescription>
+        <div className="grid lg:grid-cols-12 gap-12 items-start">
+            {/* Contact Info & Values */}
+            <div className="lg:col-span-5 space-y-8">
+                <Card className="bg-card border shadow-xl overflow-hidden">
+                    <CardHeader className="bg-muted/30">
+                        <CardTitle>Direct Channels</CardTitle>
+                        <CardDescription>Reach our global headquarters directly.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="p-6 space-y-6">
+                        {[
+                            { icon: MapPin, text: "5003 SW 168 Avenue, Miramar, FL 33027", color: "text-chart-1" },
+                            { icon: Phone, text: "(310) 755-9364", href: "tel:3107559364", color: "text-chart-2" },
+                            { icon: Mail, text: "contactus@letnix.com", color: "text-chart-3" },
+                            { icon: Globe, text: "www.letnix.com", href: "https://www.letnix.com", color: "text-chart-4" }
+                        ].map((item) => (
+                            <div key={item.text} className="flex items-center gap-4">
+                                <div className={cn("p-2 rounded-lg bg-background border", item.color)}>
+                                    <item.icon className="h-5 w-5" />
+                                </div>
+                                {item.href ? (
+                                    <a href={item.href} className="font-semibold text-sm hover:text-primary transition-colors">{item.text}</a>
+                                ) : (
+                                    <span className="font-semibold text-sm">{item.text}</span>
+                                )}
+                            </div>
+                        ))}
+                    </CardContent>
+                </Card>
+
+                <div className="grid sm:grid-cols-2 gap-4">
+                    <Card className="p-6 text-center space-y-3">
+                        <Briefcase className="h-8 w-8 mx-auto text-chart-5" />
+                        <h3 className="font-bold text-sm uppercase">Sales Inquiry</h3>
+                        <p className="text-xs text-muted-foreground">New project scopes and marketplace vendor applications.</p>
+                    </Card>
+                    <Card className="p-6 text-center space-y-3">
+                        <Loader2 className="h-8 w-8 mx-auto text-chart-2" />
+                        <h3 className="font-bold text-sm uppercase">Tech Support</h3>
+                        <p className="text-xs text-muted-foreground">Platform assistance and active order management.</p>
+                    </Card>
+                </div>
+
+                <div className="flex gap-4 justify-center">
+                    <Button asChild variant="outline" size="icon" className="rounded-full h-12 w-12"><Link href="#"><Linkedin /></Link></Button>
+                    <Button asChild variant="outline" size="icon" className="rounded-full h-12 w-12"><Link href="#"><Twitter /></Link></Button>
+                    <Button asChild variant="outline" size="icon" className="rounded-full h-12 w-12"><Link href="#"><Instagram /></Link></Button>
+                </div>
+            </div>
+
+            {/* Consultation Form */}
+            <Card className="lg:col-span-7 border-none shadow-2xl overflow-hidden">
+                <CardHeader className="bg-primary text-primary-foreground">
+                    <CardTitle>Request a Consultation</CardTitle>
+                    <CardDescription className="text-primary-foreground/80">Submit your details and an industry specialist will contact you within 2 business hours.</CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="p-8">
                     <Form {...form}>
                         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                                <FormField
-                                    control={form.control}
-                                    name="firstName"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel>First Name</FormLabel>
-                                            <FormControl>
-                                                <Input placeholder="John" {...field} />
-                                            </FormControl>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                                <FormField
-                                    control={form.control}
-                                    name="lastName"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel>Last Name</FormLabel>
-                                            <FormControl>
-                                                <Input placeholder="Doe" {...field} />
-                                            </FormControl>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
+                            <div className="grid sm:grid-cols-2 gap-6">
+                                <FormField control={form.control} name="firstName" render={({ field }) => (
+                                    <FormItem><FormLabel>First Name</FormLabel><FormControl><Input placeholder="John" {...field} /></FormControl><FormMessage /></FormItem>
+                                )} />
+                                <FormField control={form.control} name="lastName" render={({ field }) => (
+                                    <FormItem><FormLabel>Last Name</FormLabel><FormControl><Input placeholder="Doe" {...field} /></FormControl><FormMessage /></FormItem>
+                                )} />
                             </div>
-                             <FormField
-                                control={form.control}
-                                name="email"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Email Address</FormLabel>
-                                        <FormControl>
-                                            <Input type="email" placeholder="you@company.com" {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                            <FormField
-                                control={form.control}
-                                name="phoneNumber"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Phone Number (Optional)</FormLabel>
-                                        <FormControl>
-                                            <Input type="tel" placeholder="(123) 456-7890" {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                             <FormField
-                                control={form.control}
-                                name="subject"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Subject</FormLabel>
-                                        <FormControl>
-                                            <Input placeholder="Regarding your services..." {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                            <FormField
-                                control={form.control}
-                                name="message"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Message</FormLabel>
-                                        <FormControl>
-                                            <Textarea placeholder="Your message here..." {...field} rows={5}/>
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                            <Button type="submit" className="w-full" disabled={isSubmitting}>
-                                {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                                Submit Message
+                             <FormField control={form.control} name="email" render={({ field }) => (
+                                <FormItem><FormLabel>Professional Email</FormLabel><FormControl><Input type="email" placeholder="you@company.com" {...field} /></FormControl><FormMessage /></FormItem>
+                            )} />
+                            <div className="grid sm:grid-cols-2 gap-6">
+                                <FormField control={form.control} name="phoneNumber" render={({ field }) => (
+                                    <FormItem><FormLabel>Phone Number (Optional)</FormLabel><FormControl><Input type="tel" placeholder="(123) 456-7890" {...field} /></FormControl><FormMessage /></FormItem>
+                                )} />
+                                <FormField control={form.control} name="subject" render={({ field }) => (
+                                    <FormItem><FormLabel>Area of Interest</FormLabel><FormControl><Input placeholder="e.g. SD-WAN Deployment" {...field} /></FormControl><FormMessage /></FormItem>
+                                )} />
+                            </div>
+                            <FormField control={form.control} name="message" render={({ field }) => (
+                                <FormItem><FormLabel>How can we help?</FormLabel><FormControl><Textarea placeholder="Please describe your technical goals or specific challenges..." {...field} rows={5}/></FormControl><FormMessage /></FormItem>
+                            )} />
+                            <Button type="submit" className="w-full h-14 text-base font-black uppercase tracking-widest" disabled={isSubmitting}>
+                                {isSubmitting ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <><Globe className="mr-2 h-5 w-5" /> Submit Inquiry</>}
                             </Button>
                         </form>
                     </Form>
                 </CardContent>
             </Card>
-
-            <div className="space-y-8">
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Contact Information</CardTitle>
-                        <CardDescription>Reach us through any of the following channels.</CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-4 text-sm">
-                        <div className="flex items-center gap-4">
-                            <MapPin className="h-5 w-5 text-primary"/>
-                            <span className="text-muted-foreground">5003 SW 168 Avenue, Miramar, FL 33027</span>
-                        </div>
-                        <div className="flex items-center gap-4">
-                            <Phone className="h-5 w-5 text-primary"/>
-                            <a href="tel:3107559364" className="text-muted-foreground hover:text-primary">(310) 755-9364</a>
-                        </div>
-                         <div className="flex items-center gap-4">
-                            <Mail className="h-5 w-5 text-primary"/>
-                            <span className="text-muted-foreground">contactus@letnix.com</span>
-                        </div>
-                        <div className="flex items-center gap-4">
-                            <LinkIcon className="h-5 w-5 text-primary"/>
-                            <a href="https://www.letnix.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary">www.letnix.com</a>
-                        </div>
-                    </CardContent>
-                </Card>
-
-                 <Card>
-                    <CardHeader>
-                        <CardTitle>Follow Us</CardTitle>
-                        <CardDescription>Connect with us on social media.</CardDescription>
-                    </CardHeader>
-                    <CardContent className="flex gap-4">
-                        <Button asChild variant="outline" size="icon">
-                            <Link href="https://www.linkedin.com/company/volicron/?viewAsMember=true" target="_blank" aria-label="LinkedIn"><Linkedin className="h-5 w-5" /></Link>
-                        </Button>
-                         <Button asChild variant="outline" size="icon">
-                            <Link href="#" target="_blank" aria-label="Facebook"><Facebook className="h-5 w-5" /></Link>
-                        </Button>
-                         <Button asChild variant="outline" size="icon">
-                            <Link href="#" target="_blank" aria-label="Instagram"><Instagram className="h-5 w-5" /></Link>
-                        </Button>
-                         <Button asChild variant="outline" size="icon">
-                            <Link href="#" target="_blank" aria-label="Twitter"><Twitter className="h-5 w-5" /></Link>
-                        </Button>
-                    </CardContent>
-                </Card>
-            </div>
         </div>
     </div>
   );
