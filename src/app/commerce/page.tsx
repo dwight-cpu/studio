@@ -13,7 +13,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ShoppingCart, Search, Star, ArrowRight, MessageSquare, Sparkles, Filter, SlidersHorizontal, ChevronDown, CheckCircle2, LayoutGrid, List } from 'lucide-react';
+import { ShoppingCart, Search, Star, ArrowRight, Sparkles, Filter, SlidersHorizontal, ChevronDown, CheckCircle2, LayoutGrid, List } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCart, type CartItem } from "@/context/cart-context";
 import { allGeneratedServices } from "@/lib/providers";
@@ -30,15 +30,14 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
 import { motion, AnimatePresence } from 'framer-motion';
 import { configuratorData } from '@/lib/service-configurators';
-import { Label } from "@/components/ui/label";
 import { AdvertisementCard } from "@/components/advertisement-card";
 import { Slider } from "@/components/ui/slider";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { service: Service; onSelect: () => void; isSelected: boolean; selectionDisabled: boolean; }) {
-    const { seller, title, price, priceModel, id, logoPath, rating, reviews, description, features } = service;
+    const { seller, title, price, priceModel, id, logoPath, rating, reviews, features } = service;
 
     const renderUnit = (model: string) => {
         switch (model) {
@@ -172,25 +171,19 @@ function FilterSidebar({
         <div className="space-y-8">
             <div>
                 <h3 className="text-sm font-bold uppercase tracking-wider mb-4 flex items-center gap-2">
-                    <Filter className="h-4 w-4" /> Categories
+                    <Filter className="h-4 w-4" /> Category
                 </h3>
-                <div className="space-y-1.5">
-                    <button
-                        onClick={() => onCategoryChange('all')}
-                        className={`w-full text-left px-3 py-1.5 rounded-md text-sm transition-colors ${selectedCategory === 'all' || !selectedCategory ? 'bg-primary text-primary-foreground font-bold' : 'hover:bg-accent text-muted-foreground'}`}
-                    >
-                        All Services ({totalCount})
-                    </button>
-                    {categories.filter(c => c !== 'all').map(cat => (
-                        <button
-                            key={cat}
-                            onClick={() => onCategoryChange(cat)}
-                            className={`w-full text-left px-3 py-1.5 rounded-md text-sm transition-colors ${selectedCategory === cat ? 'bg-primary text-primary-foreground font-bold' : 'hover:bg-accent text-muted-foreground'}`}
-                        >
-                            {cat}
-                        </button>
-                    ))}
-                </div>
+                <Select value={selectedCategory || 'all'} onValueChange={onCategoryChange}>
+                    <SelectTrigger className="w-full h-10">
+                        <SelectValue placeholder="All Categories" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">All Categories ({totalCount})</SelectItem>
+                        {categories.filter(c => c !== 'all').map(cat => (
+                            <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
             </div>
 
             <Separator />
@@ -337,9 +330,35 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                         </div>
                         <h1 className="text-2xl font-black tracking-tight uppercase italic">The Marketplace</h1>
                     </div>
-                    <p className="text-muted-foreground text-sm max-w-md">
+                    <p className="text-muted-foreground text-sm max-w-md mb-6">
                         The world&apos;s most intelligent procurement engine for IT hardware, connectivity, and security.
                     </p>
+                    <div className="flex flex-wrap gap-3">
+                        <Button asChild variant="outline" size="sm" className="h-9 gap-2 border-primary/20 hover:bg-primary/5">
+                            <Link href="/match">
+                                <Sparkles className="h-4 w-4 text-primary" />
+                                Smart Match
+                            </Link>
+                        </Button>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="outline" size="sm" className="h-9 gap-2 border-primary/20 hover:bg-primary/5">
+                                    <SlidersHorizontal className="h-4 w-4 text-primary" />
+                                    Configure Solution
+                                    <ChevronDown className="h-3 w-3 opacity-50" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="start" className="w-[240px]">
+                                <DropdownMenuLabel>Choose Category</DropdownMenuLabel>
+                                <DropdownMenuSeparator />
+                                {configuratorCategories.map(({ name, slug }) => (
+                                    <DropdownMenuItem key={name} asChild>
+                                        <Link href={`/configure/${slug}`}>{name}</Link>
+                                    </DropdownMenuItem>
+                                ))}
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    </div>
                 </div>
                 <div className="relative h-32 md:h-full w-full opacity-80">
                     <Image src="https://images.unsplash.com/photo-1556740738-b6a63e27c4df?q=80&w=1470&auto=format&fit=crop" alt="Marketplace" fill className="object-cover" data-ai-hint="IT background" />

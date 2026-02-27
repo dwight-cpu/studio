@@ -287,5 +287,49 @@ export const configuratorData = {
             ]
           }
       ]
+  },
+  "Structured Cabling": {
+    "title": "Structured Cabling Wizard",
+    "description": "Define your infrastructure needs for professional cabling and rack management.",
+    "steps": [
+      {
+        "id": "environment",
+        "title": "Installation Environment",
+        "questions": [
+          { "name": "environmentType", "label": "What type of environment is this for?", "type": "radio-group", "options": ["Data Center", "Office / Commercial", "Industrial / Warehouse"], "defaultValue": "Office / Commercial" },
+          { "name": "projectType", "label": "Is this a new build or a retrofit?", "type": "radio-group", "options": ["New Installation", "Retrofit / Upgrade", "Maintenance"], "defaultValue": "New Installation" }
+        ]
+      },
+      {
+        "id": "requirements",
+        "title": "Cabling Requirements",
+        "questions": [
+          { "name": "dropCount", "label": "How many data drops (connections) are required?", "type": "slider", "min": 10, "max": 1000, "step": 10, "defaultValue": 50 },
+          { "name": "cableType", "label": "What type of cabling do you primarily need?", "type": "select", "options": ["Cat6", "Cat6A", "Fiber Optic (Single-mode)", "Fiber Optic (Multi-mode)"], "defaultValue": "Cat6A" },
+          { "name": "rackManagement", "label": "Do you require rack mounting and cable management services?", "type": "radio-group", "options": ["Yes", "No"], "defaultValue": "Yes" }
+        ]
+      }
+    ]
+  },
+  "Data Certifications & Attestations": {
+    "title": "Compliance & Certification Wizard",
+    "description": "Find the right path to achieve your required security attestations and certifications.",
+    "steps": [
+      {
+        "id": "framework",
+        "title": "Framework Selection",
+        "questions": [
+          { "name": "primaryFramework", "label": "Which certification/attestation is your primary goal?", "type": "select", "options": ["SOC 2 Type II", "ISO 27001", "PCI DSS", "HIPAA", "NIST CSF"], "defaultValue": "SOC 2 Type II" }
+        ]
+      },
+      {
+        "id": "status",
+        "title": "Current Status",
+        "questions": [
+          { "name": "readinessLevel", "label": "What is your current readiness level?", "type": "radio-group", "options": ["Greenfield (Starting from scratch)", "Self-assessed", "Previous audit exists", "Ready for final audit"], "defaultValue": "Greenfield (Starting from scratch)" },
+          { "name": "timeline", "label": "What is your target timeline for certification?", "type": "select", "options": ["Under 3 months", "3-6 months", "6-12 months", "Not urgent"], "defaultValue": "3-6 months" }
+        ]
+      }
+    ]
   }
 }
