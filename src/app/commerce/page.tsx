@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo, Suspense, useEffect } from "react";
 import Image from "next/image";
-import Link from 'link';
+import Link from 'next/link';
 import {
   Card,
   CardContent,
