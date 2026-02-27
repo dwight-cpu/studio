@@ -15,7 +15,7 @@ import type { HomepageFeaturedCategory, Testimonial, HomepageContent } from '@/l
 import { defaultFeaturedCategories, defaultTestimonials } from '@/lib/homepage-data';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
-import { createLogoSvg } from '@/lib/providers';
+import { getCompanyLogoUrl } from '@/lib/providers';
 
 const whyUsItems = [
     {
@@ -102,12 +102,12 @@ export default function HomePage() {
   const { user, profile } = useUser();
 
   const partnerLogos = useMemo(() => [
-    { name: 'Cisco', logo: createLogoSvg('Cisco') },
-    { name: 'AWS', logo: createLogoSvg('AWS') },
-    { name: 'Microsoft', logo: createLogoSvg('Microsoft') },
-    { name: 'Google', logo: createLogoSvg('Google') },
-    { name: 'CrowdStrike', logo: createLogoSvg('CrowdStrike') },
-    { name: 'Palo Alto', logo: createLogoSvg('Palo Alto') },
+    { name: 'Cisco', url: getCompanyLogoUrl('Cisco') },
+    { name: 'AWS', url: getCompanyLogoUrl('AWS') },
+    { name: 'Microsoft', url: getCompanyLogoUrl('Microsoft') },
+    { name: 'Google', url: getCompanyLogoUrl('Google') },
+    { name: 'CrowdStrike', url: getCompanyLogoUrl('CrowdStrike') },
+    { name: 'Palo Alto', url: getCompanyLogoUrl('Palo Alto') },
   ], []);
 
   const categoriesQuery = useMemoFirebase(
@@ -220,11 +220,13 @@ export default function HomePage() {
             </p>
             <div className="flex flex-wrap justify-center items-center gap-6 md:gap-12">
                 {partnerLogos.map(logo => (
-                    <div key={logo.name} className="relative h-12 hover:scale-105 transition-transform duration-300 bg-white rounded-lg p-2 shadow-sm flex items-center justify-center min-w-[100px]">
-                        <img 
-                            src={logo.logo} 
+                    <div key={logo.name} className="relative h-12 w-32 hover:scale-105 transition-transform duration-300 bg-white rounded-lg p-2 shadow-sm flex items-center justify-center">
+                        <Image 
+                            src={logo.url} 
                             alt={logo.name} 
-                            className="h-full w-auto object-contain" 
+                            fill
+                            className="object-contain p-2"
+                            unoptimized
                         />
                     </div>
                 ))}

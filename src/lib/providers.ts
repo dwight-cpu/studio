@@ -4,26 +4,59 @@ import { categoryDetails } from './category-data';
 const slugify = (str: string) => str.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 
 /**
- * Generates a professional SVG logo as a Data URI.
- * This is 100% reliable as it doesn't depend on external network requests.
+ * Generates a professional logo URL based on the company domain.
+ * Falls back to a high-quality placeholder if the domain is unknown.
  */
-export const createLogoSvg = (name: string) => {
-    const displayName = name.replace(/\s*\(.*\)/, '').trim();
-    const fontSize = 24;
-    const padding = 12;
-    const width = (displayName.length * (fontSize * 0.6)) + (padding * 2);
-    const height = 48;
+export const getCompanyLogoUrl = (name: string) => {
+    const domainMap: Record<string, string> = {
+        'Cisco': 'cisco.com',
+        'AWS': 'aws.amazon.com',
+        'Amazon Web Services': 'aws.amazon.com',
+        'Microsoft': 'microsoft.com',
+        'Google': 'google.com',
+        'CrowdStrike': 'crowdstrike.com',
+        'Palo Alto Networks': 'paloaltonetworks.com',
+        'Palo Alto': 'paloaltonetworks.com',
+        'Equinix': 'equinix.com',
+        'AT&T': 'att.com',
+        'Verizon': 'verizon.com',
+        'Comcast': 'comcast.com',
+        'Spectrum': 'spectrum.com',
+        'RingCentral': 'ringcentral.com',
+        'Zscaler': 'zscaler.com',
+        'Fortinet': 'fortinet.com',
+        'Checkpoint': 'checkpoint.com',
+        'Dell': 'dell.com',
+        'HP': 'hp.com',
+        'HPE': 'hpe.com',
+        'Lenovo': 'lenovo.com',
+        'IBM': 'ibm.com',
+        'Oracle': 'oracle.com',
+        'SAP': 'sap.com',
+        'Salesforce': 'salesforce.com',
+        'HubSpot': 'hubspot.com',
+        'Zoom': 'zoom.us',
+        'NICE': 'nice.com',
+        'Genesys': 'genesys.com',
+        'Talkdesk': 'talkdesk.com',
+        'Five9': 'five9.com',
+        'Dialpad': 'dialpad.com',
+        'Nextiva': 'nextiva.com',
+        '8x8': '8x8.com',
+        'LogMeIn': 'logmein.com',
+        'GoTo': 'goto.com',
+        'Vonage': 'vonage.com',
+        'RingCentral': 'ringcentral.com',
+    };
 
-    // Use the primary theme color for the text
-    const color = '#e52451';
-
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
-        <rect width="100%" height="100%" fill="white" rx="8" />
-        <text x="50%" y="55%" font-family="system-ui, sans-serif" font-size="${fontSize}" font-weight="800" fill="${color}" text-anchor="middle" dominant-baseline="middle">${displayName}</text>
-    </svg>`;
-    
-    return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+    const domain = domainMap[name] || domainMap[Object.keys(domainMap).find(k => name.includes(k)) || ''] || `${slugify(name)}.com`;
+    return `https://logo.clearbit.com/${domain}?size=200`;
 }
+
+/**
+ * Legacy helper kept for compatibility, now returns real logo URLs.
+ */
+export const createLogoSvg = (name: string) => getCompanyLogoUrl(name);
 
 export const highestRatedProviders = [
     {
@@ -994,7 +1027,7 @@ export const highestRatedProviders = [
                     { title: 'Per User Pricing', unit: 'user', tiers: [
                         { id: 'mdr-cs-50u', name: '50 Users', price: 1250, description: 'CrowdStrike Falcon Complete is a comprehensive MDR service that provides 24/7 expert-driven threat monitoring, hunting, and remediation for up to 50 users. It combines the power of the Falcon platform with a dedicated team of security professionals to act as an extension of your team, stopping breaches in their tracks.' },
                         { id: 'mdr-cs-100u', name: '100 Users', price: 2400, description: 'Scaling to 100 users, Falcon Complete provides the same high level of managed detection and response for growing businesses. This ensures you have round-the-clock protection and access to elite security expertise without the overhead of building an in-house 24/7 SOC.' },
-                        { id: 'mdr-cs-500u', name: '500 Users', price: 11500, description: 'For larger organizations, this plan provides comprehensive MDR across 500 users. The Falcon Complete team works to proactively hunt for threats in your environment, investigate alerts, and take remediation actions on your behalf, significantly reducing your team\'s workload.' },
+                        { id: 'mdr-cs-500u', name: '50 Users', price: 11500, description: 'For larger organizations, this plan provides comprehensive MDR across 500 users. The Falcon Complete team works to proactively hunt for threats in your environment, investigate alerts, and take remediation actions on your behalf, significantly reducing your team\'s workload.' },
                         { id: 'mdr-cs-1000u', name: '1000 Users', price: 22000, description: 'This plan delivers enterprise-wide, fully managed security operations for 1000 users. It offers a turnkey solution for organizations that need to achieve a mature security posture quickly, providing both the technology and the human expertise required to stop sophisticated attacks.' },
                         { id: 'mdr-cs-5000u', name: '5000 Users', price: 100000, description: 'Designed for large-scale enterprise deployments, this 5000-user plan includes a dedicated team of Falcon Complete experts to provide tailored threat hunting and response. It offers the highest level of security service and partnership to protect your most critical assets.' },
                     ]},
@@ -1693,13 +1726,13 @@ export const allGeneratedServices: Service[] = highestRatedProviders.flatMap(cat
     const processProvider = (provider: any) => {
         
         const logoPath = provider.logoPath;
-        const logoUrl = createLogoSvg(provider.name);
+        const logoUrl = getCompanyLogoUrl(provider.name);
 
         const baseService = {
             seller: { 
               id: `user-${provider.id}`, 
               name: provider.name, 
-              avatarPath: logoPath, 
+              avatarPath: logoUrl, 
               isSeller: true,
               url: provider.url
             },
