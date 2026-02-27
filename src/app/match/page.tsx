@@ -280,7 +280,7 @@ export default function MatchPage() {
                                         render={({ field }) => (
                                             <FormItem>
                                                 <FormLabel className="flex items-center gap-2 font-bold uppercase text-[10px] tracking-widest text-muted-foreground">
-                                                    <Briefcase className="h-3.5 w-3.5 text-primary" />
+                                                    <Briefcase className="h-3.5 w-3.5 text-chart-1" />
                                                     Category
                                                 </FormLabel>
                                                 <Select onValueChange={(value) => {
@@ -307,7 +307,7 @@ export default function MatchPage() {
                                         render={({ field }) => (
                                             <FormItem>
                                                 <FormLabel className="flex items-center gap-2 font-bold uppercase text-[10px] tracking-widest text-muted-foreground">
-                                                    <Award className="h-3.5 w-3.5 text-primary" />
+                                                    <Award className="h-3.5 w-3.5 text-chart-2" />
                                                     Expertise
                                                 </FormLabel>
                                                 <Select onValueChange={field.onChange} value={field.value} disabled={!selectedCategory}>
@@ -330,7 +330,7 @@ export default function MatchPage() {
                                         render={({ field }) => (
                                             <FormItem>
                                                 <FormLabel className="flex items-center gap-2 font-bold uppercase text-[10px] tracking-widest text-muted-foreground">
-                                                    <KeyRound className="h-3.5 w-3.5 text-primary" />
+                                                    <KeyRound className="h-3.5 w-3.5 text-chart-3" />
                                                     Primary Need
                                                 </FormLabel>
                                                 <Select onValueChange={field.onChange} value={field.value} disabled={!selectedCategory}>
@@ -360,7 +360,7 @@ export default function MatchPage() {
                                         render={({ field }) => (
                                             <FormItem>
                                                 <FormLabel className="flex items-center gap-2 font-bold uppercase text-[10px] tracking-widest text-muted-foreground">
-                                                    <DollarSign className="h-3.5 w-3.5 text-primary" />
+                                                    <DollarSign className="h-3.5 w-3.5 text-chart-4" />
                                                     Monthly Budget
                                                 </FormLabel>
                                                 <Select onValueChange={field.onChange} defaultValue={field.value}>
@@ -386,7 +386,7 @@ export default function MatchPage() {
                                         render={({ field }) => (
                                             <FormItem>
                                                 <FormLabel className="flex items-center gap-2 font-bold uppercase text-[10px] tracking-widest text-muted-foreground">
-                                                    <Clock className="h-3.5 w-3.5 text-primary" />
+                                                    <Clock className="h-3.5 w-3.5 text-chart-5" />
                                                     Target Timeline
                                                 </FormLabel>
                                                 <Select onValueChange={field.onChange} defaultValue={field.value}>

@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo, Suspense, useEffect } from "react";
@@ -171,7 +170,7 @@ function FilterSidebar({
         <div className="space-y-8">
             <div>
                 <h3 className="text-sm font-bold uppercase tracking-wider mb-4 flex items-center gap-2">
-                    <Filter className="h-4 w-4" /> Category
+                    <Filter className="h-4 w-4 text-chart-1" /> Category
                 </h3>
                 <Select value={selectedCategory || 'all'} onValueChange={onCategoryChange}>
                     <SelectTrigger className="w-full h-10">
@@ -190,7 +189,7 @@ function FilterSidebar({
 
             <div>
                 <h3 className="text-sm font-bold uppercase tracking-wider mb-6 flex items-center gap-2">
-                    <SlidersHorizontal className="h-4 w-4" /> Price Range
+                    <SlidersHorizontal className="h-4 w-4 text-chart-3" /> Price Range
                 </h3>
                 <div className="px-2 space-y-4">
                     <Slider 
@@ -211,7 +210,7 @@ function FilterSidebar({
 
             <div>
                 <h3 className="text-sm font-bold uppercase tracking-wider mb-4 flex items-center gap-2">
-                    <Star className="h-4 w-4" /> Minimum Rating
+                    <Star className="h-4 w-4 text-chart-2" /> Minimum Rating
                 </h3>
                 <div className="space-y-2">
                     {[4, 3, 2].map((star) => (
@@ -326,7 +325,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                 <div className="p-6 md:p-8 flex flex-col justify-center">
                     <div className="flex items-center gap-3 mb-3">
                         <div className="bg-primary/10 p-2 rounded-lg">
-                            <ShoppingCart className="h-5 w-5 md:h-6 md:w-6 text-primary" />
+                            <ShoppingCart className="h-5 w-5 md:h-6 md:w-6 text-chart-1" />
                         </div>
                         <h1 className="text-xl md:text-2xl font-black tracking-tight uppercase italic">The Marketplace</h1>
                     </div>
@@ -336,14 +335,14 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                     <div className="flex flex-wrap gap-3">
                         <Button asChild variant="outline" size="sm" className="h-9 gap-2 border-primary/20 hover:bg-primary/5">
                             <Link href="/match">
-                                <Sparkles className="h-4 w-4 text-primary" />
+                                <Sparkles className="h-4 w-4 text-chart-3" />
                                 Smart Match
                             </Link>
                         </Button>
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                                 <Button variant="outline" size="sm" className="h-9 gap-2 border-primary/20 hover:bg-primary/5">
-                                    <SlidersHorizontal className="h-4 w-4 text-primary" />
+                                    <SlidersHorizontal className="h-4 w-4 text-chart-4" />
                                     Configure
                                     <ChevronDown className="h-3 w-3 opacity-50" />
                                 </Button>
@@ -440,7 +439,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                 
                 <Card className="p-6 bg-primary/5 border-primary/20">
                     <div className="flex items-center gap-2 mb-3">
-                        <Sparkles className="h-5 w-5 text-primary" />
+                        <Sparkles className="h-5 w-5 text-chart-3" />
                         <h4 className="font-bold text-sm uppercase">Wizard Search</h4>
                     </div>
                     <p className="text-xs text-muted-foreground mb-4">Can&apos;t find what you need? Let our guided configurator build it for you.</p>

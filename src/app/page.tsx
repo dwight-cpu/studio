@@ -1,4 +1,3 @@
-
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
@@ -56,17 +55,20 @@ const howItWorksSteps = [
     {
         icon: Search,
         title: "1. Describe Your Needs",
-        description: "Use our AI-powered tool to describe your project requirements, goals, and technology needs."
+        description: "Use our AI-powered tool to describe your project requirements, goals, and technology needs.",
+        iconColor: "text-chart-1"
     },
     {
         icon: Sparkles,
         title: "2. Get AI-Powered Matches",
-        description: "Our system analyzes your request and matches you with a curated list of vetted service providers."
+        description: "Our system analyzes your request and matches you with a curated list of vetted service providers.",
+        iconColor: "text-chart-3"
     },
     {
         icon: Handshake,
         title: "3. Connect with Top Providers",
-        description: "Review profiles, compare solutions, and initiate contact to start your project."
+        description: "Review profiles, compare solutions, and initiate contact to start your project.",
+        iconColor: "text-chart-2"
     }
 ];
 
@@ -143,15 +145,15 @@ export default function HomePage() {
                 <div className="max-w-xl mt-4 space-y-4 text-base md:text-lg">
                   <ul className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <li className="flex items-center gap-2">
-                      <GitCompareArrows className="h-4 w-4 text-primary shrink-0" />
+                      <GitCompareArrows className="h-4 w-4 text-chart-1 shrink-0" />
                       <span className="text-muted-foreground text-sm">Compare vendors</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <Rocket className="h-4 w-4 text-primary shrink-0" />
+                      <Rocket className="h-4 w-4 text-chart-3 shrink-0" />
                       <span className="text-muted-foreground text-sm">Fast decisions</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <DollarSign className="h-4 w-4 text-primary shrink-0" />
+                      <DollarSign className="h-4 w-4 text-chart-2 shrink-0" />
                       <span className="text-muted-foreground text-sm">Cost visibility</span>
                     </li>
                   </ul>
@@ -221,7 +223,7 @@ export default function HomePage() {
                         className="flex flex-col items-center text-center group"
                     >
                         <div className="border-2 border-primary/20 bg-card p-6 rounded-full mb-4 group-hover:bg-primary/5 transition-colors">
-                            <Icon className="h-10 w-10 text-primary" />
+                            <Icon className={cn("h-10 w-10", step.iconColor)} />
                         </div>
                         <h3 className="text-xl font-semibold">{step.title}</h3>
                         <p className="text-muted-foreground mt-2 text-sm md:text-base">{step.description}</p>
