@@ -1,3 +1,4 @@
+
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
@@ -15,14 +16,15 @@ import type { HomepageFeaturedCategory, Testimonial, HomepageContent } from '@/l
 import { defaultFeaturedCategories, defaultTestimonials } from '@/lib/homepage-data';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const partnerLogos = [
-    { name: 'Cisco', url: 'https://logo.clearbit.com/cisco.com' },
-    { name: 'AWS', url: 'https://logo.clearbit.com/aws.amazon.com' },
-    { name: 'Microsoft', url: 'https://logo.clearbit.com/microsoft.com' },
-    { name: 'Google', url: 'https://logo.clearbit.com/google.com' },
-    { name: 'CrowdStrike', url: 'https://logo.clearbit.com/crowdstrike.com' },
-    { name: 'Palo Alto', url: 'https://logo.clearbit.com/paloaltonetworks.com' },
+    { name: 'Cisco', imageUrl: PlaceHolderImages.find(img => img.id === 'partner-cisco')?.imageUrl || '' },
+    { name: 'AWS', imageUrl: PlaceHolderImages.find(img => img.id === 'partner-aws')?.imageUrl || '' },
+    { name: 'Microsoft', imageUrl: PlaceHolderImages.find(img => img.id === 'partner-microsoft')?.imageUrl || '' },
+    { name: 'Google', imageUrl: PlaceHolderImages.find(img => img.id === 'partner-google')?.imageUrl || '' },
+    { name: 'CrowdStrike', imageUrl: PlaceHolderImages.find(img => img.id === 'partner-crowdstrike')?.imageUrl || '' },
+    { name: 'Palo Alto', imageUrl: PlaceHolderImages.find(img => img.id === 'partner-paloalto')?.imageUrl || '' },
 ];
 
 const whyUsItems = [
@@ -218,10 +220,16 @@ export default function HomePage() {
             <p className="text-center text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground mb-8">
                 Partnering with Global Technology Leaders
             </p>
-            <div className="flex flex-wrap justify-center items-center gap-8 md:gap-16 opacity-50 grayscale hover:opacity-100 hover:grayscale-0 transition-all duration-500">
+            <div className="flex flex-wrap justify-center items-center gap-6 md:gap-12 opacity-80 hover:opacity-100 transition-all duration-500">
                 {partnerLogos.map(logo => (
-                    <div key={logo.name} className="relative h-8 w-24 md:h-10 md:w-32">
-                        <Image src={logo.url} alt={logo.name} fill className="object-contain" />
+                    <div key={logo.name} className="relative h-10 w-28 md:h-12 md:w-36 bg-white rounded-lg p-2 shadow-sm border border-white/10 hover:scale-105 transition-transform">
+                        <Image 
+                            src={logo.imageUrl} 
+                            alt={logo.name} 
+                            fill 
+                            className="object-contain p-1" 
+                            unoptimized
+                        />
                     </div>
                 ))}
             </div>
