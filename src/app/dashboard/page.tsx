@@ -30,6 +30,7 @@ import {
 } from 'recharts';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
 import { currentUser, allTransactions, users } from '@/lib/data';
 import type { Transaction, User } from '@/lib/types';
 import { ShoppingCart, Activity, Users as UsersIcon, Sparkles, DollarSign, Loader2, Clock, Eye, MessageSquare, TrendingUp } from 'lucide-react';
