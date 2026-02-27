@@ -22,6 +22,7 @@ import CompanyLogo from '@/components/company-logo';
 import type { UserProfile } from '@/lib/types';
 import { sendRegistrationEmail } from '../actions/send-registration-email';
 import { Separator } from '@/components/ui/separator';
+import { cn } from '@/lib/utils';
 
 const formSchema = z.object({
   firstName: z.string().min(2, "First name must be at least 2 characters."),
