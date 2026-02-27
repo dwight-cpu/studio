@@ -1,19 +1,18 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useMemo } from 'react';
 import { useUser, useStorage } from '@/firebase';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Building, Image as ImageIcon, UploadCloud, Loader2, Trash2, ShieldAlert } from 'lucide-react';
+import { Building, Image as ImageIcon, UploadCloud, Loader2, Trash2, ShieldAlert, CheckCircle2 } from 'lucide-react';
 import { highestRatedProviders } from '@/lib/providers';
 import Image from 'next/image';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useStorageUrl } from '@/hooks/use-storage-url';
-import { useRouter } from 'next/navigation';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { ref, uploadBytes, deleteObject, getDownloadURL } from 'firebase/storage';
+import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
+import { ref, uploadBytesResumable, deleteObject, getDownloadURL } from 'firebase/storage';
 
 const uniqueProviders = [...new Map(highestRatedProviders.flatMap(c => c.providers).map(p => [p.logoPath, p])).values()].sort((a, b) => a.name.localeCompare(b.name));
 
@@ -32,9 +31,8 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
   const { user, profile, isUserLoading } = useUser();
   const storage = useStorage();
   const { toast } = useToast();
-  const router = useRouter();
   
-  const fetchedUrl = useStorageUrl(provider.logoPath);
+  const { url: fetchedUrl, isLoading: isUrlLoading, error: urlError } = useStorageUrl(provider.logoPath);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const logoUrl = previewUrl || fetchedUrl;
   
@@ -42,7 +40,7 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
   const [isDeleting, setIsDeleting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const canManage = profile?.role === 'Admin' || user?.email === 'dwight@volicron.com';
+  const isUserAdmin = profile?.role === 'Admin' || user?.email === 'dwight@volicron.com';
 
   const handleFileSelectAndUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -74,16 +72,24 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
 
     try {
         const storageRef = ref(storage, provider.logoPath);
-        await uploadBytes(storageRef, file, { contentType: file.type });
+        const uploadTask = uploadBytesResumable(storageRef, file, { contentType: file.type });
+
+        // Wait for upload to complete
+        await new Promise((resolve, reject) => {
+            uploadTask.on('state_changed', 
+                null, 
+                (error) => reject(error), 
+                () => resolve(uploadTask.snapshot)
+            );
+        });
         
-        // Fetch new URL immediately to update preview
         const newUrl = await getDownloadURL(storageRef);
         setPreviewUrl(newUrl);
         
         toast({ title: 'Upload Successful', description: `${provider.name} logo has been updated.` });
     } catch (error: any) {
         console.error("Upload error:", error);
-        toast({ variant: 'destructive', title: 'Upload Failed', description: error.message || 'An unexpected error occurred.' });
+        toast({ variant: 'destructive', title: 'Upload Failed', description: error.code === 'storage/unauthorized' ? 'Permissions denied. Ensure you have the Admin role.' : error.message });
     } finally {
         setIsUploading(false);
     }
@@ -104,7 +110,7 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
           toast({ title: 'Logo Deleted', description: `${provider.name}'s logo has been removed.` });
       } catch (error: any) {
           console.error("Delete error:", error);
-          toast({ variant: 'destructive', title: 'Delete Failed', description: error.message || 'An unexpected error occurred.' });
+          toast({ variant: 'destructive', title: 'Delete Failed', description: error.message });
       } finally {
           setIsDeleting(false);
       }
@@ -113,57 +119,61 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
   const triggerFileSelect = () => fileInputRef.current?.click();
   
   const isActionInProgress = isUploading || isDeleting;
-  const isDisabled = isUserLoading || isActionInProgress || !canManage;
-  const showIsLoading = logoUrl === null && provider.logoPath.startsWith('companies/');
+  const isDisabled = isUserLoading || isActionInProgress || !isUserAdmin;
 
   return (
-    <Card className="flex flex-col relative overflow-hidden">
-      <CardHeader>
-        <CardTitle className="text-lg leading-tight truncate h-10 flex items-center justify-between">
+    <Card className="flex flex-col relative overflow-hidden bg-card/50 border-white/5">
+      <CardHeader className="pb-4">
+        <CardTitle className="text-sm font-black uppercase tracking-tight flex items-center justify-between gap-2">
             <span className="truncate">{provider.name}</span>
-            {!canManage && !isUserLoading && (
-                <Tooltip>
-                    <TooltipTrigger>
-                        <ShieldAlert className="h-4 w-4 text-destructive flex-shrink-0"/>
-                    </TooltipTrigger>
-                    <TooltipContent>Admin role required</TooltipContent>
-                </Tooltip>
+            {!isUserAdmin && !isUserLoading && (
+                <TooltipProvider>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <ShieldAlert className="h-4 w-4 text-destructive flex-shrink-0 cursor-help"/>
+                        </TooltipTrigger>
+                        <TooltipContent>Admin permissions required</TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
             )}
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col flex-grow items-center justify-center space-y-4">
-        <div className="flex justify-center items-center h-24 w-full bg-muted/30 rounded-md p-2">
-            {showIsLoading ? (
-                 <Skeleton className="h-full w-full" />
+        <div className="relative flex justify-center items-center h-28 w-full bg-black/20 rounded-xl border border-white/5 overflow-hidden group">
+            {isUrlLoading ? (
+                 <div className="flex flex-col items-center gap-2">
+                    <Loader2 className="h-6 w-6 animate-spin text-primary opacity-50" />
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Checking Storage...</span>
+                 </div>
             ) : logoUrl ? (
-                 <Image src={logoUrl} alt={`${provider.name} logo`} width={120} height={80} className="object-contain max-h-full max-w-full" unoptimized />
+                 <Image src={logoUrl} alt={`${provider.name} logo`} fill className="object-contain p-4 transition-transform duration-500 group-hover:scale-110" unoptimized />
             ) : (
-                <div className="flex flex-col items-center text-muted-foreground">
+                <div className="flex flex-col items-center text-muted-foreground opacity-30">
                     <ImageIcon className="h-8 w-8" />
-                    <span className="text-xs mt-1">No logo</span>
+                    <span className="text-[10px] font-bold uppercase tracking-widest mt-2">Zero Asset</span>
+                </div>
+            )}
+            {logoUrl && !isUrlLoading && (
+                <div className="absolute top-2 right-2">
+                    <CheckCircle2 className="h-3 w-3 text-green-500" />
                 </div>
             )}
         </div>
       </CardContent>
-      <CardFooter className="p-4 pt-0">
-         <div className="flex w-full items-center justify-center gap-2">
+      <CardFooter className="p-4 pt-0 gap-2">
             <Input ref={fileInputRef} type="file" onChange={handleFileSelectAndUpload} className="hidden" accept={ALLOWED_TYPES.join(',')} disabled={isDisabled} />
-            <Button onClick={triggerFileSelect} disabled={isDisabled} size="sm">
-                {isUploading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <UploadCloud className="mr-2 h-4 w-4" />}
-                <span>Change</span>
+            <Button onClick={triggerFileSelect} disabled={isDisabled} size="sm" className="flex-1 font-black uppercase tracking-widest text-[10px] h-9">
+                {isUploading ? <Loader2 className="mr-2 h-3 w-3 animate-spin" /> : <UploadCloud className="mr-2 h-3 w-3" />}
+                Change
             </Button>
-            <Button onClick={handleDelete} disabled={!logoUrl || isDisabled} variant="destructive" size="icon" className="flex-shrink-0">
-                {isDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+            <Button onClick={handleDelete} disabled={!logoUrl || isDisabled} variant="destructive" size="icon" className="h-9 w-9 flex-shrink-0">
+                {isDeleting ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3 w-3" />}
                 <span className="sr-only">Delete</span>
             </Button>
-         </div>
       </CardFooter>
       {isUserLoading && (
-        <div className="absolute inset-0 bg-background/80 flex items-center justify-center rounded-lg z-10">
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin" />
-                <span>Verifying permissions...</span>
-            </div>
+        <div className="absolute inset-0 bg-background/60 backdrop-blur-[2px] flex items-center justify-center rounded-lg z-10">
+            <Loader2 className="h-6 w-6 animate-spin text-primary" />
         </div>
       )}
     </Card>
@@ -172,19 +182,19 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
 
 export default function CompanyLogosPage() {
     return (
-        <div className="space-y-8">
+        <div className="space-y-8 pb-24">
             <div className="flex items-center gap-4">
-                <div className="bg-primary/10 p-3 rounded-xl">
+                <div className="bg-primary/10 p-3 rounded-2xl shadow-inner">
                     <Building className="h-8 w-8 text-primary" />
                 </div>
                 <div>
-                    <h1 className="text-3xl font-black tracking-tight uppercase italic leading-none">Company Logo Management</h1>
-                    <p className="text-muted-foreground mt-1 text-sm font-medium">
-                        Upload and manage logos for service providers. New logos will overwrite existing ones.
+                    <h1 className="text-3xl font-black tracking-tight uppercase italic leading-none mb-1">Brand Repository</h1>
+                    <p className="text-muted-foreground text-sm font-semibold tracking-wide">
+                        Global management of corporate identity assets for ecosystem partners.
                     </p>
                 </div>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
                 {uniqueProviders.map(provider => (
                     <ProviderLogoUploader key={provider.id} provider={provider} />
                 ))}

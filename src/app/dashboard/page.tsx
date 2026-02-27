@@ -33,7 +33,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { currentUser, allTransactions, users } from '@/lib/data';
 import type { Transaction, User } from '@/lib/types';
-import { ShoppingCart, Activity, Users as UsersIcon, Sparkles, DollarSign, Loader2, Clock, Eye, MessageSquare, TrendingUp } from 'lucide-react';
+import { ShoppingCart, Activity, Users as UsersIcon, Sparkles, DollarSign, Loader2, Clock, Eye, MessageSquare, TrendingUp, ImageIcon } from 'lucide-react';
 import { useUser } from '@/firebase';
 import { useStorageUrl } from '@/hooks/use-storage-url';
 import { format } from 'date-fns';
@@ -56,13 +56,15 @@ const getInitials = (name: string) => {
 };
 
 function PartnerAvatar({ partner }: { partner: User }) {
-    const url = useStorageUrl(partner.avatarPath);
+    const { url, isLoading } = useStorageUrl(partner.avatarPath);
     return (
-        <Avatar className="h-8 w-8 border">
-             {url ? (
-                <AvatarImage src={url} alt={partner.name} />
+        <Avatar className="h-8 w-8 border bg-white overflow-hidden">
+             {isLoading ? (
+                <AvatarFallback className="animate-pulse bg-muted" />
+             ) : url ? (
+                <AvatarImage src={url} alt={partner.name} className="object-contain p-1" />
              ) : (
-                <AvatarFallback>{getInitials(partner.name)}</AvatarFallback>
+                <AvatarFallback className="text-[10px] font-black uppercase">{getInitials(partner.name)}</AvatarFallback>
              )}
         </Avatar>
     )
@@ -88,89 +90,96 @@ function UserDashboard({ user }: { user: FirebaseUser | null }) {
   const totalSpent = userTransactions.reduce((acc, t) => acc + t.amount, 0);
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-8 pb-24">
       <div>
         <h1 className="text-3xl font-black tracking-tight uppercase italic">Welcome back, {user.displayName?.split(' ')[0] || 'User'}!</h1>
-        <p className="text-muted-foreground">Manage your active service requests and communications.</p>
+        <p className="text-muted-foreground text-sm font-medium">Manage your active service requests and ecosystem communications.</p>
       </div>
 
-       <div className="grid gap-4 md:grid-cols-3">
-          <Card className="bg-card/50">
+       <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+          <Card className="bg-card/50 border-white/5 shadow-xl">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Active Orders</CardTitle>
                   <Activity className="h-4 w-4 text-chart-1" />
               </CardHeader>
               <CardContent>
                   <div className="text-3xl font-black">{activeProjects}</div>
-                  <p className="text-xs text-muted-foreground">Ongoing technology projects</p>
+                  <p className="text-xs text-muted-foreground font-medium">Ongoing technology projects</p>
               </CardContent>
           </Card>
-          <Card className="bg-card/50">
+          <Card className="bg-card/50 border-white/5 shadow-xl">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Unread Messages</CardTitle>
                   <MessageSquare className="h-4 w-4 text-chart-3" />
               </CardHeader>
               <CardContent>
                   <div className="text-3xl font-black">3</div>
-                  <p className="text-xs text-muted-foreground">Awaiting your response</p>
+                  <p className="text-xs text-muted-foreground font-medium">Awaiting your response</p>
               </CardContent>
           </Card>
-           <Card className="bg-card/50">
+           <Card className="bg-card/50 border-white/5 shadow-xl md:col-span-1 sm:col-span-2">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Marketplace Spend</CardTitle>
                   <DollarSign className="h-4 w-4 text-chart-2" />
               </CardHeader>
               <CardContent>
                   <div className="text-3xl font-black">${totalSpent.toLocaleString()}</div>
-                  <p className="text-xs text-muted-foreground">Lifetime procurement value</p>
+                  <p className="text-xs text-muted-foreground font-medium">Lifetime procurement value</p>
               </CardContent>
           </Card>
        </div>
 
-      <Card className="border-none shadow-xl bg-card/30">
-        <CardHeader>
-          <CardTitle className="text-xl font-bold">Recent Activity</CardTitle>
-           <CardDescription>
-            The latest updates on your service procurement lifecycle.
+      <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
+        <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
+        <CardHeader className="pb-4">
+          <CardTitle className="text-lg font-black uppercase tracking-widest flex items-center gap-2">
+            <Activity className="h-4 w-4 text-primary" />
+            Recent Lifecycle Activity
+          </CardTitle>
+           <CardDescription className="font-medium text-xs">
+            The latest technical updates on your service procurement stream.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
-              <TableRow className="hover:bg-transparent">
-                <TableHead className="text-[10px] font-black uppercase tracking-widest">Service</TableHead>
-                <TableHead className="text-[10px] font-black uppercase tracking-widest">Status</TableHead>
-                <TableHead className="hidden md:table-cell text-[10px] font-black uppercase tracking-widest">Partner</TableHead>
-                <TableHead className="text-right text-[10px] font-black uppercase tracking-widest">Amount</TableHead>
+              <TableRow className="hover:bg-transparent border-white/5">
+                <TableHead className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Service Identity</TableHead>
+                <TableHead className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Deployment Status</TableHead>
+                <TableHead className="hidden md:table-cell text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Ecosystem Partner</TableHead>
+                <TableHead className="text-right text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Amount</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {userTransactions.length > 0 ? userTransactions.slice(0, 5).map((transaction: Transaction) => {
                 const partner = transaction.buyer.id === currentUser.id ? transaction.service.seller : transaction.buyer;
                 return (
-                  <TableRow key={transaction.id}>
-                    <TableCell>
-                      <div className="font-bold text-sm">{transaction.service.title}</div>
-                      <div className="text-xs text-muted-foreground md:hidden">{partner.name}</div>
+                  <TableRow key={transaction.id} className="border-white/5 hover:bg-white/[0.02] group">
+                    <TableCell className="py-4">
+                      <div className="font-black text-sm uppercase tracking-tight group-hover:text-primary transition-colors">{transaction.service.title}</div>
+                      <div className="text-[9px] font-mono font-bold text-muted-foreground md:hidden mt-0.5">{partner.name}</div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant={statusVariant[transaction.status] || 'default'} className="text-[10px] uppercase font-black px-2 py-0">
+                      <Badge variant={statusVariant[transaction.status] || 'default'} className="text-[9px] uppercase font-black px-2 py-0">
                         {transaction.status}
                       </Badge>
                     </TableCell>
                     <TableCell className="hidden md:table-cell">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-3">
                         <PartnerAvatar partner={partner} />
-                        <span className="text-sm font-medium">{partner.name}</span>
+                        <span className="text-xs font-black uppercase tracking-wider">{partner.name}</span>
                       </div>
                     </TableCell>
-                    <TableCell className="text-right font-mono font-bold">${transaction.amount.toLocaleString()}</TableCell>
+                    <TableCell className="text-right font-mono font-black text-sm">${transaction.amount.toLocaleString()}</TableCell>
                   </TableRow>
                 );
               }) : (
                  <TableRow>
-                    <TableCell colSpan={4} className="h-32 text-center text-muted-foreground">
-                      No transactions found. Explore the marketplace to get started.
+                    <TableCell colSpan={4} className="h-48 text-center">
+                        <div className="flex flex-col items-center gap-4 opacity-30">
+                            <ShoppingCart className="h-12 w-12" />
+                            <p className="text-[10px] font-black uppercase tracking-widest">Repository Empty</p>
+                        </div>
                     </TableCell>
                   </TableRow>
               )}
@@ -275,25 +284,25 @@ function AdminDashboard({ user }: { user: FirebaseUser | null }) {
     const blueShades = ['hsl(var(--chart-1))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))'];
 
     return (
-        <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-8 pb-24">
             <div className="flex items-center justify-between">
                 <div>
                     <h1 className="text-3xl font-black tracking-tight uppercase italic">Command Center</h1>
-                    <p className="text-muted-foreground">Comprehensive marketplace performance overview.</p>
+                    <p className="text-muted-foreground text-sm font-medium">Comprehensive marketplace performance oversight.</p>
                 </div>
-                <div className="hidden md:flex gap-2">
-                    <Button variant="outline" size="sm" className="font-bold text-[10px] uppercase tracking-widest h-9">
-                        Export Report
+                <div className="hidden md:flex gap-3">
+                    <Button variant="outline" size="sm" className="font-black text-[10px] uppercase tracking-widest h-10 border-white/10">
+                        Export Intel
                     </Button>
-                    <Button size="sm" className="font-bold text-[10px] uppercase tracking-widest h-9">
-                        Sync Data
+                    <Button size="sm" className="font-black text-[10px] uppercase tracking-widest h-10 shadow-lg shadow-primary/20">
+                        Real-time Sync
                     </Button>
                 </div>
             </div>
             
             {/* KPI Cards */}
             <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
-                 <Card className="bg-card/50">
+                 <Card className="bg-card/50 border-white/5 shadow-xl">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Net Revenue</CardTitle>
                         <TrendingUp className="h-4 w-4 text-chart-2" />
@@ -303,71 +312,72 @@ function AdminDashboard({ user }: { user: FirebaseUser | null }) {
                         <p className="text-[10px] text-chart-2 font-bold">+12.5% YoY</p>
                     </CardContent>
                 </Card>
-                <Card className="bg-card/50">
+                <Card className="bg-card/50 border-white/5 shadow-xl">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Total Users</CardTitle>
                         <UsersIcon className="h-4 w-4 text-chart-1" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-black">{users.length}</div>
-                        <p className="text-[10px] text-muted-foreground font-bold">Verified Identities</p>
+                        <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">Identities</p>
                     </CardContent>
                 </Card>
-                <Card className="bg-card/50">
+                <Card className="bg-card/50 border-white/5 shadow-xl">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Sales Vol</CardTitle>
                         <ShoppingCart className="h-4 w-4 text-chart-3" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-black">{servicesSold}</div>
-                        <p className="text-[10px] text-chart-2 font-bold">+4% wk/wk</p>
+                        <p className="text-[10px] text-chart-2 font-bold uppercase tracking-wider">+4% wk/wk</p>
                     </CardContent>
                 </Card>
-                <Card className="bg-card/50">
+                <Card className="bg-card/50 border-white/5 shadow-xl">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Active Implementation</CardTitle>
+                        <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Deployments</CardTitle>
                         <Activity className="h-4 w-4 text-chart-4" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-black">{activeProjects}</div>
-                        <p className="text-[10px] text-muted-foreground font-bold">Client Deployments</p>
+                        <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">Active Impl.</p>
                     </CardContent>
                 </Card>
-                 <Card className="bg-card/50">
+                 <Card className="bg-card/50 border-white/5 shadow-xl">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Traffic</CardTitle>
                         <Eye className="h-4 w-4 text-chart-5" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-black">{totalSiteVisits.toLocaleString()}</div>
-                        <p className="text-[10px] text-muted-foreground font-bold">Unique Impressions</p>
+                        <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">Unique Imp.</p>
                     </CardContent>
                 </Card>
-                 <Card className="bg-card/50">
+                 <Card className="bg-card/50 border-white/5 shadow-xl">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Session</CardTitle>
+                        <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Avg. Dwell</CardTitle>
                         <Clock className="h-4 w-4 text-primary" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-black">8m 21s</div>
-                        <p className="text-[10px] text-muted-foreground font-bold">Avg. Dwell Time</p>
+                        <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">Per Session</p>
                     </CardContent>
                 </Card>
             </div>
             
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-                <Card className="border-none shadow-xl bg-card/30">
-                    <CardHeader>
-                        <CardTitle className="text-lg font-bold">Monthly Revenue Projection</CardTitle>
-                        <CardDescription>Fiscal performance over the trailing 14 months.</CardDescription>
+                <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
+                    <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
+                    <CardHeader className="p-6">
+                        <CardTitle className="text-lg font-black uppercase tracking-widest">Monthly Revenue Velocity</CardTitle>
+                        <CardDescription className="text-xs font-medium">Fiscal trajectory over the trailing 14 months.</CardDescription>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="p-6 pt-0">
                         <ResponsiveContainer width="100%" height={300}>
                             <BarChart data={revenueChartData}>
-                                <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.1} />
-                                <XAxis dataKey="month" stroke="hsl(var(--muted-foreground))" fontSize={10} tickLine={false} axisLine={false} />
-                                <YAxis stroke="hsl(var(--muted-foreground))" fontSize={10} tickLine={false} axisLine={false} tickFormatter={(value) => `$${value/1000}k`} />
-                                <Tooltip cursor={{fill: 'hsl(var(--accent))'}} contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }} formatter={(value: number) => `$${value.toLocaleString()}`} />
+                                <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.05} />
+                                <XAxis dataKey="month" stroke="hsl(var(--muted-foreground))" fontSize={9} tickLine={false} axisLine={false} />
+                                <YAxis stroke="hsl(var(--muted-foreground))" fontSize={9} tickLine={false} axisLine={false} tickFormatter={(value) => `$${value/1000}k`} />
+                                <Tooltip cursor={{fill: 'hsl(var(--accent))'}} contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '12px', fontSize: '10px', fontWeight: 'bold' }} formatter={(value: number) => `$${value.toLocaleString()}`} />
                                 <Bar dataKey="revenue" radius={[4, 4, 0, 0]}>
                                     {revenueChartData.map((entry, index) => (
                                         <Cell key={`cell-${index}`} fill={blueShades[index % blueShades.length]} />
@@ -378,18 +388,19 @@ function AdminDashboard({ user }: { user: FirebaseUser | null }) {
                     </CardContent>
                 </Card>
 
-                 <Card className="border-none shadow-xl bg-card/30">
-                    <CardHeader>
-                        <CardTitle className="text-lg font-bold">Revenue by Category</CardTitle>
-                        <CardDescription>Allocation of marketplace earnings by technology domain.</CardDescription>
+                 <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
+                    <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
+                    <CardHeader className="p-6">
+                        <CardTitle className="text-lg font-black uppercase tracking-widest">Domain Performance</CardTitle>
+                        <CardDescription className="text-xs font-medium">Revenue allocation across strategic technology vectors.</CardDescription>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="p-6 pt-0">
                         <ResponsiveContainer width="100%" height={300}>
                              <BarChart data={categoryChartData} layout="vertical">
-                                <CartesianGrid strokeDasharray="3 3" horizontal={false} opacity={0.1} />
-                                <XAxis type="number" stroke="hsl(var(--muted-foreground))" fontSize={10} tickLine={false} axisLine={false} tickFormatter={(value) => `$${value/1000}k`} />
-                                <YAxis type="category" dataKey="category" stroke="hsl(var(--muted-foreground))" fontSize={9} tickLine={false} axisLine={false} width={120} />
-                                <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }} formatter={(value: number) => `$${value.toLocaleString()}`} />
+                                <CartesianGrid strokeDasharray="3 3" horizontal={false} opacity={0.05} />
+                                <XAxis type="number" stroke="hsl(var(--muted-foreground))" fontSize={9} tickLine={false} axisLine={false} tickFormatter={(value) => `$${value/1000}k`} />
+                                <YAxis type="category" dataKey="category" stroke="hsl(var(--muted-foreground))" fontSize={8} tickLine={false} axisLine={false} width={130} />
+                                <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '12px', fontSize: '10px', fontWeight: 'bold' }} formatter={(value: number) => `$${value.toLocaleString()}`} />
                                 <Bar dataKey="revenue" radius={[0, 4, 4, 0]} fill="hsl(var(--primary))" />
                             </BarChart>
                         </ResponsiveContainer>

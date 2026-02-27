@@ -2,56 +2,61 @@
 
 import { useState, useEffect } from 'react';
 import { useStorage } from '@/firebase';
-import { ref, getDownloadURL } from 'firebase/storage';
+import { ref, getDownloadURL, StorageError } from 'firebase/storage';
 
-export function useStorageUrl(storagePath: string | null | undefined): string | null {
+interface StorageUrlResult {
+  url: string | null;
+  isLoading: boolean;
+  error: StorageError | null;
+}
+
+export function useStorageUrl(storagePath: string | null | undefined): StorageUrlResult {
   const storage = useStorage();
-  const [url, setUrl] = useState<string | null>(null);
-  const [error, setError] = useState<Error | null>(null);
+  const [state, setState] = useState<StorageUrlResult>({
+    url: null,
+    isLoading: !!storagePath,
+    error: null,
+  });
 
   useEffect(() => {
-    // Reset state when path changes
-    setUrl(null);
-    setError(null);
-
     if (!storagePath) {
-        return;
+      setState({ url: null, isLoading: false, error: null });
+      return;
     }
 
-    // If the path is already a full URL (http, https, or data URI), just use it.
+    // If the path is already a full URL, just use it.
     if (storagePath.startsWith('http') || storagePath.startsWith('data:')) {
-        setUrl(storagePath);
-        return;
+      setState({ url: storagePath, isLoading: false, error: null });
+      return;
     }
     
-    if (storage) {
-      let isMounted = true;
-      
-      const storageRef = ref(storage, storagePath);
-
-      getDownloadURL(storageRef)
-        .then((downloadUrl) => {
-          if (isMounted) {
-            setUrl(downloadUrl);
-          }
-        })
-        .catch((err) => {
-          if (isMounted) {
-            // Don't log 404s as errors in the console as it's expected that some files may not exist yet.
-            if (err.code !== 'storage/object-not-found') {
-                console.error(`Error getting download URL for ${storagePath}:`, err);
-            }
-            setError(err);
-          }
-        });
-
-      return () => {
-        isMounted = false;
-      };
+    if (!storage) {
+      setState(prev => ({ ...prev, isLoading: false }));
+      return;
     }
+
+    setState({ url: null, isLoading: true, error: null });
+    let isMounted = true;
+    
+    const storageRef = ref(storage, storagePath);
+
+    getDownloadURL(storageRef)
+      .then((downloadUrl) => {
+        if (isMounted) {
+          setState({ url: downloadUrl, isLoading: false, error: null });
+        }
+      })
+      .catch((err: StorageError) => {
+        if (isMounted) {
+          // 404 is a "valid" state meaning no file exists yet
+          setState({ url: null, isLoading: false, error: err });
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
   }, [storagePath, storage]);
 
-  // Return the URL once it's resolved. If it's loading or there was an error, this will be null.
-  // Components can then decide to show a skeleton, a fallback, or nothing.
-  return url;
+  return state;
 }

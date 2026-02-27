@@ -9,6 +9,7 @@ import type { Service } from "@/lib/types";
 import { useStorageUrl } from "@/hooks/use-storage-url";
 import { Skeleton } from "./ui/skeleton";
 import { cn } from "@/lib/utils";
+import { Loader2, ImageIcon } from "lucide-react";
 
 /**
  * Standardized Brand Identity Mapping for the Letnix Platform.
@@ -57,9 +58,8 @@ function getBrandColor(name: string) {
 }
 
 function ToolbarAvatar({ service }: { service: Service }) {
-    const [hasError, setHasError] = useState(false);
     const name = service.seller.name;
-    const url = service.logoUrl || service.logoPath;
+    const { url, isLoading } = useStorageUrl(service.logoUrl || service.logoPath);
 
     const initials = useMemo(() => {
         const clean = name.replace(/(Inc\.|Inc|Corp\.|Corp|LLC|Ltd\.|Ltd|Networks|Systems|Solutions|Business|Platform|Services)$/i, '').trim();
@@ -75,13 +75,14 @@ function ToolbarAvatar({ service }: { service: Service }) {
     const brandGradient = useMemo(() => getBrandColor(name), [name]);
 
     return (
-        <Avatar className="h-6 w-6 md:h-8 md:w-8 border-2 border-background shadow-sm bg-white overflow-hidden">
-            {url && !hasError ? (
+        <Avatar className="h-6 w-6 md:h-8 md:w-8 border-2 border-background shadow-sm bg-white overflow-hidden relative">
+            {isLoading ? (
+                <AvatarFallback className="animate-pulse bg-muted" />
+            ) : url ? (
                 <AvatarImage 
                     src={url} 
                     alt={name} 
                     className="object-contain p-0.5" 
-                    onError={() => setHasError(true)}
                 />
             ) : (
                 <AvatarFallback 
@@ -117,8 +118,8 @@ export function ComparisonToolbar({ selectedServices, onCompare, onClear }: {
                 <Card className="p-2 flex items-center justify-between shadow-2xl border-primary/50 backdrop-blur-md bg-background/95 gap-3 w-full max-w-lg md:w-auto">
                     {/* Left section */}
                     <div className="flex items-center gap-2">
-                        <div className="font-bold text-[10px] md:text-xs whitespace-nowrap bg-primary/10 text-primary px-2 py-1 rounded-full">
-                            {serviceCount} selected
+                        <div className="font-black text-[10px] md:text-xs whitespace-nowrap bg-primary/10 text-primary px-3 py-1.5 rounded-full uppercase tracking-widest shadow-inner">
+                            {serviceCount} Selected
                         </div>
                         <div className="hidden xs:flex items-center -space-x-2">
                             {selectedServices.map(service => (
@@ -128,9 +129,9 @@ export function ComparisonToolbar({ selectedServices, onCompare, onClear }: {
                     </div>
                     {/* Right section */}
                     <div className="flex items-center gap-1 flex-shrink-0">
-                        <Button variant="ghost" onClick={onClear} size="sm" className="text-[10px] md:text-xs px-2 h-8 hover:bg-accent">Clear</Button>
-                        <Button onClick={onCompare} disabled={serviceCount < 2} size="sm" className="text-[10px] md:text-xs px-3 h-8 font-bold">
-                            Compare ({serviceCount})
+                        <Button variant="ghost" onClick={onClear} size="sm" className="text-[10px] md:text-xs px-2 h-9 font-bold uppercase tracking-widest hover:bg-accent">Clear</Button>
+                        <Button onClick={onCompare} disabled={serviceCount < 2} size="sm" className="text-[10px] md:text-xs px-4 h-9 font-black uppercase tracking-widest shadow-lg shadow-primary/20">
+                            Compare Matrix ({serviceCount})
                         </Button>
                     </div>
                 </Card>
