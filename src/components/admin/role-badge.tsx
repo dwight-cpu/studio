@@ -1,33 +1,48 @@
-
 'use client';
 
 import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { AlertCircle } from "lucide-react";
 
 interface RoleBadgeProps extends BadgeProps {
     role?: 'Admin' | 'Seller' | 'Buyer' | 'Support' | null;
 }
 
 const roleStyles: Record<string, string> = {
-    Admin: "bg-red-100 text-red-800 border-red-200",
-    Seller: "bg-green-100 text-green-800 border-green-200",
-    Buyer: "bg-blue-100 text-blue-800 border-blue-200",
-    Support: "bg-yellow-100 text-yellow-800 border-yellow-200",
+    Admin: "bg-red-500/10 text-red-500 border-red-500/20",
+    Seller: "bg-chart-2/10 text-chart-2 border-chart-2/20",
+    Buyer: "bg-chart-1/10 text-chart-1 border-chart-1/20",
+    Support: "bg-chart-3/10 text-chart-3 border-chart-3/20",
 }
 
 export function RoleBadge({ role, className, ...props }: RoleBadgeProps) {
     if (!role) {
-        return <Badge variant="outline" className={cn("font-medium", className)} {...props}>No Role</Badge>;
+        return (
+            <Badge 
+                variant="outline" 
+                className={cn(
+                    "font-black uppercase tracking-widest text-[9px] gap-1 px-2 h-6 border-destructive/30 bg-destructive/5 text-destructive", 
+                    className
+                )} 
+                {...props}
+            >
+                <AlertCircle className="h-3 w-3" />
+                No Role
+            </Badge>
+        );
     }
 
     return (
         <Badge
-            className={cn("font-medium", roleStyles[role], className)}
+            variant="outline"
+            className={cn(
+                "font-black uppercase tracking-widest text-[9px] h-6 px-3", 
+                roleStyles[role], 
+                className
+            )}
             {...props}
         >
             {role}
         </Badge>
     );
 }
-
-    

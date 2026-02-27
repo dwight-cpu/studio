@@ -5,10 +5,10 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Handshake, Search, Sparkles, Globe, UserPlus, ShoppingCart, Edit, Rocket, DollarSign, ShieldCheck, Zap, ArrowRight } from 'lucide-react';
+import { Handshake, Search, Sparkles, Globe, UserPlus, ShoppingCart, Edit, Rocket, DollarSign, ShieldCheck, Zap, ArrowRight, CheckCircle2, Star } from 'lucide-react';
 import { categoryIconMap } from '@/lib/category-icons';
 import { categoryDetails } from '@/lib/category-data';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useCollection, useFirestore, useMemoFirebase, useDoc, useUser } from '@/firebase';
 import { collection, orderBy, query, doc } from 'firebase/firestore';
 import type { HomepageFeaturedCategory, Testimonial, HomepageContent } from '@/lib/types';
@@ -17,9 +17,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { getCompanyLogoUrl } from '@/lib/providers';
 
-/**
- * Verified Brand Identity Palette for Global Technology Leaders.
- */
 const brandColorMap: Record<string, string> = {
     'verizon': 'linear-gradient(135deg, #FF0000, #CD0000)',
     't-mobile': 'linear-gradient(135deg, #E20074, #B1005C)',
@@ -56,7 +53,6 @@ function getBrandColor(name: string) {
     for (const [brand, color] of Object.entries(brandColorMap)) {
         if (lowerName.includes(brand)) return color;
     }
-    
     let hash = 0;
     for (let i = 0; i < name.length; i++) {
         hash = name.charCodeAt(i) + ((hash << 5) - hash);
@@ -68,46 +64,42 @@ function getBrandColor(name: string) {
 function TrustBarLogo({ name, url }: { name: string, url: string }) {
     const [hasError, setHasError] = useState(false);
 
-    // In the Trust Bar, we have more horizontal space, so we spell out more of the name
     const initials = useMemo(() => {
         const clean = name.replace(/(Inc\.|Inc|Corp\.|Corp|LLC|Ltd\.|Ltd|Networks|Systems|Solutions|Business|Platform|Services)$/i, '').trim();
-        // Allow up to 12 characters for the Trust Bar display
         if (clean.length <= 12) return clean.toUpperCase();
-        
         const words = clean.split(/[\s-]+/).filter(w => w.length > 0);
         if (words.length >= 2) {
-            const abbr = words.map(w => w[0]).join('').toUpperCase();
-            return abbr.substring(0, 12);
+            return words.map(w => w[0]).join('').toUpperCase().substring(0, 12);
         }
         return clean.substring(0, 12).toUpperCase();
     }, [name]);
 
     const brandGradient = useMemo(() => getBrandColor(name), [name]);
 
-    if (hasError) {
-        return (
-            <div 
-                className={cn(
-                    "flex items-center justify-center h-12 w-36 rounded-lg border font-black text-white text-center uppercase p-2 leading-none shadow-lg ring-1 ring-inset ring-white/20 overflow-hidden", 
-                    initials.length > 10 ? "text-[8px] tracking-tighter" : initials.length > 8 ? "text-[10px] tracking-tight" : "text-[12px] tracking-widest"
-                )}
-                style={{ background: brandGradient }}
-            >
-                <span className="drop-shadow-md">{initials}</span>
-            </div>
-        );
-    }
-
     return (
-        <div className="relative h-12 w-36 hover:scale-105 transition-transform duration-300 bg-white rounded-lg p-2 shadow-sm flex items-center justify-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img 
-                src={url} 
-                alt={name} 
-                className="h-full w-full object-contain p-2"
-                referrerPolicy="no-referrer"
-                onError={() => setHasError(true)}
-            />
+        <div className="relative h-12 w-36 hover:scale-105 transition-transform duration-300 rounded-lg overflow-hidden flex items-center justify-center group shadow-sm border border-white/10">
+            {url && !hasError ? (
+                <div className="h-full w-full bg-white p-2 flex items-center justify-center">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img 
+                        src={url} 
+                        alt={name} 
+                        className="h-full w-full object-contain filter grayscale group-hover:grayscale-0 transition-all" 
+                        onError={() => setHasError(true)}
+                        referrerPolicy="no-referrer"
+                    />
+                </div>
+            ) : (
+                <div 
+                    className={cn(
+                        "h-full w-full flex items-center justify-center font-black text-white text-center uppercase p-2 leading-none",
+                        initials.length > 10 ? "text-[8px] tracking-tighter" : initials.length > 8 ? "text-[10px] tracking-tight" : "text-[12px] tracking-widest"
+                    )}
+                    style={{ background: brandGradient }}
+                >
+                    <span className="drop-shadow-md">{initials}</span>
+                </div>
+            )}
         </div>
     );
 }
@@ -310,14 +302,18 @@ export default function HomePage() {
       </motion.section>
 
       {/* Trust Bar */}
-      <section className="bg-muted/30 py-12 -mx-4 md:-mx-8">
-        <div className="container mx-auto px-4">
-            <p className="text-center text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground mb-8">
+      <section className="bg-muted/30 py-12 -mx-4 md:-mx-8 border-y border-white/5">
+        <div className="container mx-auto px-4 text-center">
+            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground mb-8 opacity-60">
                 Partnering with Global Technology Leaders
             </p>
-            <div className="flex flex-wrap justify-center items-center gap-6 md:gap-12">
+            <div className="flex flex-wrap justify-center items-center gap-6 md:gap-8">
                 {partnerLogos.map(logo => (
-                    <Link key={logo.name} href={`/commerce?q=${encodeURIComponent(logo.name)}`} className="transition-transform hover:scale-105">
+                    <Link 
+                        key={logo.name} 
+                        href={`/commerce?q=${encodeURIComponent(logo.name)}`}
+                        className="block"
+                    >
                         <TrustBarLogo name={logo.name} url={logo.url} />
                     </Link>
                 ))}
@@ -363,7 +359,7 @@ export default function HomePage() {
                 <h2 className="text-3xl md:text-4xl font-black uppercase italic tracking-tight">Explore by Domain</h2>
                 <p className="text-muted-foreground text-lg">Vetted solutions for every critical infrastructure requirement.</p>
             </div>
-            <Button asChild variant="ghost" className="font-bold text-primary hover:bg-primary/5">
+            <Button asChild variant="ghost" className="font-bold text-primary hover:bg-primary/5 uppercase tracking-widest text-[10px]">
                 <Link href="/commerce">View All 40+ Categories <ArrowRight className="ml-2 h-4 w-4" /></Link>
             </Button>
         </div>
@@ -387,25 +383,24 @@ export default function HomePage() {
       </section>
 
       {/* How It Works Section */}
-      <section className="px-4 bg-muted/20 py-24 -mx-4 md:-mx-8">
+      <section className="px-4 bg-muted/20 py-24 -mx-4 md:-mx-8 border-y border-white/5">
         <div className="container mx-auto">
             <div className="text-center mb-20">
                 <h2 className="text-3xl md:text-4xl font-black uppercase italic tracking-tight">Streamlined Procurement</h2>
                 <p className="text-muted-foreground text-lg mt-4">From initial discovery to deployment in three simple steps.</p>
             </div>
             <div className="grid md:grid-cols-3 gap-12 relative">
-                {/* Connector line for desktop */}
-                <div className="hidden md:block absolute top-16 left-1/4 right-1/4 h-0.5 bg-border -z-10" />
+                <div className="hidden md:block absolute top-10 left-1/4 right-1/4 h-px bg-white/10 -z-10" />
                 {howItWorksSteps.map((step, i) => {
                     const Icon = step.icon;
                     return (
                         <div key={step.title} className="flex flex-col items-center text-center space-y-6">
-                            <div className="w-20 h-20 rounded-full bg-background border-4 border-primary/20 shadow-xl flex items-center justify-center relative">
-                                <span className="absolute -top-2 -right-2 bg-primary text-primary-foreground text-[10px] font-black px-2 py-1 rounded-md">STEP {i+1}</span>
+                            <div className="w-20 h-20 rounded-2xl bg-card border border-white/5 shadow-2xl flex items-center justify-center relative">
+                                <span className="absolute -top-2 -right-2 bg-primary text-primary-foreground text-[10px] font-black px-2 py-1 rounded-md shadow-lg">0{i+1}</span>
                                 <Icon className={cn("h-8 w-8", step.iconColor)} />
                             </div>
                             <div className="space-y-2 max-w-[250px]">
-                                <h3 className="text-xl font-bold">{step.title}</h3>
+                                <h3 className="text-xl font-bold uppercase tracking-tight">{step.title}</h3>
                                 <p className="text-muted-foreground text-sm leading-relaxed">{step.description}</p>
                             </div>
                         </div>
@@ -418,8 +413,8 @@ export default function HomePage() {
       {/* Testimonials Section */}
       <section className="px-4">
         <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-            <div className="flex justify-center gap-1">
-                {[...Array(5)].map((_, i) => <Zap key={i} className="h-5 w-5 text-chart-3 fill-chart-3" />)}
+            <div className="flex justify-center gap-1 opacity-50">
+                {[...Array(5)].map((_, i) => <Star key={i} className="h-4 w-4 text-chart-3 fill-chart-3" />)}
             </div>
             <h2 className="text-3xl md:text-4xl font-black uppercase italic tracking-tight">User Success Stories</h2>
             <p className="text-muted-foreground text-lg">See how Letnix is accelerating growth for IT teams globally.</p>
@@ -438,19 +433,19 @@ export default function HomePage() {
                       viewport={{ once: true }}
                       transition={{ delay: i * 0.1 }}
                   >
-                      <Card className="h-full flex flex-col border-muted/40 shadow-lg bg-card/30">
+                      <Card className="h-full flex flex-col border-white/5 shadow-2xl bg-card/30 backdrop-blur-md">
                           <CardContent className="pt-8 flex-grow">
-                              <div className="text-4xl font-serif text-primary opacity-20 mb-[-1rem]">“</div>
-                              <p className="italic text-muted-foreground leading-relaxed text-sm md:text-base">&quot;{testimonial.testimonial}&quot;</p>
+                              <div className="text-4xl font-black text-primary opacity-10 mb-[-1rem] leading-none">“</div>
+                              <p className="italic text-muted-foreground leading-relaxed text-sm md:text-base font-medium">&quot;{testimonial.testimonial}&quot;</p>
                           </CardContent>
                           <CardHeader className="flex-row items-center gap-4 pt-0">
-                              <Avatar className="h-12 w-12 border-2 border-primary/20 shadow-sm">
+                              <Avatar className="h-12 w-12 border-2 border-primary/20 shadow-xl">
                                   <AvatarImage src={testimonial.avatar} alt={testimonial.name} />
-                                  <AvatarFallback>{testimonial.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
+                                  <AvatarFallback className="font-bold">{testimonial.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
                               </Avatar>
                               <div className="min-w-0">
                                   <CardTitle className="text-base font-bold truncate">{testimonial.name}</CardTitle>
-                                  <CardDescription className="text-xs truncate font-medium uppercase tracking-wider">{testimonial.title}</CardDescription>
+                                  <CardDescription className="text-xs truncate font-black uppercase tracking-widest text-primary/70">{testimonial.title}</CardDescription>
                               </div>
                           </CardHeader>
                       </Card>
@@ -473,8 +468,8 @@ export default function HomePage() {
                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-white text-[10px] font-black uppercase tracking-widest">
                         Partner Opportunities
                      </div>
-                     <h2 className="text-3xl md:text-5xl font-black tracking-tight leading-tight">Scale Your IT Sales Engine</h2>
-                     <p className="text-primary-foreground/80 text-lg leading-relaxed max-w-xl">
+                     <h2 className="text-3xl md:text-5xl font-black tracking-tight leading-tight uppercase italic">Scale Your IT Sales Engine</h2>
+                     <p className="text-primary-foreground/80 text-lg leading-relaxed max-w-xl font-medium">
                         Join our curated ecosystem of pro sellers. Get access to verified high-intent leads and close complex enterprise deals faster with our automation tools.
                      </p>
                      <div className="pt-4">

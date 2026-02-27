@@ -1,4 +1,3 @@
-
 'use server';
 
 import { revalidatePath } from 'next/cache';
@@ -28,26 +27,25 @@ export async function inviteUser(formData: { email: string; role: string }) {
     try {
         const existingUser = await auth.getUserByEmail(email);
         if (existingUser) {
-            return { success: false, error: 'User with this email already exists.' };
+            return { success: false, error: 'User with this email already exists in our directory.' };
         }
     } catch (error: any) {
         if (error.code !== 'auth/user-not-found') {
-            throw error; // Re-throw unexpected errors
+            throw error;
         }
-        // User does not exist, which is what we want. Continue.
     }
 
     // 1. Create user in Auth
     const userRecord = await auth.createUser({
       email: email,
-      emailVerified: true, // Marking as verified since it's an admin action.
+      emailVerified: true,
     });
 
     // 2. Create user profile in Firestore
     const userDocRef = firestore.collection('users').doc(userRecord.uid);
     const profileData = {
         id: userRecord.uid,
-        displayName: email.split('@')[0], // Default display name
+        displayName: email.split('@')[0],
         email: email,
         role: role,
     };
@@ -59,14 +57,14 @@ export async function inviteUser(formData: { email: string; role: string }) {
     }
     
     revalidatePath('/dashboard/admin/users');
-    return { success: true, message: `Successfully invited ${email} as a(n) ${role}. They need to use the 'Forgot Password' link to set their password.` };
+    return { success: true, message: `Identity ${email} successfully provisioned as ${role}.` };
 
   } catch (error: any) {
     console.error("Error inviting user:", error);
-    if (error instanceof z.ZodError) {
-      return { success: false, error: "Invalid email or role provided." };
+    if (error.message?.includes('access token') || error.code === 14) {
+        return { success: false, error: 'Identity Service unavailable. Please try again in 2 minutes.' };
     }
-    return { success: false, error: error.message || 'Failed to invite user.' };
+    return { success: false, error: error.message || 'Failed to provision identity.' };
   }
 }
 
@@ -77,25 +75,23 @@ export async function updateUserRole(userId: string, role: string) {
         
         initializeFirebaseAdmin();
         const firestore = getFirestoreAdmin();
+        const auth = getAuthAdmin();
 
         const userDocRef = firestore.collection('users').doc(userId);
         await userDocRef.update({ role: validatedRole });
 
-        // Setting custom claims requires the Admin SDK, which this environment supports.
-        const auth = getAuthAdmin();
-        // Ensure the role is one of the allowed values for security.
         const claims = validatedRole === 'Admin' ? { admin: true } : {};
         await auth.setCustomUserClaims(userId, claims);
 
         revalidatePath('/dashboard/admin/users');
-        return { success: true, message: `User role updated to ${validatedRole}.` };
+        return { success: true, message: `Access level for identity updated to ${validatedRole}.` };
 
     } catch (error: any) {
         console.error("Error updating user role:", error);
-        if (error instanceof z.ZodError) {
-             return { success: false, error: "Invalid role selected." };
+        if (error.message?.includes('access token') || error.code === 14) {
+            return { success: false, error: 'Identity Service synchronization failed. Please retry.' };
         }
-        return { success: false, error: error.message || 'Failed to update user role.' };
+        return { success: false, error: error.message || 'Failed to update access level.' };
     }
 }
 
@@ -105,17 +101,17 @@ export async function deleteUser(userId: string) {
         const firestore = getFirestoreAdmin();
         const auth = getAuthAdmin();
 
-        // Delete from Firebase Authentication
         await auth.deleteUser(userId);
-
-        // Delete from Firestore
         await firestore.collection('users').doc(userId).delete();
 
         revalidatePath('/dashboard/admin/users');
-        return { success: true, message: 'User deleted successfully.' };
+        return { success: true, message: 'Identity permanently purged from directory.' };
     } catch (error: any) {
         console.error("Error deleting user:", error);
-        return { success: false, error: error.message || 'Failed to delete user.' };
+        if (error.message?.includes('access token') || error.code === 14) {
+            return { success: false, error: 'Identity Service connection error.' };
+        }
+        return { success: false, error: error.message || 'Failed to purge identity.' };
     }
 }
 
@@ -125,31 +121,28 @@ export async function uploadCompanyLogo(formData: FormData) {
         const logoPath = formData.get('logoPath') as string | null;
 
         if (!file || !logoPath) {
-            throw new Error('File or logo path not provided in FormData.');
+            throw new Error('Asset payload corrupted.');
         }
 
         initializeFirebaseAdmin();
         const storage = getAdminStorage();
         const bucket = storage.bucket(firebaseConfig.storageBucket);
 
-        // Convert the file to a buffer to upload with the Admin SDK
         const buffer = Buffer.from(await file.arrayBuffer());
-
         const storageFile = bucket.file(logoPath);
         await storageFile.save(buffer, {
             contentType: file.type,
-            public: true, // Make the file publicly readable
+            public: true,
         });
         
-        // Revalidate paths to ensure the new logo is fetched on the client
         revalidatePath('/dashboard/admin/company-logos');
         revalidatePath('/services');
         revalidatePath('/commerce');
         
-        return { success: true, message: `Logo uploaded successfully to ${logoPath}` };
+        return { success: true, message: `Brand asset synchronized to ${logoPath}` };
     } catch (error: any) {
         console.error("Error uploading company logo:", error);
-        return { success: false, error: error.message || 'Failed to upload logo.' };
+        return { success: false, error: error.message || 'Asset synchronization failed.' };
     }
 }
 
@@ -165,10 +158,10 @@ export async function deleteCompanyLogo(logoPath: string) {
         revalidatePath('/services');
         revalidatePath('/commerce');
 
-        return { success: true, message: `Logo deleted successfully from ${logoPath}` };
+        return { success: true, message: 'Brand asset purged.' };
     } catch (error: any) {
         console.error("Error deleting company logo:", error);
-        return { success: false, error: error.message || 'Failed to delete logo.' };
+        return { success: false, error: error.message || 'Asset purge failed.' };
     }
 }
 
@@ -185,16 +178,13 @@ export async function updateAdvertisementStatus(adId: string, status: 'approved'
             status: validatedStatus
         });
 
-        // Update the public document that holds the currently approved ad
         const publicAdRef = firestore.collection('publicContent').doc('currentAdvertisement');
         if (validatedStatus === 'approved') {
             const adDoc = await adRef.get();
             if (adDoc.exists) {
-                // Set the approved ad to the public document
                 await publicAdRef.set(adDoc.data()!);
             }
         } else {
-            // If the ad being rejected/updated is the one currently public, delete it.
             const publicAdDoc = await publicAdRef.get();
             if (publicAdDoc.exists && publicAdDoc.data()?.id === adId) {
                 await publicAdRef.delete();
@@ -203,10 +193,10 @@ export async function updateAdvertisementStatus(adId: string, status: 'approved'
         
         revalidatePath('/dashboard/admin/advertisements');
         revalidatePath('/commerce');
-        return { success: true, message: `Ad status updated to ${validatedStatus}.` };
+        return { success: true, message: `Campaign status updated to ${validatedStatus}.` };
     } catch (error: any) {
         console.error("Error updating ad status:", error);
-        return { success: false, error: error.message || 'Failed to update ad status.' };
+        return { success: false, error: error.message || 'Campaign moderation failed.' };
     }
 }
 
@@ -216,7 +206,6 @@ export async function deleteAdvertisement(adId: string) {
         const firestore = getFirestoreAdmin();
         await firestore.collection('advertisements').doc(adId).delete();
 
-        // Also check if this ad was the public one and delete it if so.
         const publicAdRef = firestore.collection('publicContent').doc('currentAdvertisement');
         const publicAdDoc = await publicAdRef.get();
         if (publicAdDoc.exists && publicAdDoc.data()?.id === adId) {
@@ -225,9 +214,9 @@ export async function deleteAdvertisement(adId: string) {
 
         revalidatePath('/dashboard/admin/advertisements');
         revalidatePath('/commerce');
-        return { success: true, message: 'Advertisement deleted.' };
+        return { success: true, message: 'Campaign purged.' };
     } catch (error: any) {
         console.error("Error deleting advertisement:", error);
-        return { success: false, error: error.message || 'Failed to delete advertisement.' };
+        return { success: false, error: error.message || 'Campaign purge failed.' };
     }
 }

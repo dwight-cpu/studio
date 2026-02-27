@@ -1,18 +1,18 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useUser, useFirestore } from '@/firebase';
+import { useUser } from '@/firebase';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Mail, Phone, Briefcase, Loader2, Building, Edit, MapPin, Award, Star } from 'lucide-react';
+import { Mail, Phone, Briefcase, Loader2, Building, Edit, MapPin, Award, ShieldCheck, User } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
 import { useRouter } from 'next/navigation';
-import { doc, getDoc } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import type { UserProfile } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
+import { RoleBadge } from '@/components/admin/role-badge';
+import { cn } from '@/lib/utils';
 
 const getInitials = (name: string | null | undefined): string => {
     if (!name) return '';
@@ -31,145 +31,122 @@ const mockPortfolio = [
 
 export default function ProfilePage() {
   const { user, profile, isUserLoading } = useUser();
-  const firestore = useFirestore();
   const router = useRouter();
-  const [details, setDetails] = useState<UserProfile | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    if (isUserLoading) {
-      return; 
-    }
-    if (!user) {
+    if (!isUserLoading && !user) {
       router.push('/login');
-      return;
     }
-
-    setIsLoading(false);
-
-    async function fetchProfileDetails() {
-      if (!firestore) return;
-      
-      const userDocRef = doc(firestore, 'users', user.uid);
-      try {
-        const docSnap = await getDoc(userDocRef);
-        if (docSnap.exists()) {
-          setDetails(docSnap.data() as UserProfile);
-        } else {
-          console.log("No detailed profile document found for user.");
-        }
-      } catch (error) {
-        console.error("Error fetching user profile details:", error);
-      }
-    }
-
-    fetchProfileDetails();
-  }, [user, isUserLoading, router, firestore]);
+  }, [user, isUserLoading, router]);
   
-  if (isLoading || isUserLoading) {
+  if (isUserLoading) {
     return (
-      <div className="flex justify-center items-center h-full">
-        <Loader2 className="h-8 w-8 animate-spin" />
+      <div className="flex h-[80vh] justify-center items-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
   }
 
-  if (!user) {
-    return (
-        <div className="flex flex-col items-center justify-center h-full text-center">
-            <CardTitle>Not Logged In</CardTitle>
-            <CardDescription>Please log in to view your profile.</CardDescription>
-        </div>
-    );
-  }
+  if (!user || !profile) return null;
 
-  const isSeller = profile?.role === 'Seller' || profile?.role === 'Admin';
+  const isSeller = profile.role === 'Seller' || profile.role === 'Admin';
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
-      <BackButton />
-      <Card>
-        <CardHeader className="flex flex-col items-center text-center">
-            <Avatar className="h-24 w-24 border-4 border-primary">
+    <div className="max-w-4xl mx-auto space-y-8 pb-24">
+      <div className="flex items-center justify-between">
+        <BackButton />
+        <Button asChild variant="outline" size="sm" className="font-black uppercase tracking-widest text-[10px] h-9 px-4 border-primary/20">
+            <Link href="/profile/edit">
+                <Edit className="mr-2 h-3.5 w-3.5" />
+                Edit Profile
+            </Link>
+        </Button>
+      </div>
+
+      <Card className="border-none shadow-2xl bg-card overflow-hidden">
+        <div className="h-32 bg-primary/10 relative">
+            <div className="absolute inset-0 bg-gradient-to-b from-transparent to-card" />
+        </div>
+        <CardHeader className="flex flex-col items-center text-center relative -mt-16 pb-8">
+            <Avatar className="h-32 w-32 border-4 border-card shadow-2xl bg-card">
                 <AvatarImage src={user.photoURL || `https://avatar.vercel.sh/${user.email}.png`} alt={user.displayName || ''} />
-                <AvatarFallback className="text-3xl">{getInitials(user.displayName)}</AvatarFallback>
+                <AvatarFallback className="text-4xl font-black">{getInitials(user.displayName)}</AvatarFallback>
             </Avatar>
-          <CardTitle className="mt-4 text-3xl">{user.displayName || "No Name"}</CardTitle>
-          {details && (
-            <CardDescription className="text-base">{details.title} at {details.companyName}</CardDescription>
-          )}
+            <div className="mt-6 space-y-2">
+                <h1 className="text-3xl font-black tracking-tight uppercase italic leading-none">{user.displayName || "Marketplace Identity"}</h1>
+                <div className="flex items-center justify-center gap-2">
+                    <RoleBadge role={profile.role} className="h-6 px-3 text-[10px] font-black uppercase tracking-widest" />
+                    {profile.title && (
+                        <>
+                            <span className="text-muted-foreground/30">•</span>
+                            <span className="text-sm font-bold text-muted-foreground uppercase tracking-wider">{profile.title}</span>
+                        </>
+                    )}
+                </div>
+            </div>
         </CardHeader>
-        <CardContent className="space-y-6">
-            <div className="border-t pt-6 grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
-                <div className="flex items-center gap-4">
-                    <Mail className="h-5 w-5 text-primary shrink-0"/>
-                    <span className="text-muted-foreground truncate">{user.email || 'No email provided'}</span>
-                </div>
-                 {details?.phoneNumber && (
-                    <div className="flex items-center gap-4">
-                        <Phone className="h-5 w-5 text-primary shrink-0"/>
-                        <span className="text-muted-foreground">{details.phoneNumber}</span>
+        <CardContent className="px-8 pb-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-6 rounded-2xl bg-muted/20 border border-white/5">
+                {[
+                    { icon: Mail, label: "Professional Email", value: user.email, color: "text-chart-1" },
+                    { icon: Building, label: "Organization", value: profile.companyName || "Independent Professional", color: "text-chart-2" },
+                    { icon: MapPin, label: "Home Base", value: profile.location || "Global Ecosystem", color: "text-chart-3" },
+                    { icon: ShieldCheck, label: "Account Status", value: "Verified Identity", color: "text-chart-4" }
+                ].map((item) => (
+                    <div key={item.label} className="flex items-center gap-4">
+                        <div className={cn("p-2 rounded-lg bg-background border border-white/5 shadow-inner", item.color)}>
+                            <item.icon className="h-4 w-4" />
+                        </div>
+                        <div>
+                            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">{item.label}</p>
+                            <p className="text-sm font-bold leading-tight">{item.value}</p>
+                        </div>
                     </div>
-                )}
-                 <div className="flex items-center gap-4">
-                    <Building className="h-5 w-5 text-primary shrink-0"/>
-                    <span className="text-muted-foreground">{details?.companyName || 'N/A'}</span>
-                </div>
-                 {details?.location && (
-                    <div className="flex items-center gap-4">
-                        <MapPin className="h-5 w-5 text-primary shrink-0"/>
-                        <span className="text-muted-foreground">{details.location}</span>
-                    </div>
-                )}
+                ))}
             </div>
         </CardContent>
-        <CardFooter>
-            <Button asChild className="w-full sm:w-auto">
-                <Link href="/profile/edit">
-                    <Edit className="mr-2 h-4 w-4" />
-                    Edit Profile
-                </Link>
-            </Button>
-        </CardFooter>
       </Card>
       
       {isSeller && (
-        <div className="space-y-8">
-            <Card>
+        <div className="grid md:grid-cols-12 gap-8">
+            <Card className="md:col-span-4 border-none shadow-xl bg-card">
                 <CardHeader>
-                    <CardTitle className="flex items-center gap-2"><Award className="text-primary"/> Skills & Expertise</CardTitle>
+                    <CardTitle className="text-sm font-black uppercase tracking-[0.2em] flex items-center gap-2">
+                        <Award className="h-4 w-4 text-primary"/>
+                        Core Skills
+                    </CardTitle>
                 </CardHeader>
                 <CardContent className="flex flex-wrap gap-2">
-                    {mockSkills.map(skill => (
-                        <Badge key={skill} variant="secondary">{skill}</Badge>
+                    {(profile.skills || mockSkills).map(skill => (
+                        <Badge key={skill} variant="secondary" className="bg-primary/5 text-primary border-primary/10 font-bold uppercase text-[9px] px-2 py-0.5">{skill}</Badge>
                     ))}
                 </CardContent>
             </Card>
 
-            <Card>
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2"><Briefcase className="text-primary"/> Portfolio</CardTitle>
-                    <CardDescription>A showcase of completed projects and success stories.</CardDescription>
-                </CardHeader>
-                <CardContent className="grid md:grid-cols-2 gap-6">
-                    {mockPortfolio.map(project => (
-                        <Card key={project.title}>
-                            <CardHeader className="p-0">
-                                <div className="relative aspect-video w-full overflow-hidden rounded-t-lg">
-                                    <Image src={project.imageUrl} alt={project.title} fill className="object-cover" data-ai-hint={project.imageHint}/>
+            <div className="md:col-span-8 space-y-6">
+                <div className="flex items-center gap-2 px-1">
+                    <Briefcase className="h-5 w-5 text-primary"/>
+                    <h2 className="text-xl font-black uppercase italic tracking-tight">Project Portfolio</h2>
+                </div>
+                <div className="grid sm:grid-cols-2 gap-6">
+                    {(profile.portfolio || mockPortfolio).map(project => (
+                        <Card key={project.title} className="overflow-hidden border-none shadow-xl bg-card hover:translate-y-[-4px] transition-transform">
+                            <div className="relative aspect-video w-full overflow-hidden">
+                                <Image src={project.imageUrl} alt={project.title} fill className="object-cover" data-ai-hint={project.imageHint}/>
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                                <div className="absolute bottom-3 left-3 right-3">
+                                    <h3 className="font-bold text-white text-sm leading-tight drop-shadow-md">{project.title}</h3>
                                 </div>
-                            </CardHeader>
+                            </div>
                             <CardContent className="p-4">
-                                <h3 className="font-semibold">{project.title}</h3>
-                                <p className="text-sm text-muted-foreground mt-1">{project.description}</p>
+                                <p className="text-xs text-muted-foreground leading-relaxed line-clamp-3">{project.description}</p>
                             </CardContent>
                         </Card>
                     ))}
-                </CardContent>
-            </Card>
+                </div>
+            </div>
         </div>
       )}
-
     </div>
   );
 }
