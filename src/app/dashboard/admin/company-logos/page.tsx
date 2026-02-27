@@ -6,13 +6,13 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Building, Image as ImageIcon, UploadCloud, Loader2, Trash2, ShieldAlert, CheckCircle2 } from 'lucide-react';
+import { Building, Image as ImageIcon, UploadCloud, Loader2, Trash2, ShieldAlert, CheckCircle2, AlertCircle } from 'lucide-react';
 import { highestRatedProviders } from '@/lib/providers';
 import Image from 'next/image';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useStorageUrl } from '@/hooks/use-storage-url';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
 import { ref, uploadBytesResumable, deleteObject, getDownloadURL } from 'firebase/storage';
+import { cn } from '@/lib/utils';
 
 const uniqueProviders = [...new Map(highestRatedProviders.flatMap(c => c.providers).map(p => [p.logoPath, p])).values()].sort((a, b) => a.name.localeCompare(b.name));
 
@@ -32,6 +32,7 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
   const storage = useStorage();
   const { toast } = useToast();
   
+  // Use the refined hook with graceful 404 handling
   const { url: fetchedUrl, isLoading: isUrlLoading, error: urlError } = useStorageUrl(provider.logoPath);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const logoUrl = previewUrl || fetchedUrl;
@@ -74,7 +75,6 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
         const storageRef = ref(storage, provider.logoPath);
         const uploadTask = uploadBytesResumable(storageRef, file, { contentType: file.type });
 
-        // Wait for upload to complete
         await new Promise((resolve, reject) => {
             uploadTask.on('state_changed', 
                 null, 
@@ -86,7 +86,7 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
         const newUrl = await getDownloadURL(storageRef);
         setPreviewUrl(newUrl);
         
-        toast({ title: 'Upload Successful', description: `${provider.name} logo has been updated.` });
+        toast({ title: 'Sync Successful', description: `${provider.name} logo has been updated.` });
     } catch (error: any) {
         console.error("Upload error:", error);
         toast({ variant: 'destructive', title: 'Upload Failed', description: error.code === 'storage/unauthorized' ? 'Permissions denied. Ensure you have the Admin role.' : error.message });
@@ -96,8 +96,8 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
   };
 
   const handleDelete = async () => {
-      if (!user || !storage || !logoUrl) {
-          toast({ variant: 'destructive', title: 'Error', description: 'No logo to delete or unauthorized.'});
+      if (!user || !storage) {
+          toast({ variant: 'destructive', title: 'Error', description: 'Unauthorized.'});
           return;
       }
       if (!confirm(`Are you sure you want to delete the logo for ${provider.name}?`)) return;
@@ -107,7 +107,7 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
           const storageRef = ref(storage, provider.logoPath);
           await deleteObject(storageRef);
           setPreviewUrl(null);
-          toast({ title: 'Logo Deleted', description: `${provider.name}'s logo has been removed.` });
+          toast({ title: 'Record Purged', description: `${provider.name}'s logo removed from storage.` });
       } catch (error: any) {
           console.error("Delete error:", error);
           toast({ variant: 'destructive', title: 'Delete Failed', description: error.message });
@@ -122,7 +122,7 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
   const isDisabled = isUserLoading || isActionInProgress || !isUserAdmin;
 
   return (
-    <Card className="flex flex-col relative overflow-hidden bg-card/50 border-white/5">
+    <Card className="flex flex-col relative overflow-hidden bg-card/50 border-white/5 shadow-xl">
       <CardHeader className="pb-4">
         <CardTitle className="text-sm font-black uppercase tracking-tight flex items-center justify-between gap-2">
             <span className="truncate">{provider.name}</span>
@@ -143,14 +143,23 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
             {isUrlLoading ? (
                  <div className="flex flex-col items-center gap-2">
                     <Loader2 className="h-6 w-6 animate-spin text-primary opacity-50" />
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Checking Storage...</span>
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground animate-pulse">Syncing...</span>
                  </div>
             ) : logoUrl ? (
                  <Image src={logoUrl} alt={`${provider.name} logo`} fill className="object-contain p-4 transition-transform duration-500 group-hover:scale-110" unoptimized />
             ) : (
                 <div className="flex flex-col items-center text-muted-foreground opacity-30">
-                    <ImageIcon className="h-8 w-8" />
-                    <span className="text-[10px] font-bold uppercase tracking-widest mt-2">Zero Asset</span>
+                    {urlError && urlError.code !== 'storage/object-not-found' ? (
+                        <>
+                            <AlertCircle className="h-8 w-8 text-destructive" />
+                            <span className="text-[8px] font-bold uppercase tracking-widest mt-2">Storage Error</span>
+                        </>
+                    ) : (
+                        <>
+                            <ImageIcon className="h-8 w-8" />
+                            <span className="text-[10px] font-bold uppercase tracking-widest mt-2">Zero Asset</span>
+                        </>
+                    )}
                 </div>
             )}
             {logoUrl && !isUrlLoading && (

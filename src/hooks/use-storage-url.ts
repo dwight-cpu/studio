@@ -10,32 +10,38 @@ interface StorageUrlResult {
   error: StorageError | null;
 }
 
+/**
+ * A robust hook to fetch download URLs from Firebase Storage.
+ * Designed to handle missing files (404s) and service delays gracefully.
+ */
 export function useStorageUrl(storagePath: string | null | undefined): StorageUrlResult {
   const storage = useStorage();
   const [state, setState] = useState<StorageUrlResult>({
     url: null,
-    isLoading: !!storagePath,
+    isLoading: false, // Passively start at false to prevent UI hangs
     error: null,
   });
 
   useEffect(() => {
+    // 1. Exit early if no path is provided
     if (!storagePath) {
       setState({ url: null, isLoading: false, error: null });
       return;
     }
 
-    // If the path is already a full URL, just use it.
+    // 2. Direct use for absolute URLs or Data URIs
     if (storagePath.startsWith('http') || storagePath.startsWith('data:')) {
       setState({ url: storagePath, isLoading: false, error: null });
       return;
     }
     
+    // 3. Wait for storage service to initialize
     if (!storage) {
-      setState(prev => ({ ...prev, isLoading: false }));
       return;
     }
 
-    setState({ url: null, isLoading: true, error: null });
+    // 4. Trigger active load
+    setState(prev => ({ ...prev, isLoading: true, error: null }));
     let isMounted = true;
     
     const storageRef = ref(storage, storagePath);
@@ -48,7 +54,7 @@ export function useStorageUrl(storagePath: string | null | undefined): StorageUr
       })
       .catch((err: StorageError) => {
         if (isMounted) {
-          // 404 is a "valid" state meaning no file exists yet
+          // If file not found (404), it's a valid "empty" state, not a hang condition
           setState({ url: null, isLoading: false, error: err });
         }
       });
