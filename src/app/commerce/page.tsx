@@ -384,6 +384,9 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
   useEffect(() => {
       const cat = searchParams.get('category');
       if (cat) setSelectedCategory(cat);
+      
+      const query = searchParams.get('q');
+      if (query) setSearchTerm(query);
   }, [searchParams]);
 
   const uniqueCategories = useMemo(() => ['all', ...Array.from(new Set(allGeneratedServices.map(s => s.category)))].sort(), []);
@@ -394,6 +397,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
         const lowercasedQuery = debouncedSearchTerm.toLowerCase();
         if (lowercasedQuery) {
             if (service.title.toLowerCase().includes(lowercasedQuery)) score += 10;
+            if (service.seller.name.toLowerCase().includes(lowercasedQuery)) score += 8;
             if (service.category.toLowerCase().includes(lowercasedQuery)) score += 5;
             if (service.description.toLowerCase().includes(lowercasedQuery)) score += 1;
         }

@@ -317,7 +317,9 @@ export default function HomePage() {
             </p>
             <div className="flex flex-wrap justify-center items-center gap-6 md:gap-12">
                 {partnerLogos.map(logo => (
-                    <TrustBarLogo key={logo.name} name={logo.name} url={logo.url} />
+                    <Link key={logo.name} href={`/commerce?q=${encodeURIComponent(logo.name)}`} className="transition-transform hover:scale-105">
+                        <TrustBarLogo name={logo.name} url={logo.url} />
+                    </Link>
                 ))}
             </div>
         </div>
