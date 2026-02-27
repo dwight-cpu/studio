@@ -1,11 +1,11 @@
 'use client';
-import { useState } from 'react';
+import { useMemo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Handshake, Search, Sparkles, Globe, UserPlus, ShoppingCart, Edit, GitCompareArrows, Rocket, DollarSign, ShieldCheck, Zap, BarChart3, ArrowRight } from 'lucide-react';
+import { Handshake, Search, Sparkles, Globe, UserPlus, ShoppingCart, Edit, Rocket, DollarSign, ShieldCheck, Zap, ArrowRight } from 'lucide-react';
 import { categoryIconMap } from '@/lib/category-icons';
 import { categoryDetails } from '@/lib/category-data';
 import { motion } from 'framer-motion';
@@ -16,15 +16,6 @@ import { defaultFeaturedCategories, defaultTestimonials } from '@/lib/homepage-d
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { createLogoSvg } from '@/lib/providers';
-
-const partnerLogos = [
-    { name: 'Cisco', logo: createLogoSvg('Cisco') },
-    { name: 'AWS', logo: createLogoSvg('AWS') },
-    { name: 'Microsoft', logo: createLogoSvg('Microsoft') },
-    { name: 'Google', logo: createLogoSvg('Google') },
-    { name: 'CrowdStrike', logo: createLogoSvg('CrowdStrike') },
-    { name: 'Palo Alto', logo: createLogoSvg('Palo Alto') },
-];
 
 const whyUsItems = [
     {
@@ -47,6 +38,27 @@ const whyUsItems = [
         icon: DollarSign,
         color: "text-chart-2",
         bg: "bg-chart-2/10"
+    }
+];
+
+const howItWorksSteps = [
+    {
+        icon: Search,
+        title: "1. Scope Needs",
+        description: "Define your technical goals using our assisted discovery tools.",
+        iconColor: "text-chart-1"
+    },
+    {
+        icon: Sparkles,
+        title: "2. Smart Match",
+        description: "Our AI presents the top 3 vetted providers for your specific profile.",
+        iconColor: "text-chart-3"
+    },
+    {
+        icon: Handshake,
+        title: "3. Fast-Track",
+        description: "Directly initiate service requests and finalize contracts seamlessly.",
+        iconColor: "text-chart-2"
     }
 ];
 
@@ -85,31 +97,18 @@ function CategoryCard({ category }: { category: { name: string; icon: string; co
     );
 }
 
-const howItWorksSteps = [
-    {
-        icon: Search,
-        title: "1. Scope Needs",
-        description: "Define your technical goals using our assisted discovery tools.",
-        iconColor: "text-chart-1"
-    },
-    {
-        icon: Sparkles,
-        title: "2. Smart Match",
-        description: "Our AI presents the top 3 vetted providers for your specific profile.",
-        iconColor: "text-chart-3"
-    },
-    {
-        icon: Handshake,
-        title: "3. Fast-Track",
-        description: "Directly initiate service requests and finalize contracts seamlessly.",
-        iconColor: "text-chart-2"
-    }
-];
-
-
 export default function HomePage() {
   const firestore = useFirestore();
   const { user, profile } = useUser();
+
+  const partnerLogos = useMemo(() => [
+    { name: 'Cisco', logo: createLogoSvg('Cisco') },
+    { name: 'AWS', logo: createLogoSvg('AWS') },
+    { name: 'Microsoft', logo: createLogoSvg('Microsoft') },
+    { name: 'Google', logo: createLogoSvg('Google') },
+    { name: 'CrowdStrike', logo: createLogoSvg('CrowdStrike') },
+    { name: 'Palo Alto', logo: createLogoSvg('Palo Alto') },
+  ], []);
 
   const categoriesQuery = useMemoFirebase(
     () => firestore ? query(collection(firestore, 'homepageFeaturedCategories'), orderBy('order')) : null,
@@ -213,7 +212,7 @@ export default function HomePage() {
         </div>
       </motion.section>
 
-      {/* Trust Bar - Optimized with high-contrast inline SVGs */}
+      {/* Trust Bar */}
       <section className="bg-muted/30 py-12 -mx-4 md:-mx-8">
         <div className="container mx-auto px-4">
             <p className="text-center text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground mb-8">
@@ -221,11 +220,11 @@ export default function HomePage() {
             </p>
             <div className="flex flex-wrap justify-center items-center gap-6 md:gap-12">
                 {partnerLogos.map(logo => (
-                    <div key={logo.name} className="relative h-12 hover:scale-105 transition-transform duration-300">
+                    <div key={logo.name} className="relative h-12 hover:scale-105 transition-transform duration-300 bg-white rounded-lg p-2 shadow-sm flex items-center justify-center min-w-[100px]">
                         <img 
                             src={logo.logo} 
                             alt={logo.name} 
-                            className="h-full w-auto object-contain rounded-lg shadow-sm" 
+                            className="h-full w-auto object-contain" 
                         />
                     </div>
                 ))}
