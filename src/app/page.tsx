@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Handshake, Search, Sparkles, Globe, UserPlus, ShoppingCart, Edit, GitCompareArrows, Rocket, DollarSign } from 'lucide-react';
+import { Handshake, Search, Sparkles, Globe, UserPlus, ShoppingCart, Edit, GitCompareArrows, Rocket, DollarSign, ShieldCheck, Zap, BarChart3, ArrowRight } from 'lucide-react';
 import { categoryIconMap } from '@/lib/category-icons';
 import { categoryDetails } from '@/lib/category-data';
 import { motion } from 'framer-motion';
@@ -15,6 +15,39 @@ import type { HomepageFeaturedCategory, Testimonial, HomepageContent } from '@/l
 import { defaultFeaturedCategories, defaultTestimonials } from '@/lib/homepage-data';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+
+const partnerLogos = [
+    { name: 'Cisco', url: 'https://logo.clearbit.com/cisco.com' },
+    { name: 'AWS', url: 'https://logo.clearbit.com/aws.amazon.com' },
+    { name: 'Microsoft', url: 'https://logo.clearbit.com/microsoft.com' },
+    { name: 'Google', url: 'https://logo.clearbit.com/google.com' },
+    { name: 'CrowdStrike', url: 'https://logo.clearbit.com/crowdstrike.com' },
+    { name: 'Palo Alto', url: 'https://logo.clearbit.com/paloaltonetworks.com' },
+];
+
+const whyUsItems = [
+    {
+        title: "Vetted Experts",
+        description: "Every service provider is rigorously screened for technical proficiency and financial stability.",
+        icon: ShieldCheck,
+        color: "text-chart-1",
+        bg: "bg-chart-1/10"
+    },
+    {
+        title: "AI-Powered Matching",
+        description: "Our intelligence engine maps your unique technical requirements to the perfect partner capabilities.",
+        icon: Sparkles,
+        color: "text-chart-3",
+        bg: "bg-chart-3/10"
+    },
+    {
+        title: "Cost Transparency",
+        description: "Compare standardized pricing across hundreds of providers to optimize your technology budget.",
+        icon: DollarSign,
+        color: "text-chart-2",
+        bg: "bg-chart-2/10"
+    }
+];
 
 function CategoryCard({ category }: { category: { name: string; icon: string; color?: string } }) {
     const Icon = categoryIconMap[category.icon] || Globe;
@@ -39,7 +72,7 @@ function CategoryCard({ category }: { category: { name: string; icon: string; co
                 className="h-full"
                 whileHover={{ y: -8, scale: 1.03 }}
             >
-                <Card className="group h-full flex flex-col items-center text-center p-4 md:p-6 transition-colors duration-300 ease-in-out hover:bg-accent">
+                <Card className="group h-full flex flex-col items-center text-center p-4 md:p-6 transition-colors duration-300 ease-in-out hover:bg-accent border-muted/40">
                     <div className={cn("p-3 md:p-4 rounded-full mb-3 md:mb-4 transition-colors", styles.bg, styles.hoverBg)}>
                         <Icon className={cn("h-6 w-6 md:h-8 md:w-8 transition-colors", styles.icon, "group-hover:text-primary-foreground")} />
                     </div>
@@ -54,20 +87,20 @@ function CategoryCard({ category }: { category: { name: string; icon: string; co
 const howItWorksSteps = [
     {
         icon: Search,
-        title: "1. Describe Your Needs",
-        description: "Use our AI-powered tool to describe your project requirements, goals, and technology needs.",
+        title: "1. Scope Needs",
+        description: "Define your technical goals using our assisted discovery tools.",
         iconColor: "text-chart-1"
     },
     {
         icon: Sparkles,
-        title: "2. Get AI-Powered Matches",
-        description: "Our system analyzes your request and matches you with a curated list of vetted service providers.",
+        title: "2. Smart Match",
+        description: "Our AI presents the top 3 vetted providers for your specific profile.",
         iconColor: "text-chart-3"
     },
     {
         icon: Handshake,
-        title: "3. Connect with Top Providers",
-        description: "Review profiles, compare solutions, and initiate contact to start your project.",
+        title: "3. Fast-Track",
+        description: "Directly initiate service requests and finalize contracts seamlessly.",
         iconColor: "text-chart-2"
     }
 ];
@@ -117,160 +150,210 @@ export default function HomePage() {
   const isUserAdmin = user && !user.isAnonymous && (profile?.role === 'Admin' || user.email === 'dwight@volicron.com');
 
   return (
-    <div className="relative flex flex-col gap-12 md:gap-24 pb-16 md:pb-24">
+    <div className="relative flex flex-col gap-16 md:gap-32 pb-16 md:pb-32">
       {/* Hero Section */}
       <motion.section
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
+        className="pt-4"
       >
-        <Card className="overflow-hidden border-none shadow-none lg:border lg:shadow-sm">
-          <div className="grid grid-cols-1 lg:grid-cols-2 items-center">
-            <div className="p-6 md:p-12">
-              <h1 className="text-3xl md:text-5xl font-extrabold tracking-tighter text-foreground leading-tight">
-                The AI Marketplace That Simplifies IT Purchasing
-              </h1>
-                <div className="relative h-40 md:h-64 w-full my-6 rounded-xl overflow-hidden">
-                 {isLoadingHero ? <Skeleton className="h-full w-full"/> : (
-                      <Image 
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center px-4 md:px-0">
+            <div className="space-y-8">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider">
+                    <Zap className="h-3 w-3" />
+                    Revolutionizing IT Procurement
+                </div>
+                <h1 className="text-4xl md:text-6xl font-black tracking-tight leading-[1.1] md:leading-[1.05]">
+                    The Intelligent <span className="text-primary italic">Marketplace</span> for Enterprise IT
+                </h1>
+                <p className="text-lg md:text-xl text-muted-foreground leading-relaxed max-w-xl">
+                    Source, compare, and deploy connectivity, security, and infrastructure services with AI-driven precision.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-4">
+                    <Button asChild size="lg" className="h-14 px-8 text-base font-bold shadow-lg shadow-primary/20">
+                        <Link href="/commerce">
+                            Explore Marketplace <ArrowRight className="ml-2 h-5 w-5" />
+                        </Link>
+                    </Button>
+                    <Button asChild variant="outline" size="lg" className="h-14 px-8 text-base font-bold border-2">
+                        <Link href="/match">
+                            Try Smart Match
+                        </Link>
+                    </Button>
+                </div>
+                <div className="flex items-center gap-6 pt-4">
+                    <div className="flex -space-x-3">
+                        {[1, 2, 3, 4].map(i => (
+                            <Avatar key={i} className="border-4 border-background h-10 w-10">
+                                <AvatarImage src={`https://picsum.photos/seed/user${i}/100/100`} />
+                                <AvatarFallback>U</AvatarFallback>
+                            </Avatar>
+                        ))}
+                    </div>
+                    <div className="text-sm font-medium">
+                        <span className="font-bold">500+</span> Businesses trust Letnix
+                    </div>
+                </div>
+            </div>
+            <div className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl border">
+                {isLoadingHero ? <Skeleton className="h-full w-full"/> : (
+                    <Image 
                         src={heroContent.imageUrl} 
                         alt={heroContent.imageHint} 
                         fill 
                         className="object-cover"
                         data-ai-hint={heroContent.imageHint}
                         priority
-                      />
-                  )}
-                </div>
-                <div className="max-w-xl mt-4 space-y-4 text-base md:text-lg">
-                  <ul className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <li className="flex items-center gap-2">
-                      <GitCompareArrows className="h-4 w-4 text-chart-1 shrink-0" />
-                      <span className="text-muted-foreground text-sm">Compare vendors</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Rocket className="h-4 w-4 text-chart-3 shrink-0" />
-                      <span className="text-muted-foreground text-sm">Fast decisions</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <DollarSign className="h-4 w-4 text-chart-2 shrink-0" />
-                      <span className="text-muted-foreground text-sm">Cost visibility</span>
-                    </li>
-                  </ul>
-                </div>
-                <div className="mt-8 flex flex-col sm:flex-row gap-3">
-                  <Button asChild size="lg" className="transition-all hover:scale-105 w-full sm:w-auto h-12">
-                    <Link href="/commerce">
-                      <ShoppingCart className="mr-2 h-5 w-5" /> Browse Marketplace
-                    </Link>
-                  </Button>
-                  <Button asChild size="lg" variant="secondary" className="transition-all hover:scale-105 hover:bg-accent w-full sm:w-auto h-12">
-                    <Link href="/match">
-                      <Sparkles className="mr-2 h-5 w-5" /> Find a Provider
-                    </Link>
-                  </Button>
-                </div>
+                    />
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
             </div>
-             <div className="p-6 md:p-12 bg-accent/30 h-full">
-                <div className="text-center mb-8">
-                    <h2 className="text-2xl md:text-3xl font-bold">Explore Categories</h2>
-                    <p className="text-sm text-muted-foreground mt-2">Vetted solutions for every enterprise need.</p>
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 md:gap-4">
-                    {isLoadingCategories ? (
-                        [...Array(6)].map((_, i) => <Skeleton key={i} className="h-32 md:h-40 rounded-xl" />)
-                    ) : (
-                        featuredCategories.slice(0,6).map((category, i) => (
-                            <motion.div
-                                key={category.name}
-                                initial={{ opacity: 0, scale: 0.9 }}
-                                whileInView={{ opacity: 1, scale: 1 }}
-                                viewport={{ once: true }}
-                                transition={{ duration: 0.3, delay: i * 0.05 }}
-                            >
-                                <CategoryCard category={category as {name: string, icon: string, color?: string}} />
-                            </motion.div>
-                        ))
-                    )}
-                </div>
-            </div>
-          </div>
-        </Card>
+        </div>
       </motion.section>
 
-      {/* How It Works Section */}
-      <motion.section
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.5 }}
-        className="px-4"
-      >
-        <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold">How It Works</h2>
-            <p className="text-muted-foreground mt-2">A streamlined process to connect you with the right technology partner.</p>
+      {/* Trust Bar */}
+      <section className="bg-muted/30 py-12 -mx-4 md:-mx-8">
+        <div className="container mx-auto px-4">
+            <p className="text-center text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground mb-8">
+                Partnering with Global Technology Leaders
+            </p>
+            <div className="flex flex-wrap justify-center items-center gap-8 md:gap-16 opacity-50 grayscale hover:opacity-100 hover:grayscale-0 transition-all duration-500">
+                {partnerLogos.map(logo => (
+                    <div key={logo.name} className="relative h-8 w-24 md:h-10 md:w-32">
+                        <Image src={logo.url} alt={logo.name} fill className="object-contain" />
+                    </div>
+                ))}
+            </div>
+        </div>
+      </section>
+
+      {/* Why Us Section */}
+      <section className="px-4">
+        <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
+            <h2 className="text-3xl md:text-4xl font-black uppercase italic tracking-tight">The Letnix Advantage</h2>
+            <p className="text-muted-foreground text-lg">We bridge the gap between complex enterprise needs and world-class service delivery.</p>
         </div>
         <div className="grid md:grid-cols-3 gap-8">
-            {howItWorksSteps.map((step, i) => {
-                const Icon = step.icon;
-                return (
-                    <motion.div 
-                        key={step.title}
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.5, delay: i * 0.1 }}
-                        className="flex flex-col items-center text-center group"
-                    >
-                        <div className="border-2 border-primary/20 bg-card p-6 rounded-full mb-4 group-hover:bg-primary/5 transition-colors">
-                            <Icon className={cn("h-10 w-10", step.iconColor)} />
-                        </div>
-                        <h3 className="text-xl font-semibold">{step.title}</h3>
-                        <p className="text-muted-foreground mt-2 text-sm md:text-base">{step.description}</p>
-                    </motion.div>
-                )
-            })}
+            {whyUsItems.map((item, i) => (
+                <motion.div
+                    key={item.title}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: i * 0.1 }}
+                >
+                    <Card className="h-full border-none shadow-md bg-card/50 backdrop-blur-sm">
+                        <CardHeader>
+                            <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center mb-4", item.bg)}>
+                                <item.icon className={cn("h-6 w-6", item.color)} />
+                            </div>
+                            <CardTitle className="text-xl font-bold">{item.title}</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <p className="text-muted-foreground leading-relaxed">{item.description}</p>
+                        </CardContent>
+                    </Card>
+                </motion.div>
+            ))}
         </div>
-      </motion.section>
+      </section>
+
+      {/* Featured Categories */}
+      <section className="px-4">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+            <div className="space-y-2">
+                <h2 className="text-3xl md:text-4xl font-black uppercase italic tracking-tight">Explore by Domain</h2>
+                <p className="text-muted-foreground text-lg">Vetted solutions for every critical infrastructure requirement.</p>
+            </div>
+            <Button asChild variant="ghost" className="font-bold text-primary hover:bg-primary/5">
+                <Link href="/commerce">View All 40+ Categories <ArrowRight className="ml-2 h-4 w-4" /></Link>
+            </Button>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+            {isLoadingCategories ? (
+                [...Array(6)].map((_, i) => <Skeleton key={i} className="h-40 rounded-2xl" />)
+            ) : (
+                featuredCategories.slice(0, 6).map((category, i) => (
+                    <motion.div
+                        key={category.name}
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        whileInView={{ opacity: 1, scale: 1 }}
+                        viewport={{ once: true }}
+                        transition={{ delay: i * 0.05 }}
+                    >
+                        <CategoryCard category={category as {name: string, icon: string, color?: string}} />
+                    </motion.div>
+                ))
+            )}
+        </div>
+      </section>
+
+      {/* How It Works Section */}
+      <section className="px-4 bg-muted/20 py-24 -mx-4 md:-mx-8">
+        <div className="container mx-auto">
+            <div className="text-center mb-20">
+                <h2 className="text-3xl md:text-4xl font-black uppercase italic tracking-tight">Streamlined Procurement</h2>
+                <p className="text-muted-foreground text-lg mt-4">From initial discovery to deployment in three simple steps.</p>
+            </div>
+            <div className="grid md:grid-cols-3 gap-12 relative">
+                {/* Connector line for desktop */}
+                <div className="hidden md:block absolute top-16 left-1/4 right-1/4 h-0.5 bg-border -z-10" />
+                {howItWorksSteps.map((step, i) => {
+                    const Icon = step.icon;
+                    return (
+                        <div key={step.title} className="flex flex-col items-center text-center space-y-6">
+                            <div className="w-20 h-20 rounded-full bg-background border-4 border-primary/20 shadow-xl flex items-center justify-center relative">
+                                <span className="absolute -top-2 -right-2 bg-primary text-primary-foreground text-[10px] font-black px-2 py-1 rounded-md">STEP {i+1}</span>
+                                <Icon className={cn("h-8 w-8", step.iconColor)} />
+                            </div>
+                            <div className="space-y-2 max-w-[250px]">
+                                <h3 className="text-xl font-bold">{step.title}</h3>
+                                <p className="text-muted-foreground text-sm leading-relaxed">{step.description}</p>
+                            </div>
+                        </div>
+                    )
+                })}
+            </div>
+        </div>
+      </section>
 
       {/* Testimonials Section */}
-      <motion.section
-         initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.5 }}
-        className="px-4"
-      >
-        <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold">Industry Trust</h2>
-            <p className="text-muted-foreground mt-2">Hear what our customers are saying about Letnix.</p>
+      <section className="px-4">
+        <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
+            <div className="flex justify-center gap-1">
+                {[...Array(5)].map((_, i) => <Zap key={i} className="h-5 w-5 text-chart-3 fill-chart-3" />)}
+            </div>
+            <h2 className="text-3xl md:text-4xl font-black uppercase italic tracking-tight">User Success Stories</h2>
+            <p className="text-muted-foreground text-lg">See how Letnix is accelerating growth for IT teams globally.</p>
         </div>
          {isLoadingTestimonials ? (
             <div className="grid md:grid-cols-3 gap-8">
-              {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-52" />)}
+              {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-64 rounded-2xl" />)}
             </div>
           ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               {testimonials.map((testimonial, i) => (
                   <motion.div
                       key={(testimonial as Testimonial).id || i}
-                      initial={{ opacity: 0, y: 20 }}
-                      whileInView={{ opacity: 1, y: 0 }}
+                      initial={{ opacity: 0, scale: 0.95 }}
+                      whileInView={{ opacity: 1, scale: 1 }}
                       viewport={{ once: true }}
-                      transition={{ duration: 0.5, delay: i * 0.1 }}
+                      transition={{ delay: i * 0.1 }}
                   >
-                      <Card className="flex flex-col h-full hover:shadow-md transition-shadow">
-                          <CardContent className="pt-6 flex-grow">
-                              <p className="italic text-muted-foreground text-sm md:text-base leading-relaxed">&quot;{testimonial.testimonial}&quot;</p>
+                      <Card className="h-full flex flex-col border-muted/40 shadow-lg bg-card/30">
+                          <CardContent className="pt-8 flex-grow">
+                              <div className="text-4xl font-serif text-primary opacity-20 mb-[-1rem]">“</div>
+                              <p className="italic text-muted-foreground leading-relaxed text-sm md:text-base">&quot;{testimonial.testimonial}&quot;</p>
                           </CardContent>
                           <CardHeader className="flex-row items-center gap-4 pt-0">
-                              <Avatar className="h-10 w-10 border shrink-0">
+                              <Avatar className="h-12 w-12 border-2 border-primary/20 shadow-sm">
                                   <AvatarImage src={testimonial.avatar} alt={testimonial.name} />
                                   <AvatarFallback>{testimonial.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
                               </Avatar>
                               <div className="min-w-0">
-                                  <CardTitle className="text-sm font-bold truncate">{testimonial.name}</CardTitle>
-                                  <CardDescription className="text-xs truncate">{testimonial.title}</CardDescription>
+                                  <CardTitle className="text-base font-bold truncate">{testimonial.name}</CardTitle>
+                                  <CardDescription className="text-xs truncate font-medium uppercase tracking-wider">{testimonial.title}</CardDescription>
                               </div>
                           </CardHeader>
                       </Card>
@@ -278,30 +361,34 @@ export default function HomePage() {
               ))}
           </div>
         )}
-      </motion.section>
+      </section>
 
       {/* Partner Call-to-Action */}
       <motion.section
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.5 }}
-        className="px-4 md:px-0"
+        viewport={{ once: true }}
+        className="px-4"
       >
-        <Card className="overflow-hidden border-none lg:border lg:shadow-sm">
+        <Card className="overflow-hidden border-none shadow-2xl bg-primary text-primary-foreground">
             <div className="grid md:grid-cols-2 items-center">
-                <div className="p-8 md:p-12">
-                     <h2 className="text-2xl md:text-3xl font-bold">Become a Letnix Partner</h2>
-                     <p className="text-muted-foreground mt-4 max-w-xl text-sm md:text-base">Are you an IT service provider looking to expand your reach? Join our network to connect with high-intent clients and grow your business.</p>
-                     <div className="mt-8">
-                        <Button asChild size="lg" className="w-full sm:w-auto h-12">
+                <div className="p-8 md:p-16 space-y-8">
+                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-white text-[10px] font-black uppercase tracking-widest">
+                        Partner Opportunities
+                     </div>
+                     <h2 className="text-3xl md:text-5xl font-black tracking-tight leading-tight">Scale Your IT Sales Engine</h2>
+                     <p className="text-primary-foreground/80 text-lg leading-relaxed max-w-xl">
+                        Join our curated ecosystem of pro sellers. Get access to verified high-intent leads and close complex enterprise deals faster with our automation tools.
+                     </p>
+                     <div className="pt-4">
+                        <Button asChild size="lg" variant="secondary" className="h-14 px-10 text-base font-black uppercase tracking-widest shadow-xl">
                             <Link href="/listings/create">
-                                <UserPlus className="mr-2 h-5 w-5" /> Join the Marketplace
+                                Apply to Join <ArrowRight className="ml-2 h-5 w-5" />
                             </Link>
                         </Button>
                      </div>
                 </div>
-                <div className="relative h-48 md:h-full w-full min-h-[250px] order-first md:order-last">
+                <div className="relative aspect-square md:aspect-auto h-full min-h-[400px] order-first md:order-last overflow-hidden">
                     {isLoadingPartner ? <Skeleton className="h-full w-full"/> : (
                         <Image 
                             src={partnerContent.imageUrl}
@@ -311,6 +398,7 @@ export default function HomePage() {
                             data-ai-hint={partnerContent.imageHint}
                         />
                     )}
+                    <div className="absolute inset-0 bg-primary/10 mix-blend-multiply" />
                 </div>
             </div>
         </Card>
@@ -318,7 +406,7 @@ export default function HomePage() {
 
       {isUserAdmin && (
         <div className="fixed bottom-4 right-4 md:right-24 z-50">
-            <Button asChild size="icon" className="h-12 w-12 rounded-full shadow-lg">
+            <Button asChild size="icon" className="h-12 w-12 rounded-full shadow-2xl border-2">
                 <Link href="/dashboard/admin/homepage">
                     <Edit className="h-5 w-5" />
                     <span className="sr-only">Edit Page Content</span>
