@@ -8,7 +8,7 @@ import { notFound, useParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Star, Briefcase, DollarSign, MessageSquare, Send, ArrowRight, LayoutGrid, CheckCircle2 } from "lucide-react";
+import { Star, Briefcase, DollarSign, MessageSquare, Send, ArrowRight, LayoutGrid, CheckCircle2, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { BackButton } from "@/components/back-button";
 import type { Service, Review } from '@/lib/types';
