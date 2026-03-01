@@ -233,7 +233,7 @@ export default function HomePage() {
 
   return (
     <div className="relative flex flex-col gap-16 md:gap-24 pb-16 md:pb-24">
-      {/* Optimized Hero Section with Embedded Categories */}
+      {/* Optimized Hero Section with Consistent Typography */}
       <motion.section
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -246,8 +246,8 @@ export default function HomePage() {
                     <Zap className="h-3 w-3" />
                     Revolutionizing IT Procurement
                 </div>
-                <h1 className="text-4xl md:text-6xl font-black tracking-tight leading-[1.1] md:leading-[1.05]">
-                    The Intelligent <span className="text-primary italic">Marketplace</span> for Enterprise IT
+                <h1 className="text-5xl md:text-7xl font-black tracking-tighter leading-[1.1] md:leading-[1]">
+                    The Intelligent <span className="text-primary">Marketplace</span> for Enterprise IT
                 </h1>
                 <p className="text-lg text-muted-foreground leading-relaxed">
                     Source, compare, and deploy connectivity, security, and infrastructure services with AI-driven precision.
@@ -264,17 +264,30 @@ export default function HomePage() {
                         </Link>
                     </Button>
                 </div>
+                
+                {/* Refined Trust Section with New Image Asset */}
                 <div className="flex items-center gap-6 pt-4">
-                    <div className="flex -space-x-3">
-                        {[1, 2, 3, 4].map(i => (
-                            <Avatar key={i} className="border-4 border-background h-10 w-10">
-                                <AvatarImage src={`https://picsum.photos/seed/user${i}/100/100`} />
-                                <AvatarFallback>U</AvatarFallback>
-                            </Avatar>
-                        ))}
+                    <div className="flex items-center gap-4">
+                        <div className="flex -space-x-3">
+                            {[1, 2, 3, 4].map(i => (
+                                <Avatar key={i} className="border-4 border-background h-10 w-10">
+                                    <AvatarImage src={`https://picsum.photos/seed/user${i}/100/100`} />
+                                    <AvatarFallback>U</AvatarFallback>
+                                </Avatar>
+                            ))}
+                        </div>
+                        <div className="text-base font-bold whitespace-nowrap">
+                            500+ Businesses trust Letnix
+                        </div>
                     </div>
-                    <div className="text-sm font-medium">
-                        <span className="font-bold">500+</span> Businesses trust Letnix
+                    <div className="relative h-14 w-28 rounded-xl overflow-hidden border border-white/10 shadow-lg hidden sm:block">
+                        <Image 
+                            src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?q=80&w=400&auto=format&fit=crop" 
+                            alt="Collaboration" 
+                            fill 
+                            className="object-cover" 
+                            data-ai-hint="team work"
+                        />
                     </div>
                 </div>
             </div>
