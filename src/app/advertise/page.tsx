@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from '@/hooks/use-toast';
-import { DollarSign, Loader2, ArrowLeft, ArrowRight, CreditCard, Lock, CheckCircle, FileText, Megaphone, Eye, Users, BarChart3, Video, Layers, Sparkles, MousePointer2 } from 'lucide-react';
+import { DollarSign, Loader2, ArrowLeft, ArrowRight, CreditCard, Lock, CheckCircle, FileText, Megaphone, Eye, Users, BarChart3, Video, Layers, Sparkles, MousePointer2, Wand2 } from 'lucide-react';
 import Link from 'next/link';
 import { useUser } from '@/firebase';
 import { useRouter } from 'next/navigation';
@@ -49,7 +49,13 @@ const showcaseFormats = [
         color: "text-chart-1",
         bg: "bg-chart-1/10",
         imageUrl: "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?q=80&w=800&auto=format&fit=crop",
-        imageHint: "future technology"
+        imageHint: "future technology",
+        template: {
+            companyName: "RoboSystems Global",
+            adCopy: "Scale your automation with high-fidelity technical walkthroughs and AI-driven precision.",
+            imageUrl: "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?q=80&w=800&auto=format&fit=crop",
+            targetUrl: "https://letnix.com/showcase/video"
+        }
     },
     {
         title: "Interactive Discovery",
@@ -59,7 +65,13 @@ const showcaseFormats = [
         color: "text-chart-3",
         bg: "bg-chart-3/10",
         imageUrl: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=800&auto=format&fit=crop",
-        imageHint: "network security"
+        imageHint: "network security",
+        template: {
+            companyName: "NetShield Solutions",
+            adCopy: "Interactive network discovery tools designed to identify and stop threats in real-time.",
+            imageUrl: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=800&auto=format&fit=crop",
+            targetUrl: "https://letnix.com/showcase/discovery"
+        }
     },
     {
         title: "Minimalist Trust",
@@ -69,7 +81,13 @@ const showcaseFormats = [
         color: "text-chart-2",
         bg: "bg-chart-2/10",
         imageUrl: "https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=800&auto=format&fit=crop",
-        imageHint: "computer hardware"
+        imageHint: "computer hardware",
+        template: {
+            companyName: "Aether Silicon",
+            adCopy: "The gold standard in enterprise infrastructure. Performance redefined for the modern data center.",
+            imageUrl: "https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=800&auto=format&fit=crop",
+            targetUrl: "https://letnix.com/showcase/trust"
+        }
     }
 ];
 
@@ -82,7 +100,7 @@ export default function AdvertisePage() {
 
   const adForm = useForm<AdFormValues>({
     resolver: zodResolver(adSchema),
-    defaultValues: { imageUrl: 'https://picsum.photos/seed/ad-placeholder/600/400', companyName: '', adCopy: '', targetUrl: '' }
+    defaultValues: { imageUrl: '', companyName: '', adCopy: '', targetUrl: '' }
   });
 
   const paymentForm = useForm<PaymentFormValues>({
@@ -95,6 +113,14 @@ export default function AdvertisePage() {
       router.push('/login?redirect=/advertise');
       return <div className="flex h-full items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>;
   }
+
+  const handleApplyTemplate = (template: any) => {
+      adForm.reset(template);
+      toast({
+          title: "Template Applied",
+          description: "Form populated with expert-curated content.",
+      });
+  };
 
   const handleNextStep = async () => {
     const isValid = await adForm.trigger();
@@ -138,9 +164,9 @@ export default function AdvertisePage() {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 px-1 border-b border-white/5 pb-6">
               <div className="space-y-1">
                   <h2 className="text-2xl font-black uppercase italic tracking-tighter">High-Performance Formats</h2>
-                  <p className="text-sm text-muted-foreground font-medium">Select the creative strategy that best aligns with your campaign goals.</p>
+                  <p className="text-sm text-muted-foreground font-medium">Select a format below to use as a starting template for your campaign.</p>
               </div>
-              <Badge variant="outline" className="font-black uppercase text-[10px] tracking-widest px-3 h-7 border-primary/20 bg-primary/5 text-primary">New: Video Embeds</Badge>
+              <Badge variant="outline" className="font-black uppercase text-[10px] tracking-widest px-3 h-7 border-primary/20 bg-primary/5 text-primary">Interactive Templates</Badge>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -151,12 +177,16 @@ export default function AdvertisePage() {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: i * 0.1 }}
+                    className="cursor-pointer group"
+                    onClick={() => handleApplyTemplate(format.template)}
                   >
-                      <Card className="h-full overflow-hidden border-none shadow-xl bg-card/50 backdrop-blur-sm group hover:ring-2 ring-primary/20 transition-all">
+                      <Card className="h-full overflow-hidden border-none shadow-xl bg-card/50 backdrop-blur-sm group hover:ring-2 ring-primary transition-all">
                           <div className="relative aspect-video w-full overflow-hidden">
                               <Image src={format.imageUrl} alt={format.title} fill className="object-cover transition-transform duration-700 group-hover:scale-110" data-ai-hint={format.imageHint} />
                               <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                  <format.icon className="h-12 w-12 text-white drop-shadow-2xl" />
+                                  <div className="bg-primary p-3 rounded-full shadow-2xl">
+                                      <Wand2 className="h-6 w-6 text-white" />
+                                  </div>
                               </div>
                               <div className="absolute bottom-3 right-3">
                                   <Badge className="bg-primary font-black uppercase text-[10px] tracking-widest">{format.stat}</Badge>
@@ -194,7 +224,7 @@ export default function AdvertisePage() {
                     <Card className="shadow-xl border-none">
                         <CardHeader className="bg-muted/30">
                             <CardTitle>Step 1: Campaign Creative</CardTitle>
-                            <CardDescription>Design your featured placement for the marketplace results page.</CardDescription>
+                            <CardDescription>Design your featured placement. Choose a template above to start fast.</CardDescription>
                         </CardHeader>
                         <CardContent className="p-8">
                             <Form {...adForm}>
@@ -289,18 +319,21 @@ export default function AdvertisePage() {
                     <h3 className="text-xs font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
                         <Eye className="h-3.5 w-3.5" /> Result-Page Preview
                     </h3>
-                    <Card className="overflow-hidden border-2 border-primary/20 shadow-2xl">
+                    <Card className="overflow-hidden border-2 border-primary shadow-2xl ring-4 ring-primary/10">
                         <CardContent className="p-0">
-                            <div className="bg-muted/50 p-3 flex items-center justify-between border-b">
-                                <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Live Preview (Mobile Friendly)</span>
-                                <Badge variant="secondary" className="text-[9px] uppercase font-black">Sponsored</Badge>
+                            <div className="bg-primary/10 p-3 flex items-center justify-between border-b border-primary/20">
+                                <span className="text-[10px] font-black uppercase tracking-widest text-primary">Live Identity Sync</span>
+                                <Badge variant="default" className="text-[9px] uppercase font-black bg-primary">Sponsored</Badge>
                             </div>
                             <div className="p-6">
                                 <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-                                    <div className="md:col-span-4 aspect-square relative rounded-2xl overflow-hidden bg-muted border">
-                                        {adPreview.imageUrl && adForm.formState.isValid ? (
+                                    <div className="md:col-span-4 aspect-square relative rounded-2xl overflow-hidden bg-muted border border-white/5">
+                                        {adPreview.imageUrl ? (
                                             <Image src={adPreview.imageUrl} alt="Ad preview" fill className="object-cover" />
-                                        ): <div className="flex items-center justify-center h-full text-muted-foreground text-[10px] font-bold uppercase">Asset Placeholder</div>}
+                                        ): <div className="flex flex-col items-center justify-center h-full text-muted-foreground/40 text-[10px] font-bold uppercase p-4 text-center">
+                                            <ImageIcon className="h-6 w-6 mb-2" />
+                                            Asset Pending
+                                        </div>}
                                     </div>
                                     <div className="md:col-span-8 space-y-3">
                                         <h3 className="text-2xl font-black tracking-tight leading-none truncate">{adPreview.companyName || "Your Brand Name"}</h3>
@@ -308,7 +341,7 @@ export default function AdvertisePage() {
                                             {adPreview.adCopy || "Your compelling advertisement narrative will appear here. Focus on the value you bring to IT professionals."}
                                         </p>
                                         <div className="pt-2">
-                                            <Button variant="outline" size="sm" className="h-8 text-[10px] font-black uppercase tracking-widest pointer-events-none">
+                                            <Button variant="outline" size="sm" className="h-8 text-[10px] font-black uppercase tracking-widest border-primary/20 text-primary">
                                                 Visit Partner Site <ArrowRight className="ml-2 h-3 w-3" />
                                             </Button>
                                         </div>
@@ -341,4 +374,25 @@ export default function AdvertisePage() {
       )}
     </div>
   );
+}
+
+function ImageIcon(props: any) {
+    return (
+        <svg
+            {...props}
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+        >
+            <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+            <circle cx="9" cy="9" r="2" />
+            <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+        </svg>
+    )
 }
