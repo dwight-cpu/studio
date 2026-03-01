@@ -111,7 +111,7 @@ function ProviderLogoSmall({ url, name, size = "h-12 w-16" }: { url?: string, na
         return (
             <div 
                 className={cn(
-                    "flex items-center justify-center rounded-lg border font-black text-white text-center uppercase p-1 leading-none shadow-lg ring-1 ring-inset ring-white/20 overflow-hidden", 
+                    "flex items-center justify-center rounded-lg border font-black text-white text-center uppercase p-1 leading-none shadow-lg ring-1 ring-inset ring-white/20 overflow-hidden shrink-0", 
                     size,
                     initials.length > 6 ? "text-[8px] tracking-tighter" : initials.length > 4 ? "text-[10px] tracking-tight" : "text-[13px] tracking-tight"
                 )}
@@ -154,7 +154,7 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
             <Card className="flex flex-col h-full overflow-hidden transition-all duration-300 hover:shadow-md border-muted/60 group bg-card/40 backdrop-blur-sm">
                 <CardHeader className="p-4 space-y-3">
                     <div className="flex justify-between items-start gap-2">
-                        <div className="space-y-1 min-w-0">
+                        <div className="space-y-1 min-w-0 flex-1">
                             <Badge variant="outline" className="text-[10px] uppercase tracking-wider h-5 bg-background/50 border-primary/20 text-primary font-bold">{service.category}</Badge>
                             <Link href={`/services/${id}`} className="block">
                                 <CardTitle className="text-sm font-bold line-clamp-2 group-hover:text-primary transition-colors min-h-[40px] leading-tight">
@@ -411,12 +411,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
     let final = results.map(item => item.service);
 
     if (selectedCategory && selectedCategory !== 'all') {
-        const normalizedSelected = selectedCategory.toLowerCase().trim();
-        final = final.filter(s => {
-            const catName = s.category.toLowerCase().trim();
-            // Lenient matching to handle acronym suffixes like (MDR) or (XDR)
-            return catName === normalizedSelected || catName.includes(normalizedSelected) || normalizedSelected.includes(catName);
-        });
+        final = final.filter(s => s.category === selectedCategory);
     }
     final = final.filter(s => s.price >= priceRange[0] && (priceRange[1] >= 10000 ? true : s.price <= priceRange[1]));
     final = final.filter(s => s.rating >= minRating);
@@ -425,7 +420,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
         switch (sortBy) {
             case 'price-asc': return a.price - b.price;
             case 'price-desc': return b.price - a.price;
-            case 'rating-desc': return a.rating - b.rating || b.reviews - a.reviews;
+            case 'rating-desc': return b.rating - a.rating || b.reviews - a.reviews;
             case 'reviews-desc': return b.reviews - a.reviews;
             default: return 0;
         }
@@ -445,10 +440,6 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
         }
         setSelectedServices([...selectedServices, service]);
     }
-  };
-
-  const handleConfiguratorSelect = (slug: string) => {
-    if (slug) router.push(`/configure/${slug}`);
   };
 
   return (

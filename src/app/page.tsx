@@ -215,8 +215,8 @@ export default function HomePage() {
   const { data: partnerImageData, isLoading: isLoadingPartner } = useDoc<HomepageContent>(partnerImageQuery);
 
   const featuredCategories = (categoriesFromDB && categoriesFromDB.length > 0)
-    ? categoriesFromDB
-    : defaultFeaturedCategories;
+    ? [...categoriesFromDB].sort((a, b) => a.name.localeCompare(b.name))
+    : defaultFeaturedCategories.sort((a, b) => a.name.localeCompare(b.name));
   
   const testimonials = (testimonialsFromDB && testimonialsFromDB.length > 0)
     ? testimonialsFromDB
@@ -265,7 +265,7 @@ export default function HomePage() {
                     </Button>
                 </div>
                 
-                {/* Standardized Trust Section with Horizontally Scaled Image */}
+                {/* Standardized Trust Section */}
                 <div className="flex flex-wrap items-center gap-4 pt-4">
                     <div className="flex items-center gap-3 bg-muted/20 p-2 pr-4 rounded-2xl border border-white/5 shadow-xl">
                         <div className="flex -space-x-2.5">
