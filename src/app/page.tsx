@@ -247,7 +247,7 @@ export default function HomePage() {
                     Revolutionizing IT Procurement
                 </div>
                 <h1 className="text-5xl md:text-7xl font-black tracking-tighter leading-[1.1] md:leading-[1]">
-                    The Intelligent <span className="text-primary">Marketplace</span> for Enterprise IT
+                    The Intelligent Marketplace for Enterprise IT
                 </h1>
                 <p className="text-lg text-muted-foreground leading-relaxed">
                     Source, compare, and deploy connectivity, security, and infrastructure services with AI-driven precision.
@@ -265,29 +265,30 @@ export default function HomePage() {
                     </Button>
                 </div>
                 
-                {/* Standardized Trust Section */}
-                <div className="flex flex-wrap items-center gap-6 pt-4">
-                    <div className="flex items-center gap-4">
-                        <div className="flex -space-x-3">
+                {/* Standardized Trust Section with Horizontally Scaled Image */}
+                <div className="flex flex-wrap items-center gap-4 pt-4">
+                    <div className="flex items-center gap-3 bg-muted/20 p-2 pr-4 rounded-2xl border border-white/5 shadow-xl">
+                        <div className="flex -space-x-2.5">
                             {[1, 2, 3, 4].map(i => (
-                                <Avatar key={i} className="border-4 border-background h-10 w-10">
+                                <Avatar key={i} className="border-2 border-background h-8 w-8">
                                     <AvatarImage src={`https://picsum.photos/seed/user${i}/100/100`} />
                                     <AvatarFallback>U</AvatarFallback>
                                 </Avatar>
                             ))}
                         </div>
-                        <div className="text-base font-black uppercase tracking-tight whitespace-nowrap">
+                        <div className="text-sm font-black uppercase tracking-tight whitespace-nowrap">
                             500+ Businesses trust Letnix
                         </div>
                     </div>
-                    <div className="relative h-14 w-28 rounded-xl overflow-hidden border border-white/10 shadow-lg hidden sm:block">
+                    <div className="relative h-12 w-48 rounded-xl overflow-hidden border border-white/10 shadow-lg hidden sm:block">
                         <Image 
-                            src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?q=80&w=400&auto=format&fit=crop" 
-                            alt="Collaboration" 
+                            src="https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=800&auto=format&fit=crop" 
+                            alt="Ecosystem Scale" 
                             fill 
                             className="object-cover" 
                             data-ai-hint="team work"
                         />
+                        <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-transparent mix-blend-overlay" />
                     </div>
                 </div>
             </div>
@@ -416,7 +417,7 @@ export default function HomePage() {
         </div>
          {isLoadingTestimonials ? (
             <div className="grid md:grid-cols-3 gap-8">
-              {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-64 rounded-2xl" />)}
+              {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-64 rounded-2xl" />) || []}
             </div>
           ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">

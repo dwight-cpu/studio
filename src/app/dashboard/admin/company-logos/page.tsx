@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Building, Image as ImageIcon, UploadCloud, Loader2, Trash2, ShieldAlert, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Building, Image as ImageIcon, UploadCloud, Loader2, Trash2, ShieldAlert, CheckCircle2, AlertCircle, RefreshCcw } from 'lucide-react';
 import { highestRatedProviders } from '@/lib/providers';
 import Image from 'next/image';
 import { useStorageUrl } from '@/hooks/use-storage-url';
@@ -32,7 +32,7 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
   const storage = useStorage();
   const { toast } = useToast();
   
-  // Use the refined hook with graceful 404 handling
+  // Use the hardened hook with failsafe timeout
   const { url: fetchedUrl, isLoading: isUrlLoading, error: urlError } = useStorageUrl(provider.logoPath);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const logoUrl = previewUrl || fetchedUrl;
@@ -149,10 +149,13 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
                  <Image src={logoUrl} alt={`${provider.name} logo`} fill className="object-contain p-4 transition-transform duration-500 group-hover:scale-110" unoptimized />
             ) : (
                 <div className="flex flex-col items-center text-muted-foreground opacity-30">
-                    {urlError && urlError.code !== 'storage/object-not-found' ? (
+                    {urlError ? (
                         <>
                             <AlertCircle className="h-8 w-8 text-destructive" />
                             <span className="text-[8px] font-bold uppercase tracking-widest mt-2">Storage Error</span>
+                            <Button variant="link" className="text-[8px] h-auto p-0 mt-1" onClick={() => window.location.reload()}>
+                                <RefreshCcw className="h-2 w-2 mr-1" /> Retry
+                            </Button>
                         </>
                     ) : (
                         <>
