@@ -1,4 +1,3 @@
-
 export const configuratorData = {
   "Firewall": {
     "title": "Firewall Configuration Wizard",
@@ -108,66 +107,6 @@ export const configuratorData = {
       }
     ]
   },
-  "Mobile Services": {
-    "title": "Mobile Services Configuration Wizard",
-    "description": "Find the best mobile plan for your business team.",
-    "steps": [
-      {
-        "id": "lines",
-        "title": "Lines & Data",
-        "questions": [
-          { "name": "lineCount", "label": "How many mobile lines do you need?", "type": "slider", "min": 1, "max": 200, "step": 1, "defaultValue": 5 },
-          { "name": "dataPerLine", "label": "How much data per line do you anticipate needing?", "type": "select", "options": ["Low (Under 5GB)", "Medium (5-20GB)", "High (Unlimited)", "Pooled Data Plan"], "defaultValue": "Medium (5-20GB)" }
-        ]
-      },
-      {
-        "id": "usage",
-        "title": "Usage Patterns",
-        "questions": [
-          { "name": "primaryUsage", "label": "What is the primary use case?", "type": "radio-group", "options": ["Mainly Talk & Text", "Heavy Data & App Usage", "Field Service & GPS"], "defaultValue": "Heavy Data & App Usage" },
-          { "name": "hotspot", "label": "Is mobile hotspot functionality a requirement?", "type": "radio-group", "options": ["Yes, frequently", "Yes, occasionally", "No"], "defaultValue": "Yes, occasionally" }
-        ]
-      },
-      {
-        "id": "devices",
-        "title": "Devices & Travel",
-        "questions": [
-          { "name": "deviceOwnership", "label": "Will employees bring their own devices (BYOD) or will the company provide them?", "type": "radio-group", "options": ["BYOD", "Company-provided", "Mixed"], "defaultValue": "Mixed" },
-          { "name": "international", "label": "How often will users require international calling or data?", "type": "select", "options": ["Never", "Rarely", "Frequently"], "defaultValue": "Rarely" }
-        ]
-      }
-    ]
-  },
-  "POTS Solutions": {
-    "title": "POTS Line Replacement Wizard",
-    "description": "Find a modern solution for your legacy analog phone lines.",
-    "steps": [
-      {
-        "id": "lines",
-        "title": "Line Inventory",
-        "questions": [
-          { "name": "lineCount", "label": "How many analog POTS lines do you need to replace?", "type": "slider", "min": 1, "max": 100, "step": 1, "defaultValue": 4 },
-          { "name": "lineUsage", "label": "What are these lines used for?", "type": "checkbox-group", "options": ["Fire Alarm Panel", "Elevator Phone", "Fax Machine", "Voice Calls", "Security System", "Point of Sale (POS) Modem"] }
-        ]
-      },
-      {
-        "id": "site",
-        "title": "Site Requirements",
-        "questions": [
-          { "name": "batteryBackup", "label": "Do you require battery backup for power outages?", "type": "radio-group", "options": ["Yes, essential", "No"], "defaultValue": "Yes, essential" },
-          { "name": "siteConnectivity", "label": "What is the primary internet connectivity at the site?", "type": "select", "options": ["Fiber / Cable", "Cellular only", "Unreliable or None"], "defaultValue": "Fiber / Cable" }
-        ]
-      },
-      {
-        "id": "management",
-        "title": "Management & Compliance",
-        "questions": [
-          { "name": "managementPreference", "label": "What is your management preference?", "type": "radio-group", "options": ["Fully managed solution", "I will manage the hardware/service"], "defaultValue": "Fully managed solution" },
-          { "name": "compliance", "label": "Are there specific compliance needs?", "type": "checkbox-group", "options": ["UL 864 (Fire)", "NFPA 72 (Fire)", "ASME A17.1 (Elevator)", "HIPAA (Fax)"] }
-        ]
-      }
-    ]
-  },
   "CPE": {
     "title": "CPE Configuration Wizard",
     "description": "Select the right hardware for your office network.",
@@ -197,66 +136,6 @@ export const configuratorData = {
         ]
       }
     ]
-  },
-  "Extended Detection and Response (XDR)": {
-    "title": "XDR Service Wizard",
-    "description": "Configure your requirements for an advanced threat detection and response solution.",
-    "steps": [
-      {
-        "id": "endpoints",
-        "title": "Environment Size",
-        "questions": [
-          { "name": "endpointCount", "label": "How many endpoints (servers, workstations) need protection?", "type": "slider", "min": 50, "max": 5000, "step": 50, "defaultValue": 250 },
-          { "name": "deploymentModel", "label": "What is your preferred deployment model?", "type": "radio-group", "options": ["Cloud-native (SaaS)", "Hybrid", "On-premise"], "defaultValue": "Cloud-native (SaaS)" }
-        ]
-      },
-      {
-        "id": "coverage",
-        "title": "Security Coverage",
-        "questions": [
-          { "name": "dataSources", "label": "Which data sources do you need to integrate?", "type": "checkbox-group", "options": ["Cloud Workloads (AWS, Azure)", "Network Traffic", "Email Security Gateway", "Identity Provider (e.g., Okta)", "SaaS applications"] },
-          { "name": "managedHunting", "label": "Do you need a managed threat hunting service included?", "type": "radio-group", "options": ["Yes", "No"], "defaultValue": "No" }
-        ]
-      },
-      {
-        "id": "integration",
-        "title": "Integration & Data",
-        "questions": [
-          { "name": "retentionPeriod", "label": "What is the required data retention period?", "type": "select", "options": ["90 days", "180 days", "1 year", "Longer than 1 year"], "defaultValue": "180 days" },
-          { "name": "keyIntegrations", "label": "Which downstream integrations are most important?", "type": "checkbox-group", "options": ["SIEM (e.g., Splunk)", "SOAR (e.g., Palo Alto XSOAR)", "ITSM (e.g., ServiceNow)"] }
-        ]
-      }
-    ]
-  },
-  "Contact Center": {
-      "title": "Contact Center Configuration Wizard",
-      "description": "Build a contact center solution that meets your customer service needs.",
-      "steps": [
-          {
-              "id": "agents",
-              "title": "Team Size",
-              "questions": [
-                  { "name": "agentCount", "label": "How many agents will be using the system?", "type": "slider", "min": 5, "max": 1000, "step": 5, "defaultValue": 25 },
-                  { "name": "outboundDialer", "label": "Do you need an outbound dialer?", "type": "select", "options": ["No", "Yes, for preview/progressive dialing", "Yes, for predictive dialing"], "defaultValue": "No" }
-              ]
-          },
-          {
-              "id": "channels",
-              "title": "Communication Channels",
-              "questions": [
-                  { "name": "channels", "label": "Which channels do you need to support?", "type": "checkbox-group", "options": ["Voice", "Email", "Web Chat", "SMS", "Social Media"] },
-                  { "name": "crmIntegration", "label": "Which CRM do you need to integrate with?", "type": "select", "options": ["None", "Salesforce", "Zendesk", "HubSpot", "Microsoft Dynamics"], "defaultValue": "None" }
-              ]
-          },
-          {
-              "id": "advanced",
-              "title": "Advanced Capabilities",
-              "questions": [
-                  { "name": "advancedFeatures", "label": "Which advanced capabilities are important to you?", "type": "checkbox-group", "options": ["AI-Powered Chatbots", "Workforce Management (WFM)", "Quality Management (QM)", "Advanced Analytics", "Voice Biometrics"] },
-                  { "name": "reportingNeeds", "label": "What are your reporting needs?", "type": "radio-group", "options": ["Standard historical reports", "Real-time dashboards", "Customizable reports"], "defaultValue": "Real-time dashboards" }
-              ]
-          }
-      ]
   },
   "Managed Detection and Response (MDR)": {
       "title": "MDR Service Wizard",
@@ -288,46 +167,40 @@ export const configuratorData = {
           }
       ]
   },
-  "Structured Cabling": {
-    "title": "Structured Cabling Wizard",
-    "description": "Define your infrastructure needs for professional cabling and rack management.",
+  "Compliance & Certification Services": {
+    "title": "Compliance & Certification Wizard",
+    "description": "Accelerate your path to ISO 27001, SOC 2, and SSAE 16/18 attestations.",
     "steps": [
+      {
+        "id": "goal",
+        "title": "Strategic Objective",
+        "questions": [
+          { "name": "targetFramework", "label": "Which framework is your primary certification goal?", "type": "select", "options": ["ISO 27001", "SOC 1", "SOC 2 Type II", "SSAE 16/18", "HIPAA", "PCI DSS"], "defaultValue": "SOC 2 Type II" },
+          { "name": "readinessLevel", "label": "What is your current readiness level?", "type": "radio-group", "options": ["Greenfield (Starting from scratch)", "Self-Assessed", "Previous Audit Exists", "Ready for Final Audit"], "defaultValue": "Greenfield (Starting from scratch)" }
+        ]
+      },
       {
         "id": "environment",
-        "title": "Installation Environment",
+        "title": "Technical Environment",
         "questions": [
-          { "name": "environmentType", "label": "What type of environment is this for?", "type": "radio-group", "options": ["Data Center", "Office / Commercial", "Industrial / Warehouse"], "defaultValue": "Office / Commercial" },
-          { "name": "projectType", "label": "Is this a new build or a retrofit?", "type": "radio-group", "options": ["New Installation", "Retrofit / Upgrade", "Maintenance"], "defaultValue": "New Installation" }
+          { "name": "organizationSize", "label": "How many employees are in your organization?", "type": "slider", "min": 1, "max": 5000, "step": 10, "defaultValue": 100 },
+          { "name": "cloudEnvironment", "label": "Where is your primary infrastructure hosted?", "type": "select", "options": ["AWS", "Microsoft Azure", "Google Cloud", "Hybrid Cloud", "On-Premise"], "defaultValue": "AWS" }
         ]
       },
       {
-        "id": "requirements",
-        "title": "Cabling Requirements",
+        "id": "scoping",
+        "title": "Audit Scope & Timeline",
         "questions": [
-          { "name": "dropCount", "label": "How many data drops (connections) are required?", "type": "slider", "min": 10, "max": 1000, "step": 10, "defaultValue": 50 },
-          { "name": "cableType", "label": "What type of cabling do you primarily need?", "type": "select", "options": ["Cat6", "Cat6A", "Fiber Optic (Single-mode)", "Fiber Optic (Multi-mode)"], "defaultValue": "Cat6A" },
-          { "name": "rackManagement", "label": "Do you require rack mounting and cable management services?", "type": "radio-group", "options": ["Yes", "No"], "defaultValue": "Yes" }
-        ]
-      }
-    ]
-  },
-  "Data Certifications & Attestations": {
-    "title": "Compliance & Certification Wizard",
-    "description": "Find the right path to achieve your required security attestations and certifications.",
-    "steps": [
-      {
-        "id": "framework",
-        "title": "Framework Selection",
-        "questions": [
-          { "name": "primaryFramework", "label": "Which certification/attestation is your primary goal?", "type": "select", "options": ["SOC 2 Type II", "ISO 27001", "PCI DSS", "HIPAA", "NIST CSF"], "defaultValue": "SOC 2 Type II" }
+          { "name": "targetTimeline", "label": "What is your target timeline for certification?", "type": "select", "options": ["Immediate (ASAP)", "1-3 Months", "3-6 Months", "6+ Months"], "defaultValue": "3-6 Months" },
+          { "name": "dataScope", "label": "What types of sensitive data are in scope?", "type": "checkbox-group", "options": ["PII (Personally Identifiable)", "PHI (Healthcare Data)", "PCI (Payment Data)", "Intellectual Property"] }
         ]
       },
       {
-        "id": "status",
-        "title": "Current Status",
+        "id": "delivery",
+        "title": "Delivery Model",
         "questions": [
-          { "name": "readinessLevel", "label": "What is your current readiness level?", "type": "radio-group", "options": ["Greenfield (Starting from scratch)", "Self-assessed", "Previous audit exists", "Ready for final audit"], "defaultValue": "Greenfield (Starting from scratch)" },
-          { "name": "timeline", "label": "What is your target timeline for certification?", "type": "select", "options": ["Under 3 months", "3-6 months", "6-12 months", "Not urgent"], "defaultValue": "3-6 months" }
+          { "name": "supportRequirement", "label": "What level of professional support do you need?", "type": "radio-group", "options": ["Platform Only (Self-Service)", "Platform + Advisory", "Fully Managed Service"], "defaultValue": "Platform + Advisory" },
+          { "name": "budgetRange", "label": "What is your approximate annual budget for compliance?", "type": "select", "options": ["Under $10k", "$10k - $25k", "$25k - $50k", "$50k+"], "defaultValue": "$10k - $25k" }
         ]
       }
     ]

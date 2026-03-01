@@ -125,7 +125,8 @@ export type ServiceCategory =
   | 'Physical Security Integration'
   | 'Desk Phones'
   | 'Structured Cabling'
-  | 'Data Certifications & Attestations';
+  | 'Data Certifications & Attestations'
+  | 'Compliance & Certification Services';
 
 export type Service = {
   id: string;

@@ -41,6 +41,16 @@ export const getCompanyLogoUrl = (name: string) => {
         'PwC': 'pwc.com',
         'EY': 'ey.com',
         'KPMG': 'kpmg.com',
+        'Vanta': 'vanta.com',
+        'Drata': 'drata.com',
+        'Secureframe': 'secureframe.com',
+        'AuditBoard': 'auditboard.com',
+        'Hyperproof': 'hyperproof.io',
+        'Coalfire': 'coalfire.com',
+        'Schellman': 'schellman.com',
+        'A-LIGN': 'a-lign.com',
+        'KnowBe4': 'knowbe4.com',
+        'OneTrust': 'onetrust.com',
     };
 
     const domain = domainMap[name] || domainMap[Object.keys(domainMap).find(k => name.includes(k)) || ''] || `${slugify(name)}.com`;
@@ -48,7 +58,7 @@ export const getCompanyLogoUrl = (name: string) => {
 }
 
 /**
- * Comprehensive registry of sector-specific leaders for all 43 technology categories.
+ * Comprehensive registry of sector-specific leaders for all technology categories.
  * Each category contains at least 10 unique, verified providers.
  */
 const rawProviderData: Record<string, string[]> = {
@@ -61,6 +71,7 @@ const rawProviderData: Record<string, string[]> = {
     "Cloud Hosting Services (IaaS & PaaS)": ["AWS", "Microsoft Azure", "Google Cloud", "DigitalOcean", "Linode (Akamai)", "Vultr", "Oracle Cloud", "IBM Cloud", "Alibaba Cloud", "Rackspace"],
     "Cloud Security Services (SSE)": ["Zscaler", "Netskope", "Palo Alto Networks", "Cloudflare", "Cisco Secure", "Broadcom (Symantec)", "Skyhigh Security", "Lookout", "Forcepoint", "Microsoft Security"],
     "Cloud Solutions": ["AWS Cloud Adoption", "Azure Migration", "Google Cloud Solutions", "IBM Cloud Managed Services", "Accenture Cloud", "Deloitte Cloud", "PwC Cloud", "Infosys Cloud", "Wipro Cloud", "Rackspace Solutions"],
+    "Compliance & Certification Services": ["Vanta", "Drata", "AuditBoard", "Secureframe", "KnowBe4", "OneTrust", "Hyperproof", "Tugboat Logic", "Coalfire", "Schellman"],
     "Contact Center": ["NICE", "Genesys", "Talkdesk", "Five9", "8x8", "RingCentral Contact Center", "Dialpad", "Twilio Flex", "AWS Connect", "Webex Contact Center"],
     "Contact Center AI": ["Google Contact Center AI", "Microsoft Digital Contact Center", "IBM Watsonx Assistant", "Salesforce Service Cloud AI", "Cognigy", "Kore.ai", "Yellow.ai", "Observe.ai", "Cresta", "Level AI"],
     "CPE": ["Cisco", "Fortinet", "Juniper Networks", "Arista Networks", "Extreme Networks", "HPE Aruba", "Dell Technologies", "Ubiquiti", "Netgear Business", "TP-Link Business"],
@@ -94,7 +105,6 @@ const rawProviderData: Record<string, string[]> = {
     "Server Hardware": ["Dell PowerEdge", "HPE ProLiant", "Lenovo ThinkSystem", "Cisco UCS", "IBM Power Systems", "Supermicro", "Oracle Sun Servers", "Inspur", "Huawei FusionServer", "ASUS Servers"],
     "Structured Cabling": ["Black Box", "Corning", "Panduit", "Belden", "CommScope", "Legrand", "Leviton", "Siemon", "Nexans", "Nexans Cabling Solutions"],
     "Telecom Expense Management": ["Tangoe", "Calero-MDSL", "Cass Information Systems", "Sakon", "Brightfin", "OneVizion", "G2 Strategies", "Tellasoft", "vCom Solutions", "MobilityCentral"],
-    "VoIP Solutions": ["RingCentral MVP", "8x8 X Series", "Nextiva One", "Zoom Phone", "Vonage Business Communications", "Dialpad Talk", "GoToConnect", "Intermedia Unite", "Microsoft Teams Phone", "Ooma Office"],
 };
 
 // Helper to create a consistent hash from a string
@@ -156,9 +166,7 @@ export const allGeneratedServices: Service[] = Object.entries(rawProviderData).f
             logoUrl: logoUrl,
             logoHint: `logo ${providerName}`,
             keywords: categoryMeta?.keywords || [],
-            // De-randomized: Using domain-accurate features from category metadata
             features: categoryMeta?.features || ['Global 24/7 Support', 'Enterprise SLA', 'Advanced API Access'],
-            // De-randomized: Using domain-accurate benefits from category metadata
             benefits: categoryMeta?.benefits || 'Improve operational efficiency and scale your infrastructure instantly.',
             imageUrl: `https://picsum.photos/seed/${id}/600/400`,
             imageHint: getCategoryHint(categoryName),

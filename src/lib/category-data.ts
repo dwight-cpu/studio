@@ -256,5 +256,11 @@ export const categoryDetails: Record<string, { keywords: string[]; expertise: st
         expertise: ["Compliance Readiness", "Risk Assessment", "IT Attestation", "Gap Analysis", "Internal Audit"],
         features: ["Compliance Automation", "Continuous Audit Monitor", "Security Policy Templates", "Vendor Risk Assessments", "Evidence Collection Vault"],
         benefits: "Achieve and maintain your critical security certifications faster and with less manual effort using automated compliance tools."
+    },
+    "Compliance & Certification Services": {
+        keywords: ["ISO 27001", "SOC 1", "SOC 2", "SSAE 16", "SSAE 18", "Attestation", "Regulatory Audit", "Cyber Governance"],
+        expertise: ["Audit Readiness", "Framework Implementation", "Control Testing", "Policy Governance", "Risk Mitigation", "Technical Attestation"],
+        features: ["Automated Evidence Collection", "Audit-Ready Dashboards", "Gap Remediation Workflow", "Policy Management Engine", "Multi-Framework Mapping", "Vetting & Attestation Support"],
+        benefits: "Fast-track your path to ISO 27001 and SOC 2 Type II with expert-led guidance and automated compliance management platforms."
     }
 };
