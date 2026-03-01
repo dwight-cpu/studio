@@ -17,8 +17,9 @@ const leadershipTeam = [
         name: "Dwight Nelson",
         title: "President and CEO",
         bio: "Dwight is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $125M in revenue growth at leading companies.",
+        // USER: Replace the URL below with your specific image URL if needed
         imageUrl: "https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=800&auto=format&fit=crop",
-        imageHint: "seasoned male executive"
+        imageHint: "seasoned male executive with glasses"
     },
     {
         name: "Cheryl Davis",
