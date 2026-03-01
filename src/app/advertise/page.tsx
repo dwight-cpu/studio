@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from '@/hooks/use-toast';
-import { DollarSign, Loader2, ArrowLeft, ArrowRight, CreditCard, Lock, CheckCircle, FileText, Megaphone, Eye, Users, BarChart3 } from 'lucide-react';
+import { DollarSign, Loader2, ArrowLeft, ArrowRight, CreditCard, Lock, CheckCircle, FileText, Megaphone, Eye, Users, BarChart3, Video, Layers, Sparkles, MousePointer2 } from 'lucide-react';
 import Link from 'next/link';
 import { useUser } from '@/firebase';
 import { useRouter } from 'next/navigation';
@@ -20,6 +20,7 @@ import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
+import { motion } from 'framer-motion';
 
 const adSchema = z.object({
   companyName: z.string().min(2, "Company name is required."),
@@ -38,6 +39,39 @@ const paymentSchema = z.object({
 
 type AdFormValues = z.infer<typeof adSchema>;
 type PaymentFormValues = z.infer<typeof paymentSchema>;
+
+const showcaseFormats = [
+    {
+        title: "Video Authority",
+        description: "Engage decision-makers with high-fidelity technical walkthroughs.",
+        icon: Video,
+        stat: "3.8% Avg CTR",
+        color: "text-chart-1",
+        bg: "bg-chart-1/10",
+        imageUrl: "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?q=80&w=800&auto=format&fit=crop",
+        imageHint: "future technology"
+    },
+    {
+        title: "Interactive Discovery",
+        description: "Direct user engagement via dynamic multi-tier product callouts.",
+        icon: MousePointer2,
+        stat: "5.2x Engagement",
+        color: "text-chart-3",
+        bg: "bg-chart-3/10",
+        imageUrl: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=800&auto=format&fit=crop",
+        imageHint: "network security"
+    },
+    {
+        title: "Minimalist Trust",
+        description: "High-impact placements designed for elite brand recognition.",
+        icon: Sparkles,
+        stat: "Top 1% Visibility",
+        color: "text-chart-2",
+        bg: "bg-chart-2/10",
+        imageUrl: "https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=800&auto=format&fit=crop",
+        imageHint: "computer hardware"
+    }
+];
 
 export default function AdvertisePage() {
   const [step, setStep] = useState(1);
@@ -86,7 +120,7 @@ export default function AdvertisePage() {
   const adPreview = adForm.watch();
 
   return (
-    <div className="max-w-6xl mx-auto space-y-12 pb-24">
+    <div className="max-w-6xl mx-auto space-y-16 pb-24">
       {/* Header */}
       <div className="text-center space-y-4">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-black uppercase tracking-widest">
@@ -98,6 +132,48 @@ export default function AdvertisePage() {
             Connect with enterprise IT decision-makers and technology influencers across our global marketplace.
         </p>
       </div>
+
+      {/* Format Showcase Section */}
+      <section className="space-y-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 px-1 border-b border-white/5 pb-6">
+              <div className="space-y-1">
+                  <h2 className="text-2xl font-black uppercase italic tracking-tighter">High-Performance Formats</h2>
+                  <p className="text-sm text-muted-foreground font-medium">Select the creative strategy that best aligns with your campaign goals.</p>
+              </div>
+              <Badge variant="outline" className="font-black uppercase text-[10px] tracking-widest px-3 h-7 border-primary/20 bg-primary/5 text-primary">New: Video Embeds</Badge>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {showcaseFormats.map((format, i) => (
+                  <motion.div
+                    key={format.title}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: i * 0.1 }}
+                  >
+                      <Card className="h-full overflow-hidden border-none shadow-xl bg-card/50 backdrop-blur-sm group hover:ring-2 ring-primary/20 transition-all">
+                          <div className="relative aspect-video w-full overflow-hidden">
+                              <Image src={format.imageUrl} alt={format.title} fill className="object-cover transition-transform duration-700 group-hover:scale-110" data-ai-hint={format.imageHint} />
+                              <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                  <format.icon className="h-12 w-12 text-white drop-shadow-2xl" />
+                              </div>
+                              <div className="absolute bottom-3 right-3">
+                                  <Badge className="bg-primary font-black uppercase text-[10px] tracking-widest">{format.stat}</Badge>
+                              </div>
+                          </div>
+                          <CardHeader className="p-6">
+                              <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center mb-4", format.bg)}>
+                                  <format.icon className={cn("h-5 w-5", format.color)} />
+                              </div>
+                              <CardTitle className="text-xl font-bold group-hover:text-primary transition-colors">{format.title}</CardTitle>
+                              <CardDescription className="text-xs leading-relaxed font-medium">{format.description}</CardDescription>
+                          </CardHeader>
+                      </Card>
+                  </motion.div>
+              ))}
+          </div>
+      </section>
       
       {step === 3 ? (
         <Card className="text-center p-16 shadow-2xl border-primary/20">
