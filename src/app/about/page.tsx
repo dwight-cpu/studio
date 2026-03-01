@@ -17,36 +17,36 @@ const leadershipTeam = [
         name: "Dwight Nelson",
         title: "President and CEO",
         bio: "Dwight is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $125M in revenue growth at leading companies.",
-        imageUrl: "https://images.unsplash.com/photo-1556157382-97dee2dcbddc?q=80&w=800&auto=format&fit=crop",
-        imageHint: "professional male executive"
+        imageUrl: "https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=800&auto=format&fit=crop",
+        imageHint: "seasoned male executive"
     },
     {
         name: "Cheryl Davis",
         title: "EVP Business Development",
         bio: "Cheryl leads our strategic partnership initiatives, bringing over 15 years of industry-leading experience in market expansion and vendor relations.",
         imageUrl: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=800&auto=format&fit=crop",
-        imageHint: "Cheryl Davis portrait"
+        imageHint: "professional woman executive"
     },
     {
         name: "Ernie Lee",
         title: "Chief Financial Officer",
         bio: "Ernie oversees our financial strategy and marketplace economics, ensuring sustainable growth and value for our partners and clients.",
-        imageUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=800&auto=format&fit=crop",
-        imageHint: "Ernie Lee portrait"
+        imageUrl: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=800&auto=format&fit=crop",
+        imageHint: "male professional portrait"
     },
     {
         name: "Rob Guastucci",
         title: "EVP Customer Experience",
         bio: "Rob is dedicated to ensuring that every interaction on the Letnix platform is seamless, valuable, and productive for our global user base.",
-        imageUrl: "https://images.unsplash.com/photo-1557862921-37829c790f19?q=80&w=800&auto=format&fit=crop",
-        imageHint: "Rob Guastucci portrait"
+        imageUrl: "https://images.unsplash.com/photo-1556157382-97dee2dcbddc?q=80&w=800&auto=format&fit=crop",
+        imageHint: "smiling male professional"
     },
     {
         name: "Tammy Ballowe",
         title: "EVP Operations",
         bio: "Tammy manages the complex logistics and operational infrastructure that powers our intelligent marketplace engine.",
-        imageUrl: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=800&auto=format&fit=crop",
-        imageHint: "Tammy Ballowe portrait"
+        imageUrl: "https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=800&auto=format&fit=crop",
+        imageHint: "female professional portrait"
     }
 ];
 
@@ -71,7 +71,7 @@ export default function AboutPage() {
         <section className="relative overflow-hidden rounded-3xl bg-card border shadow-2xl">
             <div className="grid lg:grid-cols-2 gap-0 items-center">
                 <div className="p-8 md:p-16 space-y-6">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-widest">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-black uppercase tracking-widest">
                         <Target className="h-3 w-3" />
                         Our Story
                     </div>
@@ -125,7 +125,7 @@ export default function AboutPage() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                 {leadershipTeam.map((member, i) => (
-                    <Card key={member.name} className="group overflow-hidden hover:shadow-xl transition-all duration-300 border-white/5 bg-card/50 backdrop-blur-sm">
+                    <Card key={member.name} className="group overflow-hidden hover:shadow-xl transition-all duration-300 border-white/5 bg-[#0A0A0A] backdrop-blur-sm">
                         <div className="relative aspect-[4/5] w-full grayscale group-hover:grayscale-0 transition-all duration-500">
                             <Image 
                                 src={member.imageUrl} 
@@ -134,11 +134,11 @@ export default function AboutPage() {
                                 className="object-cover object-top" 
                                 data-ai-hint={member.imageHint} 
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-card/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A] to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
                         </div>
                         <CardHeader className="pb-2 px-6 pt-6">
-                            <CardTitle className="text-xl font-black font-headline uppercase tracking-tight">{member.name}</CardTitle>
-                            <CardDescription className="text-primary font-black uppercase tracking-widest text-[10px]">{member.title}</CardDescription>
+                            <CardTitle className="text-xl font-black font-headline uppercase tracking-tight text-white">{member.name}</CardTitle>
+                            <CardDescription className="text-primary font-black uppercase tracking-widest text-[10px] mt-1">{member.title}</CardDescription>
                         </CardHeader>
                         <CardContent className="px-6 pb-6">
                             <p className="text-sm text-muted-foreground leading-relaxed font-medium italic">&quot;{member.bio}&quot;</p>
