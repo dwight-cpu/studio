@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Handshake, Search, Sparkles, Globe, UserPlus, ShoppingCart, Edit, Rocket, DollarSign, ShieldCheck, Zap, ArrowRight, CheckCircle2, Star } from 'lucide-react';
+import { Handshake, Search, Sparkles, Globe, UserPlus, ShoppingCart, Edit, Rocket, DollarSign, ShieldCheck, Zap, ArrowRight, CheckCircle2, Star, LayoutGrid } from 'lucide-react';
 import { categoryIconMap } from '@/lib/category-icons';
 import { categoryDetails } from '@/lib/category-data';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -152,7 +152,7 @@ const howItWorksSteps = [
 function CategoryCard({ category }: { category: { name: string; icon: string; color?: string } }) {
     const Icon = categoryIconMap[category.icon] || Globe;
     const details = categoryDetails[category.name];
-    const description = details ? `${details.keywords.slice(0, 3).join(', ')}...` : 'Explore solutions';
+    const description = details ? `${details.keywords.slice(0, 2).join(', ')}...` : 'Solutions';
     const colorClass = category.color || 'text-primary';
 
     const colorStyles: { [key: string]: { icon: string; bg: string; hoverBg: string } } = {
@@ -170,14 +170,14 @@ function CategoryCard({ category }: { category: { name: string; icon: string; co
         <Link href={`/commerce?category=${encodeURIComponent(category.name)}`} className="block h-full">
             <motion.div
                 className="h-full"
-                whileHover={{ y: -8, scale: 1.03 }}
+                whileHover={{ y: -4, scale: 1.02 }}
             >
-                <Card className="group h-full flex flex-col items-center text-center p-4 md:p-6 transition-colors duration-300 ease-in-out hover:bg-accent border-muted/40">
-                    <div className={cn("p-3 md:p-4 rounded-full mb-3 md:mb-4 transition-colors", styles.bg, styles.hoverBg)}>
-                        <Icon className={cn("h-6 w-6 md:h-8 md:w-8 transition-colors", styles.icon, "group-hover:text-primary-foreground")} />
+                <Card className="group h-full flex flex-col items-center text-center p-4 transition-colors duration-300 ease-in-out hover:bg-accent border-muted/40 bg-card/50">
+                    <div className={cn("p-2.5 rounded-full mb-2 transition-colors", styles.bg, styles.hoverBg)}>
+                        <Icon className={cn("h-5 w-5 transition-colors", styles.icon, "group-hover:text-primary-foreground")} />
                     </div>
-                    <CardTitle className="text-sm md:text-lg font-semibold leading-tight">{category.name}</CardTitle>
-                    <CardDescription className="mt-2 text-[10px] md:text-sm text-muted-foreground flex-grow line-clamp-2 md:line-clamp-none">{description}</CardDescription>
+                    <CardTitle className="text-xs font-bold leading-tight uppercase tracking-wider">{category.name}</CardTitle>
+                    <CardDescription className="mt-1 text-[9px] text-muted-foreground font-medium uppercase tracking-widest line-clamp-1">{description}</CardDescription>
                 </Card>
             </motion.div>
         </Link>
@@ -207,12 +207,11 @@ export default function HomePage() {
     () => firestore ? query(collection(firestore, 'testimonials'), orderBy('createdAt', 'desc')) : null,
     [firestore]
   );
-  const heroImageQuery = useMemoFirebase(() => firestore ? doc(firestore, 'homepageContent', 'heroImage') : null, [firestore]);
+  
   const partnerImageQuery = useMemoFirebase(() => firestore ? doc(firestore, 'homepageContent', 'partnerCtaImage') : null, [firestore]);
 
   const { data: categoriesFromDB, isLoading: isLoadingCategories } = useCollection<HomepageFeaturedCategory>(categoriesQuery);
   const { data: testimonialsFromDB, isLoading: isLoadingTestimonials } = useCollection<Testimonial>(testimonialsQuery);
-  const { data: heroImageData, isLoading: isLoadingHero } = useDoc<HomepageContent>(heroImageQuery);
   const { data: partnerImageData, isLoading: isLoadingPartner } = useDoc<HomepageContent>(partnerImageQuery);
 
   const featuredCategories = (categoriesFromDB && categoriesFromDB.length > 0)
@@ -223,32 +222,26 @@ export default function HomePage() {
     ? testimonialsFromDB
     : defaultTestimonials;
 
-  const defaultHeroImage = {
-    imageUrl: "https://images.unsplash.com/photo-1556740738-b6a63e27c4df?q=80&w=1470&auto=format&fit=crop",
-    imageHint: "IT services marketplace"
-  };
-
   const defaultPartnerImage = {
     imageUrl: "https://images.unsplash.com/photo-1521791136064-7986c2920216?q=80&w=1470&auto=format&fit=crop",
     imageHint: "business partnership meeting"
   };
 
-  const heroContent = heroImageData || defaultHeroImage;
   const partnerContent = partnerImageData || defaultPartnerImage;
 
   const isUserAdmin = user && !user.isAnonymous && (profile?.role === 'Admin' || user.email === 'dwight@volicron.com');
 
   return (
-    <div className="relative flex flex-col gap-16 md:gap-32 pb-16 md:pb-32">
-      {/* Hero Section */}
+    <div className="relative flex flex-col gap-16 md:gap-24 pb-16 md:pb-24">
+      {/* Optimized Hero Section with Embedded Categories */}
       <motion.section
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
         className="pt-4"
       >
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center px-4 md:px-0">
-            <div className="space-y-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center px-4 md:px-0">
+            <div className="lg:col-span-5 space-y-8">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider">
                     <Zap className="h-3 w-3" />
                     Revolutionizing IT Procurement
@@ -256,18 +249,18 @@ export default function HomePage() {
                 <h1 className="text-4xl md:text-6xl font-black tracking-tight leading-[1.1] md:leading-[1.05]">
                     The Intelligent <span className="text-primary italic">Marketplace</span> for Enterprise IT
                 </h1>
-                <p className="text-lg md:text-xl text-muted-foreground leading-relaxed max-w-xl">
+                <p className="text-lg text-muted-foreground leading-relaxed">
                     Source, compare, and deploy connectivity, security, and infrastructure services with AI-driven precision.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4">
                     <Button asChild size="lg" className="h-14 px-8 text-base font-bold shadow-lg shadow-primary/20">
                         <Link href="/commerce">
-                            Explore Marketplace <ArrowRight className="ml-2 h-5 w-5" />
+                            Marketplace <ArrowRight className="ml-2 h-5 w-5" />
                         </Link>
                     </Button>
                     <Button asChild variant="outline" size="lg" className="h-14 px-8 text-base font-bold border-2">
                         <Link href="/match">
-                            Try Smart Match
+                            Smart Match
                         </Link>
                     </Button>
                 </div>
@@ -285,18 +278,37 @@ export default function HomePage() {
                     </div>
                 </div>
             </div>
-            <div className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl border">
-                {isLoadingHero ? <Skeleton className="h-full w-full"/> : (
-                    <Image 
-                        src={heroContent.imageUrl} 
-                        alt={heroContent.imageHint} 
-                        fill 
-                        className="object-cover"
-                        data-ai-hint={heroContent.imageHint}
-                        priority
-                    />
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
+
+            <div className="lg:col-span-7">
+                <div className="bg-muted/20 p-6 md:p-8 rounded-3xl border border-white/5 shadow-2xl relative overflow-hidden">
+                    <div className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none">
+                        <LayoutGrid className="h-64 w-64 text-primary" strokeWidth={0.5} />
+                    </div>
+                    <div className="relative z-10 space-y-6">
+                        <div className="flex items-center justify-between">
+                            <h2 className="text-xl font-black uppercase italic tracking-tight">Explore by Domain</h2>
+                            <Button asChild variant="ghost" className="h-8 px-3 text-[10px] font-black uppercase tracking-widest text-primary hover:bg-primary/10">
+                                <Link href="/commerce">View All <ArrowRight className="ml-1.5 h-3 w-3" /></Link>
+                            </Button>
+                        </div>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                            {isLoadingCategories ? (
+                                [...Array(6)].map((_, i) => <Skeleton key={i} className="h-24 rounded-2xl" />)
+                            ) : (
+                                featuredCategories.slice(0, 6).map((category, i) => (
+                                    <motion.div
+                                        key={category.name}
+                                        initial={{ opacity: 0, scale: 0.9 }}
+                                        animate={{ opacity: 1, scale: 1 }}
+                                        transition={{ delay: i * 0.05 }}
+                                    >
+                                        <CategoryCard category={category as {name: string, icon: string, color?: string}} />
+                                    </motion.div>
+                                ))
+                            )}
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
       </motion.section>
@@ -349,36 +361,6 @@ export default function HomePage() {
                     </Card>
                 </motion.div>
             ))}
-        </div>
-      </section>
-
-      {/* Featured Categories */}
-      <section className="px-4">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-            <div className="space-y-2">
-                <h2 className="text-3xl md:text-4xl font-black uppercase italic tracking-tight">Explore by Domain</h2>
-                <p className="text-muted-foreground text-lg">Vetted solutions for every critical infrastructure requirement.</p>
-            </div>
-            <Button asChild variant="ghost" className="font-bold text-primary hover:bg-primary/5 uppercase tracking-widest text-[10px]">
-                <Link href="/commerce">View All 40+ Categories <ArrowRight className="ml-2 h-4 w-4" /></Link>
-            </Button>
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-            {isLoadingCategories ? (
-                [...Array(6)].map((_, i) => <Skeleton key={i} className="h-40 rounded-2xl" />)
-            ) : (
-                featuredCategories.slice(0, 6).map((category, i) => (
-                    <motion.div
-                        key={category.name}
-                        initial={{ opacity: 0, scale: 0.9 }}
-                        whileInView={{ opacity: 1, scale: 1 }}
-                        viewport={{ once: true }}
-                        transition={{ delay: i * 0.05 }}
-                    >
-                        <CategoryCard category={category as {name: string, icon: string, color?: string}} />
-                    </motion.div>
-                ))
-            )}
         </div>
       </section>
 
