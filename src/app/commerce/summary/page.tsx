@@ -11,38 +11,14 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { BackButton } from '@/components/back-button';
-import { FileText, ShoppingCart, Trash2, CreditCard, Lock, Loader2, ImageIcon } from 'lucide-react';
+import { FileText, ShoppingCart, Trash2, CreditCard, Lock, Loader2, ImageIcon, Search } from 'lucide-react';
 import { useUser } from '@/firebase';
 import { sendServiceRequestEmail } from '@/app/actions/send-request-email';
 import { useCart } from '@/context/cart-context';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ContractDialog } from '../components/contract-dialog';
-import { useStorageUrl } from '@/hooks/use-storage-url';
-
-function CartItemImage({ path, name }: { path: string, name: string }) {
-    const { url, isLoading } = useStorageUrl(path);
-    
-    return (
-        <div className="h-16 w-16 rounded-md border bg-white flex items-center justify-center p-1 overflow-hidden relative">
-        {isLoading ? (
-            <Loader2 className="h-4 w-4 animate-spin text-primary/30" />
-        ) : url ? (
-            <Image
-                src={url}
-                alt={name}
-                width={64}
-                height={64}
-                className="object-contain"
-            />
-        ) : (
-            <div className="flex flex-col items-center justify-center h-full w-full">
-                <ImageIcon className="h-4 w-4 text-muted-foreground/30" />
-                <span className="text-[8px] font-black uppercase text-muted-foreground/50 text-center px-1 leading-tight">No Logo</span>
-            </div>
-        )}
-        </div>
-    );
-}
+import { BrandIdentity } from '@/components/brand-identity';
+import { cn } from '@/lib/utils';
 
 function SummaryPageContent() {
   const { user, profile } = useUser();
@@ -120,13 +96,18 @@ function SummaryPageContent() {
             <div className="bg-muted/20 p-8 rounded-full w-fit mx-auto ring-8 ring-muted/5 mb-4">
                 <ShoppingCart className="h-12 w-12 text-muted-foreground opacity-30" />
             </div>
-            <h1 className="text-3xl font-black uppercase italic tracking-tight">Cart Empty</h1>
-            <p className="text-muted-foreground font-medium max-w-xs mx-auto">
-                Select industry-leading technology services from the marketplace to begin your procurement request.
+            <h1 className="text-3xl font-black font-headline uppercase italic tracking-tight">Cart Repository Empty</h1>
+            <p className="text-muted-foreground font-medium max-w-xs mx-auto leading-relaxed">
+                Your procurement session has no active assets. Discover industry-leading technology services in the marketplace.
             </p>
-            <Button onClick={() => router.push('/commerce')} size="lg" className="font-black uppercase tracking-widest text-xs h-14 px-8 mt-4 shadow-lg shadow-primary/20">
-                Return to Marketplace
-            </Button>
+            <div className="flex justify-center gap-4 pt-4">
+                <Button onClick={() => router.push('/commerce')} size="lg" className="font-black uppercase tracking-widest text-xs h-14 px-8 shadow-lg shadow-primary/20">
+                    Return to Marketplace
+                </Button>
+                <Button onClick={() => router.push('/match')} variant="outline" size="lg" className="font-black uppercase tracking-widest text-xs h-14 px-8">
+                    Smart Match AI
+                </Button>
+            </div>
         </div>
     )
   }
@@ -142,8 +123,8 @@ function SummaryPageContent() {
                 <FileText className="h-8 w-8 text-primary" />
             </div>
             <div>
-                <h1 className="text-3xl font-black tracking-tight uppercase italic">Procurement Summary</h1>
-                <p className="text-muted-foreground text-sm font-medium">
+                <h1 className="text-3xl font-black font-headline tracking-tight uppercase italic leading-none">Procurement Summary</h1>
+                <p className="text-muted-foreground text-sm font-medium mt-1">
                     Review selected infrastructure and finalize your service profile.
                 </p>
             </div>
@@ -174,7 +155,7 @@ function SummaryPageContent() {
                         {cartItems.map((item) => (
                         <TableRow key={item.id} className="border-white/5 hover:bg-white/[0.02]">
                             <TableCell>
-                                <CartItemImage path={item.logoPath} name={item.provider} />
+                                <BrandIdentity name={item.provider} logoPath={item.logoPath} size="sm" />
                             </TableCell>
                             <TableCell>
                                 <p className="font-black text-sm uppercase tracking-tight">{item.name}</p>

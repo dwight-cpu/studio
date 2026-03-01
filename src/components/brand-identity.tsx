@@ -1,0 +1,84 @@
+'use client';
+
+import React, { useState, useMemo } from 'react';
+import { cn } from '@/lib/utils';
+import { getBrandColor, getBrandInitials } from '@/lib/brand-utils';
+import { useStorageUrl } from '@/hooks/use-storage-url';
+import { Loader2, ImageIcon } from 'lucide-react';
+
+interface BrandIdentityProps {
+    name: string;
+    logoPath?: string;
+    size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'custom';
+    className?: string;
+    fallbackClassName?: string;
+}
+
+const sizeMap = {
+    xs: 'h-6 w-6',
+    sm: 'h-10 w-14',
+    md: 'h-16 w-24',
+    lg: 'h-24 w-32',
+    xl: 'h-32 w-48',
+    custom: '',
+};
+
+const fontMap = {
+    xs: 'text-[6px]',
+    sm: 'text-[10px]',
+    md: 'text-[12px]',
+    lg: 'text-[16px]',
+    xl: 'text-[20px]',
+    custom: '',
+};
+
+/**
+ * Reusable component for consistent provider branding across the platform.
+ * Handles Storage URLs, external URLs, and high-fidelity typographic fallbacks.
+ */
+export function BrandIdentity({ name, logoPath, size = 'md', className, fallbackClassName }: BrandIdentityProps) {
+    const { url, isLoading } = useStorageUrl(logoPath);
+    const [hasError, setHasError] = useState(false);
+
+    const initials = useMemo(() => getBrandInitials(name), [name]);
+    const brandGradient = useMemo(() => getBrandColor(name), [name]);
+
+    if (isLoading) {
+        return (
+            <div className={cn("rounded-lg bg-muted/50 border flex items-center justify-center animate-pulse", sizeMap[size], className)}>
+                <Loader2 className="h-4 w-4 animate-spin text-primary/20" />
+            </div>
+        );
+    }
+
+    if (hasError || (!url && !isLoading)) {
+        return (
+            <div 
+                className={cn(
+                    "flex items-center justify-center rounded-lg border font-black text-white text-center uppercase p-1 leading-none shadow-lg ring-1 ring-inset ring-white/10 overflow-hidden shrink-0", 
+                    sizeMap[size],
+                    fontMap[size],
+                    initials.length > 6 && size === 'sm' ? "text-[8px] tracking-tighter" : "",
+                    className,
+                    fallbackClassName
+                )}
+                style={{ background: brandGradient }}
+            >
+                <span className="drop-shadow-md">{initials}</span>
+            </div>
+        );
+    }
+
+    return (
+        <div className={cn("shrink-0 relative rounded-lg border bg-white p-1.5 shadow-sm overflow-hidden", sizeMap[size], className)}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img 
+                src={url!} 
+                alt={name} 
+                className="h-full w-full object-contain" 
+                referrerPolicy="no-referrer"
+                onError={() => setHasError(true)}
+            />
+        </div>
+    );
+}

@@ -14,64 +14,17 @@ import { BackButton } from "@/components/back-button";
 import type { Service, Review } from '@/lib/types';
 import { CartControls } from '@/components/cart-controls';
 import { useCart, type CartItem } from '@/context/cart-context';
-import { useStorageUrl } from '@/hooks/use-storage-url';
 import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
 import { Textarea } from '@/components/ui/textarea';
+import { BrandIdentity } from '@/components/brand-identity';
 import { cn } from '@/lib/utils';
 
-// --- MOCK DATA ---
 const mockReviews: Review[] = [
     { id: 'rev1', author: 'Alex R.', avatarUrl: 'https://picsum.photos/seed/alex/100/100', rating: 5, comment: 'Exceptional service and seamless integration. The team was knowledgeable and supportive throughout the entire process. Highly recommend!', date: '2023-11-01' },
     { id: 'rev2', author: 'Samantha B.', avatarUrl: 'https://picsum.photos/seed/samantha/100/100', rating: 4, comment: 'Very happy with the outcome. The solution improved our performance significantly. There were some minor delays in the initial phase, but the team communicated well.', date: '2023-10-22' },
     { id: 'rev3', author: 'David C.', avatarUrl: 'https://picsum.photos/seed/david/100/100', rating: 5, comment: 'A truly professional and top-tier provider. They delivered exactly what was promised, on time and on budget. Will definitely work with them again.', date: '2023-09-15' },
 ];
-
-/**
- * Standardized Brand Identity Mapping for the Letnix Platform.
- */
-const brandColorMap: Record<string, string> = {
-    'verizon': 'linear-gradient(135deg, #FF0000, #CD0000)',
-    't-mobile': 'linear-gradient(135deg, #E20074, #B1005C)',
-    'cisco': 'linear-gradient(135deg, #00BCEB, #0096C1)',
-    'microsoft': 'linear-gradient(135deg, #00A4EF, #0078D7)',
-    'amazon': 'linear-gradient(135deg, #FF9900, #E47911)',
-    'aws': 'linear-gradient(135deg, #FF9900, #E47911)',
-    'google': 'linear-gradient(135deg, #4285F4, #34A853)',
-    'crowdstrike': 'linear-gradient(135deg, #FF0000, #000000)',
-    'palo alto': 'linear-gradient(135deg, #00ADEF, #008BCE)',
-    'equinix': 'linear-gradient(135deg, #E31B23, #0054A6)',
-    'at&t': 'linear-gradient(135deg, #00A8E0, #007EB3)',
-    'comcast': 'linear-gradient(135deg, #E30613, #00529B)',
-    'ringcentral': 'linear-gradient(135deg, #0073AE, #FF8B01)',
-    'zscaler': 'linear-gradient(135deg, #0072C6, #005A9E)',
-    'fortinet': 'linear-gradient(135deg, #ED1C24, #C1121C)',
-    'checkpoint': 'linear-gradient(135deg, #CC0000, #990000)',
-    'deloitte': 'linear-gradient(135deg, #86BC25, #628D19)',
-    'pwc': 'linear-gradient(135deg, #D04A02, #EB8C00)',
-    'ey': 'linear-gradient(135deg, #FFE600, #FFDB00)',
-    'kpmg': 'linear-gradient(135deg, #00338D, #005EB8)',
-    'nice': 'linear-gradient(135deg, #00AEEF, #0087BD)',
-    'genesys': 'linear-gradient(135deg, #FF4F19, #E33600)',
-    'talkdesk': 'linear-gradient(135deg, #4B0082, #3A006D)',
-    'five9': 'linear-gradient(135deg, #00AEEF, #0087BD)',
-    'salesforce': 'linear-gradient(135deg, #00A1E0, #0070D2)',
-    'hubspot': 'linear-gradient(135deg, #FF7A59, #FF5C35)',
-    'zoom': 'linear-gradient(135deg, #2D8CFF, #0B5FFF)',
-};
-
-function getBrandColor(name: string) {
-    const lowerName = name.toLowerCase();
-    for (const [brand, color] of Object.entries(brandColorMap)) {
-        if (lowerName.includes(brand)) return color;
-    }
-    let hash = 0;
-    for (let i = 0; i < name.length; i++) {
-        hash = name.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    const h = Math.abs(hash % 360);
-    return `linear-gradient(135deg, hsl(${h}, 70%, 45%), hsl(${(h + 40) % 360}, 70%, 35%))`;
-}
 
 function StarRating({ rating, onRatingChange, readOnly = false }: { rating: number, onRatingChange?: (newRating: number) => void, readOnly?: boolean }) {
     return (
@@ -135,47 +88,6 @@ function ReviewForm() {
     );
 }
 
-function SellerAvatar({ url, name }: { url?: string, name: string }) {
-    const [hasError, setHasError] = useState(false);
-    
-    const initials = useMemo(() => {
-        const clean = name.replace(/(Inc\.|Inc|Corp\.|Corp|LLC|Ltd\.|Ltd|Networks|Systems|Solutions|Business|Platform|Services)$/i, '').trim();
-        if (clean.length <= 8) return clean.toUpperCase();
-        
-        const words = clean.split(/[\s-]+/).filter(w => w.length > 0);
-        if (words.length >= 2) {
-            const abbr = words.map(w => w[0]).join('').toUpperCase();
-            if (abbr.length >= 2) return abbr.substring(0, 8);
-        }
-        return clean.substring(0, 8).toUpperCase();
-    }, [name]);
-
-    const brandGradient = useMemo(() => getBrandColor(name), [name]);
-
-    return (
-        <Avatar className="h-16 w-16 border-2 bg-white shadow-sm overflow-hidden">
-            {url && !hasError ? (
-                <AvatarImage 
-                    src={url} 
-                    alt={name} 
-                    className="object-contain p-1" 
-                    onError={() => setHasError(true)}
-                />
-            ) : (
-                <AvatarFallback 
-                    className={cn(
-                        "font-black text-white uppercase tracking-tighter text-center leading-none px-1 h-full w-full flex items-center justify-center",
-                        initials.length > 6 ? "text-[8px]" : initials.length > 4 ? "text-[10px]" : "text-[14px]"
-                    )}
-                    style={{ background: brandGradient }}
-                >
-                    {initials}
-                </AvatarFallback>
-            )}
-        </Avatar>
-    );
-}
-
 const getInitials = (name: string) => {
     if (!name) return "";
     return name.split(' ').map(n => n[0]).join('');
@@ -217,7 +129,7 @@ export default function ServiceDetailPage() {
       provider: service.seller.name,
       price: service.price,
       quantity: 1,
-      logoPath: service.logoUrl || service.logoPath,
+      logoPath: service.logoPath,
       logoHint: service.logoHint,
   };
 
@@ -248,7 +160,7 @@ export default function ServiceDetailPage() {
             <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between">
                 <div className="space-y-2">
                     <Badge className="bg-primary hover:bg-primary text-[10px] font-black uppercase tracking-widest px-3 h-6 border-none">{service.category}</Badge>
-                    <h1 className="text-3xl md:text-4xl font-black tracking-tight text-white uppercase italic">{service.title}</h1>
+                    <h1 className="text-3xl md:text-4xl font-black font-headline tracking-tight text-white uppercase italic">{service.title}</h1>
                 </div>
             </div>
           </div>
@@ -258,7 +170,7 @@ export default function ServiceDetailPage() {
                 <div className="bg-primary/10 p-2.5 rounded-xl">
                     <LayoutGrid className="h-5 w-5 text-primary" />
                 </div>
-                <h2 className="text-xl font-black uppercase italic tracking-tight">Solution Capabilities</h2>
+                <h2 className="text-xl font-black font-headline uppercase italic tracking-tight">Solution Capabilities</h2>
             </div>
             <div className="grid sm:grid-cols-2 gap-4">
                 {service.features.map((feature, index) => (
@@ -271,7 +183,7 @@ export default function ServiceDetailPage() {
           </div>
 
           <div className="space-y-4">
-            <h2 className="text-xl font-black uppercase italic tracking-tight">Strategic Context</h2>
+            <h2 className="text-xl font-black font-headline uppercase italic tracking-tight">Strategic Context</h2>
             <div className="text-muted-foreground leading-relaxed space-y-4 prose prose-sm max-w-none text-base">
               {service.description.split('\n\n').map((paragraph, index) => (
                 <p key={index} className="font-medium">{paragraph}</p>
@@ -280,7 +192,7 @@ export default function ServiceDetailPage() {
           </div>
 
           <div className="bg-muted/20 p-8 rounded-3xl border border-white/5">
-            <h2 className="text-xl font-black uppercase italic tracking-tight mb-4">Market Benefit</h2>
+            <h2 className="text-xl font-black font-headline uppercase italic tracking-tight mb-4">Market Benefit</h2>
              <p className="text-muted-foreground text-lg italic leading-relaxed">&quot;{service.benefits}&quot;</p>
           </div>
 
@@ -288,7 +200,7 @@ export default function ServiceDetailPage() {
           {otherServicesFromSeller.length > 0 && (
               <div className="space-y-6 pt-8">
                   <div className="flex items-center justify-between border-b border-white/5 pb-4">
-                      <h2 className="text-xl font-black uppercase italic tracking-tight">More from {service.seller.name}</h2>
+                      <h2 className="text-xl font-black font-headline uppercase italic tracking-tight">Ecosystem Portfolio: {service.seller.name}</h2>
                       <Button asChild variant="link" className="text-xs font-black uppercase tracking-widest text-primary">
                           <Link href={`/commerce?q=${encodeURIComponent(service.seller.name)}`}>View Full Portfolio &rarr;</Link>
                       </Button>
@@ -319,7 +231,7 @@ export default function ServiceDetailPage() {
             
           <div className="space-y-8">
             <div className="flex items-center justify-between">
-                <h2 className="text-xl font-black uppercase italic tracking-tight">Market Sentiment</h2>
+                <h2 className="text-xl font-black font-headline uppercase italic tracking-tight">Market Sentiment</h2>
                 <div className="flex items-center gap-2 bg-primary/10 px-3 py-1.5 rounded-full">
                     <Star className="h-4 w-4 text-primary fill-primary" />
                     <span className="text-sm font-black text-primary">{service.rating.toFixed(1)} / 5.0</span>
@@ -351,7 +263,7 @@ export default function ServiceDetailPage() {
 
           <Card className="border-none shadow-2xl bg-card/50">
             <CardHeader>
-                <CardTitle className="text-lg font-black uppercase italic tracking-tight">Submit Performance Record</CardTitle>
+                <CardTitle className="text-lg font-black font-headline uppercase italic tracking-tight">Submit Performance Record</CardTitle>
                 <CardDescription className="text-xs font-medium">Verified customer feedback contributes to provider scoring.</CardDescription>
             </CardHeader>
             <CardContent>
@@ -369,7 +281,7 @@ export default function ServiceDetailPage() {
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="flex items-center gap-4">
-                <SellerAvatar url={service.logoUrl} name={service.seller.name} />
+                <BrandIdentity name={service.seller.name} logoPath={service.logoPath} size="md" className="h-16 w-16" />
                 <div className="min-w-0">
                   <p className="font-black text-xl uppercase italic tracking-tighter leading-tight">{service.seller.name}</p>
                   <p className="text-[10px] font-black text-primary uppercase tracking-widest mt-1">Verified Pro Seller</p>

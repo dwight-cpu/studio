@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo, Suspense, useEffect } from "react";
@@ -34,111 +33,11 @@ import { Slider } from "@/components/ui/slider";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { BrandIdentity } from "@/components/brand-identity";
 import { cn } from "@/lib/utils";
 
-/**
- * Standardized Brand Identity Mapping for the Letnix Platform.
- * Maps technology leaders to their verified corporate color palettes.
- */
-const brandColorMap: Record<string, string> = {
-    'verizon': 'linear-gradient(135deg, #FF0000, #CD0000)',
-    't-mobile': 'linear-gradient(135deg, #E20074, #B1005C)',
-    'cisco': 'linear-gradient(135deg, #00BCEB, #0096C1)',
-    'microsoft': 'linear-gradient(135deg, #00A4EF, #0078D7)',
-    'amazon': 'linear-gradient(135deg, #FF9900, #E47911)',
-    'aws': 'linear-gradient(135deg, #FF9900, #E47911)',
-    'google': 'linear-gradient(135deg, #4285F4, #34A853)',
-    'crowdstrike': 'linear-gradient(135deg, #FF0000, #000000)',
-    'palo alto': 'linear-gradient(135deg, #00ADEF, #008BCE)',
-    'equinix': 'linear-gradient(135deg, #E31B23, #0054A6)',
-    'at&t': 'linear-gradient(135deg, #00A8E0, #007EB3)',
-    'comcast': 'linear-gradient(135deg, #E30613, #00529B)',
-    'ringcentral': 'linear-gradient(135deg, #0073AE, #FF8B01)',
-    'zscaler': 'linear-gradient(135deg, #0072C6, #005A9E)',
-    'fortinet': 'linear-gradient(135deg, #ED1C24, #C1121C)',
-    'checkpoint': 'linear-gradient(135deg, #CC0000, #990000)',
-    'deloitte': 'linear-gradient(135deg, #86BC25, #628D19)',
-    'pwc': 'linear-gradient(135deg, #D04A02, #EB8C00)',
-    'ey': 'linear-gradient(135deg, #FFE600, #FFDB00)',
-    'kpmg': 'linear-gradient(135deg, #00338D, #005EB8)',
-    'nice': 'linear-gradient(135deg, #00AEEF, #0087BD)',
-    'genesys': 'linear-gradient(135deg, #FF4F19, #E33600)',
-    'talkdesk': 'linear-gradient(135deg, #4B0082, #3A006D)',
-    'five9': 'linear-gradient(135deg, #00AEEF, #0087BD)',
-    'salesforce': 'linear-gradient(135deg, #00A1E0, #0070D2)',
-    'hubspot': 'linear-gradient(135deg, #FF7A59, #FF5C35)',
-    'zoom': 'linear-gradient(135deg, #2D8CFF, #0B5FFF)',
-    'ibm': 'linear-gradient(135deg, #006699, #0043ce)',
-};
-
-function getBrandColor(name: string) {
-    const lowerName = name.toLowerCase();
-    for (const [brand, color] of Object.entries(brandColorMap)) {
-        if (lowerName.includes(brand)) return color;
-    }
-    
-    let hash = 0;
-    for (let i = 0; i < name.length; i++) {
-        hash = name.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    const h = Math.abs(hash % 360);
-    return `linear-gradient(135deg, hsl(${h}, 70%, 45%), hsl(${(h + 40) % 360}, 70%, 35%))`;
-}
-
-/**
- * Robust logo renderer that uses standard img tags to bypass cloud proxy issues.
- * Includes an "Intelligent Brand Stamp" fallback if the image fails to load.
- */
-function ProviderLogoSmall({ url, name, size = "h-12 w-16" }: { url?: string, name: string, size?: string }) {
-    const [hasError, setHasError] = useState(false);
-
-    // Intelligent Brand Stamp logic (Up to 8 characters for Marketplace)
-    const initials = useMemo(() => {
-        const clean = name.replace(/(Inc\.|Inc|Corp\.|Corp|LLC|Ltd\.|Ltd|Networks|Systems|Solutions|Business|Platform|Services)$/i, '').trim();
-        if (clean.length <= 8) return clean.toUpperCase();
-        
-        const words = clean.split(/[\s-]+/).filter(w => w.length > 0);
-        if (words.length >= 2) {
-            // Try to get a clean abbreviation from multi-word names
-            const abbr = words.map(w => w[0]).join('').toUpperCase();
-            if (abbr.length >= 2) return abbr.substring(0, 8);
-        }
-        return clean.substring(0, 8).toUpperCase();
-    }, [name]);
-
-    const brandGradient = useMemo(() => getBrandColor(name), [name]);
-
-    if (hasError || !url) {
-        return (
-            <div 
-                className={cn(
-                    "flex items-center justify-center rounded-lg border font-black text-white text-center uppercase p-1 leading-none shadow-lg ring-1 ring-inset ring-white/20 overflow-hidden shrink-0", 
-                    size,
-                    initials.length > 6 ? "text-[8px] tracking-tighter" : initials.length > 4 ? "text-[10px] tracking-tight" : "text-[13px] tracking-tight"
-                )}
-                style={{ background: brandGradient }}
-            >
-                <span className="drop-shadow-md">{initials}</span>
-            </div>
-        );
-    }
-    
-    return (
-        <div className={cn("shrink-0 relative rounded-lg border bg-white p-1.5 shadow-sm overflow-hidden group-hover:shadow-md transition-shadow", size)}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img 
-                src={url} 
-                alt={name} 
-                className="h-full w-full object-contain" 
-                referrerPolicy="no-referrer"
-                onError={() => setHasError(true)}
-            />
-        </div>
-    );
-}
-
 function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { service: Service; onSelect: () => void; isSelected: boolean; selectionDisabled: boolean; }) {
-    const { seller, title, price, priceModel, id, logoUrl, rating, reviews, features } = service;
+    const { seller, title, price, priceModel, id, logoPath, rating, reviews, features } = service;
 
     const cartItem: CartItem = {
         id: id,
@@ -146,7 +45,7 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
         provider: seller.name,
         price: price,
         quantity: 1,
-        logoPath: logoUrl || "",
+        logoPath: logoPath || "",
         logoHint: `logo ${seller.name}`,
     };
 
@@ -163,7 +62,7 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
                                 </CardTitle>
                             </Link>
                         </div>
-                        <ProviderLogoSmall url={logoUrl} name={seller.name} />
+                        <BrandIdentity name={seller.name} logoPath={logoPath} size="sm" />
                     </div>
                     <div className="flex items-center gap-1.5 text-xs">
                         <div className="flex items-center bg-primary/10 px-1.5 py-0.5 rounded text-primary font-bold">
@@ -226,13 +125,13 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
 }
 
 function ServiceRow({ service, onSelect, isSelected, selectionDisabled }: { service: Service; onSelect: () => void; isSelected: boolean; selectionDisabled: boolean; }) {
-    const { seller, title, price, priceModel, id, logoUrl, rating } = service;
-    const cartItem: CartItem = { id, name: title, provider: seller.name, price, quantity: 1, logoPath: logoUrl || "", logoHint: seller.name };
+    const { seller, title, price, priceModel, id, logoPath, rating } = service;
+    const cartItem: CartItem = { id, name: title, provider: seller.name, price, quantity: 1, logoPath: logoPath || "", logoHint: seller.name };
 
     return (
         <Card className="overflow-hidden border-muted/60 hover:shadow-sm transition-shadow bg-card/40 group">
             <CardContent className="p-4 flex flex-col sm:flex-row items-center gap-4">
-                <ProviderLogoSmall url={logoUrl} name={seller.name} size="h-14 w-20" />
+                <BrandIdentity name={seller.name} logoPath={logoPath} size="md" className="w-20" />
                 <div className="flex-grow min-w-0 text-center sm:text-left">
                     <div className="flex flex-wrap justify-center sm:justify-start items-center gap-2 mb-1">
                         <Badge variant="outline" className="text-[10px] uppercase h-5 font-bold border-primary/20 text-primary">{service.category}</Badge>
@@ -457,7 +356,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                         <div className="bg-primary/10 p-2.5 rounded-xl">
                             <ShoppingCart className="h-6 w-6 text-primary" />
                         </div>
-                        <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase italic">The Marketplace</h1>
+                        <h1 className="text-2xl md:text-4xl font-black font-headline tracking-tight uppercase italic">The Marketplace</h1>
                     </div>
                     <p className="text-muted-foreground text-sm md:text-base max-w-md mb-8 leading-relaxed">
                         The world&apos;s most intelligent procurement engine for IT hardware, connectivity, and secure cloud infrastructure.
@@ -478,7 +377,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="start" className="w-[280px] max-h-[400px] overflow-y-auto">
-                                <DropdownMenuLabel className="text-[10px] uppercase font-black tracking-widest text-muted-foreground">Select Domain</DropdownMenuLabel>
+                                <DropdownMenuLabel className="text-[10px] uppercase font-black tracking-widest text-muted-foreground">Select Infrastructure Domain</DropdownMenuLabel>
                                 <DropdownMenuSeparator />
                                 {configuratorCategories.map(({ name, slug }) => (
                                     <DropdownMenuItem key={name} asChild className="text-xs font-bold uppercase tracking-wider">
@@ -529,7 +428,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                             </SheetTrigger>
                             <SheetContent side="left" className="w-[300px] sm:w-[400px]">
                                 <SheetHeader className="mb-8">
-                                    <SheetTitle className="text-xl font-black uppercase italic">Marketplace Filters</SheetTitle>
+                                    <SheetTitle className="text-xl font-black font-headline uppercase italic">Marketplace Filters</SheetTitle>
                                     <SheetDescription className="font-medium">Refine your technology search criteria.</SheetDescription>
                                 </SheetHeader>
                                 <div className="overflow-y-auto max-h-[calc(100vh-150px)] pr-2">
@@ -586,7 +485,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
 
                 <div className="flex items-center justify-between px-1">
                     <div className="flex items-center gap-3">
-                        <h2 className="text-sm md:text-xl font-black uppercase italic tracking-tight">Available Solutions ({filteredServices.length})</h2>
+                        <h2 className="text-sm md:text-xl font-black font-headline uppercase italic tracking-tight">Available Solutions ({filteredServices.length})</h2>
                         {selectedCategory !== 'all' && (
                             <Badge variant="secondary" className="gap-1.5 px-3 h-7 cursor-pointer text-[10px] font-bold uppercase tracking-wider bg-primary/10 text-primary hover:bg-primary/20 transition-colors" onClick={() => setSelectedCategory('all')}>
                                 {selectedCategory} <XSmall />
@@ -647,7 +546,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                         <div className="bg-muted/30 p-6 rounded-full mb-6 ring-8 ring-muted/10">
                             <Search className="h-10 w-10 md:h-12 md:w-12 text-muted-foreground opacity-50" />
                         </div>
-                        <h3 className="text-xl md:text-2xl font-black uppercase italic tracking-tight">Zero Alignment</h3>
+                        <h3 className="text-xl md:text-2xl font-black font-headline uppercase italic tracking-tight">Zero Alignment</h3>
                         <p className="text-sm text-muted-foreground max-w-xs mt-3 font-medium leading-relaxed">
                             No verified services match your current filters. Try broadening your criteria.
                         </p>

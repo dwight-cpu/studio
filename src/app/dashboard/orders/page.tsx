@@ -18,7 +18,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { allTransactions, currentUser } from '@/lib/data';
 import type { Transaction } from '@/lib/types';
-import { ShoppingCart, LogIn, Loader2, FileText, Search, ExternalLink, MessageSquare } from 'lucide-react';
+import { ShoppingCart, LogIn, Loader2, FileText, Search, ExternalLink, MessageSquare, Sparkles } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
 import { format } from 'date-fns';
 import { useUser } from '@/firebase';
@@ -68,7 +68,7 @@ export default function MyOrdersPage() {
               <div className="mx-auto bg-muted rounded-full p-4 w-fit ring-8 ring-muted/5">
                 <LogIn className="h-8 w-8 text-muted-foreground opacity-50" />
               </div>
-              <CardTitle className="text-2xl font-black uppercase italic tracking-tight">Identity Required</CardTitle>
+              <CardTitle className="text-2xl font-black font-headline uppercase italic tracking-tight">Identity Required</CardTitle>
               <CardDescription className="text-sm font-medium leading-relaxed">
                 Please authenticate to access your professional procurement history and managed service contracts.
               </CardDescription>
@@ -93,7 +93,7 @@ export default function MyOrdersPage() {
                 <ShoppingCart className="h-8 w-8 text-primary" />
             </div>
             <div>
-              <h1 className="text-3xl font-black tracking-tight uppercase italic leading-none mb-1">Order Repository</h1>
+              <h1 className="text-3xl font-black font-headline tracking-tight uppercase italic leading-none mb-1">Order Repository</h1>
               <p className="text-muted-foreground text-sm font-semibold tracking-wide">
                 Historical log of technology deployments and active service profiles.
               </p>
@@ -181,12 +181,17 @@ export default function MyOrdersPage() {
                                     <Search className="h-12 w-12 text-muted-foreground opacity-20" />
                                 </div>
                                 <div className="space-y-2">
-                                    <h3 className="text-2xl font-black uppercase italic text-muted-foreground/40 tracking-tighter">Empty Repository</h3>
-                                    <p className="text-sm text-muted-foreground max-w-xs font-medium">No procurement records found matching your specified filters.</p>
+                                    <h3 className="text-2xl font-black font-headline uppercase italic text-muted-foreground/40 tracking-tighter">Empty Repository</h3>
+                                    <p className="text-sm text-muted-foreground max-w-xs font-medium">No procurement records found in your account.</p>
                                 </div>
-                                <Button asChild variant="outline" className="font-black uppercase tracking-widest text-[10px] h-10 px-8 border-primary/20" onClick={() => setSearchTerm('')}>
-                                    Clear Discovery Filters
-                                </Button>
+                                <div className="flex justify-center gap-4">
+                                    <Button asChild className="font-black uppercase tracking-widest text-[10px] h-11 px-8 shadow-lg">
+                                        <Link href="/commerce">Browse Marketplace</Link>
+                                    </Button>
+                                    <Button asChild variant="outline" className="font-black uppercase tracking-widest text-[10px] h-11 px-8 border-primary/20">
+                                        <Link href="/match">Smart Match AI</Link>
+                                    </Button>
+                                </div>
                             </div>
                         </TableCell>
                     </TableRow>
