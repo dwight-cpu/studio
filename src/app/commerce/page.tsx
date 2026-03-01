@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo, Suspense, useEffect } from "react";
@@ -476,7 +477,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                                     <ChevronDown className="h-3 w-3 opacity-50" />
                                 </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="start" className="w-[240px]">
+                            <DropdownMenuContent align="start" className="w-[280px] max-h-[400px] overflow-y-auto">
                                 <DropdownMenuLabel className="text-[10px] uppercase font-black tracking-widest text-muted-foreground">Select Domain</DropdownMenuLabel>
                                 <DropdownMenuSeparator />
                                 {configuratorCategories.map(({ name, slug }) => (
