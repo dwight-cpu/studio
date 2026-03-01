@@ -77,7 +77,7 @@ function TrustBarLogo({ name, url }: { name: string, url: string }) {
     const brandGradient = useMemo(() => getBrandColor(name), [name]);
 
     return (
-        <div className="relative h-12 w-36 hover:scale-105 transition-transform duration-300 rounded-lg overflow-hidden flex items-center justify-center group shadow-sm border border-white/10">
+        <div className="relative h-12 w-36 hover:scale-105 transition-transform duration-300 rounded-lg overflow-hidden flex items-center justify-center group shadow-sm border border-white/10 bg-card/50">
             {url && !hasError ? (
                 <div className="h-full w-full bg-white p-2 flex items-center justify-center">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -93,7 +93,7 @@ function TrustBarLogo({ name, url }: { name: string, url: string }) {
                 <div 
                     className={cn(
                         "h-full w-full flex items-center justify-center font-black text-white text-center uppercase p-2 leading-none",
-                        initials.length > 10 ? "text-[8px] tracking-tighter" : initials.length > 8 ? "text-[10px] tracking-tight" : "text-[12px] tracking-widest"
+                        initials.length > 8 ? "text-[10px] tracking-tight" : "text-[12px] tracking-widest"
                     )}
                     style={{ background: brandGradient }}
                 >
@@ -233,7 +233,7 @@ export default function HomePage() {
 
   return (
     <div className="relative flex flex-col gap-16 md:gap-24 pb-16 md:pb-24">
-      {/* Optimized Hero Section with Consistent Typography */}
+      {/* Optimized Hero Section */}
       <motion.section
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -265,8 +265,8 @@ export default function HomePage() {
                     </Button>
                 </div>
                 
-                {/* Refined Trust Section with New Image Asset */}
-                <div className="flex items-center gap-6 pt-4">
+                {/* Standardized Trust Section */}
+                <div className="flex flex-wrap items-center gap-6 pt-4">
                     <div className="flex items-center gap-4">
                         <div className="flex -space-x-3">
                             {[1, 2, 3, 4].map(i => (
@@ -276,7 +276,7 @@ export default function HomePage() {
                                 </Avatar>
                             ))}
                         </div>
-                        <div className="text-base font-bold whitespace-nowrap">
+                        <div className="text-base font-black uppercase tracking-tight whitespace-nowrap">
                             500+ Businesses trust Letnix
                         </div>
                     </div>
@@ -327,12 +327,12 @@ export default function HomePage() {
       </motion.section>
 
       {/* Trust Bar */}
-      <section className="bg-muted/30 py-12 -mx-4 md:-mx-8 border-y border-white/5">
+      <section className="bg-muted/30 py-12 -mx-4 md:-mx-8 border-y border-white/5 overflow-hidden">
         <div className="container mx-auto px-4 text-center">
             <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground mb-8 opacity-60">
                 Partnering with Global Technology Leaders
             </p>
-            <div className="flex flex-wrap justify-center items-center gap-6 md:gap-8">
+            <div className="flex flex-wrap justify-center items-center gap-6 md:gap-8 lg:gap-12">
                 {partnerLogos.map(logo => (
                     <Link 
                         key={logo.name} 
