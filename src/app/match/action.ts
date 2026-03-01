@@ -46,19 +46,31 @@ export async function findMatchingProviders(
 
     const scoredServices = servicesInCategory.map((service) => {
       // Base score includes provider rating for baseline quality
-      let score = service.rating * 2; 
-      const matches: string[] = [];
+      let score = service.rating * 5; 
+      const uniqueHits: string[] = [];
       const idHash = service.id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
 
       // 1. PRIMARY TECHNICAL MATCH (High Weight)
       if (selectedKeyword && service.keywords.includes(selectedKeyword)) {
-        // If it's the provider's first keyword, it's their "Primary Specialization"
         const isPrimarySpec = service.keywords[0] === selectedKeyword;
-        score += isPrimarySpec ? 100 : 60;
-        matches.push(isPrimarySpec ? `expert specialization in ${selectedKeyword}` : `strong ${selectedKeyword} capabilities`);
+        score += isPrimarySpec ? 150 : 80;
+        uniqueHits.push(isPrimarySpec ? `expert-grade ${selectedKeyword} specialization` : `high proficiency in ${selectedKeyword}`);
       }
 
-      // 2. SEMANTIC DESCRIPTION ANALYSIS (Medium Weight)
+      // 2. FEATURE-LEVEL ALIGNMENT (Unique to Provider)
+      // We look for any feature the provider has that matches the "Expertise" or "Keywords"
+      const matchingFeatures = service.features.filter(f => 
+        f.toLowerCase().includes(expertise.toLowerCase()) || 
+        f.toLowerCase().includes(selectedKeyword.toLowerCase())
+      );
+      
+      if (matchingFeatures.length > 0) {
+          score += matchingFeatures.length * 20;
+          // Use the first unique matching feature in the note to ensure it sounds different from other cards
+          uniqueHits.push(`leverages its unique ${matchingFeatures[0].toLowerCase()} capability`);
+      }
+
+      // 3. SEMANTIC DESCRIPTION ANALYSIS
       if (projectDescription) {
         const desc = projectDescription.toLowerCase();
         let descHits = 0;
@@ -66,46 +78,51 @@ export async function findMatchingProviders(
             if (desc.includes(k.toLowerCase())) descHits++;
         });
         if (descHits > 0) {
-            score += descHits * 15;
-            matches.push(`aligns with ${descHits} core technical goals in your scope`);
+            score += descHits * 25;
+            // Don't add to uniqueHits if we already have too many, keep it concise
+            if (uniqueHits.length < 2) uniqueHits.push(`aligns with your specific goal of ${service.keywords[hashIndex(service.id, service.keywords.length)].toLowerCase()}`);
         }
       }
 
-      // 3. BUSINESS CONTEXT ALIGNMENT (Specific Phrasing)
+      // 4. BUSINESS CONTEXT ALIGNMENT (Low Weight for the Note, High for the Score)
       if (budget && budget !== 'undisclosed') {
-          score += 10;
-          matches.push(`optimized for ${budget} cost efficiency`);
+          score += 30;
       }
       
       if (timeline && timeline !== 'undetermined') {
-          score += 10;
-          matches.push(`verified ready for ${timeline} implementation`);
-      }
-
-      // 4. EXPERTISE ALIGNMENT
-      if (expertise && service.description.toLowerCase().includes(expertise.toLowerCase())) {
           score += 20;
-          matches.push(`expert-grade proficiency in ${expertise}`);
       }
 
-      // DYNAMIC REASON GENERATION (Consultant Note)
+      // DYNAMIC REASON GENERATION (High Fidelity Consulting)
       let reason = "";
-      if (matches.length > 0) {
-          const uniqueMatches = Array.from(new Set(matches));
-          // Rotate through professional intros based on service ID hash for variety
-          const intros = ["Strategic alignment:", "Recommended because it", "A top-tier fit that", "Vetted match:"];
-          const intro = intros[idHash % intros.length];
-          
-          if (uniqueMatches.length === 1) {
-              reason = `${intro} ${uniqueMatches[0]}.`;
-          } else if (uniqueMatches.length === 2) {
-              reason = `${intro} ${uniqueMatches[0]} and ${uniqueMatches[1]}.`;
-          } else {
-              const last = uniqueMatches.pop();
-              reason = `${intro} ${uniqueMatches.join(', ')}, and ${last}.`;
-          }
+      
+      // Narrative Rotation Logic
+      const intros = [
+          "Strategically aligned because it",
+          "A recommended fit that",
+          "Vetted specifically for how it",
+          "Distinguished by its ability to",
+          "A high-value selection that"
+      ];
+      
+      const conclusions = [
+          `ideal for your ${timeline || 'current'} deployment window.`,
+          `perfectly scaled for ${companySize || 'your'} organizational footprint.`,
+          `optimized for your ${budget || 'specified'} budget tier.`,
+          `highly effective for ${expertise.toLowerCase()} requirements.`
+      ];
+
+      const intro = intros[idHash % intros.length];
+      const conclusion = conclusions[idHash % conclusions.length];
+      
+      // Build the middle section using provider-specific benefits or features
+      // This is the key to making them different
+      const providerSpecificPoint = service.benefits.split('.')[0].toLowerCase();
+      
+      if (uniqueHits.length > 0) {
+          reason = `${intro} ${uniqueHits[0]}, ${providerSpecificPoint}, and is ${conclusion}`;
       } else {
-          reason = `A reliable option based on their verified ${service.rating.toFixed(1)} marketplace reputation.`;
+          reason = `${intro} ${providerSpecificPoint}, offering verified stability for your ${serviceCategory} requirements.`;
       }
 
       return {
@@ -118,11 +135,10 @@ export async function findMatchingProviders(
     // Sort by score
     const sorted = scoredServices.sort((a, b) => b.matchScore - a.matchScore);
     
-    // Normalize matchScore to be a percentage based on top score
+    // Normalize matchScore
     const topScore = sorted[0]?.matchScore || 1;
     const recommendations = sorted.map(rec => ({
         ...rec,
-        // Ensure scores are spread out and don't all look like 100%
         matchScore: Math.min(1, rec.matchScore / topScore)
     }));
 
@@ -132,4 +148,10 @@ export async function findMatchingProviders(
     console.error('Error in findMatchingProviders action:', error);
     return { error: `The matching engine encountered an operational error.` };
   }
+}
+
+// Simple helper to get a deterministic index for a string
+function hashIndex(str: string, max: number): number {
+    const hash = str.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+    return hash % max;
 }
