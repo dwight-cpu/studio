@@ -2,10 +2,9 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Award, Target, GitCommit, Handshake, Users, ShieldCheck, Cpu, ArrowRight, Linkedin, Facebook, Instagram, Twitter, Edit } from 'lucide-react';
+import { Award, Target, Handshake, Users, ShieldCheck, Cpu, ArrowRight, Linkedin, Twitter, Edit } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
-import CompanyLogo from "@/components/company-logo";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import type { HomepageContent } from '@/lib/types';
 import { doc } from 'firebase/firestore';
@@ -18,35 +17,35 @@ const leadershipTeam = [
         title: "President and CEO",
         bio: "Dwight is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $125M in revenue growth at leading companies.",
         imageUrl: "https://storage.googleapis.com/project-sparkle/v1/user_request_images/1d47155d-1638-4344-95a9-346d14878a87.jpeg",
-        imageHint: "male CEO portrait"
+        imageHint: "Dwight Nelson portrait"
     },
     {
         name: "Cheryl Davis",
         title: "EVP Business Development",
         bio: "Cheryl leads our strategic partnership initiatives, bringing over 15 years of industry-leading experience in market expansion and vendor relations.",
         imageUrl: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=800&auto=format&fit=crop",
-        imageHint: "female executive portrait"
+        imageHint: "Cheryl Davis portrait"
     },
     {
         name: "Ernie Lee",
         title: "Chief Financial Officer",
         bio: "Ernie oversees our financial strategy and marketplace economics, ensuring sustainable growth and value for our partners and clients.",
         imageUrl: "https://images.unsplash.com/photo-1590086782792-42dd2350140d?q=80&w=800&auto=format&fit=crop",
-        imageHint: "male CFO portrait"
+        imageHint: "Ernie Lee portrait"
     },
     {
         name: "Rob Guastucci",
         title: "EVP Customer Experience",
         bio: "Rob is dedicated to ensuring that every interaction on the Letnix platform is seamless, valuable, and productive for our global user base.",
         imageUrl: "https://images.unsplash.com/photo-1557862921-37829c790f19?q=80&w=800&auto=format&fit=crop",
-        imageHint: "professional man portrait"
+        imageHint: "Rob Guastucci portrait"
     },
     {
         name: "Tammy Ballowe",
         title: "EVP Operations",
         bio: "Tammy manages the complex logistics and operational infrastructure that powers our intelligent marketplace engine.",
         imageUrl: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=800&auto=format&fit=crop",
-        imageHint: "professional woman portrait"
+        imageHint: "Tammy Ballowe portrait"
     }
 ];
 
@@ -75,7 +74,7 @@ export default function AboutPage() {
                         <Target className="h-3 w-3" />
                         Our Story
                     </div>
-                    <h1 className="text-4xl md:text-6xl font-black tracking-tight leading-tight">
+                    <h1 className="text-4xl md:text-6xl font-black font-headline tracking-tight leading-tight">
                         We bridge the gap between <span className="text-primary italic">Strategy</span> and Technology.
                     </h1>
                     <p className="text-lg text-muted-foreground leading-relaxed">
@@ -98,9 +97,9 @@ export default function AboutPage() {
                     <div className="bg-primary/10 p-3 rounded-xl w-fit mb-4">
                         <Target className="h-6 w-6 text-primary" />
                     </div>
-                    <CardTitle className="text-2xl font-bold">Our Mission</CardTitle>
+                    <CardTitle className="text-2xl font-black font-headline">Our Mission</CardTitle>
                 </CardHeader>
-                <CardContent className="text-muted-foreground leading-relaxed">
+                <CardContent className="text-muted-foreground leading-relaxed font-medium">
                     To simplify complex technology decisions for global enterprises while strengthening security and enabling digital transformation—allowing our clients to stay competitive and focused on their core business.
                 </CardContent>
             </Card>
@@ -109,9 +108,9 @@ export default function AboutPage() {
                     <div className="bg-secondary/10 p-3 rounded-xl w-fit mb-4">
                         <ShieldCheck className="h-6 w-6 text-chart-2" />
                     </div>
-                    <CardTitle className="text-2xl font-bold">Our Commitment</CardTitle>
+                    <CardTitle className="text-2xl font-black font-headline">Our Commitment</CardTitle>
                 </CardHeader>
-                <CardContent className="text-muted-foreground leading-relaxed">
+                <CardContent className="text-muted-foreground leading-relaxed font-medium">
                     We identify and deliver the right solutions using proven and emerging technologies. Our consultative approach bridges the gap between business goals, IT strategy, and ROI.
                 </CardContent>
             </Card>
@@ -120,21 +119,22 @@ export default function AboutPage() {
         {/* Executive Team */}
         <section className="space-y-12">
             <div className="text-center space-y-4">
-                <h2 className="text-3xl md:text-4xl font-black uppercase italic tracking-tight">Executive Leadership</h2>
-                <p className="text-muted-foreground text-lg max-w-2xl mx-auto">Our team brings over 75 years of combined experience in driving technology innovation and revenue growth.</p>
+                <h2 className="text-3xl md:text-4xl font-black font-headline uppercase italic tracking-tight">Executive Leadership</h2>
+                <p className="text-muted-foreground text-lg max-w-2xl mx-auto font-medium">Our team brings over 75 years of combined experience in driving technology innovation and revenue growth.</p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                 {leadershipTeam.map((member, i) => (
-                    <Card key={member.name} className="group overflow-hidden hover:shadow-xl transition-all duration-300">
-                        <div className="relative h-64 w-full grayscale group-hover:grayscale-0 transition-all duration-500">
+                    <Card key={member.name} className="group overflow-hidden hover:shadow-xl transition-all duration-300 border-white/5 bg-card/50 backdrop-blur-sm">
+                        <div className="relative h-72 w-full grayscale group-hover:grayscale-0 transition-all duration-500">
                             <Image src={member.imageUrl} alt={member.name} fill className="object-cover" data-ai-hint={member.imageHint} />
+                            <div className="absolute inset-0 bg-gradient-to-t from-card/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                         </div>
-                        <CardHeader>
-                            <CardTitle className="text-xl font-bold">{member.name}</CardTitle>
-                            <CardDescription className="text-primary font-bold uppercase tracking-widest text-[10px]">{member.title}</CardDescription>
+                        <CardHeader className="pb-2">
+                            <CardTitle className="text-xl font-black font-headline uppercase tracking-tight">{member.name}</CardTitle>
+                            <CardDescription className="text-primary font-black uppercase tracking-widest text-[10px]">{member.title}</CardDescription>
                         </CardHeader>
                         <CardContent>
-                            <p className="text-sm text-muted-foreground leading-relaxed">{member.bio}</p>
+                            <p className="text-sm text-muted-foreground leading-relaxed font-medium italic">&quot;{member.bio}&quot;</p>
                         </CardContent>
                     </Card>
                 ))}
@@ -149,28 +149,28 @@ export default function AboutPage() {
                 { label: "Global Partners", value: "1,000+", icon: Handshake, color: "text-chart-2" },
                 { label: "Success Stories", value: "500+", icon: Users, color: "text-chart-4" },
             ].map((stat) => (
-                <Card key={stat.label} className="text-center py-8">
+                <Card key={stat.label} className="text-center py-8 bg-card/30 border-white/5">
                     <CardContent className="space-y-2">
                         <stat.icon className={cn("h-8 w-8 mx-auto mb-2", stat.color)} />
-                        <div className="text-3xl font-black">{stat.value}</div>
-                        <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{stat.label}</div>
+                        <div className="text-3xl font-black font-headline italic">{stat.value}</div>
+                        <div className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">{stat.label}</div>
                     </CardContent>
                 </Card>
             ))}
         </section>
         
         {/* Footer CTA */}
-        <section className="text-center py-16 bg-muted/20 rounded-3xl">
-            <h2 className="text-3xl font-bold mb-6">Ready to transform your technology stack?</h2>
+        <section className="text-center py-16 bg-muted/20 rounded-3xl border border-white/5">
+            <h2 className="text-3xl font-black font-headline uppercase italic mb-6">Ready to transform your technology stack?</h2>
             <div className="flex flex-col sm:flex-row justify-center gap-4">
-                <Button asChild size="lg" className="h-14 px-8 font-bold">
+                <Button asChild size="lg" className="h-14 px-8 font-black uppercase tracking-widest text-xs shadow-lg shadow-primary/20">
                     <Link href="/contact">Consult with an Expert <ArrowRight className="ml-2 h-4 w-4" /></Link>
                 </Button>
                 <div className="flex items-center gap-2 justify-center">
-                    <Button asChild variant="outline" size="icon" className="rounded-full">
+                    <Button asChild variant="outline" size="icon" className="rounded-full h-12 w-12 border-primary/20">
                         <Link href="https://www.linkedin.com/company/volicron/" target="_blank"><Linkedin className="h-4 w-4" /></Link>
                     </Button>
-                    <Button asChild variant="outline" size="icon" className="rounded-full">
+                    <Button asChild variant="outline" size="icon" className="rounded-full h-12 w-12 border-primary/20">
                         <Link href="#"><Twitter className="h-4 w-4" /></Link>
                     </Button>
                 </div>
@@ -179,7 +179,7 @@ export default function AboutPage() {
 
         {isUserAdmin && (
             <div className="fixed bottom-4 right-24 z-50">
-                <Button asChild size="icon" className="h-12 w-12 shadow-2xl">
+                <Button asChild size="icon" className="h-12 w-12 shadow-2xl rounded-full border-2">
                     <Link href="/dashboard/admin/homepage">
                         <Edit className="h-5 w-5" />
                         <span className="sr-only">Edit Page Content</span>
