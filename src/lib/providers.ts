@@ -116,8 +116,11 @@ const getCategoryHint = (category: string) => {
 
 /**
  * Transforms the curated registry into the flat Service array used by the app.
+ * Ensuring 100% semantic accuracy by pulling features/benefits from category metadata.
  */
 export const allGeneratedServices: Service[] = Object.entries(rawProviderData).flatMap(([categoryName, providers]) => {
+    const categoryMeta = categoryDetails[categoryName];
+    
     return providers.map((providerName) => {
         const id = `${slugify(categoryName)}-${slugify(providerName)}`;
         const logoUrl = getCompanyLogoUrl(providerName);
@@ -134,20 +137,6 @@ export const allGeneratedServices: Service[] = Object.entries(rawProviderData).f
         // Base price calculation (0 means "Contact for Quote")
         const basePrice = Math.abs(hash % 5) === 0 ? 0 : (20 + (Math.abs(hash % 100) * 5));
 
-        const featuresPool = [
-            '24/7 Global Support', 'Dedicated Success Manager', 'Advanced API Access',
-            'Real-time Analytics Dashboard', 'Custom Compliance Templates', 'White-glove Implementation',
-            'SLA-backed Uptime (99.99%)', 'Zero-Trust Integration', 'Automated Threat Hunting'
-        ];
-        
-        const benefitsPool = [
-            'Dramatically improve operational efficiency with automated workflows.',
-            'Scale your infrastructure instantly to meet global enterprise demand.',
-            'Strengthen your security posture with industry-leading threat intelligence.',
-            'Optimize technology spend with transparent, usage-based billing models.',
-            'Unlock deep business insights with advanced data visualization tools.'
-        ];
-
         return {
             id,
             seller: { 
@@ -158,7 +147,7 @@ export const allGeneratedServices: Service[] = Object.entries(rawProviderData).f
                 url: '#' 
             },
             title: `${providerName} ${categoryName} Solution`,
-            description: `A industry-leading ${categoryName} platform from ${providerName}, engineered for global scale and mission-critical reliability. Our solution integrates seamlessly with your existing IT stack to provide immediate ROI and long-term strategic value.`,
+            description: `A industry-leading ${categoryName} platform from ${providerName}, engineered for global scale and mission-critical reliability. Our solution focuses on ${categoryMeta?.keywords[0].toLowerCase()} and ${categoryMeta?.keywords[1].toLowerCase()}, integrating seamlessly with your existing IT stack to provide immediate ROI and long-term strategic value.`,
             category: categoryName as Service['category'],
             price: basePrice,
             rating: parseFloat(rating.toFixed(1)),
@@ -166,9 +155,11 @@ export const allGeneratedServices: Service[] = Object.entries(rawProviderData).f
             logoPath: `companies/${slugify(providerName)}/logo.png`,
             logoUrl: logoUrl,
             logoHint: `logo ${providerName}`,
-            keywords: categoryDetails[categoryName]?.keywords || [],
-            features: featuresPool.sort(() => 0.5 - Math.random()).slice(0, 5),
-            benefits: benefitsPool[Math.abs(hash % benefitsPool.length)],
+            keywords: categoryMeta?.keywords || [],
+            // De-randomized: Using domain-accurate features from category metadata
+            features: categoryMeta?.features || ['Global 24/7 Support', 'Enterprise SLA', 'Advanced API Access'],
+            // De-randomized: Using domain-accurate benefits from category metadata
+            benefits: categoryMeta?.benefits || 'Improve operational efficiency and scale your infrastructure instantly.',
             imageUrl: `https://picsum.photos/seed/${id}/600/400`,
             imageHint: getCategoryHint(categoryName),
             priceModel: priceModel,
