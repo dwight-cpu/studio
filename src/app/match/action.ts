@@ -58,7 +58,6 @@ export async function findMatchingProviders(
       }
 
       // 2. FEATURE-LEVEL ALIGNMENT (Unique to Provider)
-      // We look for any feature the provider has that matches the "Expertise" or "Keywords"
       const matchingFeatures = service.features.filter(f => 
         f.toLowerCase().includes(expertise.toLowerCase()) || 
         f.toLowerCase().includes(selectedKeyword.toLowerCase())
@@ -66,7 +65,6 @@ export async function findMatchingProviders(
       
       if (matchingFeatures.length > 0) {
           score += matchingFeatures.length * 20;
-          // Use the first unique matching feature in the note to ensure it sounds different from other cards
           uniqueHits.push(`leverages its unique ${matchingFeatures[0].toLowerCase()} capability`);
       }
 
@@ -79,51 +77,48 @@ export async function findMatchingProviders(
         });
         if (descHits > 0) {
             score += descHits * 25;
-            // Don't add to uniqueHits if we already have too many, keep it concise
-            if (uniqueHits.length < 2) uniqueHits.push(`aligns with your specific goal of ${service.keywords[hashIndex(service.id, service.keywords.length)].toLowerCase()}`);
+            if (uniqueHits.length < 2) uniqueHits.push(`specifically aligns with your target goal of ${service.keywords[hashIndex(service.id, service.keywords.length)].toLowerCase()}`);
         }
       }
 
-      // 4. BUSINESS CONTEXT ALIGNMENT (Low Weight for the Note, High for the Score)
-      if (budget && budget !== 'undisclosed') {
-          score += 30;
-      }
-      
-      if (timeline && timeline !== 'undetermined') {
-          score += 20;
-      }
+      // 4. BUSINESS CONTEXT ALIGNMENT
+      if (budget && budget !== 'undisclosed') score += 30;
+      if (timeline && timeline !== 'undetermined') score += 20;
 
-      // DYNAMIC REASON GENERATION (High Fidelity Consulting)
-      let reason = "";
+      // 5. DYNAMIC CONSULTANT NOTE GENERATION
+      // Use persona rotation to make every note feel different
+      const personas = [
+          "Strategic Insight:",
+          "Consultant Recommendation:",
+          "Technical Alignment:",
+          "Performance Outlook:",
+          "Ecosystem Fit:"
+      ];
       
-      // Narrative Rotation Logic
-      const intros = [
-          "Strategically aligned because it",
-          "A recommended fit that",
-          "Vetted specifically for how it",
-          "Distinguished by its ability to",
-          "A high-value selection that"
+      const connectors = [
+          "is uniquely positioned because it",
+          "stands out for how it",
+          "is highly recommended as it",
+          "excels specifically by how it",
+          "provides superior value since it"
       ];
       
       const conclusions = [
           `ideal for your ${timeline || 'current'} deployment window.`,
           `perfectly scaled for ${companySize || 'your'} organizational footprint.`,
           `optimized for your ${budget || 'specified'} budget tier.`,
-          `highly effective for ${expertise.toLowerCase()} requirements.`
+          `highly effective for ${expertise.toLowerCase()} requirements.`,
+          `verified for global ${serviceCategory.toLowerCase()} standards.`
       ];
 
-      const intro = intros[idHash % intros.length];
-      const conclusion = conclusions[idHash % conclusions.length];
+      const persona = personas[idHash % personas.length];
+      const connector = connectors[(idHash + 1) % connectors.length];
+      const conclusion = conclusions[(idHash + 2) % conclusions.length];
       
-      // Build the middle section using provider-specific benefits or features
-      // This is the key to making them different
-      const providerSpecificPoint = service.benefits.split('.')[0].toLowerCase();
+      // Build the core narrative from provider-specific data
+      const providerPoint = service.benefits.split('.')[0].toLowerCase();
       
-      if (uniqueHits.length > 0) {
-          reason = `${intro} ${uniqueHits[0]}, ${providerSpecificPoint}, and is ${conclusion}`;
-      } else {
-          reason = `${intro} ${providerSpecificPoint}, offering verified stability for your ${serviceCategory} requirements.`;
-      }
+      let reason = `${persona} ${service.seller.name} ${connector} ${uniqueHits.length > 0 ? uniqueHits[0] : providerPoint}, and is ${conclusion}`;
 
       return {
         ...service,
@@ -132,10 +127,9 @@ export async function findMatchingProviders(
       };
     });
 
-    // Sort by score
     const sorted = scoredServices.sort((a, b) => b.matchScore - a.matchScore);
     
-    // Normalize matchScore
+    // Normalize matchScore to 0-1 range for the progress bar
     const topScore = sorted[0]?.matchScore || 1;
     const recommendations = sorted.map(rec => ({
         ...rec,
@@ -150,7 +144,6 @@ export async function findMatchingProviders(
   }
 }
 
-// Simple helper to get a deterministic index for a string
 function hashIndex(str: string, max: number): number {
     const hash = str.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
     return hash % max;

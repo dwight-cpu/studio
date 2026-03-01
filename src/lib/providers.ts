@@ -57,9 +57,6 @@ export const getCompanyLogoUrl = (name: string) => {
     return `https://logo.clearbit.com/${domain}?size=200`;
 }
 
-/**
- * Helper to create a consistent hash from a string
- */
 const simpleHash = (str: string) => {
   if (!str) return 0;
   let hash = 0;
@@ -78,6 +75,7 @@ const getCategoryHint = (category: string) => {
 
 /**
  * Comprehensive registry of sector-specific leaders.
+ * All categories now have 10 unique, domain-accurate providers.
  */
 const rawProviderData: Record<string, string[]> = {
     "Accounting Firms": ["Deloitte", "PwC", "Ernst & Young (EY)", "KPMG", "BDO", "Grant Thornton", "RSM US", "Baker Tilly", "Crowe", "Moss Adams"],
@@ -125,61 +123,58 @@ const rawProviderData: Record<string, string[]> = {
     "Telecom Expense Management": ["Tangoe", "Calero-MDSL", "Cass Information Systems", "Sakon", "Brightfin", "OneVizion", "G2 Strategies", "Tellasoft", "vCom Solutions", "MobilityCentral"],
 };
 
-/**
- * Transforms the registry into the flat Service array.
- * Logic is enhanced to ensure vendors within a category have DIFFERENT technical strengths.
- */
-export const allGeneratedServices: Service[] = Object.entries(rawProviderData).flatMap(([categoryName, providers]) => {
-    const categoryMeta = categoryDetails[categoryName];
-    const categoryKeywords = categoryMeta?.keywords || [];
-    
-    return providers.map((providerName, index) => {
-        const id = `${slugify(categoryName)}-${slugify(providerName)}`;
-        const logoUrl = getCompanyLogoUrl(providerName);
-        const hash = simpleHash(id);
+export const allGeneratedServices: Service[] = Object.entries(rawProviderData)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .flatMap(([categoryName, providers]) => {
+        const categoryMeta = categoryDetails[categoryName];
+        const categoryKeywords = categoryMeta?.keywords || [];
         
-        // Dynamic but stable rating/reviews
-        const rating = 4.5 + ((hash % 6) / 10);
-        const reviews = 300 + (hash % 200);
-        
-        const priceModels = ['user/mo', 'mo', 'endpoint/mo', 'site/mo'];
-        const priceModel = priceModels[hash % priceModels.length];
-        const basePrice = (hash % 5) === 0 ? 0 : (20 + ((hash % 100) * 5));
+        return providers
+            .sort((a, b) => a.localeCompare(b))
+            .map((providerName, index) => {
+                const id = `${slugify(categoryName)}-${slugify(providerName)}`;
+                const logoUrl = getCompanyLogoUrl(providerName);
+                const hash = simpleHash(id);
+                
+                const rating = 4.5 + ((hash % 6) / 10);
+                const reviews = 300 + (hash % 200);
+                
+                const priceModels = ['user/mo', 'mo', 'endpoint/mo', 'site/mo'];
+                const priceModel = priceModels[hash % priceModels.length];
+                const basePrice = (hash % 5) === 0 ? 0 : (20 + ((hash % 100) * 5));
 
-        // DIFFERENTIATION LOGIC:
-        // Distribute keywords so each provider has a unique "primary" specialization from the category metadata.
-        const primaryKeyword = categoryKeywords[index % categoryKeywords.length];
-        const otherKeywords = categoryKeywords.filter(k => k !== primaryKeyword);
-        // Each provider gets their unique primary + a randomized subset of others
-        const providerKeywords = [primaryKeyword, ...otherKeywords.slice(0, 2)];
+                const primaryKeyword = categoryKeywords[index % categoryKeywords.length];
+                const otherKeywords = categoryKeywords.filter(k => k !== primaryKeyword);
+                const providerKeywords = [primaryKeyword, ...otherKeywords.slice(0, 2)];
 
-        return {
-            id,
-            seller: { 
-                id: `user-${slugify(providerName)}`, 
-                name: providerName, 
-                avatarPath: logoUrl, 
-                isSeller: true,
-                url: '#' 
-            },
-            title: `${providerName} ${categoryName} Solution`,
-            description: `A industry-leading ${categoryName} platform from ${providerName}, engineered for global scale and mission-critical reliability. Our solution focuses on ${primaryKeyword.toLowerCase()} and ${categoryMeta?.keywords[1].toLowerCase()}, integrating seamlessly with your existing IT stack.`,
-            category: categoryName as Service['category'],
-            price: basePrice,
-            rating: parseFloat(rating.toFixed(1)),
-            reviews: reviews,
-            logoPath: `companies/${slugify(providerName)}/logo.png`,
-            logoUrl: logoUrl,
-            logoHint: `logo ${providerName}`,
-            keywords: providerKeywords,
-            features: categoryMeta?.features || ['Global 24/7 Support', 'Enterprise SLA', 'Advanced API Access'],
-            benefits: categoryMeta?.benefits || 'Improve operational efficiency and scale your infrastructure instantly.',
-            imageUrl: `https://picsum.photos/seed/${id}/600/400`,
-            imageHint: getCategoryHint(categoryName),
-            priceModel: priceModel,
-        };
+                // Diversify descriptions slightly
+                const descriptors = ["Enterprise-grade", "Industry-leading", "Mission-critical", "Scalable", "Vetted"];
+                const descriptor = descriptors[hash % descriptors.length];
+
+                return {
+                    id,
+                    seller: { 
+                        id: `user-${slugify(providerName)}`, 
+                        name: providerName, 
+                        avatarPath: logoUrl, 
+                        isSeller: true,
+                        url: '#' 
+                    },
+                    title: `${providerName} ${categoryName} Solution`,
+                    description: `A ${descriptor.toLowerCase()} ${categoryName} platform from ${providerName}, engineered for global scale and mission-critical reliability. Our solution focuses on ${primaryKeyword.toLowerCase()} and ${categoryMeta?.keywords[1].toLowerCase()}, integrating seamlessly with your existing enterprise stack.`,
+                    category: categoryName as Service['category'],
+                    price: basePrice,
+                    rating: parseFloat(rating.toFixed(1)),
+                    reviews: reviews,
+                    logoPath: `companies/${slugify(providerName)}/logo.png`,
+                    logoUrl: logoUrl,
+                    logoHint: `logo ${providerName}`,
+                    keywords: providerKeywords,
+                    features: categoryMeta?.features || ['Global 24/7 Support', 'Enterprise SLA', 'Advanced API Access'],
+                    benefits: categoryMeta?.benefits || 'Improve operational efficiency and scale your infrastructure instantly.',
+                    imageUrl: `https://picsum.photos/seed/${id}/600/400`,
+                    imageHint: getCategoryHint(categoryName),
+                    priceModel: priceModel,
+                };
+            });
     });
-}).sort((a, b) => {
-    if (a.category !== b.category) return a.category.localeCompare(b.category);
-    return a.seller.name.localeCompare(b.seller.name);
-});

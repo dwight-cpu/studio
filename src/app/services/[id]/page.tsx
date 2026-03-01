@@ -6,9 +6,9 @@ import Link from "next/link";
 import { allGeneratedServices } from "@/lib/providers";
 import { notFound, useParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Star, Briefcase, DollarSign, MessageSquare, Send } from "lucide-react";
+import { Star, Briefcase, DollarSign, MessageSquare, Send, ArrowRight, LayoutGrid, CheckCircle2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { BackButton } from "@/components/back-button";
 import type { Service, Review } from '@/lib/types';
@@ -114,20 +114,21 @@ function ReviewForm() {
     return (
         <form onSubmit={handleSubmit} className="space-y-4">
              <div>
-                <p className="font-medium mb-2">Your Rating</p>
+                <p className="font-medium mb-2 text-sm uppercase tracking-widest text-muted-foreground">Your Rating</p>
                 <StarRating rating={rating} onRatingChange={setRating} />
              </div>
              <div>
-                <p className="font-medium mb-2">Your Review</p>
+                <p className="font-medium mb-2 text-sm uppercase tracking-widest text-muted-foreground">Your Review</p>
                 <Textarea 
                     placeholder="Share your experience with this service..." 
                     value={comment}
                     onChange={(e) => setComment(e.target.value)}
                     rows={4}
+                    className="bg-card/50"
                 />
              </div>
-            <Button type="submit">
-                <Send className="mr-2 h-4 w-4" />
+            <Button type="submit" className="font-black uppercase tracking-widest text-[10px] h-10 px-6">
+                <Send className="mr-2 h-3.5 w-3.5" />
                 Submit Review
             </Button>
         </form>
@@ -137,7 +138,6 @@ function ReviewForm() {
 function SellerAvatar({ url, name }: { url?: string, name: string }) {
     const [hasError, setHasError] = useState(false);
     
-    // Intelligent Brand Stamp logic (Up to 8 characters)
     const initials = useMemo(() => {
         const clean = name.replace(/(Inc\.|Inc|Corp\.|Corp|LLC|Ltd\.|Ltd|Networks|Systems|Solutions|Business|Platform|Services)$/i, '').trim();
         if (clean.length <= 8) return clean.toUpperCase();
@@ -202,8 +202,13 @@ export default function ServiceDetailPage() {
     }
   }, [params.id]);
 
+  const otherServicesFromSeller = useMemo(() => {
+      if (!service) return [];
+      return allGeneratedServices.filter(s => s.seller.name === service.seller.name && s.id !== service.id).slice(0, 4);
+  }, [service]);
+
   if (!isClient || !service) {
-    return <div className="max-w-6xl mx-auto">Loading...</div>;
+    return <div className="max-w-6xl mx-auto py-12 flex justify-center"><Loader2 className="animate-spin h-8 w-8 text-primary" /></div>;
   }
 
   const serviceAsCartItem: CartItem = {
@@ -224,136 +229,213 @@ export default function ServiceDetailPage() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto">
+    <div className="max-w-6xl mx-auto pb-24">
       <BackButton />
-      <div className="grid md:grid-cols-3 gap-8 lg:gap-12">
-        <div className="md:col-span-2 space-y-8">
-          <div className="relative w-full h-64 rounded-lg overflow-hidden border">
+      
+      <div className="grid md:grid-cols-12 gap-8 lg:gap-12 items-start">
+        {/* Main Content */}
+        <div className="md:col-span-8 space-y-12">
+          <div className="relative w-full aspect-video rounded-3xl overflow-hidden border shadow-2xl">
             <Image
               src={service.imageUrl}
               alt={service.title}
               fill
               className="object-cover"
               data-ai-hint={service.imageHint}
+              priority
             />
-          </div>
-          <div>
-            <Badge variant="outline">{service.category}</Badge>
-            <h1 className="text-3xl font-bold tracking-tight mt-2">{service.title}</h1>
-            <div className="flex items-center gap-2 mt-2 text-muted-foreground">
-              <div className="flex items-center gap-1">
-                <Star className="w-4 h-4 text-primary fill-primary" />
-                <span className="font-bold text-foreground">{service.rating.toFixed(1)}</span>
-                <span>({service.reviews} reviews)</span>
-              </div>
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+            <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between">
+                <div className="space-y-2">
+                    <Badge className="bg-primary hover:bg-primary text-[10px] font-black uppercase tracking-widest px-3 h-6 border-none">{service.category}</Badge>
+                    <h1 className="text-3xl md:text-4xl font-black tracking-tight text-white uppercase italic">{service.title}</h1>
+                </div>
             </div>
-          </div>
-          <div>
-            <h2 className="text-xl font-semibold">Service Description</h2>
-            <div className="mt-2 text-muted-foreground leading-relaxed space-y-4 prose prose-sm max-w-full">
-              {service.description.split('\n\n').map((paragraph, index) => (
-                <p key={index}>{paragraph}</p>
-              ))}
-            </div>
-          </div>
-           <div>
-            <h2 className="text-xl font-semibold">Features</h2>
-             <ul className="mt-2 text-muted-foreground leading-relaxed space-y-2 list-disc list-inside">
-                {service.features.map((feature, index) => (
-                    <li key={index}>{feature}</li>
-                ))}
-            </ul>
-          </div>
-           <div>
-            <h2 className="text-xl font-semibold">Key Benefits</h2>
-             <p className="mt-2 text-muted-foreground leading-relaxed">{service.benefits}</p>
           </div>
 
-          <Separator />
-            
           <div className="space-y-6">
-            <h2 className="text-xl font-semibold">Customer Reviews</h2>
-            <div className="space-y-6">
-                {mockReviews.map((review) => (
-                    <div key={review.id} className="flex gap-4">
-                        <Avatar>
-                            <AvatarImage src={review.avatarUrl} alt={review.author} />
-                            <AvatarFallback>{getInitials(review.author)}</AvatarFallback>
-                        </Avatar>
-                        <div className="flex-1">
-                            <div className="flex items-center justify-between">
-                                <p className="font-semibold">{review.author}</p>
-                                <StarRating rating={review.rating} readOnly />
-                            </div>
-                            <p className="text-xs text-muted-foreground">{new Date(review.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
-                            <p className="text-sm mt-2">{review.comment}</p>
-                        </div>
+            <div className="flex items-center gap-4">
+                <div className="bg-primary/10 p-2.5 rounded-xl">
+                    <LayoutGrid className="h-5 w-5 text-primary" />
+                </div>
+                <h2 className="text-xl font-black uppercase italic tracking-tight">Solution Capabilities</h2>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-4">
+                {service.features.map((feature, index) => (
+                    <div key={index} className="flex items-start gap-3 p-4 rounded-xl bg-card border border-white/5 shadow-sm">
+                        <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+                        <span className="text-sm font-medium text-muted-foreground">{feature}</span>
                     </div>
                 ))}
             </div>
           </div>
 
-          <Separator />
-
-           <div className="space-y-6">
-            <h2 className="text-xl font-semibold">Leave a Review</h2>
-            <ReviewForm />
+          <div className="space-y-4">
+            <h2 className="text-xl font-black uppercase italic tracking-tight">Strategic Context</h2>
+            <div className="text-muted-foreground leading-relaxed space-y-4 prose prose-sm max-w-none text-base">
+              {service.description.split('\n\n').map((paragraph, index) => (
+                <p key={index} className="font-medium">{paragraph}</p>
+              ))}
+            </div>
           </div>
 
+          <div className="bg-muted/20 p-8 rounded-3xl border border-white/5">
+            <h2 className="text-xl font-black uppercase italic tracking-tight mb-4">Market Benefit</h2>
+             <p className="text-muted-foreground text-lg italic leading-relaxed">&quot;{service.benefits}&quot;</p>
+          </div>
+
+          {/* Other Services by Provider */}
+          {otherServicesFromSeller.length > 0 && (
+              <div className="space-y-6 pt-8">
+                  <div className="flex items-center justify-between border-b border-white/5 pb-4">
+                      <h2 className="text-xl font-black uppercase italic tracking-tight">More from {service.seller.name}</h2>
+                      <Button asChild variant="link" className="text-xs font-black uppercase tracking-widest text-primary">
+                          <Link href={`/commerce?q=${encodeURIComponent(service.seller.name)}`}>View Full Portfolio &rarr;</Link>
+                      </Button>
+                  </div>
+                  <div className="grid sm:grid-cols-2 gap-4">
+                      {otherServicesFromSeller.map(s => (
+                          <Link key={s.id} href={`/services/${s.id}`}>
+                              <Card className="hover:bg-accent/50 transition-colors border-none shadow-md bg-card/50 overflow-hidden group">
+                                  <div className="relative h-24 w-full">
+                                      <Image src={s.imageUrl} alt={s.title} fill className="object-cover opacity-40 group-hover:opacity-60 transition-opacity" />
+                                      <div className="absolute inset-0 bg-gradient-to-t from-card to-transparent" />
+                                      <div className="absolute bottom-2 left-3">
+                                          <Badge variant="outline" className="text-[8px] h-4 font-black uppercase tracking-widest bg-background/80 border-primary/20 text-primary">{s.category}</Badge>
+                                      </div>
+                                  </div>
+                                  <CardContent className="p-4 pt-2">
+                                      <h3 className="font-bold text-sm line-clamp-1 group-hover:text-primary transition-colors">{s.title}</h3>
+                                      <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider mt-1">${s.price.toLocaleString()} / {s.priceModel}</p>
+                                  </CardContent>
+                              </Card>
+                          </Link>
+                      ))}
+                  </div>
+              </div>
+          )}
+
+          <Separator className="opacity-50" />
+            
+          <div className="space-y-8">
+            <div className="flex items-center justify-between">
+                <h2 className="text-xl font-black uppercase italic tracking-tight">Market Sentiment</h2>
+                <div className="flex items-center gap-2 bg-primary/10 px-3 py-1.5 rounded-full">
+                    <Star className="h-4 w-4 text-primary fill-primary" />
+                    <span className="text-sm font-black text-primary">{service.rating.toFixed(1)} / 5.0</span>
+                </div>
+            </div>
+            <div className="grid gap-6">
+                {mockReviews.map((review) => (
+                    <Card key={review.id} className="border-none shadow-xl bg-card/30 backdrop-blur-sm overflow-hidden">
+                        <CardHeader className="flex flex-row items-center gap-4 pb-4">
+                            <Avatar className="h-10 w-10 border-2 border-primary/20 shadow-md">
+                                <AvatarImage src={review.avatarUrl} alt={review.author} />
+                                <AvatarFallback className="font-bold">{getInitials(review.author)}</AvatarFallback>
+                            </Avatar>
+                            <div className="flex-1 min-w-0">
+                                <div className="flex items-center justify-between">
+                                    <p className="font-black text-sm uppercase tracking-tight">{review.author}</p>
+                                    <StarRating rating={review.rating} readOnly />
+                                </div>
+                                <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">{new Date(review.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                            </div>
+                        </CardHeader>
+                        <CardContent>
+                            <p className="text-sm text-muted-foreground leading-relaxed italic">&quot;{review.comment}&quot;</p>
+                        </CardContent>
+                    </Card>
+                ))}
+            </div>
+          </div>
+
+          <Card className="border-none shadow-2xl bg-card/50">
+            <CardHeader>
+                <CardTitle className="text-lg font-black uppercase italic tracking-tight">Submit Performance Record</CardTitle>
+                <CardDescription className="text-xs font-medium">Verified customer feedback contributes to provider scoring.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <ReviewForm />
+            </CardContent>
+          </Card>
         </div>
 
-        <div className="md:col-span-1 space-y-6">
-          <Card>
+        {/* Sidebar Info */}
+        <div className="md:col-span-4 space-y-6 sticky top-24">
+          <Card className="border-none shadow-2xl bg-card/80 backdrop-blur-xl overflow-hidden">
+            <div className="bg-primary h-1 w-full" />
             <CardHeader>
-              <CardTitle>Seller Information</CardTitle>
+              <CardTitle className="text-xs font-black uppercase tracking-[0.2em] text-muted-foreground">Ecosystem Partner</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-6">
               <div className="flex items-center gap-4">
                 <SellerAvatar url={service.logoUrl} name={service.seller.name} />
-                <div>
-                  <p className="font-bold text-lg">{service.seller.name}</p>
-                  <p className="text-sm text-muted-foreground">Pro Seller</p>
+                <div className="min-w-0">
+                  <p className="font-black text-xl uppercase italic tracking-tighter leading-tight">{service.seller.name}</p>
+                  <p className="text-[10px] font-black text-primary uppercase tracking-widest mt-1">Verified Pro Seller</p>
                 </div>
               </div>
-              <Button variant="secondary" className="w-full" asChild>
+              <Button variant="outline" className="w-full h-12 font-black uppercase tracking-widest text-[10px] border-primary/20 hover:bg-primary/5 text-primary" asChild>
                 <Link href={`/dashboard/messages?recipient=${service.seller.id}`}>
                   <MessageSquare className="mr-2 h-4 w-4" />
-                  Chat with Seller
+                  Chat with Consultant
                 </Link>
               </Button>
             </CardContent>
           </Card>
           
-          <Card className="sticky top-24">
-            <CardHeader>
-              <CardTitle>Pricing</CardTitle>
+          <Card className="border-none shadow-2xl bg-card/80 backdrop-blur-xl overflow-hidden ring-2 ring-primary/20">
+            <CardHeader className="bg-muted/30">
+              <CardTitle className="text-xs font-black uppercase tracking-[0.2em]">Procurement Profile</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center justify-between text-2xl font-bold">
-                <span>Price</span>
-                <span>{service.price > 0 ? `$${service.price.toLocaleString()}` : "Contact Us"}</span>
+            <CardContent className="space-y-6 pt-6">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Contract Unit</span>
+                <div className="text-right">
+                    <div className="text-3xl font-black tracking-tighter">
+                        {service.price > 0 ? `$${service.price.toLocaleString()}` : "Custom Quote"}
+                    </div>
+                    <p className="text-[9px] font-black text-primary uppercase tracking-widest">per {service.priceModel}</p>
+                </div>
               </div>
-              <ul className="text-sm text-muted-foreground space-y-2">
-                  <li className="flex items-center"><Briefcase className="w-4 h-4 mr-2 text-primary"/>Standard package</li>
-                  <li className="flex items-center"><DollarSign className="w-4 h-4 mr-2 text-primary"/>One-time payment</li>
+              
+              <Separator className="bg-white/5" />
+              
+              <ul className="space-y-3">
+                  {[
+                      { icon: Briefcase, text: "Enterprise Tier Architecture" },
+                      { icon: DollarSign, text: "Transparent Global Billing" },
+                      { icon: Star, text: "99.99% Performance Guarantee" }
+                  ].map((item, i) => (
+                      <li key={i} className="flex items-center gap-3 text-[10px] font-black uppercase tracking-wider text-muted-foreground/80">
+                          <item.icon className="w-3.5 h-3.5 text-primary"/>
+                          {item.text}
+                      </li>
+                  ))}
               </ul>
-               <div className="flex flex-col gap-2">
+
+               <div className="flex flex-col gap-3 pt-4">
                 {service.price > 0 ? (
                   <>
-                    <CartControls item={serviceAsCartItem} />
-                    <Button size="lg" className="w-full" onClick={handleInitiateRequest}>
-                        Initiate Service Request
+                    <CartControls item={serviceAsCartItem} className="h-12 w-full font-black uppercase tracking-widest" />
+                    <Button size="lg" className="w-full h-14 font-black uppercase tracking-widest text-xs shadow-xl shadow-primary/20" onClick={handleInitiateRequest}>
+                        Initiate Service Request <ArrowRight className="ml-2 h-4 w-4" />
                     </Button>
                   </>
                 ) : (
-                  <Button size="lg" className="w-full" asChild>
+                  <Button size="lg" className="w-full h-14 font-black uppercase tracking-widest text-xs" asChild>
                     <Link href="/contact">
-                      Contact Sales
+                      Contact Sales Desk <ArrowRight className="ml-2 h-4 w-4" />
                     </Link>
                   </Button>
                 )}
               </div>
             </CardContent>
+            <CardFooter className="bg-muted/30 p-4 justify-center">
+                <p className="text-[9px] font-bold text-muted-foreground/60 uppercase tracking-widest flex items-center gap-2">
+                    <Star className="h-2.5 w-2.5" /> Secure Procurement Lifecycle
+                </p>
+            </CardFooter>
           </Card>
         </div>
       </div>
