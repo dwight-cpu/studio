@@ -120,6 +120,7 @@ const rawProviderData: Record<string, string[]> = {
     "Security Professional Services": ["Mandiant (Google Cloud)", "CrowdStrike Services", "Palo Alto Unit 42", "Secureworks Consulting", "GuidePoint Security", "Optiv Advisory", "NCC Group", "Rapid7 Services", "Kroll", "Verizon Professional Services"],
     "Server Hardware": ["Dell PowerEdge", "HPE ProLiant", "Lenovo ThinkSystem", "Cisco UCS", "IBM Power Systems", "Supermicro", "Oracle Sun Servers", "Inspur", "Huawei FusionServer", "ASUS Servers"],
     "Structured Cabling": ["Black Box", "Corning", "Panduit", "Belden", "CommScope", "Legrand", "Leviton", "Siemon", "Nexans", "Nexans Cabling Solutions"],
+    "Structured Cabling": ["Black Box", "Corning", "Panduit", "Belden", "CommScope", "Legrand", "Leviton", "Siemon", "Nexans", "Nexans Cabling Solutions"],
     "Telecom Expense Management": ["Tangoe", "Calero-MDSL", "Cass Information Systems", "Sakon", "Brightfin", "OneVizion", "G2 Strategies", "Tellasoft", "vCom Solutions", "MobilityCentral"],
 };
 
@@ -151,6 +152,17 @@ export const allGeneratedServices: Service[] = Object.entries(rawProviderData)
                 const descriptors = ["Enterprise-grade", "Industry-leading", "Mission-critical", "Scalable", "Vetted"];
                 const descriptor = descriptors[hash % descriptors.length];
 
+                // Assign Demos and Trials to populate the Showcase page
+                const hasDemo = (hash % 10) < 4; // 40% chance
+                const hasTrial = (hash % 10) < 3; // 30% chance
+                
+                const demoUrls = [
+                    'https://www.youtube.com/embed/zpjv7yOXW2U',
+                    'https://www.youtube.com/embed/9No-FiEInLA',
+                    'https://www.youtube.com/embed/6_6zDatQIsc',
+                    'https://www.youtube.com/embed/fW_v_Qu9scI',
+                ];
+
                 return {
                     id,
                     seller: { 
@@ -175,6 +187,8 @@ export const allGeneratedServices: Service[] = Object.entries(rawProviderData)
                     imageUrl: `https://picsum.photos/seed/${id}/600/400`,
                     imageHint: getCategoryHint(categoryName),
                     priceModel: priceModel,
+                    demoUrl: hasDemo ? demoUrls[hash % demoUrls.length] : undefined,
+                    trialUrl: hasTrial ? `https://${slugify(providerName)}.com/trial-access` : undefined,
                 };
             });
     });
