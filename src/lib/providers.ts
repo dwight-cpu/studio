@@ -75,7 +75,6 @@ const getCategoryHint = (category: string) => {
 
 /**
  * Comprehensive registry of sector-specific leaders.
- * All categories now have 10 unique, domain-accurate providers.
  */
 const rawProviderData: Record<string, string[]> = {
     "Accounting Firms": ["Deloitte", "PwC", "Ernst & Young (EY)", "KPMG", "BDO", "Grant Thornton", "RSM US", "Baker Tilly", "Crowe", "Moss Adams"],
@@ -120,7 +119,6 @@ const rawProviderData: Record<string, string[]> = {
     "Security Professional Services": ["Mandiant (Google Cloud)", "CrowdStrike Services", "Palo Alto Unit 42", "Secureworks Consulting", "GuidePoint Security", "Optiv Advisory", "NCC Group", "Rapid7 Services", "Kroll", "Verizon Professional Services"],
     "Server Hardware": ["Dell PowerEdge", "HPE ProLiant", "Lenovo ThinkSystem", "Cisco UCS", "IBM Power Systems", "Supermicro", "Oracle Sun Servers", "Inspur", "Huawei FusionServer", "ASUS Servers"],
     "Structured Cabling": ["Black Box", "Corning", "Panduit", "Belden", "CommScope", "Legrand", "Leviton", "Siemon", "Nexans", "Nexans Cabling Solutions"],
-    "Structured Cabling": ["Black Box", "Corning", "Panduit", "Belden", "CommScope", "Legrand", "Leviton", "Siemon", "Nexans", "Nexans Cabling Solutions"],
     "Telecom Expense Management": ["Tangoe", "Calero-MDSL", "Cass Information Systems", "Sakon", "Brightfin", "OneVizion", "G2 Strategies", "Tellasoft", "vCom Solutions", "MobilityCentral"],
 };
 
@@ -145,22 +143,30 @@ export const allGeneratedServices: Service[] = Object.entries(rawProviderData)
                 const basePrice = (hash % 5) === 0 ? 0 : (20 + ((hash % 100) * 5));
 
                 const primaryKeyword = categoryKeywords[index % categoryKeywords.length];
-                const otherKeywords = categoryKeywords.filter(k => k !== primaryKeyword);
-                const providerKeywords = [primaryKeyword, ...otherKeywords.slice(0, 2)];
+                const secondaryKeyword = categoryKeywords[(index + 1) % categoryKeywords.length];
+                const providerKeywords = [primaryKeyword, secondaryKeyword, ...categoryKeywords.slice(0, 1)];
 
-                // Diversify descriptions slightly
-                const descriptors = ["Enterprise-grade", "Industry-leading", "Mission-critical", "Scalable", "Vetted"];
+                const descriptors = ["Enterprise-grade", "Architecture-first", "Intelligence-led", "Next-gen", "Mission-critical", "Scalable", "Vetted"];
                 const descriptor = descriptors[hash % descriptors.length];
+
+                const templates = [
+                    `A ${descriptor.toLowerCase()} ${categoryName} platform from ${providerName}, engineered for global scale and mission-critical reliability. This solution focuses on ${primaryKeyword.toLowerCase()} and ${secondaryKeyword.toLowerCase()}, integrating seamlessly with your existing enterprise stack.`,
+                    `${providerName} offers this ${descriptor.toLowerCase()} ${categoryName} suite designed to optimize your organization's ${primaryKeyword.toLowerCase()} posture. Purpose-built for the modern enterprise, it delivers advanced capabilities in ${secondaryKeyword.toLowerCase()} while maintaining peak performance.`,
+                    `Unlock the power of ${primaryKeyword.toLowerCase()} with ${providerName}'s ${descriptor.toLowerCase()} ${categoryName} architecture. This solution is specifically tailored to address complex challenges in ${secondaryKeyword.toLowerCase()} and provides a robust framework for high-velocity digital transformation.`
+                ];
+                const description = templates[hash % templates.length];
 
                 // Assign Demos and Trials to populate the Showcase page
                 const hasDemo = (hash % 10) < 4; // 40% chance
                 const hasTrial = (hash % 10) < 3; // 30% chance
                 
+                // Use verified embeddable tech demo videos
                 const demoUrls = [
-                    'https://www.youtube.com/embed/zpjv7yOXW2U',
-                    'https://www.youtube.com/embed/9No-FiEInLA',
-                    'https://www.youtube.com/embed/6_6zDatQIsc',
-                    'https://www.youtube.com/embed/fW_v_Qu9scI',
+                    'https://www.youtube.com/embed/Z_khS_vEYbg', // Google Cloud Tech
+                    'https://www.youtube.com/embed/9No-FiEInLA', // Cisco Tech
+                    'https://www.youtube.com/embed/6_6zDatQIsc', // Microsoft Azure
+                    'https://www.youtube.com/embed/fW_v_Qu9scI', // CrowdStrike
+                    'https://www.youtube.com/embed/NpEaa2P7qZI', // AWS Tech
                 ];
 
                 return {
@@ -173,7 +179,7 @@ export const allGeneratedServices: Service[] = Object.entries(rawProviderData)
                         url: '#' 
                     },
                     title: `${providerName} ${categoryName} Solution`,
-                    description: `A ${descriptor.toLowerCase()} ${categoryName} platform from ${providerName}, engineered for global scale and mission-critical reliability. Our solution focuses on ${primaryKeyword.toLowerCase()} and ${categoryMeta?.keywords[1].toLowerCase()}, integrating seamlessly with your existing enterprise stack.`,
+                    description: description,
                     category: categoryName as Service['category'],
                     price: basePrice,
                     rating: parseFloat(rating.toFixed(1)),
