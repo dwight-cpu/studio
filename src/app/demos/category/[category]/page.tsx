@@ -14,7 +14,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Input } from '@/components/ui/input';
 import { AspectRatio } from '@/components/ui/aspect-ratio';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Video, Rocket, ArrowRight } from 'lucide-react';
+import { Loader2, Video, Rocket, ArrowRight, Star, ChevronRight, LayoutGrid, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -26,6 +26,8 @@ import { BackButton } from '@/components/back-button';
 import { CartControls } from '@/components/cart-controls';
 import type { CartItem } from '@/context/cart-context';
 import { categoryDetails } from '@/lib/category-data';
+import { motion } from 'framer-motion';
+import { BrandIdentity } from '@/components/brand-identity';
 
 const demoRequestSchema = z.object({
   name: z.string().min(2, "Name is required."),
@@ -88,20 +90,20 @@ function DemoRequestDialog({ service, children }: { service: Service; children: 
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Request a Demo</DialogTitle>
-          <DialogDescription>
-            Request a personalized demo for <strong>{service.title}</strong>. Our team will get back to you shortly.
+          <DialogTitle className="font-black uppercase italic">Request a Demo</DialogTitle>
+          <DialogDescription className="font-medium">
+            Schedule a technical deep-dive for <strong>{service.title}</strong>.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4">
                  <FormField
                     control={form.control}
                     name="name"
                     render={({ field }) => (
                         <FormItem>
-                            <FormLabel>Full Name</FormLabel>
-                            <FormControl><Input {...field} /></FormControl>
+                            <FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Full Name</FormLabel>
+                            <FormControl><Input className="h-11" {...field} /></FormControl>
                             <FormMessage />
                         </FormItem>
                     )}
@@ -111,8 +113,8 @@ function DemoRequestDialog({ service, children }: { service: Service; children: 
                     name="email"
                     render={({ field }) => (
                         <FormItem>
-                            <FormLabel>Email</FormLabel>
-                            <FormControl><Input type="email" {...field} /></FormControl>
+                            <FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Work Email</FormLabel>
+                            <FormControl><Input type="email" className="h-11" {...field} /></FormControl>
                             <FormMessage />
                         </FormItem>
                     )}
@@ -122,16 +124,16 @@ function DemoRequestDialog({ service, children }: { service: Service; children: 
                     name="company"
                     render={({ field }) => (
                         <FormItem>
-                            <FormLabel>Company (Optional)</FormLabel>
-                            <FormControl><Input {...field} /></FormControl>
+                            <FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Organization</FormLabel>
+                            <FormControl><Input className="h-11" {...field} /></FormControl>
                             <FormMessage />
                         </FormItem>
                     )}
                 />
-                <DialogFooter>
-                    <Button type="submit" disabled={isSubmitting}>
+                <DialogFooter className="pt-4">
+                    <Button type="submit" disabled={isSubmitting} className="w-full font-black uppercase tracking-widest text-[10px] h-12">
                          {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        Submit Request
+                        Initialize Request
                     </Button>
                 </DialogFooter>
             </form>
@@ -156,76 +158,99 @@ function ServiceDemoCard({ service, onSelect, isSelected, selectionDisabled }: {
 
   return (
     <>
-      <Card className="flex flex-col h-full overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
-        <CardHeader className="p-4">
-            <div className="aspect-video relative bg-muted rounded-md overflow-hidden border">
+      <Card className="flex flex-col h-full overflow-hidden transition-all duration-500 hover:shadow-2xl border-muted/40 group bg-card/40 backdrop-blur-sm">
+        <CardHeader className="p-0">
+            <div className="aspect-video relative bg-muted overflow-hidden">
               <Image
                 src={service.imageUrl}
                 alt={service.title}
                 fill
-                className="object-cover"
+                className="object-cover transition-transform duration-700 group-hover:scale-105"
                 data-ai-hint={service.imageHint}
                 loading="lazy"
               />
+              <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors" />
+              <div className="absolute top-3 left-3">
+                  <BrandIdentity name={service.seller.name} logoPath={service.logoPath} size="xs" className="h-8 w-8 rounded-lg shadow-xl" />
+              </div>
+              <div className="absolute bottom-3 right-3">
+                  <div className="flex items-center gap-1.5 bg-background/80 backdrop-blur-md px-2 py-1 rounded-md border border-white/10">
+                      <Star className="h-3 w-3 text-primary fill-primary" />
+                      <span className="text-[10px] font-black">{service.rating.toFixed(1)}</span>
+                  </div>
+              </div>
             </div>
         </CardHeader>
-        <CardContent className="p-4 pt-0 flex-grow space-y-2">
-            <CardTitle className="text-base font-bold line-clamp-2">{service.title}</CardTitle>
-            <CardDescription className="text-xs">by {service.seller.name}</CardDescription>
-             <div className="flex items-baseline gap-1 pt-2">
+        <CardContent className="p-5 flex-grow space-y-4">
+            <div className="space-y-1">
+                <CardTitle className="text-lg font-bold leading-tight group-hover:text-primary transition-colors line-clamp-2 h-12">{service.title}</CardTitle>
+                <CardDescription className="text-[10px] font-black uppercase tracking-widest text-primary/70">{service.seller.name}</CardDescription>
+            </div>
+            
+             <div className="space-y-2">
+                {service.features.slice(0, 2).map((f, i) => (
+                    <div key={i} className="flex items-center gap-2 text-[11px] text-muted-foreground font-medium">
+                        <CheckCircle2 className="h-3 w-3 text-primary shrink-0" />
+                        <span className="line-clamp-1">{f}</span>
+                    </div>
+                ))}
+             </div>
+
+             <div className="flex items-baseline gap-1 pt-2 border-t border-white/5 mt-auto">
                 {service.price > 0 ? (
                     <>
-                        <p className="text-2xl font-bold">${service.price.toLocaleString()}</p>
-                        <p className="text-sm text-muted-foreground">/mo</p>
+                        <p className="text-2xl font-black">${service.price.toLocaleString()}</p>
+                        <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest">/mo</p>
                     </>
                 ) : (
-                    <p className="text-lg font-semibold">Contact for Price</p>
+                    <p className="text-sm font-black uppercase tracking-widest text-muted-foreground">Custom Quote</p>
                 )}
             </div>
         </CardContent>
-        <CardFooter className="p-4 pt-0 flex flex-col items-start gap-3">
-           <div className="w-full flex flex-col gap-2">
+        <CardFooter className="p-5 pt-0 flex flex-col gap-3">
+           <div className="grid grid-cols-2 gap-2 w-full">
              {service.demoUrl ? (
-                <Button className="w-full" onClick={() => setIsDemoOpen(true)}>
-                  <Video className="mr-2 h-4 w-4" />
+                <Button className="font-black uppercase tracking-widest text-[9px] h-10 shadow-lg shadow-primary/20" onClick={() => setIsDemoOpen(true)}>
+                  <Video className="mr-1.5 h-3.5 w-3.5" />
                   Watch Demo
                 </Button>
               ) : (
                 <DemoRequestDialog service={service}>
-                  <Button className="w-full" variant="outline">Request a Demo</Button>
+                  <Button className="w-full font-black uppercase tracking-widest text-[9px] h-10" variant="outline">Request Demo</Button>
                 </DemoRequestDialog>
               )}
               {service.trialUrl && (
-                 <Button asChild variant="secondary" className="w-full">
+                 <Button asChild variant="secondary" className="font-black uppercase tracking-widest text-[9px] h-10 shadow-md">
                     <Link href={service.trialUrl} target="_blank">
-                        <Rocket className="mr-2 h-4 w-4" />
-                        Start Free Trial
+                        <Rocket className="mr-1.5 h-3.5 w-3.5" />
+                        Start Trial
                     </Link>
                  </Button>
               )}
            </div>
           
-            <CartControls item={cartItem} />
+            <CartControls item={cartItem} size="sm" className="w-full h-10 font-black uppercase tracking-widest text-[9px]" />
            
-            <div className="flex items-center space-x-2 pt-2 border-t w-full">
+            <div className="flex items-center justify-center space-x-2 pt-2 border-t border-white/5 w-full">
                 <Checkbox
                     id={`compare-${service.id}`}
                     onCheckedChange={onSelect}
                     checked={isSelected}
                     disabled={selectionDisabled && !isSelected}
+                    className="h-3.5 w-3.5"
                 />
                 <label
                     htmlFor={`compare-${service.id}`}
-                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                    className="text-[10px] font-black uppercase tracking-widest cursor-pointer opacity-60 hover:opacity-100 transition-opacity"
                 >
-                    Compare
+                    Compare Specs
                 </label>
             </div>
         </CardFooter>
       </Card>
       {service.demoUrl && (
         <Dialog open={isDemoOpen} onOpenChange={setIsDemoOpen}>
-          <DialogContent className="max-w-4xl p-0 border-0">
+          <DialogContent className="max-w-4xl p-0 border-none bg-black shadow-2xl overflow-hidden rounded-2xl">
             <DialogHeader className="sr-only">
               <DialogTitle>{service.title} Demo</DialogTitle>
             </DialogHeader>
@@ -236,7 +261,7 @@ function ServiceDemoCard({ service, onSelect, isSelected, selectionDisabled }: {
                 frameBorder="0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
-                className="w-full h-full rounded-lg"
+                className="w-full h-full"
               ></iframe>
             </AspectRatio>
           </DialogContent>
@@ -253,13 +278,13 @@ function CategoryPageContent() {
     const categorySlug = params.category as string;
 
     const { categoryName, services } = useMemo(() => {
-        const slugify = (str: string) => str.toLowerCase().replace(/\s+/g, '-').replace(/[()]/g, '');
+        const slugify = (str: string) => str.toLowerCase().replace(/\s+/g, '-').replace(/[()]/g, '').replace(/&/g, 'and');
         const name = Object.keys(categoryDetails).find(catName => slugify(catName) === categorySlug);
         
         if (!name) return { categoryName: null, services: [] };
 
         const filteredServices = allGeneratedServices.filter(
-            service => service.category === name
+            service => service.category === name && (service.demoUrl || service.trialUrl)
         );
         return { categoryName: name, services: filteredServices };
     }, [categorySlug]);
@@ -295,31 +320,66 @@ function CategoryPageContent() {
     };
 
     return (
-        <div className="space-y-8">
-            <BackButton />
-            <h1 className="text-3xl font-bold tracking-tight">Demos for {categoryName}</h1>
+        <div className="space-y-12 pb-24">
+            <div className="flex flex-col gap-6">
+                <nav className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                    <Link href="/demos" className="hover:text-primary transition-colors">The Showcase</Link>
+                    <ChevronRight className="h-3 w-3" />
+                    <span className="text-primary">{categoryName}</span>
+                </nav>
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                    <div className="space-y-2">
+                        <h1 className="text-3xl md:text-5xl font-black tracking-tight uppercase italic leading-none">{categoryName} <span className="text-primary">Showcase</span></h1>
+                        <p className="text-muted-foreground text-sm font-medium">Deep-dive demos and instant trials from verified ecosystem leaders.</p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                        <div className="bg-muted/20 px-4 py-2 rounded-xl border border-white/5 text-center">
+                            <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground/60 mb-0.5">Live Demos</p>
+                            <p className="text-xl font-black text-primary">{services.length}</p>
+                        </div>
+                        <Button asChild variant="outline" className="h-12 font-black uppercase tracking-widest text-[10px] px-6 border-white/10">
+                            <Link href={`/commerce?category=${encodeURIComponent(categoryName)}`}>
+                                <LayoutGrid className="mr-2 h-4 w-4" /> Full Category
+                            </Link>
+                        </Button>
+                    </div>
+                </div>
+            </div>
 
             {services.length > 0 ? (
-                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
                     {services.map(service => {
                         const isSelected = selectedServices.some(s => s.id === service.id);
                         const selectionDisabled = selectedServices.length >= 4;
                         return (
-                             <ServiceDemoCard 
-                                key={service.id} 
-                                service={service}
-                                onSelect={() => handleSelectService(service)}
-                                isSelected={isSelected}
-                                selectionDisabled={selectionDisabled}
-                            />
+                             <motion.div
+                                key={service.id}
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                             >
+                                <ServiceDemoCard 
+                                    service={service}
+                                    onSelect={() => handleSelectService(service)}
+                                    isSelected={isSelected}
+                                    selectionDisabled={selectionDisabled}
+                                />
+                             </motion.div>
                         )
                     })}
                 </div>
             ) : (
-                <Card className="text-center p-8">
-                    <CardTitle>No Demos Available</CardTitle>
-                    <CardDescription>There are currently no demos or trials for this category.</CardDescription>
-                </Card>
+                <div className="text-center py-24 space-y-6 bg-card/20 rounded-3xl border border-dashed border-white/5">
+                    <div className="bg-primary/10 p-6 rounded-full w-fit mx-auto">
+                        <ShieldCheck className="h-12 w-12 text-primary opacity-30" />
+                    </div>
+                    <div className="space-y-2">
+                        <h3 className="text-2xl font-black uppercase italic">Vetting in Progress</h3>
+                        <p className="text-muted-foreground max-w-xs mx-auto">No interactive demos are currently live for this domain. Please check back shortly or consult with our AI assistant.</p>
+                    </div>
+                    <Button asChild className="font-black uppercase tracking-widest text-[10px] h-11 px-8">
+                        <Link href="/demos">Return to Showcase</Link>
+                    </Button>
+                </div>
             )}
 
              <ComparisonToolbar 
@@ -333,7 +393,7 @@ function CategoryPageContent() {
 
 export default function CategoryDemosPage() {
     return (
-        <Suspense fallback={<Loader2 className="h-8 w-8 animate-spin" />}>
+        <Suspense fallback={<div className="flex h-screen items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>}>
             <CategoryPageContent />
         </Suspense>
     )
