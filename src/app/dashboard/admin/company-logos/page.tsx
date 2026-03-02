@@ -7,14 +7,19 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Building, Image as ImageIcon, UploadCloud, Loader2, Trash2, ShieldAlert, CheckCircle2, AlertCircle, RefreshCcw } from 'lucide-react';
-import { highestRatedProviders } from '@/lib/providers';
+import { allGeneratedServices } from '@/lib/providers';
 import Image from 'next/image';
 import { useStorageUrl } from '@/hooks/use-storage-url';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
 import { ref, uploadBytesResumable, deleteObject, getDownloadURL } from 'firebase/storage';
 import { cn } from '@/lib/utils';
 
-const uniqueProviders = [...new Map(highestRatedProviders.flatMap(c => c.providers).map(p => [p.logoPath, p])).values()].sort((a, b) => a.name.localeCompare(b.name));
+// Derive unique providers from the generated services list
+const uniqueProviders = [...new Map(allGeneratedServices.map(s => [s.seller.name, { 
+    id: s.seller.id, 
+    name: s.seller.name, 
+    logoPath: s.logoPath 
+}])).values()].sort((a, b) => a.name.localeCompare(b.name));
 
 const MAX_FILE_SIZE_MB = 5;
 const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
@@ -24,7 +29,6 @@ interface Provider {
     id: string;
     name: string;
     logoPath: string;
-    url: string;
 }
 
 function ProviderLogoUploader({ provider }: { provider: Provider }) {
@@ -32,7 +36,6 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
   const storage = useStorage();
   const { toast } = useToast();
   
-  // Use the hardened hook with failsafe timeout
   const { url: fetchedUrl, isLoading: isUrlLoading, error: urlError } = useStorageUrl(provider.logoPath);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const logoUrl = previewUrl || fetchedUrl;

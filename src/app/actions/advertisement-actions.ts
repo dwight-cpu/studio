@@ -5,8 +5,6 @@ import { revalidatePath } from 'next/cache';
 import { initializeFirebase as initializeFirebaseAdmin } from '@/firebase/server';
 import { getFirestore } from 'firebase-admin/firestore';
 import { z } from 'zod';
-import { getAuth } from 'firebase-auth';
-import { useUser } from '@/firebase';
 
 const advertisementSchema = z.object({
   companyName: z.string().min(1, 'Company Name is required'),

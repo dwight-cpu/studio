@@ -1,9 +1,10 @@
+
 "use client";
 
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Briefcase, Sparkles, LogOut, User, ShoppingCart, UserPlus, LogIn, Home, Bot, Mail, Users as UsersIcon, LayoutGrid, FileText, Shield, UserCog, FolderUp, Building, LifeBuoy, MessageSquare, LayoutTemplate, Video, DollarSign } from 'lucide-react';
+import { LayoutDashboard, Briefcase, Sparkles, LogOut, User, ShoppingCart, UserPlus, LogIn, Home, Bot, Mail, Users as UsersIcon, LayoutGrid, FileText, Shield, UserCog, FolderUp, Building, LifeBuoy, MessageSquare, LayoutTemplate, Video, DollarSign, Facebook, Linkedin, Twitter, Youtube, Award, ShieldCheck } from 'lucide-react';
 import {
   SidebarProvider,
   Sidebar,
@@ -64,8 +65,16 @@ const dashboardNavItems = [
 
 const companyNavItems = [
   { href: '/about', label: 'About Us', icon: UsersIcon },
+  { href: '/investors', label: 'Investors', icon: LayoutGrid },
+  { href: '/careers', label: 'Careers', icon: Briefcase },
   { href: '/contact', label: 'Contact Sales', icon: Mail },
   { href: '/advertise', label: 'Advertise', icon: DollarSign },
+];
+
+const resourcesNavItems = [
+  { href: '/newsroom', label: 'Newsroom', icon: MessageSquare },
+  { href: '/success-stories', label: 'Success Stories', icon: Award },
+  { href: '/trust-center', label: 'Trust Center', icon: ShieldCheck },
 ];
 
 const adminNavItems = [
@@ -74,6 +83,7 @@ const adminNavItems = [
     { href: '/dashboard/admin/advertisements', label: 'Advertisements', icon: DollarSign },
     { href: '/dashboard/admin/homepage', label: 'Homepage', icon: LayoutTemplate },
     { href: '/dashboard/admin/company-logos', label: 'Company Logos', icon: Building },
+    { href: '/dashboard/admin/public-files', label: 'Public Files', icon: FolderUp },
 ];
 
 function Header() {
@@ -110,7 +120,6 @@ function Header() {
         </div>
       </div>
 
-      {/* Desktop Main Navigation - Optimized Visibility */}
       <nav className="hidden lg:flex items-center gap-8 ml-4">
         {marketplaceNavItems.slice(1).map((item) => (
           <Link 
@@ -144,7 +153,6 @@ function Header() {
             </Link>
         </Button>
         
-        {/* Shopping Cart Button - Optimized Visibility */}
         <Button asChild variant="ghost" className="relative h-10 px-3 gap-2 border border-transparent hover:border-white/10 hover:bg-white/5">
             <Link href="/commerce/summary">
                 <ShoppingCart className="h-5 w-5 text-primary" />
@@ -291,6 +299,40 @@ function AppSidebarContent() {
                                 ))}
                             </>
                         )}
+                        <p className="px-4 mt-8 text-[9px] text-sidebar-foreground/40 font-black tracking-[0.3em] uppercase mb-4 group-data-[collapsible=icon]:hidden">Corporate</p>
+                        {companyNavItems.map((item) => (
+                             <SidebarMenuItem key={item.href}>
+                                <SidebarMenuButton
+                                    asChild
+                                    isActive={pathname.startsWith(item.href)}
+                                    tooltip={item.label}
+                                    onClick={handleLinkClick}
+                                    className="h-11 rounded-xl"
+                                >
+                                    <Link href={item.href}>
+                                        <item.icon className="h-4 w-4" />
+                                        <span className="text-xs font-bold uppercase tracking-wider">{item.label}</span>
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                        ))}
+                        <p className="px-4 mt-8 text-[9px] text-sidebar-foreground/40 font-black tracking-[0.3em] uppercase mb-4 group-data-[collapsible=icon]:hidden">Resources</p>
+                        {resourcesNavItems.map((item) => (
+                             <SidebarMenuItem key={item.href}>
+                                <SidebarMenuButton
+                                    asChild
+                                    isActive={pathname.startsWith(item.href)}
+                                    tooltip={item.label}
+                                    onClick={handleLinkClick}
+                                    className="h-11 rounded-xl"
+                                >
+                                    <Link href={item.href}>
+                                        <item.icon className="h-4 w-4" />
+                                        <span className="text-xs font-bold uppercase tracking-wider">{item.label}</span>
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                        ))}
                         {isUserAdmin && (
                             <>
                                 <p className="px-4 mt-8 text-[9px] text-sidebar-foreground/40 font-black tracking-[0.3em] uppercase mb-4 group-data-[collapsible=icon]:hidden">Administration</p>
@@ -312,34 +354,6 @@ function AppSidebarContent() {
                                 ))}
                             </>
                         )}
-                        <div className="px-2 my-6">
-                            <div className="h-px w-full bg-sidebar-border/50" />
-                        </div>
-                        <p className="px-4 text-[9px] text-sidebar-foreground/40 font-black tracking-[0.3em] uppercase mb-4 group-data-[collapsible=icon]:hidden">Corporate</p>
-                        {companyNavItems.map((item) => (
-                             <SidebarMenuItem key={item.href}>
-                                <SidebarMenuButton
-                                    asChild
-                                    isActive={pathname.startsWith(item.href)}
-                                    tooltip={item.label}
-                                    onClick={handleLinkClick}
-                                    className="h-11 rounded-xl"
-                                >
-                                    <Link href={item.href}>
-                                        <item.icon className="h-4 w-4" />
-                                        <span className="text-xs font-bold uppercase tracking-wider">{item.label}</span>
-                                    </Link>
-                                </SidebarMenuButton>
-                            </SidebarMenuItem>
-                        ))}
-                         <SidebarMenuItem>
-                            <SidebarMenuButton asChild tooltip="Become a Partner" onClick={handleLinkClick} className="h-11 rounded-xl">
-                                <Link href="/listings/create">
-                                    <UserPlus className="h-4 w-4" />
-                                    <span className="text-xs font-bold uppercase tracking-wider">Become a Partner</span>
-                                </Link>
-                            </SidebarMenuButton>
-                        </SidebarMenuItem>
                     </SidebarMenu>
                 </ScrollArea>
             </SidebarContent>
@@ -400,39 +414,61 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             <main className="p-4 lg:p-8 xl:p-12 flex-grow">
             {children}
             </main>
-            <footer className="p-8 lg:p-12 border-t bg-card/30">
+            <footer className="p-12 lg:p-24 border-t bg-card/30">
               <div className="container mx-auto">
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
-                    <div className="col-span-1 md:col-span-2 space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 mb-16">
+                    <div className="lg:col-span-2 space-y-8">
                         <CompanyLogo />
                         <p className="text-sm text-muted-foreground leading-relaxed max-w-sm font-medium">
                             Letnix is the world&apos;s most intelligent procurement engine for IT hardware, connectivity, and secure cloud infrastructure.
                         </p>
+                        <div className="flex gap-4">
+                            <Button asChild variant="outline" size="icon" className="rounded-full h-10 w-10 border-white/5 bg-white/5 hover:bg-primary transition-colors">
+                                <Link href="#"><Linkedin className="h-4 w-4" /></Link>
+                            </Button>
+                            <Button asChild variant="outline" size="icon" className="rounded-full h-10 w-10 border-white/5 bg-white/5 hover:bg-primary transition-colors">
+                                <Link href="#"><Twitter className="h-4 w-4" /></Link>
+                            </Button>
+                            <Button asChild variant="outline" size="icon" className="rounded-full h-10 w-10 border-white/5 bg-white/5 hover:bg-primary transition-colors">
+                                <Link href="#"><Facebook className="h-4 w-4" /></Link>
+                            </Button>
+                            <Button asChild variant="outline" size="icon" className="rounded-full h-10 w-10 border-white/5 bg-white/5 hover:bg-primary transition-colors">
+                                <Link href="#"><Youtube className="h-4 w-4" /></Link>
+                            </Button>
+                        </div>
                     </div>
-                    <div className="space-y-4">
+                    <div className="space-y-6">
                         <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">Marketplace</h4>
-                        <ul className="space-y-2">
+                        <ul className="space-y-3">
                             {marketplaceNavItems.map(item => (
-                                <li key={item.href}><Link href={item.href} className="text-sm text-muted-foreground hover:text-primary transition-colors font-medium">{item.label}</Link></li>
+                                <li key={item.href}><Link href={item.href} className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">{item.label}</Link></li>
                             ))}
                         </ul>
                     </div>
-                    <div className="space-y-4">
+                    <div className="space-y-6">
                         <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">Company</h4>
-                        <ul className="space-y-2">
+                        <ul className="space-y-3">
                             {companyNavItems.map(item => (
-                                <li key={item.href}><Link href={item.href} className="text-sm text-muted-foreground hover:text-primary transition-colors font-medium">{item.label}</Link></li>
+                                <li key={item.href}><Link href={item.href} className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">{item.label}</Link></li>
                             ))}
-                            <li><Link href="/terms" className="text-sm text-muted-foreground hover:text-primary transition-colors font-medium">Terms</Link></li>
-                            <li><Link href="/privacy" className="text-sm text-muted-foreground hover:text-primary transition-colors font-medium">Privacy</Link></li>
+                        </ul>
+                    </div>
+                    <div className="space-y-6">
+                        <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">Resources</h4>
+                        <ul className="space-y-3">
+                            {resourcesNavItems.map(item => (
+                                <li key={item.href}><Link href={item.href} className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">{item.label}</Link></li>
+                            ))}
+                            <li><Link href="/terms" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">Terms</Link></li>
+                            <li><Link href="/privacy" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">Privacy</Link></li>
                         </ul>
                     </div>
                 </div>
-                <div className="flex flex-col sm:flex-row justify-between items-center pt-8 border-t border-white/5 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/40">
+                <div className="flex flex-col sm:flex-row justify-between items-center pt-12 border-t border-white/5 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/40">
                     <p>&copy; {new Date().getFullYear()} Letnix Marketplace Global. All rights reserved.</p>
-                    <div className="flex gap-6 mt-4 sm:mt-0">
-                        <span>Identity Sync: Active</span>
-                        <span>Region: US-EAST-1</span>
+                    <div className="flex gap-8 mt-6 sm:mt-0">
+                        <span className="flex items-center gap-2"><Shield className="h-3 w-3" /> Identity Sync: Active</span>
+                        <span className="flex items-center gap-2"><Globe className="h-3 w-3" /> Region: US-EAST-1</span>
                     </div>
                 </div>
               </div>

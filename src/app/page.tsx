@@ -214,9 +214,12 @@ export default function HomePage() {
   const { data: testimonialsFromDB, isLoading: isLoadingTestimonials } = useCollection<Testimonial>(testimonialsQuery);
   const { data: partnerImageData, isLoading: isLoadingPartner } = useDoc<HomepageContent>(partnerImageQuery);
 
-  const featuredCategories = (categoriesFromDB && categoriesFromDB.length > 0)
-    ? [...categoriesFromDB].sort((a, b) => a.name.localeCompare(b.name))
-    : defaultFeaturedCategories.sort((a, b) => a.name.localeCompare(b.name));
+  const featuredCategories = useMemo(() => {
+    const list = (categoriesFromDB && categoriesFromDB.length > 0)
+      ? [...categoriesFromDB]
+      : [...defaultFeaturedCategories];
+    return list.sort((a, b) => a.name.localeCompare(b.name));
+  }, [categoriesFromDB]);
   
   const testimonials = (testimonialsFromDB && testimonialsFromDB.length > 0)
     ? testimonialsFromDB

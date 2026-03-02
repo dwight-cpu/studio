@@ -39,7 +39,8 @@ export default function MakeAdminPage() {
               title: 'Success!',
               description: 'You have been promoted to Admin.',
             });
-            setTimeout(() => router.push('/dashboard/admin/files'), 2000);
+            // Redirect to a valid existing admin page
+            setTimeout(() => router.push('/dashboard/admin/users'), 2000);
         } else {
             setErrorMessage(result.error || 'Unknown error');
             setStatus('error');

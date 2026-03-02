@@ -4,7 +4,7 @@ import React, { useState, useMemo } from 'react';
 import { cn } from '@/lib/utils';
 import { getBrandColor, getBrandInitials } from '@/lib/brand-utils';
 import { useStorageUrl } from '@/hooks/use-storage-url';
-import { Loader2, ImageIcon } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 
 interface BrandIdentityProps {
     name: string;
