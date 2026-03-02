@@ -35,6 +35,7 @@ import { AssistantChatWindow, FloatingWidgetButton } from './assistant/assistant
 import { useCart } from '@/context/cart-context';
 import { ScrollArea } from './ui/scroll-area';
 import { RoleBadge } from './admin/role-badge';
+import { cn } from '@/lib/utils';
 
 const getInitials = (name: string) => {
     if (!name) return 'V';
@@ -80,6 +81,7 @@ function Header() {
     const { user, profile, isUserLoading } = useUser();
     const { cartItems } = useCart();
     const auth = useAuth();
+    const pathname = usePathname();
 
     const handleLogout = () => {
         if (auth) {
@@ -101,82 +103,116 @@ function Header() {
     }
 
   return (
-    <header className="flex h-16 items-center gap-4 border-b bg-background px-4 lg:px-6 sticky top-0 z-30 lg:h-20">
+    <header className="flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-xl px-4 lg:px-8 sticky top-0 z-30 lg:h-24">
       <div className="flex items-center gap-4">
         <SidebarTrigger className="lg:hidden" />
         <div className="lg:hidden">
             <CompanyLogo />
         </div>
       </div>
-      <div className="flex w-full items-center justify-end gap-1">
-        <Button asChild variant="ghost" size="icon" className="lg:hidden h-8 w-8">
+
+      {/* Desktop Main Navigation - Integrated for faster browsing */}
+      <nav className="hidden lg:flex items-center gap-8 ml-4">
+        {marketplaceNavItems.slice(1).map((item) => (
+          <Link 
+            key={item.href} 
+            href={item.href} 
+            className={cn(
+              "text-[10px] font-black uppercase tracking-[0.2em] transition-all hover:text-primary hover:translate-y-[-1px]",
+              pathname === item.href ? "text-primary" : "text-muted-foreground/70"
+            )}
+          >
+            {item.label}
+          </Link>
+        ))}
+        <div className="h-4 w-px bg-white/10 mx-2" />
+        <Link 
+            href="/about" 
+            className={cn(
+              "text-[10px] font-black uppercase tracking-[0.2em] transition-all hover:text-primary",
+              pathname === "/about" ? "text-primary" : "text-muted-foreground/70"
+            )}
+        >
+            Our Story
+        </Link>
+      </nav>
+
+      <div className="flex w-full items-center justify-end gap-2 md:gap-4">
+        <Button asChild variant="ghost" size="icon" className="lg:hidden h-10 w-10">
             <Link href="/">
                 <Home className="h-5 w-5" />
                 <span className="sr-only">Home</span>
             </Link>
         </Button>
-        <Button asChild variant="ghost" size="icon" className="relative h-8 w-8">
+        
+        {/* Shopping Cart Button */}
+        <Button asChild variant="ghost" className="relative h-10 px-3 gap-2 border border-transparent hover:border-white/10 hover:bg-white/5">
             <Link href="/commerce/summary">
-                <ShoppingCart className="h-5 w-5" />
+                <ShoppingCart className="h-5 w-5 text-primary" />
                 {cartItems.length > 0 && (
-                    <span className="absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-black text-primary-foreground shadow-lg shadow-primary/20">
                         {cartItems.reduce((acc, item) => acc + item.quantity, 0)}
                     </span>
                 )}
-                <span className="sr-only">View Cart</span>
+                <span className="hidden md:inline text-[10px] font-black uppercase tracking-widest text-muted-foreground">Portfolio</span>
             </Link>
         </Button>
+
+        <div className="h-8 w-px bg-white/5 hidden lg:block mx-2" />
+
         {user && !user.isAnonymous ? (
             <DropdownMenu>
             <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="relative h-10 w-10 rounded-full">
-                <Avatar className="h-10 w-10 border-2 border-primary">
-                    <AvatarImage src={user.photoURL || ''} alt={user.displayName || 'User'} />
-                    <AvatarFallback>{getInitials(user.displayName || user.email || '')}</AvatarFallback>
-                </Avatar>
+                <Button variant="ghost" className="relative h-12 gap-3 pl-2 pr-4 rounded-xl border border-white/5 hover:bg-white/5">
+                    <Avatar className="h-8 w-8 border-2 border-primary shadow-lg">
+                        <AvatarImage src={user.photoURL || ''} alt={user.displayName || 'User'} />
+                        <AvatarFallback className="font-black text-[10px]">{getInitials(user.displayName || user.email || '')}</AvatarFallback>
+                    </Avatar>
+                    <div className="flex flex-col items-start text-left hidden md:flex">
+                        <span className="text-[10px] font-black uppercase tracking-wider line-clamp-1">{user.displayName?.split(' ')[0]}</span>
+                        <span className="text-[8px] font-bold text-muted-foreground/60 uppercase tracking-widest">{profile?.role || 'User'}</span>
+                    </div>
                 </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-56" align="end" forceMount>
-                <DropdownMenuLabel className="font-normal">
-                <div className="flex flex-col space-y-1">
-                    <p className="text-sm font-medium leading-none">{user.displayName}</p>
-                    <p className="text-xs leading-none text-muted-foreground">
-                    {user.email}
-                    </p>
-                    {profile && <RoleBadge role={profile.role} className="mt-2 w-fit" />}
-                </div>
+            <DropdownMenuContent className="w-64 p-2" align="end" forceMount>
+                <DropdownMenuLabel className="font-normal px-4 py-4">
+                    <div className="flex flex-col space-y-2">
+                        <p className="text-sm font-black uppercase tracking-tight leading-none">{user.displayName}</p>
+                        <p className="text-[10px] font-bold leading-none text-muted-foreground truncate opacity-60 italic">
+                            {user.email}
+                        </p>
+                        {profile && <RoleBadge role={profile.role} className="mt-2 w-fit" />}
+                    </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
+                <DropdownMenuItem asChild className="h-11 rounded-lg">
                   <Link href="/profile">
-                    <User className="mr-2 h-4 w-4" />
-                    <span>Profile</span>
+                    <User className="mr-3 h-4 w-4 text-primary" />
+                    <span className="text-xs font-bold uppercase tracking-wider">My Identity</span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild className="h-11 rounded-lg">
+                  <Link href="/dashboard">
+                    <LayoutDashboard className="mr-3 h-4 w-4 text-primary" />
+                    <span className="text-xs font-bold uppercase tracking-wider">Command Center</span>
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleLogout}>
-                <LogOut className="mr-2 h-4 w-4" />
-                <span>Log out</span>
+                <DropdownMenuItem onClick={handleLogout} className="h-11 rounded-lg text-destructive focus:text-destructive">
+                    <LogOut className="mr-3 h-4 w-4" />
+                    <span className="text-xs font-bold uppercase tracking-wider">Initialize Logout</span>
                 </DropdownMenuItem>
             </DropdownMenuContent>
             </DropdownMenu>
         ) : (
-            <>
-                <Button asChild variant="ghost" size="icon" className="lg:hidden h-8 w-8">
-                    <Link href="/login">
-                        <LogIn className="h-5 w-5" />
-                        <span className="sr-only">Login</span>
-                    </Link>
+            <div className="flex items-center gap-2">
+                <Button asChild variant="ghost" className="h-10 px-4 text-[10px] font-black uppercase tracking-widest">
+                    <Link href="/login">Login</Link>
                 </Button>
-                <div className="hidden lg:flex items-center gap-2">
-                    <Button asChild>
-                        <Link href="/login">Login</Link>
-                    </Button>
-                    <Button asChild variant="secondary">
-                        <Link href="/register">Register</Link>
-                    </Button>
-                </div>
-            </>
+                <Button asChild className="h-10 px-6 text-[10px] font-black uppercase tracking-widest shadow-lg shadow-primary/20">
+                    <Link href="/register">Join Ecosystem</Link>
+                </Button>
+            </div>
         )}
       </div>
     </header>
@@ -214,8 +250,8 @@ function AppSidebarContent() {
             </SidebarHeader>
             <SidebarContent>
                 <ScrollArea>
-                    <SidebarMenu>
-                        <p className="px-4 text-xs text-sidebar-foreground/50 font-semibold tracking-wider uppercase mb-2 group-data-[collapsible=icon]:hidden">Marketplace</p>
+                    <SidebarMenu className="px-3">
+                        <p className="px-4 text-[9px] text-sidebar-foreground/40 font-black tracking-[0.3em] uppercase mb-4 mt-2 group-data-[collapsible=icon]:hidden">Marketplace</p>
                         {marketplaceNavItems.map((item) => (
                             <SidebarMenuItem key={item.href}>
                                 <SidebarMenuButton
@@ -223,20 +259,21 @@ function AppSidebarContent() {
                                     isActive={item.href === '/' ? pathname === item.href : pathname.startsWith(item.href)}
                                     tooltip={item.label}
                                     onClick={handleLinkClick}
+                                    className="h-11 rounded-xl"
                                 >
                                     <Link href={item.href}>
-                                        <item.icon />
-                                        <span>{item.label}</span>
+                                        <item.icon className="h-4 w-4" />
+                                        <span className="text-xs font-bold uppercase tracking-wider">{item.label}</span>
                                     </Link>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
                         ))}
-                        <div className="px-2 my-2">
-                            <div className="h-px w-full bg-sidebar-border" />
+                        <div className="px-2 my-6">
+                            <div className="h-px w-full bg-sidebar-border/50" />
                         </div>
                         {user && !user.isAnonymous && (
                             <>
-                                <p className="px-4 text-xs text-sidebar-foreground/50 font-semibold tracking-wider uppercase mb-2 group-data-[collapsible=icon]:hidden">My Account</p>
+                                <p className="px-4 text-[9px] text-sidebar-foreground/40 font-black tracking-[0.3em] uppercase mb-4 group-data-[collapsible=icon]:hidden">My Account</p>
                                 {dashboardNavItems.map((item) => (
                                     <SidebarMenuItem key={item.href}>
                                         <SidebarMenuButton
@@ -244,10 +281,11 @@ function AppSidebarContent() {
                                             isActive={pathname.startsWith(item.href)}
                                             tooltip={item.label}
                                             onClick={handleLinkClick}
+                                            className="h-11 rounded-xl"
                                         >
                                             <Link href={item.href}>
-                                                <item.icon />
-                                                <span>{item.label}</span>
+                                                <item.icon className="h-4 w-4" />
+                                                <span className="text-xs font-bold uppercase tracking-wider">{item.label}</span>
                                             </Link>
                                         </SidebarMenuButton>
                                     </SidebarMenuItem>
@@ -256,7 +294,7 @@ function AppSidebarContent() {
                         )}
                         {isUserAdmin && (
                             <>
-                                <p className="px-4 mt-4 text-xs text-sidebar-foreground/50 font-semibold tracking-wider uppercase mb-2 group-data-[collapsible=icon]:hidden">Admin</p>
+                                <p className="px-4 mt-8 text-[9px] text-sidebar-foreground/40 font-black tracking-[0.3em] uppercase mb-4 group-data-[collapsible=icon]:hidden">Administration</p>
                                 {adminNavItems.map((item) => (
                                     <SidebarMenuItem key={item.href}>
                                         <SidebarMenuButton
@@ -264,20 +302,21 @@ function AppSidebarContent() {
                                             isActive={pathname.startsWith(item.href)}
                                             tooltip={item.label}
                                             onClick={handleLinkClick}
+                                            className="h-11 rounded-xl"
                                         >
                                             <Link href={item.href}>
-                                                <item.icon />
-                                                <span>{item.label}</span>
+                                                <item.icon className="h-4 w-4" />
+                                                <span className="text-xs font-bold uppercase tracking-wider">{item.label}</span>
                                             </Link>
                                         </SidebarMenuButton>
                                     </SidebarMenuItem>
                                 ))}
                             </>
                         )}
-                        <div className="px-2 my-2">
-                            <div className="h-px w-full bg-sidebar-border" />
+                        <div className="px-2 my-6">
+                            <div className="h-px w-full bg-sidebar-border/50" />
                         </div>
-                        <p className="px-4 text-xs text-sidebar-foreground/50 font-semibold tracking-wider uppercase mb-2 group-data-[collapsible=icon]:hidden">Company</p>
+                        <p className="px-4 text-[9px] text-sidebar-foreground/40 font-black tracking-[0.3em] uppercase mb-4 group-data-[collapsible=icon]:hidden">Corporate</p>
                         {companyNavItems.map((item) => (
                              <SidebarMenuItem key={item.href}>
                                 <SidebarMenuButton
@@ -285,59 +324,64 @@ function AppSidebarContent() {
                                     isActive={pathname.startsWith(item.href)}
                                     tooltip={item.label}
                                     onClick={handleLinkClick}
+                                    className="h-11 rounded-xl"
                                 >
                                     <Link href={item.href}>
-                                        <item.icon />
-                                        <span>{item.label}</span>
+                                        <item.icon className="h-4 w-4" />
+                                        <span className="text-xs font-bold uppercase tracking-wider">{item.label}</span>
                                     </Link>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
                         ))}
                          <SidebarMenuItem>
-                            <SidebarMenuButton asChild tooltip="Become a Partner" onClick={handleLinkClick}>
+                            <SidebarMenuButton asChild tooltip="Become a Partner" onClick={handleLinkClick} className="h-11 rounded-xl">
                                 <Link href="/listings/create">
-                                    <UserPlus />
-                                    <span>Become a Partner</span>
+                                    <UserPlus className="h-4 w-4" />
+                                    <span className="text-xs font-bold uppercase tracking-wider">Become a Partner</span>
                                 </Link>
                             </SidebarMenuButton>
                         </SidebarMenuItem>
                     </SidebarMenu>
                 </ScrollArea>
             </SidebarContent>
-            <SidebarFooter>
+            <SidebarFooter className="p-4">
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton onClick={() => { setOpen(true); handleLinkClick(); }} tooltip="AI Assistant">
-                            <Bot />
-                            <span>AI Assistant</span>
+                        <SidebarMenuButton 
+                            onClick={() => { setOpen(true); handleLinkClick(); }} 
+                            tooltip="AI Assistant"
+                            className="h-14 bg-primary/10 text-primary hover:bg-primary/20 hover:text-primary rounded-2xl mb-2"
+                        >
+                            <Bot className="h-6 w-6" />
+                            <span className="text-[10px] font-black uppercase tracking-[0.2em]">Consult Assistant</span>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                     {user && !user.isAnonymous ? (
                         <SidebarMenuItem>
-                            <SidebarMenuButton onClick={handleLogout}>
-                                <LogOut />
-                                <span>Log Out</span>
+                            <SidebarMenuButton onClick={handleLogout} className="h-11 rounded-xl text-muted-foreground/60">
+                                <LogOut className="h-4 w-4" />
+                                <span className="text-xs font-bold uppercase tracking-wider">Log Out</span>
                             </SidebarMenuButton>
                         </SidebarMenuItem>
                     ) : (
-                        <>
+                        <div className="grid grid-cols-2 gap-2 mt-2">
                             <SidebarMenuItem>
-                                <SidebarMenuButton asChild onClick={handleLinkClick} tooltip="Login">
+                                <SidebarMenuButton asChild onClick={handleLinkClick} tooltip="Login" className="h-11 justify-center bg-muted/30 rounded-xl">
                                     <Link href="/login">
-                                        <LogIn />
-                                        <span>Login</span>
+                                        <LogIn className="h-4 w-4" />
+                                        <span className="text-[10px] font-black uppercase tracking-widest">Login</span>
                                     </Link>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
                             <SidebarMenuItem>
-                                <SidebarMenuButton asChild onClick={handleLinkClick} tooltip="Register">
+                                <SidebarMenuButton asChild onClick={handleLinkClick} tooltip="Register" className="h-11 justify-center bg-primary rounded-xl text-primary-foreground">
                                     <Link href="/register">
-                                        <UserPlus />
-                                        <span>Register</span>
+                                        <UserPlus className="h-4 w-4" />
+                                        <span className="text-[10px] font-black uppercase tracking-widest">Join</span>
                                     </Link>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
-                        </>
+                        </div>
                     )}
                 </SidebarMenu>
             </SidebarFooter>
@@ -348,21 +392,49 @@ function AppSidebarContent() {
 export function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider>
-      <Sidebar>
+      <Sidebar variant="sidebar" collapsible="icon">
         <AppSidebarContent />
       </Sidebar>
       <SidebarInset>
         <div className="flex flex-col min-h-screen">
             <Header />
-            <main className="p-4 lg:p-6 lg:p-8 flex-grow">
+            <main className="p-4 lg:p-8 xl:p-12 flex-grow">
             {children}
             </main>
-            <footer className="p-4 lg:p-6 border-t bg-background">
-              <div className="container mx-auto flex flex-col sm:flex-row justify-between items-center text-sm text-muted-foreground">
-                <p>&copy; {new Date().getFullYear()} Letnix Marketplace. All rights reserved.</p>
-                <div className="flex gap-4 mt-2 sm:mt-0">
-                  <Link href="/terms" className="hover:text-primary">Terms of Service</Link>
-                  <Link href="/privacy" className="hover:text-primary">Privacy Policy</Link>
+            <footer className="p-8 lg:p-12 border-t bg-card/30">
+              <div className="container mx-auto">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                    <div className="col-span-1 md:col-span-2 space-y-6">
+                        <CompanyLogo />
+                        <p className="text-sm text-muted-foreground leading-relaxed max-w-sm font-medium">
+                            Letnix is the world&apos;s most intelligent procurement engine for IT hardware, connectivity, and secure cloud infrastructure.
+                        </p>
+                    </div>
+                    <div className="space-y-4">
+                        <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">Marketplace</h4>
+                        <ul className="space-y-2">
+                            {marketplaceNavItems.map(item => (
+                                <li key={item.href}><Link href={item.href} className="text-sm text-muted-foreground hover:text-primary transition-colors font-medium">{item.label}</Link></li>
+                            ))}
+                        </ul>
+                    </div>
+                    <div className="space-y-4">
+                        <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">Company</h4>
+                        <ul className="space-y-2">
+                            {companyNavItems.map(item => (
+                                <li key={item.href}><Link href={item.href} className="text-sm text-muted-foreground hover:text-primary transition-colors font-medium">{item.label}</Link></li>
+                            ))}
+                            <li><Link href="/terms" className="text-sm text-muted-foreground hover:text-primary transition-colors font-medium">Terms</Link></li>
+                            <li><Link href="/privacy" className="text-sm text-muted-foreground hover:text-primary transition-colors font-medium">Privacy</Link></li>
+                        </ul>
+                    </div>
+                </div>
+                <div className="flex flex-col sm:flex-row justify-between items-center pt-8 border-t border-white/5 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/40">
+                    <p>&copy; {new Date().getFullYear()} Letnix Marketplace Global. All rights reserved.</p>
+                    <div className="flex gap-6 mt-4 sm:mt-0">
+                        <span>Identity Sync: Active</span>
+                        <span>Region: US-EAST-1</span>
+                    </div>
                 </div>
               </div>
             </footer>
