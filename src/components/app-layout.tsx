@@ -4,7 +4,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Briefcase, Sparkles, LogOut, User, ShoppingCart, UserPlus, LogIn, Home, Bot, Mail, Users as UsersIcon, LayoutGrid, FileText, Shield, UserCog, FolderUp, Building, LifeBuoy, MessageSquare, LayoutTemplate, Video, DollarSign, Facebook, Linkedin, Twitter, Youtube, Award, ShieldCheck } from 'lucide-react';
+import { LayoutDashboard, Briefcase, Sparkles, LogOut, User, ShoppingCart, UserPlus, LogIn, Home, Bot, Mail, Users as UsersIcon, LayoutGrid, FileText, Shield, UserCog, FolderUp, Building, LifeBuoy, MessageSquare, LayoutTemplate, Video, DollarSign, Facebook, Linkedin, Twitter, Youtube, Award, ShieldCheck, Globe } from 'lucide-react';
 import {
   SidebarProvider,
   Sidebar,
