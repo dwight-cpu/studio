@@ -2,7 +2,6 @@
 
 import React from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { LayoutDashboard, Briefcase, Sparkles, LogOut, User, ShoppingCart, UserPlus, LogIn, Home, Bot, Mail, Users as UsersIcon, LayoutGrid, FileText, Shield, UserCog, FolderUp, Building, LifeBuoy, MessageSquare, LayoutTemplate, Video, DollarSign } from 'lucide-react';
 import {
@@ -111,26 +110,26 @@ function Header() {
         </div>
       </div>
 
-      {/* Desktop Main Navigation - Integrated for faster browsing */}
+      {/* Desktop Main Navigation - Optimized Visibility */}
       <nav className="hidden lg:flex items-center gap-8 ml-4">
         {marketplaceNavItems.slice(1).map((item) => (
           <Link 
             key={item.href} 
             href={item.href} 
             className={cn(
-              "text-[10px] font-black uppercase tracking-[0.2em] transition-all hover:text-primary hover:translate-y-[-1px]",
-              pathname === item.href ? "text-primary" : "text-muted-foreground/70"
+              "text-[11px] font-black uppercase tracking-[0.15em] transition-all hover:text-primary hover:translate-y-[-1px]",
+              pathname === item.href ? "text-primary" : "text-foreground/80"
             )}
           >
             {item.label}
           </Link>
         ))}
-        <div className="h-4 w-px bg-white/10 mx-2" />
+        <div className="h-4 w-px bg-white/20 mx-2" />
         <Link 
             href="/about" 
             className={cn(
-              "text-[10px] font-black uppercase tracking-[0.2em] transition-all hover:text-primary",
-              pathname === "/about" ? "text-primary" : "text-muted-foreground/70"
+              "text-[11px] font-black uppercase tracking-[0.15em] transition-all hover:text-primary",
+              pathname === "/about" ? "text-primary" : "text-foreground/80"
             )}
         >
             Our Story
@@ -145,7 +144,7 @@ function Header() {
             </Link>
         </Button>
         
-        {/* Shopping Cart Button */}
+        {/* Shopping Cart Button - Optimized Visibility */}
         <Button asChild variant="ghost" className="relative h-10 px-3 gap-2 border border-transparent hover:border-white/10 hover:bg-white/5">
             <Link href="/commerce/summary">
                 <ShoppingCart className="h-5 w-5 text-primary" />
@@ -154,7 +153,7 @@ function Header() {
                         {cartItems.reduce((acc, item) => acc + item.quantity, 0)}
                     </span>
                 )}
-                <span className="hidden md:inline text-[10px] font-black uppercase tracking-widest text-muted-foreground">Portfolio</span>
+                <span className="hidden md:inline text-[11px] font-black uppercase tracking-widest text-foreground/80">Portfolio</span>
             </Link>
         </Button>
 
@@ -169,8 +168,8 @@ function Header() {
                         <AvatarFallback className="font-black text-[10px]">{getInitials(user.displayName || user.email || '')}</AvatarFallback>
                     </Avatar>
                     <div className="flex flex-col items-start text-left hidden md:flex">
-                        <span className="text-[10px] font-black uppercase tracking-wider line-clamp-1">{user.displayName?.split(' ')[0]}</span>
-                        <span className="text-[8px] font-bold text-muted-foreground/60 uppercase tracking-widest">{profile?.role || 'User'}</span>
+                        <span className="text-[11px] font-black uppercase tracking-widest line-clamp-1">{user.displayName?.split(' ')[0]}</span>
+                        <span className="text-[9px] font-bold text-muted-foreground/80 uppercase tracking-[0.1em]">{profile?.role || 'User'}</span>
                     </div>
                 </Button>
             </DropdownMenuTrigger>
@@ -206,10 +205,10 @@ function Header() {
             </DropdownMenu>
         ) : (
             <div className="flex items-center gap-2">
-                <Button asChild variant="ghost" className="h-10 px-4 text-[10px] font-black uppercase tracking-widest">
+                <Button asChild variant="ghost" className="h-10 px-4 text-[11px] font-black uppercase tracking-widest">
                     <Link href="/login">Login</Link>
                 </Button>
-                <Button asChild className="h-10 px-6 text-[10px] font-black uppercase tracking-widest shadow-lg shadow-primary/20">
+                <Button asChild className="h-10 px-6 text-[11px] font-black uppercase tracking-widest shadow-lg shadow-primary/20">
                     <Link href="/register">Join Ecosystem</Link>
                 </Button>
             </div>
