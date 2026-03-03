@@ -1,3 +1,4 @@
+
 'use client';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -243,25 +244,25 @@ export default function HomePage() {
         transition={{ duration: 0.5 }}
         className="pt-4"
       >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center px-4 md:px-0">
-            <div className="lg:col-span-5 space-y-8">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center px-2 sm:px-4 md:px-0">
+            <div className="lg:col-span-5 space-y-6 sm:space-y-8">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-[10px] sm:text-xs font-bold uppercase tracking-wider">
                     <Zap className="h-3 w-3" />
                     Revolutionizing IT Procurement
                 </div>
-                <h1 className="text-5xl md:text-7xl font-black tracking-tighter leading-[1.1] md:leading-[1]">
+                <h1 className="text-4xl sm:text-5xl md:text-7xl font-black tracking-tighter leading-[1.1] md:leading-[1]">
                     The Intelligent Marketplace for Enterprise IT
                 </h1>
-                <p className="text-lg text-muted-foreground leading-relaxed">
+                <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-xl">
                     Source, compare, and deploy connectivity, security, and infrastructure services with AI-driven precision.
                 </p>
-                <div className="flex flex-col sm:flex-row gap-4">
-                    <Button asChild size="lg" className="h-14 px-8 text-base font-bold shadow-lg shadow-primary/20">
+                <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
+                    <Button asChild size="lg" className="h-14 px-8 text-base font-bold shadow-lg shadow-primary/20 w-full sm:w-auto">
                         <Link href="/commerce">
                             Marketplace <ArrowRight className="ml-2 h-5 w-5" />
                         </Link>
                     </Button>
-                    <Button asChild variant="outline" size="lg" className="h-14 px-8 text-base font-bold border-2">
+                    <Button asChild variant="outline" size="lg" className="h-14 px-8 text-base font-bold border-2 w-full sm:w-auto">
                         <Link href="/match">
                             Smart Match
                         </Link>
@@ -269,8 +270,8 @@ export default function HomePage() {
                 </div>
                 
                 {/* Standardized Trust Section */}
-                <div className="flex flex-wrap items-center gap-4 pt-4">
-                    <div className="flex items-center gap-3 bg-muted/20 p-2 pr-4 rounded-2xl border border-white/5 shadow-xl">
+                <div className="flex flex-wrap items-center gap-4 pt-2 sm:pt-4">
+                    <div className="flex items-center gap-3 bg-muted/20 p-2 pr-4 rounded-2xl border border-white/5 shadow-xl w-full sm:w-auto justify-center sm:justify-start">
                         <div className="flex -space-x-2.5">
                             {[1, 2, 3, 4].map(i => (
                                 <Avatar key={i} className="border-2 border-background h-8 w-8">
@@ -279,11 +280,11 @@ export default function HomePage() {
                                 </Avatar>
                             ))}
                         </div>
-                        <div className="text-sm font-black uppercase tracking-tight whitespace-nowrap">
+                        <div className="text-[11px] sm:text-sm font-black uppercase tracking-tight whitespace-nowrap">
                             500+ Businesses trust Letnix
                         </div>
                     </div>
-                    <div className="relative h-12 w-48 rounded-xl overflow-hidden border border-white/10 shadow-lg hidden sm:block">
+                    <div className="relative h-12 w-48 rounded-xl overflow-hidden border border-white/10 shadow-lg hidden md:block">
                         <Image 
                             src="https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=800&auto=format&fit=crop" 
                             alt="Ecosystem Scale" 
@@ -297,18 +298,18 @@ export default function HomePage() {
             </div>
 
             <div className="lg:col-span-7">
-                <div className="bg-muted/20 p-6 md:p-8 rounded-3xl border border-white/5 shadow-2xl relative overflow-hidden">
+                <div className="bg-muted/20 p-4 sm:p-6 md:p-8 rounded-3xl border border-white/5 shadow-2xl relative overflow-hidden">
                     <div className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none">
                         <LayoutGrid className="h-64 w-64 text-primary" strokeWidth={0.5} />
                     </div>
                     <div className="relative z-10 space-y-6">
                         <div className="flex items-center justify-between">
-                            <h2 className="text-xl font-black uppercase italic tracking-tight">Explore by Domain</h2>
+                            <h2 className="text-lg sm:text-xl font-black uppercase italic tracking-tight">Explore by Domain</h2>
                             <Button asChild variant="ghost" className="h-8 px-3 text-[10px] font-black uppercase tracking-widest text-primary hover:bg-primary/10">
                                 <Link href="/commerce">View All <ArrowRight className="ml-1.5 h-3 w-3" /></Link>
                             </Button>
                         </div>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
                             {isLoadingCategories ? (
                                 [...Array(6)].map((_, i) => <Skeleton key={i} className="h-24 rounded-2xl" />)
                             ) : (
@@ -353,10 +354,10 @@ export default function HomePage() {
       {/* Why Us Section */}
       <section className="px-4">
         <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-            <h2 className="text-3xl md:text-4xl font-black uppercase italic tracking-tight">The Letnix Advantage</h2>
-            <p className="text-muted-foreground text-lg">We bridge the gap between complex enterprise needs and world-class service delivery.</p>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black uppercase italic tracking-tight">The Letnix Advantage</h2>
+            <p className="text-muted-foreground text-sm sm:text-lg">We bridge the gap between complex enterprise needs and world-class service delivery.</p>
         </div>
-        <div className="grid md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8">
             {whyUsItems.map((item, i) => (
                 <motion.div
                     key={item.title}
@@ -373,7 +374,7 @@ export default function HomePage() {
                             <CardTitle className="text-xl font-bold">{item.title}</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <p className="text-muted-foreground leading-relaxed">{item.description}</p>
+                            <p className="text-muted-foreground text-sm sm:text-base leading-relaxed">{item.description}</p>
                         </CardContent>
                     </Card>
                 </motion.div>
@@ -382,13 +383,13 @@ export default function HomePage() {
       </section>
 
       {/* How It Works Section */}
-      <section className="px-4 bg-muted/20 py-24 -mx-4 md:-mx-8 border-y border-white/5">
+      <section className="px-4 bg-muted/20 py-16 sm:py-24 -mx-4 md:-mx-8 border-y border-white/5">
         <div className="container mx-auto">
-            <div className="text-center mb-20">
-                <h2 className="text-3xl md:text-4xl font-black uppercase italic tracking-tight">Streamlined Procurement</h2>
-                <p className="text-muted-foreground text-lg mt-4">From initial discovery to deployment in three simple steps.</p>
+            <div className="text-center mb-16 sm:mb-20">
+                <h2 className="text-2xl sm:text-3xl md:text-4xl font-black uppercase italic tracking-tight">Streamlined Procurement</h2>
+                <p className="text-muted-foreground text-sm sm:text-lg mt-4">From initial discovery to deployment in three simple steps.</p>
             </div>
-            <div className="grid md:grid-cols-3 gap-12 relative">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-12 relative">
                 <div className="hidden md:block absolute top-10 left-1/4 right-1/4 h-px bg-white/10 -z-10" />
                 {howItWorksSteps.map((step, i) => {
                     const Icon = step.icon;
@@ -415,15 +416,15 @@ export default function HomePage() {
             <div className="flex justify-center gap-1 opacity-50">
                 {[...Array(5)].map((_, i) => <Star key={i} className="h-4 w-4 text-chart-3 fill-chart-3" />)}
             </div>
-            <h2 className="text-3xl md:text-4xl font-black uppercase italic tracking-tight">User Success Stories</h2>
-            <p className="text-muted-foreground text-lg">See how Letnix is accelerating growth for IT teams globally.</p>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black uppercase italic tracking-tight">User Success Stories</h2>
+            <p className="text-muted-foreground text-sm sm:text-lg">See how Letnix is accelerating growth for IT teams globally.</p>
         </div>
          {isLoadingTestimonials ? (
-            <div className="grid md:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
               {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-64 rounded-2xl" />) || []}
             </div>
           ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8">
               {testimonials.map((testimonial, i) => (
                   <motion.div
                       key={(testimonial as Testimonial).id || i}
@@ -462,24 +463,24 @@ export default function HomePage() {
         className="px-4"
       >
         <Card className="overflow-hidden border-none shadow-2xl bg-primary text-primary-foreground">
-            <div className="grid md:grid-cols-2 items-center">
-                <div className="p-8 md:p-16 space-y-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 items-center">
+                <div className="p-6 sm:p-8 md:p-16 space-y-6 sm:space-y-8 order-last md:order-first">
                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-white text-[10px] font-black uppercase tracking-widest">
                         Partner Opportunities
                      </div>
-                     <h2 className="text-3xl md:text-5xl font-black tracking-tight leading-tight uppercase italic">Scale Your IT Sales Engine</h2>
-                     <p className="text-primary-foreground/80 text-lg leading-relaxed max-w-xl font-medium">
+                     <h2 className="text-2xl sm:text-3xl md:text-5xl font-black tracking-tight leading-tight uppercase italic">Scale Your IT Sales Engine</h2>
+                     <p className="text-primary-foreground/80 text-base sm:text-lg leading-relaxed max-w-xl font-medium">
                         Join our curated ecosystem of pro sellers. Get access to verified high-intent leads and close complex enterprise deals faster with our automation tools.
                      </p>
                      <div className="pt-4">
-                        <Button asChild size="lg" variant="secondary" className="h-14 px-10 text-base font-black uppercase tracking-widest shadow-xl">
+                        <Button asChild size="lg" variant="secondary" className="h-14 px-10 text-base font-black uppercase tracking-widest shadow-xl w-full sm:w-auto">
                             <Link href="/listings/create">
                                 Apply to Join <ArrowRight className="ml-2 h-5 w-5" />
                             </Link>
                         </Button>
                      </div>
                 </div>
-                <div className="relative aspect-square md:aspect-auto h-full min-h-[400px] order-first md:order-last overflow-hidden">
+                <div className="relative aspect-video sm:aspect-square md:aspect-auto h-full min-h-[300px] sm:min-h-[400px] overflow-hidden">
                     {isLoadingPartner ? <Skeleton className="h-full w-full"/> : (
                         <Image 
                             src={partnerContent.imageUrl}

@@ -112,8 +112,8 @@ function Header() {
     }
 
   return (
-    <header className="flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-xl px-4 lg:px-8 sticky top-0 z-30 lg:h-24">
-      <div className="flex items-center gap-4">
+    <header className="flex h-16 items-center gap-2 sm:gap-4 border-b bg-background/80 backdrop-blur-xl px-2 sm:px-4 lg:px-8 sticky top-0 z-30 lg:h-24">
+      <div className="flex items-center gap-2 sm:gap-4">
         <SidebarTrigger className="lg:hidden" />
         <div className="lg:hidden">
             <CompanyLogo />
@@ -145,7 +145,7 @@ function Header() {
         </Link>
       </nav>
 
-      <div className="flex w-full items-center justify-end gap-2 md:gap-4">
+      <div className="flex w-full items-center justify-end gap-1 sm:gap-4">
         <Button asChild variant="ghost" size="icon" className="lg:hidden h-10 w-10">
             <Link href="/">
                 <Home className="h-5 w-5" />
@@ -153,7 +153,7 @@ function Header() {
             </Link>
         </Button>
         
-        <Button asChild variant="ghost" className="relative h-10 px-3 gap-2 border border-transparent hover:border-white/10 hover:bg-white/5">
+        <Button asChild variant="ghost" className="relative h-10 px-2 sm:px-3 gap-1 sm:gap-2 border border-transparent hover:border-white/10 hover:bg-white/5">
             <Link href="/commerce/summary">
                 <ShoppingCart className="h-5 w-5 text-primary" />
                 {cartItems.length > 0 && (
@@ -165,13 +165,15 @@ function Header() {
             </Link>
         </Button>
 
-        <div className="h-8 w-px bg-white/5 hidden lg:block mx-2" />
+        {user && !user.isAnonymous && (
+            <div className="h-8 w-px bg-white/5 hidden lg:block mx-2" />
+        )}
 
         {user && !user.isAnonymous ? (
             <DropdownMenu>
             <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="relative h-12 gap-3 pl-2 pr-4 rounded-xl border border-white/5 hover:bg-white/5">
-                    <Avatar className="h-8 w-8 border-2 border-primary shadow-lg">
+                <Button variant="ghost" className="relative h-10 sm:h-12 gap-2 sm:gap-3 px-1 sm:pl-2 sm:pr-4 rounded-xl border border-white/5 hover:bg-white/5">
+                    <Avatar className="h-7 w-7 sm:h-8 sm:h-8 border-2 border-primary shadow-lg">
                         <AvatarImage src={user.photoURL || ''} alt={user.displayName || 'User'} />
                         <AvatarFallback className="font-black text-[10px]">{getInitials(user.displayName || user.email || '')}</AvatarFallback>
                     </Avatar>
@@ -212,12 +214,12 @@ function Header() {
             </DropdownMenuContent>
             </DropdownMenu>
         ) : (
-            <div className="flex items-center gap-2">
-                <Button asChild variant="ghost" className="h-10 px-4 text-[11px] font-black uppercase tracking-widest">
+            <div className="flex items-center gap-1 sm:gap-2">
+                <Button asChild variant="ghost" className="h-9 sm:h-10 px-2 sm:px-4 text-[10px] sm:text-[11px] font-black uppercase tracking-widest">
                     <Link href="/login">Login</Link>
                 </Button>
-                <Button asChild className="h-10 px-6 text-[11px] font-black uppercase tracking-widest shadow-lg shadow-primary/20">
-                    <Link href="/register">Join Ecosystem</Link>
+                <Button asChild className="h-9 sm:h-10 px-3 sm:px-6 text-[10px] sm:text-[11px] font-black uppercase tracking-widest shadow-lg shadow-primary/20">
+                    <Link href="/register">Join</Link>
                 </Button>
             </div>
         )}
