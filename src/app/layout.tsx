@@ -1,10 +1,23 @@
 import type { Metadata, Viewport } from 'next';
+import { Poppins, Source_Serif_4 } from 'next/font/google';
 import './globals.css';
 import { AppLayout } from '@/components/app-layout';
 import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase';
 import { AssistantProvider } from '@/components/assistant/assistant-context';
 import { CartProvider } from '@/context/cart-context';
+
+const poppins = Poppins({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-poppins',
+});
+
+const sourceSerif = Source_Serif_4({
+  subsets: ['latin'],
+  weight: ['700'],
+  variable: '--font-source-serif',
+});
 
 export const metadata: Metadata = {
   title: 'Letnix IT Marketplace',
@@ -24,12 +37,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,700&display=swap" rel="stylesheet" />
-      </head>
+    <html lang="en" suppressHydrationWarning className={`${poppins.variable} ${sourceSerif.variable}`}>
       <body className="font-body antialiased">
         <FirebaseClientProvider>
           <CartProvider>
