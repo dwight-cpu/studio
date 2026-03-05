@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -9,9 +8,11 @@ import type { Service } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Video, Sparkles, PlayCircle, Layers, ArrowRight, Search, X } from 'lucide-react';
+import { Video, Sparkles, PlayCircle, Layers, ArrowRight, Search, X, SlidersHorizontal, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { configuratorData } from '@/lib/service-configurators';
 
 function DemoCategoryCard({ category, services, index }: { category: string; services: Service[]; index: number }) {
     const slug = useMemo(() => category.toLowerCase().replace(/\s+/g, '-').replace(/[()]/g, '').replace(/&/g, 'and'), [category]);
@@ -75,18 +76,26 @@ export default function DemosPage() {
   const categoriesMap = useMemo(() => {
     return servicesWithDemosOrTrials.reduce((acc, service) => {
       if (!acc[service.category]) {
+        acc[acc.length] = service.category; // Track order of first discovery
         acc[service.category] = [];
       }
       acc[service.category].push(service);
       return acc;
-    }, {} as Record<string, Service[]>);
+    }, {} as any);
   }, [servicesWithDemosOrTrials]);
 
   const filteredCategories = useMemo(() => {
-    const sorted = Object.keys(categoriesMap).sort();
+    const sorted = Object.keys(categoriesMap).filter(k => isNaN(Number(k))).sort();
     if (!searchQuery) return sorted;
     return sorted.filter(cat => cat.toLowerCase().includes(searchQuery.toLowerCase()));
   }, [categoriesMap, searchQuery]);
+
+  const slugify = (str: string) => str.toLowerCase().replace(/\s+/g, '-').replace(/[()]/g, '').replace(/&/g, 'and');
+  
+  const configuratorCategories = Object.keys(configuratorData).sort().map(name => ({
+      name: name,
+      slug: slugify(name),
+  }));
 
   return (
     <div className="flex flex-col gap-12 max-w-6xl mx-auto pb-24">
@@ -109,17 +118,30 @@ export default function DemosPage() {
                             Experience the world&apos;s leading technology platforms before you buy. Deep-dive demos and instant trials.
                         </p>
                     </div>
-                     <div className="flex flex-col sm:flex-row gap-4 pt-6">
+                     <div className="flex flex-wrap gap-4 pt-6">
                         <Button asChild size="lg" className="h-14 px-10 font-black uppercase tracking-widest text-xs shadow-2xl shadow-primary/30">
                             <Link href="/commerce">
-                                Browse Marketplace
+                                Marketplace
                             </Link>
                         </Button>
-                        <Button asChild size="lg" variant="outline" className="h-14 px-10 font-black uppercase tracking-widest text-xs border-2">
-                            <Link href="/match">
-                                Smart Match AI
-                            </Link>
-                        </Button>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="outline" size="lg" className="h-14 px-8 gap-2 border-primary/20 hover:bg-primary/5 font-black uppercase tracking-widest text-xs">
+                                    <SlidersHorizontal className="h-4 w-4 text-chart-4" />
+                                    Launch Wizard
+                                    <ChevronDown className="h-3 w-3 opacity-50" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="start" className="w-[300px] max-h-[400px] overflow-y-auto">
+                                <DropdownMenuLabel className="text-[10px] uppercase font-black tracking-widest text-muted-foreground">Quick Jump to Domain</DropdownMenuLabel>
+                                <DropdownMenuSeparator />
+                                {configuratorCategories.map(({ name, slug }) => (
+                                    <DropdownMenuItem key={name} asChild className="text-xs font-bold uppercase tracking-wider">
+                                        <Link href={`/demos/category/${slug}`}>{name}</Link>
+                                    </DropdownMenuItem>
+                                ))}
+                            </DropdownMenuContent>
+                        </DropdownMenu>
                     </div>
                 </div>
                 <div className="relative h-64 md:h-full w-full min-h-[400px] border-l border-white/5 overflow-hidden">

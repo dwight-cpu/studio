@@ -160,13 +160,13 @@ export const allGeneratedServices: Service[] = Object.entries(rawProviderData)
                 const hasDemo = (hash % 10) < 4; // 40% chance
                 const hasTrial = (hash % 10) < 3; // 30% chance
                 
-                // Use verified embeddable tech demo videos
+                // Use verified high-availability tech walkthroughs
                 const demoUrls = [
-                    'https://www.youtube.com/embed/Z_khS_vEYbg', // Google Cloud Tech
-                    'https://www.youtube.com/embed/9No-FiEInLA', // Cisco Tech
-                    'https://www.youtube.com/embed/6_6zDatQIsc', // Microsoft Azure
-                    'https://www.youtube.com/embed/fW_v_Qu9scI', // CrowdStrike
-                    'https://www.youtube.com/embed/NpEaa2P7qZI', // AWS Tech
+                    'https://www.youtube.com/embed/v3Z4S-X8X4M', // Google Cloud Overview
+                    'https://www.youtube.com/embed/mZTR_IDZ_Z8', // AWS Intro
+                    'https://www.youtube.com/embed/9No-FiEInLA', // Cisco Meraki Demo
+                    'https://www.youtube.com/embed/6_6zDatQIsc', // Microsoft Azure Solutions
+                    'https://www.youtube.com/embed/fW_v_Qu9scI', // CrowdStrike Platform
                 ];
 
                 return {

@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo, Suspense, useEffect } from 'react';
@@ -14,7 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Input } from '@/components/ui/input';
 import { AspectRatio } from '@/components/ui/aspect-ratio';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Video, Rocket, ArrowRight, Star, ChevronRight, LayoutGrid, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { Loader2, Video, Rocket, ArrowRight, Star, ChevronRight, LayoutGrid, CheckCircle2, ShieldCheck, SlidersHorizontal, ChevronDown } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -28,6 +27,8 @@ import type { CartItem } from '@/context/cart-context';
 import { categoryDetails } from '@/lib/category-data';
 import { motion } from 'framer-motion';
 import { BrandIdentity } from '@/components/brand-identity';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { configuratorData } from '@/lib/service-configurators';
 
 const demoRequestSchema = z.object({
   name: z.string().min(2, "Name is required."),
@@ -277,8 +278,9 @@ function CategoryPageContent() {
     const { toast } = useToast();
     const categorySlug = params.category as string;
 
+    const slugify = (str: string) => str.toLowerCase().replace(/\s+/g, '-').replace(/[()]/g, '').replace(/&/g, 'and');
+
     const { categoryName, services } = useMemo(() => {
-        const slugify = (str: string) => str.toLowerCase().replace(/\s+/g, '-').replace(/[()]/g, '').replace(/&/g, 'and');
         const name = Object.keys(categoryDetails).find(catName => slugify(catName) === categorySlug);
         
         if (!name) return { categoryName: null, services: [] };
@@ -291,6 +293,11 @@ function CategoryPageContent() {
     
     const [selectedServices, setSelectedServices] = useState<Service[]>([]);
     
+    const configuratorCategories = Object.keys(configuratorData).sort().map(name => ({
+        name: name,
+        slug: slugify(name),
+    }));
+
     if (!categoryName) {
         notFound();
     }
@@ -333,10 +340,24 @@ function CategoryPageContent() {
                         <p className="text-muted-foreground text-sm font-medium">Deep-dive demos and instant trials from verified ecosystem leaders.</p>
                     </div>
                     <div className="flex items-center gap-3">
-                        <div className="bg-muted/20 px-4 py-2 rounded-xl border border-white/5 text-center">
-                            <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground/60 mb-0.5">Live Demos</p>
-                            <p className="text-xl font-black text-primary">{services.length}</p>
-                        </div>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="outline" className="h-12 px-6 gap-2 border-primary/20 hover:bg-primary/5 font-black uppercase tracking-widest text-[10px]">
+                                    <SlidersHorizontal className="h-4 w-4 text-chart-4" />
+                                    Launch Wizard
+                                    <ChevronDown className="h-3 w-3 opacity-50" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-[300px] max-h-[400px] overflow-y-auto">
+                                <DropdownMenuLabel className="text-[10px] uppercase font-black tracking-widest text-muted-foreground">Switch Domain Showcase</DropdownMenuLabel>
+                                <DropdownMenuSeparator />
+                                {configuratorCategories.map(({ name, slug }) => (
+                                    <DropdownMenuItem key={name} asChild className="text-xs font-bold uppercase tracking-wider">
+                                        <Link href={`/demos/category/${slug}`}>{name}</Link>
+                                    </DropdownMenuItem>
+                                ))}
+                            </DropdownMenuContent>
+                        </DropdownMenu>
                         <Button asChild variant="outline" className="h-12 font-black uppercase tracking-widest text-[10px] px-6 border-white/10">
                             <Link href={`/commerce?category=${encodeURIComponent(categoryName)}`}>
                                 <LayoutGrid className="mr-2 h-4 w-4" /> Full Category
