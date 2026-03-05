@@ -281,7 +281,7 @@ export default function ServiceDetailPage() {
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="flex items-center gap-4">
-                <BrandIdentity name={service.seller.name} logoPath={service.logoPath} size="md" className="h-16 w-16" />
+                <BrandIdentity name={service.seller.name} logoPath={service.logoPath} logoUrl={service.logoUrl} size="md" className="h-16 w-16" />
                 <div className="min-w-0">
                   <p className="font-black text-xl uppercase italic tracking-tighter leading-tight">{service.seller.name}</p>
                   <p className="text-[10px] font-black text-primary uppercase tracking-widest mt-1">Verified Pro Seller</p>

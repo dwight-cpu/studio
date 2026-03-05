@@ -37,7 +37,7 @@ import { BrandIdentity } from "@/components/brand-identity";
 import { cn } from "@/lib/utils";
 
 function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { service: Service; onSelect: () => void; isSelected: boolean; selectionDisabled: boolean; }) {
-    const { seller, title, price, priceModel, id, logoPath, rating, reviews, features } = service;
+    const { seller, title, price, priceModel, id, logoPath, logoUrl, rating, reviews, features } = service;
 
     const cartItem: CartItem = {
         id: id,
@@ -62,7 +62,7 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
                                 </CardTitle>
                             </Link>
                         </div>
-                        <BrandIdentity name={seller.name} logoPath={logoPath} size="sm" />
+                        <BrandIdentity name={seller.name} logoPath={logoPath} logoUrl={logoUrl} size="sm" />
                     </div>
                     <div className="flex items-center gap-1.5 text-xs">
                         <div className="flex items-center bg-primary/10 px-1.5 py-0.5 rounded text-primary font-bold">
@@ -125,13 +125,13 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
 }
 
 function ServiceRow({ service, onSelect, isSelected, selectionDisabled }: { service: Service; onSelect: () => void; isSelected: boolean; selectionDisabled: boolean; }) {
-    const { seller, title, price, priceModel, id, logoPath, rating } = service;
+    const { seller, title, price, priceModel, id, logoPath, logoUrl, rating } = service;
     const cartItem: CartItem = { id, name: title, provider: seller.name, price, quantity: 1, logoPath: logoPath || "", logoHint: seller.name };
 
     return (
         <Card className="overflow-hidden border-muted/60 hover:shadow-sm transition-shadow bg-card/40 group">
             <CardContent className="p-4 flex flex-col sm:flex-row items-center gap-4">
-                <BrandIdentity name={seller.name} logoPath={logoPath} size="md" className="w-20" />
+                <BrandIdentity name={seller.name} logoPath={logoPath} logoUrl={logoUrl} size="md" className="w-20" />
                 <div className="flex-grow min-w-0 text-center sm:text-left">
                     <div className="flex flex-wrap justify-center sm:justify-start items-center gap-2 mb-1">
                         <Badge variant="outline" className="text-[10px] uppercase h-5 font-bold border-primary/20 text-primary">{service.category}</Badge>

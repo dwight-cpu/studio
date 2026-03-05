@@ -1,68 +1,18 @@
 'use client';
 
 import React, { Suspense } from 'react';
-import Image from "next/image";
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { allGeneratedServices } from '@/lib/providers';
 import type { Service } from '@/lib/types';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Star, CheckCircle, ArrowRight, XCircle, Loader2, ImageIcon } from 'lucide-react';
+import { Star, CheckCircle, ArrowRight, XCircle, Loader2 } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
 import { CartControls } from '@/components/cart-controls';
 import type { CartItem } from '@/context/cart-context';
-import { useStorageUrl } from '@/hooks/use-storage-url';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-
-function ServiceLogo({ path, name }: { path: string, name: string }) {
-    const { url, isLoading } = useStorageUrl(path);
-    return (
-        <div className="relative h-16 w-32 flex items-center justify-center bg-white border rounded-md p-2 overflow-hidden">
-            {isLoading ? (
-                <Loader2 className="h-5 w-5 animate-spin text-primary/30" />
-            ) : url ? (
-                <Image
-                    src={url}
-                    alt={name}
-                    width={128}
-                    height={64}
-                    className="object-contain"
-                />
-            ) : (
-                 <div className="flex flex-col items-center justify-center text-center px-1">
-                    <ImageIcon className="h-4 w-4 text-muted-foreground/30 mb-1" />
-                    <span className="text-[10px] font-black uppercase text-primary leading-none truncate w-full">{name}</span>
-                 </div>
-            )}
-        </div>
-    );
-}
-
-function MobileServiceLogo({ path, name }: { path: string, name: string }) {
-    const { url, isLoading } = useStorageUrl(path);
-    return (
-        <div className="relative h-12 w-20 flex-shrink-0 flex items-center justify-center bg-white border rounded-md p-1 overflow-hidden">
-            {isLoading ? (
-                <Loader2 className="h-4 w-4 animate-spin text-primary/30" />
-            ) : url ? (
-                <Image
-                    src={url}
-                    alt={name}
-                    width={80}
-                    height={48}
-                    className="object-contain"
-                />
-            ) : (
-                 <div className="flex flex-col items-center justify-center text-center px-1">
-                    <ImageIcon className="h-3 w-3 text-muted-foreground/20" />
-                    <span className="text-[8px] font-black uppercase text-primary leading-tight truncate w-full">{name}</span>
-                 </div>
-            )}
-        </div>
-    );
-}
-
+import { BrandIdentity } from '@/components/brand-identity';
 
 // Function to get all unique features from the services being compared
 const getAllFeatures = (services: Service[]): string[] => {
@@ -109,7 +59,7 @@ function ComparePageContent() {
         <div>
             <h1 className="text-2xl md:text-3xl font-black tracking-tight uppercase italic">Service Alignment Matrix</h1>
             <p className="text-muted-foreground text-sm font-medium">
-              Comparing {servicesToCompare.length} verified solutions from the &quot;{servicesToCompare[0].category}&quot; category.
+              Comparing {servicesToCompare.length} verified solutions from the "{servicesToCompare[0].category}" category.
             </p>
         </div>
       </div>
@@ -126,7 +76,7 @@ function ComparePageContent() {
                   {servicesToCompare.map(service => (
                     <TableHead key={service.id} className="w-64 p-6 text-center border-l border-white/5">
                       <div className="flex flex-col items-center gap-4">
-                        <ServiceLogo path={service.logoPath} name={service.seller.name} />
+                        <BrandIdentity name={service.seller.name} logoPath={service.logoPath} logoUrl={service.logoUrl} size="md" />
                         <div className="flex flex-col justify-start items-center">
                           <h3 className="font-black text-sm uppercase tracking-tight line-clamp-2 leading-tight h-10">{service.title}</h3>
                           <p className="text-[10px] font-black text-primary/70 uppercase tracking-[0.2em] mt-2">{service.seller.name}</p>
@@ -224,7 +174,7 @@ function ComparePageContent() {
             <CardContent className="space-y-4 divide-y divide-white/5">
                 {servicesToCompare.map(service => (
                     <div key={service.id} className="flex items-center gap-4 pt-4 first:pt-0">
-                        <MobileServiceLogo path={service.logoPath} name={service.seller.name} />
+                        <BrandIdentity name={service.seller.name} logoPath={service.logoPath} logoUrl={service.logoUrl} size="sm" />
                         <div className="min-w-0 flex-1">
                             <h3 className="font-black text-xs sm:text-sm uppercase tracking-tight truncate leading-tight">{service.title}</h3>
                             <p className="text-[9px] font-bold text-primary/70 uppercase tracking-[0.2em] truncate mt-1">{service.seller.name}</p>

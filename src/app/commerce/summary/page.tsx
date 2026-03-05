@@ -155,7 +155,7 @@ function SummaryPageContent() {
                         {cartItems.map((item) => (
                         <TableRow key={item.id} className="border-white/5 hover:bg-white/[0.02]">
                             <TableCell>
-                                <BrandIdentity name={item.provider} logoPath={item.logoPath} size="sm" />
+                                <BrandIdentity name={item.provider} logoPath={item.logoPath} logoUrl={`https://logo.clearbit.com/${item.provider.toLowerCase().replace(/\s+/g, '')}.com`} size="sm" />
                             </TableCell>
                             <TableCell>
                                 <p className="font-black text-sm uppercase tracking-tight">{item.name}</p>

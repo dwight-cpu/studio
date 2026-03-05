@@ -62,7 +62,7 @@ function RecommendationCard({ recommendation, onSelect, isSelected, selectionDis
                 data-ai-hint={service.imageHint}
             />
             <div className="absolute top-3 right-3">
-                <BrandIdentity name={service.seller.name} logoPath={service.logoPath} size="sm" className="rounded-full h-12 w-12 border-2" />
+                <BrandIdentity name={service.seller.name} logoPath={service.logoPath} logoUrl={service.logoUrl} size="sm" className="rounded-full h-12 w-12 border-2" />
             </div>
             <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-background/90 to-transparent p-4">
                 <div className="flex items-center gap-2">

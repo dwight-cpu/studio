@@ -9,6 +9,7 @@ import { Loader2 } from 'lucide-react';
 interface BrandIdentityProps {
     name: string;
     logoPath?: string;
+    logoUrl?: string; // High-fidelity external fallback
     size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'custom';
     className?: string;
     fallbackClassName?: string;
@@ -36,9 +37,12 @@ const fontMap = {
  * Reusable component for consistent provider branding across the platform.
  * Handles Storage URLs, external URLs, and high-fidelity typographic fallbacks.
  */
-export function BrandIdentity({ name, logoPath, size = 'md', className, fallbackClassName }: BrandIdentityProps) {
-    const { url, isLoading } = useStorageUrl(logoPath);
+export function BrandIdentity({ name, logoPath, logoUrl, size = 'md', className, fallbackClassName }: BrandIdentityProps) {
+    const { url: storageUrl, isLoading } = useStorageUrl(logoPath);
     const [hasError, setHasError] = useState(false);
+
+    // Prioritize Storage URL, then provided logoUrl (Clearbit/External)
+    const finalUrl = storageUrl || logoUrl;
 
     const initials = useMemo(() => getBrandInitials(name), [name]);
     const brandGradient = useMemo(() => getBrandColor(name), [name]);
@@ -51,7 +55,7 @@ export function BrandIdentity({ name, logoPath, size = 'md', className, fallback
         );
     }
 
-    if (hasError || (!url && !isLoading)) {
+    if (hasError || (!finalUrl && !isLoading)) {
         return (
             <div 
                 className={cn(
@@ -73,7 +77,7 @@ export function BrandIdentity({ name, logoPath, size = 'md', className, fallback
         <div className={cn("shrink-0 relative rounded-lg border bg-white p-1.5 shadow-sm overflow-hidden", sizeMap[size], className)}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img 
-                src={url!} 
+                src={finalUrl!} 
                 alt={name} 
                 className="h-full w-full object-contain" 
                 referrerPolicy="no-referrer"
