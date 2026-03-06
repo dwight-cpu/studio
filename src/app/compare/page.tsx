@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { allGeneratedServices } from '@/lib/providers';
 import type { Service } from '@/lib/types';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Star, CheckCircle, ArrowRight, XCircle, Loader2 } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
