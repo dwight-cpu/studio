@@ -14,7 +14,6 @@ import type { CartItem } from '@/context/cart-context';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { BrandIdentity } from '@/components/brand-identity';
 
-// Function to get all unique features from the services being compared
 const getAllFeatures = (services: Service[]): string[] => {
     const allFeatures = new Set<string>();
     services.forEach(service => {
@@ -37,8 +36,8 @@ function ComparePageContent() {
             <XCircle className="h-12 w-12 text-muted-foreground opacity-30" />
         </div>
         <h2 className="text-2xl font-black uppercase italic tracking-tight">Comparison Repository Empty</h2>
-        <p className="text-muted-foreground font-medium mt-3 max-w-xs mx-auto text-sm">Please select at least two ecosystem services from the marketplace to initialize an analysis.</p>
-         <Button asChild className="mt-8 font-black uppercase tracking-widest text-xs h-12 px-8">
+        <p className="text-muted-foreground font-semibold mt-3 max-w-xs mx-auto text-sm uppercase tracking-wider">Please select at least two ecosystem services from the marketplace to initialize an analysis.</p>
+         <Button asChild className="mt-8 font-bold uppercase tracking-widest text-xs h-12 px-8">
           <Link href="/commerce">
             Explore Ecosystem <ArrowRight className="ml-2 h-4 w-4" />
           </Link>
@@ -50,36 +49,36 @@ function ComparePageContent() {
   const allFeatures = getAllFeatures(servicesToCompare);
 
   return (
-    <div className="flex flex-col gap-8 pb-24">
+    <div className="flex flex-col gap-8 pb-24 px-4 sm:px-0">
       <BackButton />
       <div className="flex items-center gap-4">
-        <div className="bg-primary/10 p-3 rounded-xl">
+        <div className="bg-primary/10 p-3 rounded-2xl shadow-inner">
             <Star className="h-8 w-8 text-primary" />
         </div>
         <div>
-            <h1 className="text-2xl md:text-3xl font-black tracking-tight uppercase italic">Service Alignment Matrix</h1>
-            <p className="text-muted-foreground text-sm font-medium">
-              Comparing {servicesToCompare.length} verified solutions from the "{servicesToCompare[0].category}" category.
+            <h1 className="text-2xl md:text-4xl font-black tracking-tight uppercase italic leading-none">Service Alignment Matrix</h1>
+            <p className="text-muted-foreground text-sm font-semibold mt-1 uppercase tracking-wider">
+              Comparing {servicesToCompare.length} solutions in &quot;{servicesToCompare[0].category}&quot;
             </p>
         </div>
       </div>
 
       {/* --- Desktop Table View --- */}
-      <Card className="hidden lg:block border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
-        <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
+      <Card className="hidden lg:block border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden rounded-3xl">
+        <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1.5 w-full" />
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <Table className="min-w-full divide-y divide-white/5 table-fixed">
               <TableHeader>
                 <TableRow className="hover:bg-transparent border-white/5">
-                  <TableHead className="w-[250px] font-black uppercase text-xs tracking-[0.2em] sticky left-0 bg-card z-10">Analytical Vectors</TableHead>
+                  <TableHead className="w-[250px] font-bold uppercase text-[10px] tracking-[0.3em] sticky left-0 bg-card z-10 px-8">Analytical Vectors</TableHead>
                   {servicesToCompare.map(service => (
-                    <TableHead key={service.id} className="w-64 p-6 text-center border-l border-white/5">
-                      <div className="flex flex-col items-center gap-4">
-                        <BrandIdentity name={service.seller.name} logoPath={service.logoPath} logoUrl={service.logoUrl} size="md" />
-                        <div className="flex flex-col justify-start items-center">
-                          <h3 className="font-black text-base lg:text-lg uppercase tracking-tight line-clamp-2 leading-tight h-12">{service.title}</h3>
-                          <p className="text-xs font-black text-primary/70 uppercase tracking-[0.2em] mt-2">{service.seller.name}</p>
+                    <TableHead key={service.id} className="w-72 p-8 text-center border-l border-white/5">
+                      <div className="flex flex-col items-center gap-6">
+                        <BrandIdentity name={service.seller.name} logoPath={service.logoPath} logoUrl={service.logoUrl} size="md" className="h-20 w-32 shadow-2xl ring-1 ring-white/5" />
+                        <div className="flex flex-col justify-start items-center space-y-2">
+                          <h3 className="font-bold text-lg uppercase tracking-tight line-clamp-2 leading-tight h-14">{service.title}</h3>
+                          <p className="text-[10px] font-bold text-primary uppercase tracking-[0.2em]">{service.seller.name}</p>
                         </div>
                       </div>
                     </TableHead>
@@ -88,32 +87,32 @@ function ComparePageContent() {
               </TableHeader>
               <TableBody className="divide-y divide-white/5">
                 <TableRow className="hover:bg-transparent border-white/5">
-                  <TableCell className="font-black uppercase text-xs tracking-widest text-muted-foreground/60 sticky left-0 bg-card z-10 align-middle">Financial Profile</TableCell>
+                  <TableCell className="font-bold uppercase text-[10px] tracking-[0.2em] text-muted-foreground/60 sticky left-0 bg-card z-10 align-middle px-8">Financial Profile</TableCell>
                   {servicesToCompare.map(service => (
-                    <TableCell key={service.id} className="text-center align-middle p-6 border-l border-white/5">
-                      <div className="text-3xl font-black tracking-tight">${service.price.toLocaleString()}</div>
-                      <div className="text-xs font-bold text-muted-foreground uppercase tracking-widest mt-1">per {service.priceModel}</div>
+                    <TableCell key={service.id} className="text-center align-middle p-8 border-l border-white/5">
+                      <div className="text-3xl font-black tracking-tighter">${service.price.toLocaleString()}</div>
+                      <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mt-2">per {service.priceModel}</div>
                     </TableCell>
                   ))}
                 </TableRow>
 
                 <TableRow className="hover:bg-transparent border-white/5">
-                  <TableCell className="font-black uppercase text-xs tracking-widest text-muted-foreground/60 sticky left-0 bg-card z-10 align-middle">Market Sentiment</TableCell>
+                  <TableCell className="font-bold uppercase text-[10px] tracking-[0.2em] text-muted-foreground/60 sticky left-0 bg-card z-10 align-middle px-8">Market Sentiment</TableCell>
                   {servicesToCompare.map(service => (
-                    <TableCell key={service.id} className="text-center align-middle p-6 border-l border-white/5">
-                       <div className="flex items-center justify-center gap-1.5">
+                    <TableCell key={service.id} className="text-center align-middle p-8 border-l border-white/5">
+                       <div className="flex items-center justify-center gap-2">
                             <Star className="w-5 h-5 text-primary fill-primary" />
-                            <span className="font-black text-xl">{service.rating.toFixed(1)}</span>
+                            <span className="font-black text-2xl tracking-tighter">{service.rating.toFixed(1)}</span>
                         </div>
-                        <div className="text-xs font-bold text-muted-foreground uppercase tracking-widest mt-1">({service.reviews} verified reviews)</div>
+                        <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mt-2">({service.reviews} verified reviews)</div>
                     </TableCell>
                   ))}
                 </TableRow>
                 
                 <TableRow className="hover:bg-transparent border-white/5">
-                  <TableCell className="font-black uppercase text-xs tracking-widest text-muted-foreground/60 sticky left-0 bg-card z-10 align-top pt-6">Strategic Value</TableCell>
+                  <TableCell className="font-bold uppercase text-[10px] tracking-[0.2em] text-muted-foreground/60 sticky left-0 bg-card z-10 align-top pt-8 px-8">Strategic Value</TableCell>
                   {servicesToCompare.map(service => (
-                    <TableCell key={service.id} className="text-sm text-muted-foreground font-medium leading-relaxed align-top p-6 border-l border-white/5 italic">
+                    <TableCell key={service.id} className="text-sm text-muted-foreground font-semibold leading-relaxed align-top p-8 border-l border-white/5 italic">
                        &quot;{service.benefits}&quot;
                     </TableCell>
                   ))}
@@ -121,20 +120,20 @@ function ComparePageContent() {
 
                 {allFeatures.map(feature => (
                   <TableRow key={feature} className="hover:bg-white/[0.02] border-white/5">
-                    <TableCell className="font-bold text-sm text-muted-foreground sticky left-0 bg-card z-10 align-middle">{feature}</TableCell>
+                    <TableCell className="font-bold text-xs uppercase tracking-wider text-muted-foreground/80 sticky left-0 bg-card z-10 align-middle px-8">{feature}</TableCell>
                     {servicesToCompare.map(service => (
-                      <TableCell key={service.id} className="text-center align-middle p-4 border-l border-white/5">
+                      <TableCell key={service.id} className="text-center align-middle p-6 border-l border-white/5">
                         {service.features.includes(feature) ? (
-                          <div className="bg-green-500/10 p-1.5 rounded-full w-fit mx-auto"><CheckCircle className="h-5 w-5 text-green-500" /></div>
+                          <div className="bg-green-500/10 p-2 rounded-full w-fit mx-auto ring-4 ring-green-500/5 shadow-inner"><CheckCircle className="h-5 w-5 text-green-500" /></div>
                         ) : (
-                          <XCircle className="h-5 w-5 text-muted-foreground/20 mx-auto" />
+                          <XCircle className="h-5 w-5 text-muted-foreground/10 mx-auto" />
                         )}
                       </TableCell>
                     ))}
                   </TableRow>
                 ))}
-                 <TableRow className="hover:bg-transparent">
-                  <TableCell className="sticky left-0 bg-card z-10"></TableCell>
+                 <TableRow className="hover:bg-transparent border-t border-white/5">
+                  <TableCell className="sticky left-0 bg-card z-10 px-8"></TableCell>
                   {servicesToCompare.map(service => {
                     const serviceAsCartItem: CartItem = {
                         id: service.id,
@@ -146,12 +145,12 @@ function ComparePageContent() {
                         logoHint: service.logoHint,
                     };
                     return (
-                        <TableCell key={service.id} className="p-6 align-bottom border-l border-white/5">
-                            <div className="flex flex-col gap-3 items-center">
-                                <CartControls item={serviceAsCartItem} className="w-full h-12 font-black text-xs" />
-                                <Button asChild className="w-full font-black uppercase tracking-widest text-xs h-12" variant="secondary">
+                        <TableCell key={service.id} className="p-8 align-bottom border-l border-white/5">
+                            <div className="flex flex-col gap-4 items-center">
+                                <CartControls item={serviceAsCartItem} className="w-full h-14 font-bold uppercase tracking-widest text-[11px] rounded-xl shadow-lg" />
+                                <Button asChild className="w-full font-bold uppercase tracking-widest text-[10px] h-12 rounded-xl" variant="secondary">
                                     <Link href={`/services/${service.id}`}>
-                                        View Capability Map
+                                        Full Capability Map
                                     </Link>
                                 </Button>
                             </div>
@@ -166,55 +165,55 @@ function ComparePageContent() {
       </Card>
       
       {/* --- Mobile Stacked View --- */}
-      <div className="lg:hidden space-y-6">
-        <Card className="bg-card/30 border-white/5">
-            <CardHeader className="pb-4">
-                <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Candidate Assets</CardTitle>
+      <div className="lg:hidden space-y-8">
+        <Card className="bg-card/30 border-white/5 rounded-2xl overflow-hidden">
+            <CardHeader className="pb-4 bg-muted/20 border-b border-white/5">
+                <CardTitle className="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground/60">Candidate Assets</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4 divide-y divide-white/5">
+            <CardContent className="p-0 divide-y divide-white/5">
                 {servicesToCompare.map(service => (
-                    <div key={service.id} className="flex items-center gap-4 pt-4 first:pt-0">
-                        <BrandIdentity name={service.seller.name} logoPath={service.logoPath} logoUrl={service.logoUrl} size="sm" />
+                    <div key={service.id} className="flex items-center gap-5 p-6">
+                        <BrandIdentity name={service.seller.name} logoPath={service.logoPath} logoUrl={service.logoUrl} size="sm" className="h-12 w-20 shadow-xl" />
                         <div className="min-w-0 flex-1">
-                            <h3 className="font-black text-sm sm:text-base uppercase tracking-tight truncate leading-tight">{service.title}</h3>
-                            <p className="text-[10px] font-bold text-primary/70 uppercase tracking-[0.2em] truncate mt-1">{service.seller.name}</p>
+                            <h3 className="font-bold text-base uppercase tracking-tight truncate leading-none">{service.title}</h3>
+                            <p className="text-[10px] font-bold text-primary uppercase tracking-[0.2em] truncate mt-2">{service.seller.name}</p>
                         </div>
                     </div>
                 ))}
             </CardContent>
         </Card>
 
-        <Card className="bg-card/30 border-white/5">
-            <CardHeader className="pb-4">
-                <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Financial Summary</CardTitle>
+        <Card className="bg-card/30 border-white/5 rounded-2xl overflow-hidden">
+            <CardHeader className="pb-4 bg-muted/20 border-b border-white/5">
+                <CardTitle className="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground/60">Financial Summary</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3 divide-y divide-white/5">
+            <CardContent className="p-0 divide-y divide-white/5">
                 {servicesToCompare.map(service => (
-                    <div key={service.id} className="flex justify-between items-center pt-3 first:pt-0">
-                        <span className="font-bold text-xs uppercase tracking-tight truncate pr-4 text-muted-foreground/80">{service.seller.name}</span>
+                    <div key={service.id} className="flex justify-between items-center p-6">
+                        <span className="font-bold text-[11px] uppercase tracking-wider truncate pr-4 text-muted-foreground/80">{service.seller.name}</span>
                         <div className="text-right flex-shrink-0">
-                            <div className="text-xl font-black">${service.price.toLocaleString()}</div>
-                            <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">per {service.priceModel}</div>
+                            <div className="text-2xl font-black tracking-tighter">${service.price.toLocaleString()}</div>
+                            <div className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">per {service.priceModel}</div>
                         </div>
                     </div>
                 ))}
             </CardContent>
         </Card>
         
-        <Card className="bg-card/30 border-white/5">
-            <CardHeader className="pb-4">
-                <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Sentiment Analysis</CardTitle>
+        <Card className="bg-card/30 border-white/5 rounded-2xl overflow-hidden">
+            <CardHeader className="pb-4 bg-muted/20 border-b border-white/5">
+                <CardTitle className="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground/60">Sentiment Analysis</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3 divide-y divide-white/5">
+            <CardContent className="p-0 divide-y divide-white/5">
                 {servicesToCompare.map(service => (
-                    <div key={service.id} className="flex justify-between items-center pt-3 first:pt-0">
-                        <span className="font-bold text-xs uppercase tracking-tight truncate pr-4 text-muted-foreground/80">{service.seller.name}</span>
+                    <div key={service.id} className="flex justify-between items-center p-6">
+                        <span className="font-bold text-[11px] uppercase tracking-wider truncate pr-4 text-muted-foreground/80">{service.seller.name}</span>
                         <div className="text-right flex-shrink-0">
-                            <div className="flex items-center justify-end gap-1.5">
+                            <div className="flex items-center justify-end gap-2">
                                 <Star className="w-4 h-4 text-primary fill-primary" />
-                                <span className="font-black text-lg">{service.rating.toFixed(1)}</span>
+                                <span className="font-black text-xl tracking-tighter">{service.rating.toFixed(1)}</span>
                             </div>
-                            <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">({service.reviews} reviews)</div>
+                            <div className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">({service.reviews} reviews)</div>
                         </div>
                     </div>
                 ))}
@@ -222,17 +221,17 @@ function ComparePageContent() {
         </Card>
 
         <div className="space-y-4">
-            <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60 px-1">Capability Mapping</h3>
+            <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground/60 px-4">Capability Mapping</h3>
             <div className="grid gap-4">
-                {allFeatures.slice(0, 12).map(feature => (
-                    <Card key={feature} className="bg-card/30 border-white/5 overflow-hidden">
-                        <CardHeader className="py-2.5 bg-muted/20 border-b border-white/5">
-                            <CardTitle className="text-[10px] font-black uppercase tracking-widest text-primary/80">{feature}</CardTitle>
+                {allFeatures.map(feature => (
+                    <Card key={feature} className="bg-card/30 border-white/5 overflow-hidden rounded-2xl">
+                        <CardHeader className="py-3 px-5 bg-muted/20 border-b border-white/5">
+                            <CardTitle className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary/80">{feature}</CardTitle>
                         </CardHeader>
-                        <CardContent className="p-3">
-                            <div className="grid grid-cols-2 gap-2">
+                        <CardContent className="p-4">
+                            <div className="grid grid-cols-2 gap-3">
                                 {servicesToCompare.map(service => (
-                                    <div key={service.id} className="flex items-center justify-between gap-2 p-2 rounded-lg bg-background/40 border border-white/5">
+                                    <div key={service.id} className="flex items-center justify-between gap-3 p-3 rounded-xl bg-background/40 border border-white/5">
                                         <span className="font-bold text-[9px] uppercase truncate text-muted-foreground/70">{service.seller.name}</span>
                                         {service.features.includes(feature) ? 
                                             <CheckCircle className="h-4 w-4 text-green-500 shrink-0" /> : 
@@ -248,8 +247,8 @@ function ComparePageContent() {
         </div>
 
         <div className="space-y-4 pt-4">
-            <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60 px-1">Operational Dispatch</h3>
-            <div className="grid gap-4">
+            <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground/60 px-4">Operational Dispatch</h3>
+            <div className="grid gap-6">
                 {servicesToCompare.map(service => {
                     const serviceAsCartItem: CartItem = {
                         id: service.id,
@@ -261,14 +260,14 @@ function ComparePageContent() {
                         logoHint: service.logoHint,
                     };
                     return (
-                        <Card key={service.id} className="bg-card/30 border-white/5">
-                            <CardHeader className="py-4">
-                                <h4 className="font-black text-sm uppercase tracking-tight truncate text-primary">{service.title}</h4>
+                        <Card key={service.id} className="bg-card/30 border-white/5 rounded-2xl overflow-hidden shadow-xl">
+                            <CardHeader className="py-5 px-6 bg-muted/10 border-b border-white/5">
+                                <h4 className="font-bold text-base uppercase tracking-tight truncate text-primary">{service.title}</h4>
                             </CardHeader>
-                            <CardContent className="space-y-3">
-                                <CartControls item={serviceAsCartItem} className="w-full h-12" />
-                                <Button asChild variant="outline" className="w-full h-12 font-black uppercase tracking-widest text-xs border-white/10">
-                                    <Link href={`/services/${service.id}`}>Capabilities Map</Link>
+                            <CardContent className="space-y-4 p-6">
+                                <CartControls item={serviceAsCartItem} className="w-full h-14 font-bold uppercase text-[11px] tracking-widest rounded-xl" />
+                                <Button asChild variant="outline" className="w-full h-12 font-bold uppercase tracking-widest text-[10px] border-white/10 rounded-xl">
+                                    <Link href={`/services/${service.id}`}>Detailed Capability Map</Link>
                                 </Button>
                             </CardContent>
                         </Card>

@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from 'react';
@@ -126,7 +125,7 @@ function Header() {
             key={item.href} 
             href={item.href} 
             className={cn(
-              "text-[11px] font-black uppercase tracking-[0.15em] transition-all hover:text-primary hover:translate-y-[-1px]",
+              "text-[11px] font-bold uppercase tracking-[0.2em] transition-all hover:text-primary hover:translate-y-[-1px]",
               pathname === item.href ? "text-primary" : "text-foreground/80"
             )}
           >
@@ -137,7 +136,7 @@ function Header() {
         <Link 
             href="/about" 
             className={cn(
-              "text-[11px] font-black uppercase tracking-[0.15em] transition-all hover:text-primary",
+              "text-[11px] font-bold uppercase tracking-[0.2em] transition-all hover:text-primary",
               pathname === "/about" ? "text-primary" : "text-foreground/80"
             )}
         >
@@ -157,11 +156,11 @@ function Header() {
             <Link href="/commerce/summary">
                 <ShoppingCart className="h-5 w-5 text-primary" />
                 {cartItems.length > 0 && (
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-black text-primary-foreground shadow-lg shadow-primary/20">
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground shadow-lg shadow-primary/20">
                         {cartItems.reduce((acc, item) => acc + item.quantity, 0)}
                     </span>
                 )}
-                <span className="hidden md:inline text-[11px] font-black uppercase tracking-widest text-foreground/80">Portfolio</span>
+                <span className="hidden md:inline text-[11px] font-bold uppercase tracking-widest text-foreground/80">Portfolio</span>
             </Link>
         </Button>
 
@@ -175,19 +174,19 @@ function Header() {
                 <Button variant="ghost" className="relative h-10 sm:h-12 gap-2 sm:gap-3 px-1 sm:pl-2 sm:pr-4 rounded-xl border border-white/5 hover:bg-white/5">
                     <Avatar className="h-7 w-7 sm:h-8 sm:h-8 border-2 border-primary shadow-lg">
                         <AvatarImage src={user.photoURL || ''} alt={user.displayName || 'User'} />
-                        <AvatarFallback className="font-black text-[10px]">{getInitials(user.displayName || user.email || '')}</AvatarFallback>
+                        <AvatarFallback className="font-bold text-[10px]">{getInitials(user.displayName || user.email || '')}</AvatarFallback>
                     </Avatar>
                     <div className="flex flex-col items-start text-left hidden md:flex">
-                        <span className="text-[11px] font-black uppercase tracking-widest line-clamp-1">{user.displayName?.split(' ')[0]}</span>
-                        <span className="text-[9px] font-bold text-muted-foreground/80 uppercase tracking-[0.1em]">{profile?.role || 'User'}</span>
+                        <span className="text-[11px] font-bold uppercase tracking-widest line-clamp-1">{user.displayName?.split(' ')[0]}</span>
+                        <span className="text-[9px] font-semibold text-muted-foreground/80 uppercase tracking-[0.1em]">{profile?.role || 'User'}</span>
                     </div>
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="w-64 p-2" align="end" forceMount>
                 <DropdownMenuLabel className="font-normal px-4 py-4">
                     <div className="flex flex-col space-y-2">
-                        <p className="text-sm font-black uppercase tracking-tight leading-none">{user.displayName}</p>
-                        <p className="text-[10px] font-bold leading-none text-muted-foreground truncate opacity-60 italic">
+                        <p className="text-sm font-bold uppercase tracking-tight leading-none">{user.displayName}</p>
+                        <p className="text-[10px] font-medium leading-none text-muted-foreground truncate opacity-60 italic">
                             {user.email}
                         </p>
                         {profile && <RoleBadge role={profile.role} className="mt-2 w-fit" />}
@@ -215,10 +214,10 @@ function Header() {
             </DropdownMenu>
         ) : (
             <div className="flex items-center gap-1 sm:gap-2">
-                <Button asChild variant="ghost" className="h-9 sm:h-10 px-2 sm:px-4 text-[10px] sm:text-[11px] font-black uppercase tracking-widest">
+                <Button asChild variant="ghost" className="h-9 sm:h-10 px-2 sm:px-4 text-[10px] sm:text-[11px] font-bold uppercase tracking-widest">
                     <Link href="/login">Login</Link>
                 </Button>
-                <Button asChild className="h-9 sm:h-10 px-3 sm:px-6 text-[10px] sm:text-[11px] font-black uppercase tracking-widest shadow-lg shadow-primary/20">
+                <Button asChild className="h-9 sm:h-10 px-3 sm:px-6 text-[10px] sm:text-[11px] font-bold uppercase tracking-widest shadow-lg shadow-primary/20">
                     <Link href="/register">Join</Link>
                 </Button>
             </div>
@@ -260,7 +259,7 @@ function AppSidebarContent() {
             <SidebarContent>
                 <ScrollArea>
                     <SidebarMenu className="px-3">
-                        <p className="px-4 text-[9px] text-sidebar-foreground/40 font-black tracking-[0.3em] uppercase mb-4 mt-2 group-data-[collapsible=icon]:hidden">Marketplace</p>
+                        <p className="px-4 text-[9px] text-sidebar-foreground/40 font-bold tracking-[0.3em] uppercase mb-4 mt-2 group-data-[collapsible=icon]:hidden">Marketplace</p>
                         {marketplaceNavItems.map((item) => (
                             <SidebarMenuItem key={item.href}>
                                 <SidebarMenuButton
@@ -282,7 +281,7 @@ function AppSidebarContent() {
                         </div>
                         {user && !user.isAnonymous && (
                             <>
-                                <p className="px-4 text-[9px] text-sidebar-foreground/40 font-black tracking-[0.3em] uppercase mb-4 group-data-[collapsible=icon]:hidden">My Account</p>
+                                <p className="px-4 text-[9px] text-sidebar-foreground/40 font-bold tracking-[0.3em] uppercase mb-4 group-data-[collapsible=icon]:hidden">My Account</p>
                                 {dashboardNavItems.map((item) => (
                                     <SidebarMenuItem key={item.href}>
                                         <SidebarMenuButton
@@ -301,7 +300,7 @@ function AppSidebarContent() {
                                 ))}
                             </>
                         )}
-                        <p className="px-4 mt-8 text-[9px] text-sidebar-foreground/40 font-black tracking-[0.3em] uppercase mb-4 group-data-[collapsible=icon]:hidden">Corporate</p>
+                        <p className="px-4 mt-8 text-[9px] text-sidebar-foreground/40 font-bold tracking-[0.3em] uppercase mb-4 group-data-[collapsible=icon]:hidden">Corporate</p>
                         {companyNavItems.map((item) => (
                              <SidebarMenuItem key={item.href}>
                                 <SidebarMenuButton
@@ -318,7 +317,7 @@ function AppSidebarContent() {
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
                         ))}
-                        <p className="px-4 mt-8 text-[9px] text-sidebar-foreground/40 font-black tracking-[0.3em] uppercase mb-4 group-data-[collapsible=icon]:hidden">Resources</p>
+                        <p className="px-4 mt-8 text-[9px] text-sidebar-foreground/40 font-bold tracking-[0.3em] uppercase mb-4 group-data-[collapsible=icon]:hidden">Resources</p>
                         {resourcesNavItems.map((item) => (
                              <SidebarMenuItem key={item.href}>
                                 <SidebarMenuButton
@@ -337,7 +336,7 @@ function AppSidebarContent() {
                         ))}
                         {isUserAdmin && (
                             <>
-                                <p className="px-4 mt-8 text-[9px] text-sidebar-foreground/40 font-black tracking-[0.3em] uppercase mb-4 group-data-[collapsible=icon]:hidden">Administration</p>
+                                <p className="px-4 mt-8 text-[9px] text-sidebar-foreground/40 font-bold tracking-[0.3em] uppercase mb-4 group-data-[collapsible=icon]:hidden">Administration</p>
                                 {adminNavItems.map((item) => (
                                     <SidebarMenuItem key={item.href}>
                                         <SidebarMenuButton
@@ -368,7 +367,7 @@ function AppSidebarContent() {
                             className="h-14 bg-primary/10 text-primary hover:bg-primary/20 hover:text-primary rounded-2xl mb-2"
                         >
                             <Bot className="h-6 w-6" />
-                            <span className="text-[10px] font-black uppercase tracking-[0.2em]">Consult Assistant</span>
+                            <span className="text-[10px] font-bold uppercase tracking-[0.2em]">Consult Assistant</span>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                     {user && !user.isAnonymous ? (
@@ -384,7 +383,7 @@ function AppSidebarContent() {
                                 <SidebarMenuButton asChild onClick={handleLinkClick} tooltip="Login" className="h-11 justify-center bg-muted/30 rounded-xl">
                                     <Link href="/login">
                                         <LogIn className="h-4 w-4" />
-                                        <span className="text-[10px] font-black uppercase tracking-widest">Login</span>
+                                        <span className="text-[10px] font-bold uppercase tracking-widest">Login</span>
                                     </Link>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
@@ -392,7 +391,7 @@ function AppSidebarContent() {
                                 <SidebarMenuButton asChild onClick={handleLinkClick} tooltip="Register" className="h-11 justify-center bg-primary rounded-xl text-primary-foreground">
                                     <Link href="/register">
                                         <UserPlus className="h-4 w-4" />
-                                        <span className="text-[10px] font-black uppercase tracking-widest">Join</span>
+                                        <span className="text-[10px] font-bold uppercase tracking-widest">Join</span>
                                     </Link>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
@@ -440,7 +439,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                         </div>
                     </div>
                     <div className="space-y-6">
-                        <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">Marketplace</h4>
+                        <h4 className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary">Marketplace</h4>
                         <ul className="space-y-3">
                             {marketplaceNavItems.map(item => (
                                 <li key={item.href}><Link href={item.href} className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">{item.label}</Link></li>
@@ -448,7 +447,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                         </ul>
                     </div>
                     <div className="space-y-6">
-                        <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">Company</h4>
+                        <h4 className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary">Company</h4>
                         <ul className="space-y-3">
                             {companyNavItems.map(item => (
                                 <li key={item.href}><Link href={item.href} className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">{item.label}</Link></li>
@@ -456,7 +455,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                         </ul>
                     </div>
                     <div className="space-y-6">
-                        <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">Resources</h4>
+                        <h4 className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary">Resources</h4>
                         <ul className="space-y-3">
                             {resourcesNavItems.map(item => (
                                 <li key={item.href}><Link href={item.href} className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">{item.label}</Link></li>
@@ -466,7 +465,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                         </ul>
                     </div>
                 </div>
-                <div className="flex flex-col sm:flex-row justify-between items-center pt-12 border-t border-white/5 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/40">
+                <div className="flex flex-col sm:flex-row justify-between items-center pt-12 border-t border-white/5 text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground/40">
                     <p>&copy; {new Date().getFullYear()} Letnix Marketplace Global. All rights reserved.</p>
                     <div className="flex gap-8 mt-6 sm:mt-0">
                         <span className="flex items-center gap-2"><Shield className="h-3 w-3" /> Identity Sync: Active</span>

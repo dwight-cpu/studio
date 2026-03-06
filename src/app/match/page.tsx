@@ -68,43 +68,43 @@ function RecommendationCard({ recommendation, onSelect, isSelected, selectionDis
                 <div className="flex items-center gap-2">
                     <Star className="h-4 w-4 text-primary fill-primary" />
                     <span className="font-bold text-sm">{service.rating}</span>
-                    <span className="text-xs text-muted-foreground">({service.reviews} reviews)</span>
+                    <span className="text-xs text-muted-foreground font-medium">({service.reviews} reviews)</span>
                 </div>
             </div>
         </div>
         <CardHeader className="p-4 space-y-1">
-            <CardTitle className="text-lg line-clamp-1">{service.title}</CardTitle>
-            <CardDescription className="text-xs font-black uppercase tracking-widest text-primary">{service.seller.name}</CardDescription>
+            <CardTitle className="text-lg font-bold leading-tight line-clamp-1">{service.title}</CardTitle>
+            <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-primary">{service.seller.name}</CardDescription>
         </CardHeader>
         <CardContent className="p-4 pt-0 flex-grow space-y-4">
              <div className="bg-primary/5 rounded-lg p-3 border border-primary/10">
                 <div className="flex items-center justify-between mb-2">
                     <p className="text-[10px] font-bold uppercase text-primary tracking-widest">Match Relevance</p>
-                    <p className="text-sm font-black text-primary">{Math.round(matchScore * 100)}%</p>
+                    <p className="text-sm font-bold text-primary">{Math.round(matchScore * 100)}%</p>
                 </div>
                 <Progress value={matchScore * 100} className="h-1.5" />
              </div>
              <div>
-                <p className="text-xs font-bold mb-1 flex items-center gap-1.5 uppercase text-muted-foreground">
+                <p className="text-[10px] font-bold mb-1.5 flex items-center gap-1.5 uppercase text-muted-foreground tracking-widest">
                     <CheckCircle2 className="h-3 w-3 text-primary" />
                     Consultant Note
                 </p>
-                <p className="text-sm text-muted-foreground leading-relaxed italic">&quot;{reason}&quot;</p>
+                <p className="text-sm text-muted-foreground leading-relaxed italic font-medium">&quot;{reason}&quot;</p>
              </div>
         </CardContent>
         <CardFooter className="p-4 pt-0 flex flex-col gap-3 items-stretch border-t mt-2">
             <div className="flex gap-2 pt-4">
                 <div className="flex-grow">
-                    <CartControls item={cartItem} size="sm" className="w-full h-10" />
+                    <CartControls item={cartItem} size="sm" className="w-full h-10 font-bold uppercase text-[10px] tracking-widest" />
                 </div>
-                 <Button asChild variant="outline" size="icon" className="h-10 w-10 shrink-0">
+                 <Button asChild variant="outline" size="icon" className="h-10 w-10 shrink-0 border-muted-foreground/20">
                     <Link href={`/dashboard/messages?recipient=${service.seller.id}`} title="Chat with Partner">
                         <MessageSquare className="h-4 w-4" />
                     </Link>
                 </Button>
             </div>
-             <Button asChild variant="ghost" size="sm" className="w-full text-xs font-bold uppercase tracking-widest">
-                <Link href={`/services/${service.id}`}>View Full Capabilities <ArrowRight className="ml-2 h-3 w-3" /></Link>
+             <Button asChild variant="ghost" size="sm" className="w-full text-[10px] font-bold uppercase tracking-widest">
+                <Link href={`/services/${service.id}`}>View Capabilities <ArrowRight className="ml-2 h-3.5 w-3.5" /></Link>
             </Button>
              <div className="flex items-center justify-center space-x-2 pt-2 border-t w-full opacity-80">
                 <Checkbox
@@ -116,7 +116,7 @@ function RecommendationCard({ recommendation, onSelect, isSelected, selectionDis
                 />
                 <label
                     htmlFor={`compare-${service.id}`}
-                    className="text-[11px] font-bold uppercase tracking-tight cursor-pointer"
+                    className="text-[10px] font-bold uppercase tracking-widest cursor-pointer"
                 >
                     Add to Comparison
                 </label>
@@ -220,7 +220,7 @@ export default function MatchPage() {
             </div>
             <div>
                 <h1 className="text-3xl font-black font-headline tracking-tight uppercase italic leading-none">Smart Match</h1>
-                <p className="text-muted-foreground text-sm font-medium mt-1">
+                <p className="text-muted-foreground text-sm font-semibold mt-1 uppercase tracking-wider">
                     {step === 1 ? "Guided consultant for technology partners." : "Optimized recommendations based on your requirements."}
                 </p>
             </div>
@@ -245,15 +245,15 @@ export default function MatchPage() {
                         <motion.div className="h-full bg-primary" initial={{ width: "0%" }} animate={{ width: "50%" }} />
                     </div>
                     <CardHeader className="p-8">
-                        <CardTitle className="text-2xl font-bold font-headline">Project Consultation</CardTitle>
-                        <CardDescription className="font-medium">Tell our engine about your project to unlock the most relevant technology matches.</CardDescription>
+                        <CardTitle className="text-2xl font-bold font-headline uppercase italic">Project Consultation</CardTitle>
+                        <CardDescription className="font-semibold text-xs uppercase tracking-widest mt-1">Tell our engine about your project to unlock the most relevant technology matches.</CardDescription>
                     </CardHeader>
                     <CardContent className="p-8 pt-0">
                     <Form {...form}>
                         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-10">
                             {/* Technical Requirements */}
                             <div className="space-y-6">
-                                <h3 className="text-xs font-black uppercase tracking-[0.2em] text-primary/60 border-b pb-2">1. Technical Scope</h3>
+                                <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary/60 border-b border-white/5 pb-2">1. Technical Scope</h3>
                                 <div className="grid md:grid-cols-3 gap-8">
                                     <FormField
                                         control={form.control}
@@ -270,7 +270,7 @@ export default function MatchPage() {
                                                     form.setValue('expertise', '');
                                                 }} defaultValue={field.value}>
                                                     <FormControl>
-                                                        <SelectTrigger className="h-12 text-sm font-semibold border-muted-foreground/20 focus:ring-primary"><SelectValue placeholder="Industry domain..." /></SelectTrigger>
+                                                        <SelectTrigger className="h-12 text-sm font-bold border-muted-foreground/20 focus:ring-primary"><SelectValue placeholder="Industry domain..." /></SelectTrigger>
                                                     </FormControl>
                                                     <SelectContent className="max-h-[300px]">
                                                     {categories.map(category => (
@@ -293,7 +293,7 @@ export default function MatchPage() {
                                                 </FormLabel>
                                                 <Select onValueChange={field.onChange} value={field.value} disabled={!selectedCategory}>
                                                     <FormControl>
-                                                        <SelectTrigger className="h-12 text-sm font-semibold border-muted-foreground/20 focus:ring-primary"><SelectValue placeholder="Technical focus..." /></SelectTrigger>
+                                                        <SelectTrigger className="h-12 text-sm font-bold border-muted-foreground/20 focus:ring-primary"><SelectValue placeholder="Technical focus..." /></SelectTrigger>
                                                     </FormControl>
                                                     <SelectContent>
                                                     {(expertiseByCategory[selectedCategory] || []).map(expertise => (
@@ -316,7 +316,7 @@ export default function MatchPage() {
                                                 </FormLabel>
                                                 <Select onValueChange={field.onChange} value={field.value} disabled={!selectedCategory}>
                                                     <FormControl>
-                                                        <SelectTrigger className="h-12 text-sm font-semibold border-muted-foreground/20 focus:ring-primary"><SelectValue placeholder="Key capability..." /></SelectTrigger>
+                                                        <SelectTrigger className="h-12 text-sm font-bold border-muted-foreground/20 focus:ring-primary"><SelectValue placeholder="Key capability..." /></SelectTrigger>
                                                     </FormControl>
                                                     <SelectContent>
                                                     {(keywordsByCategory[selectedCategory] || []).map(keyword => (
@@ -333,7 +333,7 @@ export default function MatchPage() {
 
                             {/* Business Context */}
                             <div className="space-y-6">
-                                <h3 className="text-xs font-black uppercase tracking-[0.2em] text-primary/60 border-b pb-2">2. Business Context</h3>
+                                <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary/60 border-b border-white/5 pb-2">2. Business Context</h3>
                                 <div className="grid md:grid-cols-3 gap-8">
                                     <FormField
                                         control={form.control}
@@ -346,7 +346,7 @@ export default function MatchPage() {
                                                 </FormLabel>
                                                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                                                     <FormControl>
-                                                        <SelectTrigger className="h-12 text-sm font-semibold border-muted-foreground/20">
+                                                        <SelectTrigger className="h-12 text-sm font-bold border-muted-foreground/20">
                                                             <SelectValue placeholder="Select range..." />
                                                         </SelectTrigger>
                                                     </FormControl>
@@ -372,7 +372,7 @@ export default function MatchPage() {
                                                 </FormLabel>
                                                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                                                     <FormControl>
-                                                        <SelectTrigger className="h-12 text-sm font-semibold border-muted-foreground/20">
+                                                        <SelectTrigger className="h-12 text-sm font-bold border-muted-foreground/20">
                                                             <SelectValue placeholder="Select target..." />
                                                         </SelectTrigger>
                                                     </FormControl>
@@ -398,7 +398,7 @@ export default function MatchPage() {
                                                 </FormLabel>
                                                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                                                     <FormControl>
-                                                        <SelectTrigger className="h-12 text-sm font-semibold border-muted-foreground/20">
+                                                        <SelectTrigger className="h-12 text-sm font-bold border-muted-foreground/20">
                                                             <SelectValue placeholder="Employee count..." />
                                                         </SelectTrigger>
                                                     </FormControl>
@@ -418,7 +418,7 @@ export default function MatchPage() {
 
                             {/* Project Summary */}
                             <div className="space-y-6">
-                                <h3 className="text-xs font-black uppercase tracking-[0.2em] text-primary/60 border-b pb-2">3. Strategic Goals</h3>
+                                <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary/60 border-b border-white/5 pb-2">3. Strategic Goals</h3>
                                 <FormField
                                     control={form.control}
                                     name="projectDescription"
@@ -427,7 +427,7 @@ export default function MatchPage() {
                                             <FormControl>
                                                 <Textarea 
                                                     placeholder="Describe your specific goals and any legacy systems we should be aware of. Our AI analyzes this text to improve provider relevance." 
-                                                    className="min-h-[140px] resize-none border-muted-foreground/20 focus-visible:ring-primary text-sm p-4 leading-relaxed bg-muted/20" 
+                                                    className="min-h-[140px] resize-none border-muted-foreground/20 focus-visible:ring-primary text-sm p-4 leading-relaxed bg-muted/20 font-medium" 
                                                     {...field} 
                                                 />
                                             </FormControl>
@@ -438,7 +438,7 @@ export default function MatchPage() {
                             </div>
 
                             <div className="flex justify-end pt-4">
-                                <Button type="submit" size="lg" disabled={isPending} className="h-14 px-10 font-black uppercase tracking-widest text-xs group shadow-lg shadow-primary/20">
+                                <Button type="submit" size="lg" disabled={isPending} className="h-14 px-10 font-bold uppercase tracking-widest text-xs group shadow-lg shadow-primary/20">
                                     {isPending ? (
                                         <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                                     ) : (
@@ -480,7 +480,7 @@ export default function MatchPage() {
 
                 {hasMoreRecommendations && (
                     <div className="text-center pt-4">
-                        <Button variant="outline" onClick={() => setIsExpanded(!isExpanded)} className="h-12 px-8 font-black uppercase tracking-widest text-[10px] border-primary/20 text-primary hover:bg-primary/5">
+                        <Button variant="outline" onClick={() => setIsExpanded(!isExpanded)} className="h-12 px-8 font-bold uppercase tracking-widest text-xs border-primary/20 text-primary hover:bg-primary/5">
                             {isExpanded ? 'View Top 3 Only' : `Unlock ${hiddenCount} More Verified Match${hiddenCount > 1 ? 'es' : ''}`}
                         </Button>
                     </div>
@@ -498,7 +498,7 @@ export default function MatchPage() {
                     <Sparkles className="h-16 w-16 text-primary mb-6" />
                 </motion.div>
                 <h3 className="text-2xl font-black font-headline uppercase italic tracking-tight">Consulting AI</h3>
-                <p className="text-muted-foreground mt-2 max-w-xs font-medium">Evaluating provider alignment against your business and technical profile...</p>
+                <p className="text-muted-foreground mt-2 max-w-xs font-semibold uppercase tracking-wider text-xs">Evaluating provider alignment against your business and technical profile...</p>
                 <div className="w-48 mt-8">
                     <Progress value={undefined} className="h-1" />
                 </div>
@@ -508,13 +508,13 @@ export default function MatchPage() {
         {error && (
             <Alert variant="destructive" className="mt-8">
                 <AlertCircle className="h-4 w-4" />
-                <AlertTitle className="font-headline">Alignment Issue</AlertTitle>
-                <AlertDescription>{error}</AlertDescription>
+                <AlertTitle className="font-headline font-bold uppercase">Alignment Issue</AlertTitle>
+                <AlertDescription className="font-medium">{error}</AlertDescription>
             </Alert>
         )}
 
         <ComparisonToolbar 
-            selectedServices={selectedForComparison}
+            selectedForComparison={selectedForComparison}
             onCompare={handleCompare}
             onClear={() => setSelectedForComparison([])}
         />
