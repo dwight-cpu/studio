@@ -518,7 +518,7 @@ export default function MatchPage() {
         )}
 
         <ComparisonToolbar 
-            selectedForComparison={selectedForComparison}
+            selectedServices={selectedForComparison}
             onCompare={handleCompare}
             onClear={() => setSelectedForComparison([])}
         />

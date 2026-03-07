@@ -1,6 +1,7 @@
+
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { getBrandColor, getBrandInitials } from '@/lib/brand-utils';
 import { useStorageUrl } from '@/hooks/use-storage-url';
@@ -37,10 +38,12 @@ const fontMap = {
 /**
  * Reusable component for consistent provider branding across the platform.
  * Handles Storage URLs, external URLs, and high-fidelity typographic fallbacks.
+ * Includes improved loading state handling to prevent image lag.
  */
 export function BrandIdentity({ name, logoPath, logoUrl, size = 'md', className, fallbackClassName, grayscale = false }: BrandIdentityProps) {
-    const { url: storageUrl, isLoading } = useStorageUrl(logoPath);
+    const { url: storageUrl, isLoading: isStorageLoading } = useStorageUrl(logoPath);
     const [hasError, setHasError] = useState(false);
+    const [isImageLoaded, setIsImageLoaded] = useState(false);
 
     // Prioritize Storage URL, then provided logoUrl (Clearbit/External)
     const finalUrl = storageUrl || logoUrl;
@@ -48,7 +51,13 @@ export function BrandIdentity({ name, logoPath, logoUrl, size = 'md', className,
     const initials = useMemo(() => getBrandInitials(name), [name]);
     const brandGradient = useMemo(() => getBrandColor(name), [name]);
 
-    if (isLoading) {
+    // Reset load state if the URL changes to ensure smooth transitions
+    useEffect(() => {
+        setIsImageLoaded(false);
+        setHasError(false);
+    }, [finalUrl]);
+
+    if (isStorageLoading) {
         return (
             <div className={cn("rounded-lg bg-muted/20 border flex items-center justify-center animate-pulse", sizeMap[size], className)}>
                 <Loader2 className="h-4 w-4 animate-spin text-primary/20" />
@@ -56,7 +65,7 @@ export function BrandIdentity({ name, logoPath, logoUrl, size = 'md', className,
         );
     }
 
-    if (hasError || (!finalUrl && !isLoading)) {
+    if (hasError || (!finalUrl && !isStorageLoading)) {
         return (
             <div 
                 className={cn(
@@ -80,15 +89,22 @@ export function BrandIdentity({ name, logoPath, logoUrl, size = 'md', className,
             sizeMap[size], 
             className
         )}>
+            {!isImageLoaded && (
+                <div className="absolute inset-0 flex items-center justify-center bg-muted/10 animate-pulse">
+                    <Loader2 className="h-4 w-4 animate-spin text-primary/20" />
+                </div>
+            )}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img 
                 src={finalUrl!} 
                 alt={name} 
                 className={cn(
                     "h-full w-full object-contain transition-all duration-500",
-                    grayscale ? "filter grayscale group-hover:grayscale-0" : ""
+                    grayscale ? "filter grayscale group-hover:grayscale-0" : "",
+                    !isImageLoaded ? "opacity-0 scale-95" : "opacity-100 scale-100"
                 )} 
                 referrerPolicy="no-referrer"
+                onLoad={() => setIsImageLoaded(true)}
                 onError={() => setHasError(true)}
             />
         </div>
