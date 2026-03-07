@@ -13,6 +13,7 @@ interface BrandIdentityProps {
     size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'custom';
     className?: string;
     fallbackClassName?: string;
+    grayscale?: boolean;
 }
 
 const sizeMap = {
@@ -37,7 +38,7 @@ const fontMap = {
  * Reusable component for consistent provider branding across the platform.
  * Handles Storage URLs, external URLs, and high-fidelity typographic fallbacks.
  */
-export function BrandIdentity({ name, logoPath, logoUrl, size = 'md', className, fallbackClassName }: BrandIdentityProps) {
+export function BrandIdentity({ name, logoPath, logoUrl, size = 'md', className, fallbackClassName, grayscale = false }: BrandIdentityProps) {
     const { url: storageUrl, isLoading } = useStorageUrl(logoPath);
     const [hasError, setHasError] = useState(false);
 
@@ -49,7 +50,7 @@ export function BrandIdentity({ name, logoPath, logoUrl, size = 'md', className,
 
     if (isLoading) {
         return (
-            <div className={cn("rounded-lg bg-muted/50 border flex items-center justify-center animate-pulse", sizeMap[size], className)}>
+            <div className={cn("rounded-lg bg-muted/20 border flex items-center justify-center animate-pulse", sizeMap[size], className)}>
                 <Loader2 className="h-4 w-4 animate-spin text-primary/20" />
             </div>
         );
@@ -74,12 +75,19 @@ export function BrandIdentity({ name, logoPath, logoUrl, size = 'md', className,
     }
 
     return (
-        <div className={cn("shrink-0 relative rounded-lg border bg-white p-1.5 shadow-sm overflow-hidden", sizeMap[size], className)}>
+        <div className={cn(
+            "shrink-0 relative rounded-lg border bg-white p-1.5 shadow-sm overflow-hidden flex items-center justify-center", 
+            sizeMap[size], 
+            className
+        )}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img 
                 src={finalUrl!} 
                 alt={name} 
-                className="h-full w-full object-contain" 
+                className={cn(
+                    "h-full w-full object-contain transition-all duration-500",
+                    grayscale ? "filter grayscale group-hover:grayscale-0" : ""
+                )} 
                 referrerPolicy="no-referrer"
                 onError={() => setHasError(true)}
             />
