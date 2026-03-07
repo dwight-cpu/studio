@@ -27,6 +27,8 @@ import { ComparisonToolbar } from '@/components/comparison-toolbar';
 import { BrandIdentity } from '@/components/brand-identity';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from "@/lib/utils";
+import { useLanguage } from '@/context/language-context';
+import { translations } from '@/lib/translations';
 
 const formSchema = z.object({
   serviceCategory: z.string().min(1, "Please select a service category."),
@@ -74,18 +76,18 @@ function RecommendationCard({ recommendation, onSelect, isSelected, selectionDis
         </div>
         <CardHeader className="p-4 space-y-1">
             <CardTitle className="text-lg font-bold leading-tight line-clamp-1">{service.title}</CardTitle>
-            <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-primary">{service.seller.name}</CardDescription>
+            <CardDescription className="text-xs font-bold uppercase tracking-widest text-primary">{service.seller.name}</CardDescription>
         </CardHeader>
         <CardContent className="p-4 pt-0 flex-grow space-y-4">
              <div className="bg-primary/5 rounded-lg p-3 border border-primary/10">
                 <div className="flex items-center justify-between mb-2">
-                    <p className="text-[10px] font-bold uppercase text-primary tracking-widest">Match Relevance</p>
+                    <p className="text-xs font-bold uppercase text-primary tracking-widest">Match Relevance</p>
                     <p className="text-sm font-bold text-primary">{Math.round(matchScore * 100)}%</p>
                 </div>
                 <Progress value={matchScore * 100} className="h-1.5" />
              </div>
              <div>
-                <p className="text-[10px] font-bold mb-1.5 flex items-center gap-1.5 uppercase text-muted-foreground tracking-widest">
+                <p className="text-xs font-bold mb-1.5 flex items-center gap-1.5 uppercase text-muted-foreground tracking-widest">
                     <CheckCircle2 className="h-3 w-3 text-primary" />
                     Consultant Note
                 </p>
@@ -95,7 +97,7 @@ function RecommendationCard({ recommendation, onSelect, isSelected, selectionDis
         <CardFooter className="p-4 pt-0 flex flex-col gap-3 items-stretch border-t mt-2">
             <div className="flex gap-2 pt-4">
                 <div className="flex-grow">
-                    <CartControls item={cartItem} size="sm" className="w-full h-10 font-bold uppercase text-[10px] tracking-widest" />
+                    <CartControls item={cartItem} size="sm" className="w-full h-10 font-bold uppercase text-xs tracking-widest" />
                 </div>
                  <Button asChild variant="outline" size="icon" className="h-10 w-10 shrink-0 border-muted-foreground/20">
                     <Link href={`/dashboard/messages?recipient=${service.seller.id}`} title="Chat with Partner">
@@ -103,7 +105,7 @@ function RecommendationCard({ recommendation, onSelect, isSelected, selectionDis
                     </Link>
                 </Button>
             </div>
-             <Button asChild variant="ghost" size="sm" className="w-full text-[10px] font-bold uppercase tracking-widest">
+             <Button asChild variant="ghost" size="sm" className="w-full text-xs font-bold uppercase tracking-widest">
                 <Link href={`/services/${service.id}`}>View Capabilities <ArrowRight className="ml-2 h-3.5 w-3.5" /></Link>
             </Button>
              <div className="flex items-center justify-center space-x-2 pt-2 border-t w-full opacity-80">
@@ -116,7 +118,7 @@ function RecommendationCard({ recommendation, onSelect, isSelected, selectionDis
                 />
                 <label
                     htmlFor={`compare-${service.id}`}
-                    className="text-[10px] font-bold uppercase tracking-widest cursor-pointer"
+                    className="text-xs font-bold uppercase tracking-widest cursor-pointer"
                 >
                     Add to Comparison
                 </label>
@@ -135,6 +137,8 @@ export default function MatchPage() {
   const [selectedForComparison, setSelectedForComparison] = useState<Service[]>([]);
   const router = useRouter();
   const { toast } = useToast();
+  const { language } = useLanguage();
+  const t = translations[language];
 
   const categories = Object.keys(categoryDetails).sort();
   
@@ -219,14 +223,14 @@ export default function MatchPage() {
                 <Sparkles className="h-8 w-8 text-primary" />
             </div>
             <div>
-                <h1 className="text-3xl font-black font-headline tracking-tight uppercase italic leading-none">Smart Match</h1>
+                <h1 className="text-3xl font-black font-headline tracking-tight uppercase italic leading-none">{t.match.title}</h1>
                 <p className="text-muted-foreground text-sm font-semibold mt-1 uppercase tracking-wider">
-                    {step === 1 ? "Guided consultant for technology partners." : "Optimized recommendations based on your requirements."}
+                    {step === 1 ? t.match.subtitle : "Optimized recommendations based on your requirements."}
                 </p>
             </div>
         </div>
         {step === 2 && (
-            <Button variant="outline" size="sm" onClick={() => { setStep(1); setRecommendations(null); }} className="h-10 font-bold uppercase tracking-widest text-[10px]">
+            <Button variant="outline" size="sm" onClick={() => { setStep(1); setRecommendations(null); }} className="h-10 font-bold uppercase tracking-widest text-xs">
                 <ArrowLeft className="mr-2 h-4 w-4" /> Refine Requirements
             </Button>
         )}
@@ -246,23 +250,23 @@ export default function MatchPage() {
                     </div>
                     <CardHeader className="p-8">
                         <CardTitle className="text-2xl font-bold font-headline uppercase italic">Project Consultation</CardTitle>
-                        <CardDescription className="font-semibold text-xs uppercase tracking-widest mt-1">Tell our engine about your project to unlock the most relevant technology matches.</CardDescription>
+                        <CardDescription className="font-semibold text-xs uppercase tracking-widest mt-1">{t.match.description}</CardDescription>
                     </CardHeader>
                     <CardContent className="p-8 pt-0">
                     <Form {...form}>
                         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-10">
                             {/* Technical Requirements */}
                             <div className="space-y-6">
-                                <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary/60 border-b border-white/5 pb-2">1. Technical Scope</h3>
+                                <h3 className="text-xs font-bold uppercase tracking-[0.3em] text-primary/60 border-b border-white/5 pb-2">1. Technical Scope</h3>
                                 <div className="grid md:grid-cols-3 gap-8">
                                     <FormField
                                         control={form.control}
                                         name="serviceCategory"
                                         render={({ field }) => (
                                             <FormItem>
-                                                <FormLabel className="flex items-center gap-2 font-bold uppercase text-[10px] tracking-widest text-muted-foreground">
+                                                <FormLabel className="flex items-center gap-2 font-bold uppercase text-xs tracking-widest text-muted-foreground">
                                                     <Briefcase className="h-3.5 w-3.5 text-chart-1" />
-                                                    Category
+                                                    {t.match.formLabels.category}
                                                 </FormLabel>
                                                 <Select onValueChange={(value) => {
                                                     field.onChange(value);
@@ -287,9 +291,9 @@ export default function MatchPage() {
                                         name="expertise"
                                         render={({ field }) => (
                                             <FormItem>
-                                                <FormLabel className="flex items-center gap-2 font-bold uppercase text-[10px] tracking-widest text-muted-foreground">
+                                                <FormLabel className="flex items-center gap-2 font-bold uppercase text-xs tracking-widest text-muted-foreground">
                                                     <Award className="h-3.5 w-3.5 text-chart-2" />
-                                                    Expertise
+                                                    {t.match.formLabels.expertise}
                                                 </FormLabel>
                                                 <Select onValueChange={field.onChange} value={field.value} disabled={!selectedCategory}>
                                                     <FormControl>
@@ -310,9 +314,9 @@ export default function MatchPage() {
                                         name="keywords"
                                         render={({ field }) => (
                                             <FormItem>
-                                                <FormLabel className="flex items-center gap-2 font-bold uppercase text-[10px] tracking-widest text-muted-foreground">
+                                                <FormLabel className="flex items-center gap-2 font-bold uppercase text-xs tracking-widest text-muted-foreground">
                                                     <KeyRound className="h-3.5 w-3.5 text-chart-3" />
-                                                    Primary Need
+                                                    {t.match.formLabels.keywords}
                                                 </FormLabel>
                                                 <Select onValueChange={field.onChange} value={field.value} disabled={!selectedCategory}>
                                                     <FormControl>
@@ -333,16 +337,16 @@ export default function MatchPage() {
 
                             {/* Business Context */}
                             <div className="space-y-6">
-                                <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary/60 border-b border-white/5 pb-2">2. Business Context</h3>
+                                <h3 className="text-xs font-bold uppercase tracking-[0.3em] text-primary/60 border-b border-white/5 pb-2">2. Business Context</h3>
                                 <div className="grid md:grid-cols-3 gap-8">
                                     <FormField
                                         control={form.control}
                                         name="budget"
                                         render={({ field }) => (
                                             <FormItem>
-                                                <FormLabel className="flex items-center gap-2 font-bold uppercase text-[10px] tracking-widest text-muted-foreground">
+                                                <FormLabel className="flex items-center gap-2 font-bold uppercase text-xs tracking-widest text-muted-foreground">
                                                     <DollarSign className="h-3.5 w-3.5 text-chart-4" />
-                                                    Monthly Budget
+                                                    {t.match.formLabels.budget}
                                                 </FormLabel>
                                                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                                                     <FormControl>
@@ -366,9 +370,9 @@ export default function MatchPage() {
                                         name="timeline"
                                         render={({ field }) => (
                                             <FormItem>
-                                                <FormLabel className="flex items-center gap-2 font-bold uppercase text-[10px] tracking-widest text-muted-foreground">
+                                                <FormLabel className="flex items-center gap-2 font-bold uppercase text-xs tracking-widest text-muted-foreground">
                                                     <Clock className="h-3.5 w-3.5 text-chart-5" />
-                                                    Target Timeline
+                                                    {t.match.formLabels.timeline}
                                                 </FormLabel>
                                                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                                                     <FormControl>
@@ -392,9 +396,9 @@ export default function MatchPage() {
                                         name="companySize"
                                         render={({ field }) => (
                                             <FormItem>
-                                                <FormLabel className="flex items-center gap-2 font-bold uppercase text-[10px] tracking-widest text-muted-foreground">
+                                                <FormLabel className="flex items-center gap-2 font-bold uppercase text-xs tracking-widest text-muted-foreground">
                                                     <Users className="h-3.5 w-3.5 text-primary" />
-                                                    Organization Size
+                                                    {t.match.formLabels.companySize}
                                                 </FormLabel>
                                                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                                                     <FormControl>
@@ -418,7 +422,7 @@ export default function MatchPage() {
 
                             {/* Project Summary */}
                             <div className="space-y-6">
-                                <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary/60 border-b border-white/5 pb-2">3. Strategic Goals</h3>
+                                <h3 className="text-xs font-bold uppercase tracking-[0.3em] text-primary/60 border-b border-white/5 pb-2">3. {t.match.formLabels.description}</h3>
                                 <FormField
                                     control={form.control}
                                     name="projectDescription"

@@ -14,6 +14,8 @@ import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { sendContactEmail } from '../actions/send-contact-email';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/context/language-context';
+import { translations } from '@/lib/translations';
 
 const formSchema = z.object({
   firstName: z.string().min(2, "First name must be at least 2 characters."),
@@ -29,6 +31,8 @@ type ContactFormValues = z.infer<typeof formSchema>;
 export default function ContactPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
+  const { language } = useLanguage();
+  const t = translations[language];
 
   const form = useForm<ContactFormValues>({
     resolver: zodResolver(formSchema),
@@ -58,13 +62,13 @@ export default function ContactPage() {
     <div className="max-w-6xl mx-auto space-y-12 pb-24">
         {/* Hero Header */}
         <div className="text-center space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-black uppercase tracking-widest">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-widest">
                 <MessageSquare className="h-3 w-3" />
                 Let's Talk Technology
             </div>
-            <h1 className="text-4xl md:text-6xl font-black tracking-tight uppercase italic">Get in Touch</h1>
-            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-                Whether you're looking for enterprise infrastructure or specialized compliance audits, our consultants are ready to help.
+            <h1 className="text-4xl md:text-6xl font-black tracking-tight uppercase italic">{t.contact.title}</h1>
+            <p className="text-muted-foreground text-lg max-w-2xl mx-auto font-medium">
+                {t.contact.subtitle}
             </p>
         </div>
 
@@ -88,9 +92,9 @@ export default function ContactPage() {
                                     <item.icon className="h-5 w-5" />
                                 </div>
                                 {item.href ? (
-                                    <a href={item.href} className="font-semibold text-sm hover:text-primary transition-colors">{item.text}</a>
+                                    <a href={item.href} className="font-bold text-sm hover:text-primary transition-colors">{item.text}</a>
                                 ) : (
-                                    <span className="font-semibold text-sm">{item.text}</span>
+                                    <span className="font-bold text-sm">{item.text}</span>
                                 )}
                             </div>
                         ))}
@@ -120,35 +124,35 @@ export default function ContactPage() {
             {/* Consultation Form */}
             <Card className="lg:col-span-7 border-none shadow-2xl overflow-hidden">
                 <CardHeader className="bg-primary text-primary-foreground">
-                    <CardTitle>Request a Consultation</CardTitle>
-                    <CardDescription className="text-primary-foreground/80">Submit your details and an industry specialist will contact you within 2 business hours.</CardDescription>
+                    <CardTitle>{t.contact.formTitle}</CardTitle>
+                    <CardDescription className="text-primary-foreground/80">{t.contact.formSubtitle}</CardDescription>
                 </CardHeader>
                 <CardContent className="p-8">
                     <Form {...form}>
                         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                             <div className="grid sm:grid-cols-2 gap-6">
                                 <FormField control={form.control} name="firstName" render={({ field }) => (
-                                    <FormItem><FormLabel>First Name</FormLabel><FormControl><Input placeholder="John" {...field} /></FormControl><FormMessage /></FormItem>
+                                    <FormItem><FormLabel className="text-xs font-bold uppercase tracking-widest text-muted-foreground">First Name</FormLabel><FormControl><Input placeholder="John" {...field} /></FormControl><FormMessage /></FormItem>
                                 )} />
                                 <FormField control={form.control} name="lastName" render={({ field }) => (
-                                    <FormItem><FormLabel>Last Name</FormLabel><FormControl><Input placeholder="Doe" {...field} /></FormControl><FormMessage /></FormItem>
+                                    <FormItem><FormLabel className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Last Name</FormLabel><FormControl><Input placeholder="Doe" {...field} /></FormControl><FormMessage /></FormItem>
                                 )} />
                             </div>
                              <FormField control={form.control} name="email" render={({ field }) => (
-                                <FormItem><FormLabel>Professional Email</FormLabel><FormControl><Input type="email" placeholder="you@company.com" {...field} /></FormControl><FormMessage /></FormItem>
+                                <FormItem><FormLabel className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Professional Email</FormLabel><FormControl><Input type="email" placeholder="you@company.com" {...field} /></FormControl><FormMessage /></FormItem>
                             )} />
                             <div className="grid sm:grid-cols-2 gap-6">
                                 <FormField control={form.control} name="phoneNumber" render={({ field }) => (
-                                    <FormItem><FormLabel>Phone Number (Optional)</FormLabel><FormControl><Input type="tel" placeholder="(123) 456-7890" {...field} /></FormControl><FormMessage /></FormItem>
+                                    <FormItem><FormLabel className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Phone Number</FormLabel><FormControl><Input type="tel" placeholder="(123) 456-7890" {...field} /></FormControl><FormMessage /></FormItem>
                                 )} />
                                 <FormField control={form.control} name="subject" render={({ field }) => (
-                                    <FormItem><FormLabel>Area of Interest</FormLabel><FormControl><Input placeholder="e.g. SD-WAN Deployment" {...field} /></FormControl><FormMessage /></FormItem>
+                                    <FormItem><FormLabel className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Area of Interest</FormLabel><FormControl><Input placeholder="e.g. SD-WAN Deployment" {...field} /></FormControl><FormMessage /></FormItem>
                                 )} />
                             </div>
                             <FormField control={form.control} name="message" render={({ field }) => (
-                                <FormItem><FormLabel>How can we help?</FormLabel><FormControl><Textarea placeholder="Please describe your technical goals or specific challenges..." {...field} rows={5}/></FormControl><FormMessage /></FormItem>
+                                <FormItem><FormLabel className="text-xs font-bold uppercase tracking-widest text-muted-foreground">How can we help?</FormLabel><FormControl><Textarea placeholder="Please describe your technical goals or specific challenges..." {...field} rows={5}/></FormControl><FormMessage /></FormItem>
                             )} />
-                            <Button type="submit" className="w-full h-14 text-base font-black uppercase tracking-widest" disabled={isSubmitting}>
+                            <Button type="submit" className="w-full h-14 text-base font-bold uppercase tracking-widest" disabled={isSubmitting}>
                                 {isSubmitting ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <><Globe className="mr-2 h-5 w-5" /> Submit Inquiry</>}
                             </Button>
                         </form>

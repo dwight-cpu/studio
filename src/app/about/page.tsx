@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Button } from "@/components/ui/button";
@@ -11,13 +10,14 @@ import type { HomepageContent } from '@/lib/types';
 import { doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/context/language-context";
+import { translations } from "@/lib/translations";
 
 const leadershipTeam = [
     {
         name: "Dwight Nelson",
         title: "President and CEO",
         bio: "Dwight is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $125M in revenue growth at leading companies.",
-        // Representative high-fidelity executive portrait of a Black leader with glasses
         imageUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=800&auto=format&fit=crop",
         imageHint: "seasoned black executive glasses"
     },
@@ -34,26 +34,14 @@ const leadershipTeam = [
         bio: "Ernie oversees our financial strategy and marketplace economics, ensuring sustainable growth and value for our partners and clients.",
         imageUrl: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=800&auto=format&fit=crop",
         imageHint: "male professional portrait"
-    },
-    {
-        name: "Rob Guastucci",
-        title: "EVP Customer Experience",
-        bio: "Rob is dedicated to ensuring that every interaction on the Letnix platform is seamless, valuable, and productive for our global user base.",
-        imageUrl: "https://images.unsplash.com/photo-1556157382-97dee2dcbddc?q=80&w=800&auto=format&fit=crop",
-        imageHint: "smiling male professional"
-    },
-    {
-        name: "Tammy Ballowe",
-        title: "EVP Operations",
-        bio: "Tammy manages the complex logistics and operational infrastructure that powers our intelligent marketplace engine.",
-        imageUrl: "https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=800&auto=format&fit=crop",
-        imageHint: "female professional portrait"
     }
 ];
 
 export default function AboutPage() {
   const { user, profile } = useUser();
   const firestore = useFirestore();
+  const { language } = useLanguage();
+  const t = translations[language];
   const isUserAdmin = user && !user.isAnonymous && (profile?.role === 'Admin' || user.email === 'dwight@volicron.com');
 
   const aboutImageQuery = useMemoFirebase(() => firestore ? doc(firestore, 'homepageContent', 'aboutUsHeroImage') : null, [firestore]);
@@ -72,14 +60,14 @@ export default function AboutPage() {
         <section className="relative overflow-hidden rounded-3xl bg-card border shadow-2xl">
             <div className="grid lg:grid-cols-2 gap-0 items-center">
                 <div className="p-8 md:p-16 space-y-6">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-black uppercase tracking-widest">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-widest">
                         <Target className="h-3 w-3" />
-                        Our Story
+                        {t.about.title}
                     </div>
                     <h1 className="text-4xl md:text-6xl font-black font-headline tracking-tight leading-tight">
-                        We bridge the gap between <span className="text-primary italic">Strategy</span> and Technology.
+                        {t.about.headline.split('Strategy')[0]} <span className="text-primary italic">Strategy</span> {t.about.headline.split('Strategy')[1]}
                     </h1>
-                    <p className="text-lg text-muted-foreground leading-relaxed">
+                    <p className="text-lg text-muted-foreground leading-relaxed font-medium">
                         Letnix delivers end-to-end telecommunications and security solutions through deep industry expertise and AI-driven execution.
                     </p>
                 </div>
@@ -99,10 +87,10 @@ export default function AboutPage() {
                     <div className="bg-primary/10 p-3 rounded-xl w-fit mb-4">
                         <Target className="h-6 w-6 text-primary" />
                     </div>
-                    <CardTitle className="text-2xl font-black font-headline">Our Mission</CardTitle>
+                    <CardTitle className="text-2xl font-black font-headline">{t.about.missionTitle}</CardTitle>
                 </CardHeader>
                 <CardContent className="text-muted-foreground leading-relaxed font-medium">
-                    To simplify complex technology decisions for global enterprises while strengthening security and enabling digital transformation—allowing our clients to stay competitive and focused on their core business.
+                    {t.about.missionText}
                 </CardContent>
             </Card>
             <Card className="bg-secondary/5 border-secondary/20">
@@ -121,7 +109,7 @@ export default function AboutPage() {
         {/* Executive Team */}
         <section className="space-y-12">
             <div className="text-center space-y-4">
-                <h2 className="text-3xl md:text-4xl font-black font-headline uppercase italic tracking-tight">Executive Leadership</h2>
+                <h2 className="text-3xl md:text-4xl font-black font-headline uppercase italic tracking-tight">{t.about.teamTitle}</h2>
                 <p className="text-muted-foreground text-lg max-w-2xl mx-auto font-medium">Our team brings over 75 years of combined experience in driving technology innovation and revenue growth.</p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -138,8 +126,8 @@ export default function AboutPage() {
                             <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A] to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
                         </div>
                         <CardHeader className="pb-2 px-6 pt-6">
-                            <CardTitle className="text-xl font-black font-headline uppercase tracking-tight text-white">{member.name}</CardTitle>
-                            <CardDescription className="text-primary font-black uppercase tracking-widest text-[10px] mt-1">{member.title}</CardDescription>
+                            <CardTitle className="text-xl font-bold font-headline uppercase tracking-tight text-white">{member.name}</CardTitle>
+                            <CardDescription className="text-primary font-bold uppercase tracking-widest text-[10px] mt-1">{member.title}</CardDescription>
                         </CardHeader>
                         <CardContent className="px-6 pb-6">
                             <p className="text-sm text-muted-foreground leading-relaxed font-medium italic">&quot;{member.bio}&quot;</p>
@@ -161,7 +149,7 @@ export default function AboutPage() {
                     <CardContent className="space-y-2">
                         <stat.icon className={cn("h-8 w-8 mx-auto mb-2", stat.color)} />
                         <div className="text-3xl font-black font-headline italic">{stat.value}</div>
-                        <div className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">{stat.label}</div>
+                        <div className="text-xs font-bold uppercase tracking-widest text-muted-foreground/60">{stat.label}</div>
                     </CardContent>
                 </Card>
             ))}
@@ -171,7 +159,7 @@ export default function AboutPage() {
         <section className="text-center py-16 bg-muted/20 rounded-3xl border border-white/5">
             <h2 className="text-3xl font-black font-headline uppercase italic mb-6">Ready to transform your technology stack?</h2>
             <div className="flex flex-col sm:flex-row justify-center gap-4">
-                <Button asChild size="lg" className="h-14 px-8 font-black uppercase tracking-widest text-xs shadow-lg shadow-primary/20">
+                <Button asChild size="lg" className="h-14 px-8 font-bold uppercase tracking-widest text-xs shadow-lg shadow-primary/20">
                     <Link href="/contact">Consult with an Expert <ArrowRight className="ml-2 h-4 w-4" /></Link>
                 </Button>
                 <div className="flex items-center gap-2 justify-center">

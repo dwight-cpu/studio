@@ -13,8 +13,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { configuratorData } from '@/lib/service-configurators';
+import { useLanguage } from '@/context/language-context';
+import { translations } from '@/lib/translations';
 
 function DemoCategoryCard({ category, services, index }: { category: string; services: Service[]; index: number }) {
+    const { language } = useLanguage();
+    const t = translations[language];
     const slug = useMemo(() => category.toLowerCase().replace(/\s+/g, '-').replace(/[()]/g, '').replace(/&/g, 'and'), [category]);
     const representativeService = services[0];
   
@@ -31,7 +35,7 @@ function DemoCategoryCard({ category, services, index }: { category: string; ser
             <Card className="flex flex-col h-full overflow-hidden transition-all duration-500 hover:shadow-2xl border-muted/40 group bg-card/40 backdrop-blur-sm cursor-pointer hover:border-primary/20">
                 <CardHeader className="p-5 space-y-1">
                     <div className="flex items-center justify-between">
-                        <div className="inline-flex items-center rounded-lg border border-primary/20 px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.2em] bg-primary/5 text-primary">
+                        <div className="inline-flex items-center rounded-lg border border-primary/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.2em] bg-primary/5 text-primary">
                             {services.length} Live Solutions
                         </div>
                         <Layers className="h-4 w-4 text-muted-foreground opacity-30 group-hover:text-primary transition-colors group-hover:opacity-100" />
@@ -55,7 +59,7 @@ function DemoCategoryCard({ category, services, index }: { category: string; ser
                         >
                             <PlayCircle className="h-8 w-8 text-white" />
                         </motion.div>
-                        <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-white">Enter Domain Showcase</span>
+                        <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-white">{t.showcase.enterShowcase}</span>
                     </div>
                 </CardContent>
                 <CardFooter className="p-5 bg-muted/10">
@@ -72,6 +76,8 @@ function DemoCategoryCard({ category, services, index }: { category: string; ser
 
 export default function DemosPage() {
   const [searchQuery, setSearchQuery] = useState('');
+  const { language } = useLanguage();
+  const t = translations[language];
 
   const servicesWithDemosOrTrials = useMemo(() => {
     return allGeneratedServices.filter(service => service.demoUrl || service.trialUrl);
@@ -110,29 +116,29 @@ export default function DemosPage() {
             </div>
             <div className="grid md:grid-cols-2 relative z-10">
                 <div className="p-8 md:p-16 flex flex-col justify-center space-y-8">
-                    <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-primary/10 text-primary text-[10px] font-bold uppercase tracking-[0.2em] shadow-inner border border-primary/5">
+                    <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-[0.2em] shadow-inner border border-primary/5">
                         <Sparkles className="h-4 w-4 animate-pulse" />
                         High-Fidelity Experiences
                     </div>
                     <div className="space-y-4">
                         <h1 className="text-4xl md:text-7xl font-black tracking-tighter uppercase italic leading-[0.95]">
-                            The <span className="text-primary">Showcase</span>
+                            {t.showcase.title.split(' ')[0]} <span className="text-primary">{t.showcase.title.split(' ')[1] || 'Showcase'}</span>
                         </h1>
                         <p className="text-muted-foreground text-lg md:text-xl leading-relaxed max-w-md font-medium">
-                            Experience the world&apos;s leading technology platforms through verified walkthroughs and instant sandbox trials.
+                            {t.showcase.subtitle}
                         </p>
                     </div>
                      <div className="flex flex-wrap gap-4 pt-6">
                         <Button asChild size="lg" className="h-14 px-10 font-bold uppercase tracking-widest text-xs shadow-2xl shadow-primary/30">
                             <Link href="/commerce">
-                                Marketplace
+                                {t.nav.marketplace}
                             </Link>
                         </Button>
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                                 <Button variant="outline" size="lg" className="h-14 px-8 gap-3 border-primary/20 hover:bg-primary/5 font-bold uppercase tracking-widest text-xs">
                                     <SlidersHorizontal className="h-4 w-4 text-chart-4" />
-                                    Launch Wizard
+                                    {t.buttons.launchWizard}
                                     <ChevronDown className="h-3.5 w-3.5 opacity-50" />
                                 </Button>
                             </DropdownMenuTrigger>
@@ -173,7 +179,7 @@ export default function DemosPage() {
                     <div className="relative w-full sm:w-80">
                         <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary opacity-50" />
                         <Input 
-                            placeholder="Filter technology domains..." 
+                            placeholder={t.showcase.searchPlaceholder} 
                             className="pl-11 h-12 bg-muted/20 border-none ring-1 ring-white/10 focus-visible:ring-primary text-xs font-bold uppercase tracking-widest placeholder:opacity-50"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
@@ -189,7 +195,7 @@ export default function DemosPage() {
                             </Button>
                         )}
                     </div>
-                    <div className="inline-flex items-center rounded-xl border border-primary/30 px-5 py-3 text-[10px] font-bold uppercase tracking-[0.3em] bg-primary/5 text-primary whitespace-nowrap shadow-inner">
+                    <div className="inline-flex items-center rounded-xl border border-primary/30 px-5 py-3 text-xs font-bold uppercase tracking-[0.3em] bg-primary/5 text-primary whitespace-nowrap shadow-inner">
                         {filteredCategories.length} Categories Live
                     </div>
                 </div>
@@ -217,7 +223,7 @@ export default function DemosPage() {
                         <h3 className="text-3xl font-black uppercase italic text-muted-foreground/40 tracking-tighter">Zero Domains Discovery</h3>
                         <p className="text-sm text-muted-foreground max-w-xs mx-auto font-semibold uppercase tracking-widest leading-relaxed">Modify your technical filter or explore the global service marketplace.</p>
                     </div>
-                    <Button variant="outline" onClick={() => setSearchQuery('')} className="font-bold uppercase tracking-widest text-[10px] h-12 px-10 border-white/10 hover:bg-white/5">Clear Global Search</Button>
+                    <Button variant="outline" onClick={() => setSearchQuery('')} className="font-bold uppercase tracking-widest text-xs h-12 px-10 border-white/10 hover:bg-white/5">Clear Global Search</Button>
                 </div>
             )}
         </div>

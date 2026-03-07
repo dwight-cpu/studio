@@ -1,4 +1,3 @@
-
 'use client';
 import { useState, useEffect, useMemo } from 'react';
 import {
@@ -41,6 +40,8 @@ import { format } from 'date-fns';
 import Link from 'next/link';
 import type { User as FirebaseUser } from 'firebase/auth';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/context/language-context';
+import { translations } from '@/lib/translations';
 
 // --- Util Functions ---
 
@@ -65,7 +66,7 @@ function PartnerAvatar({ partner }: { partner: User }) {
              ) : url ? (
                 <AvatarImage src={url} alt={partner.name} className="object-contain p-1" />
              ) : (
-                <AvatarFallback className="text-[10px] font-black uppercase">{getInitials(partner.name)}</AvatarFallback>
+                <AvatarFallback className="text-xs font-black uppercase">{getInitials(partner.name)}</AvatarFallback>
              )}
         </Avatar>
     )
@@ -73,11 +74,13 @@ function PartnerAvatar({ partner }: { partner: User }) {
 
 // --- User Dashboard ---
 function UserDashboard({ user }: { user: FirebaseUser | null }) {
+  const { language } = useLanguage();
+  const t = translations[language];
 
   if (!user) {
     return (
       <div className="flex flex-col gap-8">
-        <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+        <h1 className="text-3xl font-bold tracking-tight">{t.nav.dashboard}</h1>
         <p>Please log in to view your dashboard.</p>
       </div>
     )
@@ -93,14 +96,14 @@ function UserDashboard({ user }: { user: FirebaseUser | null }) {
   return (
     <div className="flex flex-col gap-8 pb-24">
       <div>
-        <h1 className="text-3xl font-black tracking-tight uppercase italic">Welcome back, {user.displayName?.split(' ')[0] || 'User'}!</h1>
-        <p className="text-muted-foreground text-sm font-medium">Manage your active service requests and ecosystem communications.</p>
+        <h1 className="text-3xl font-black tracking-tight uppercase italic">{t.dashboard.welcome}, {user.displayName?.split(' ')[0] || 'User'}!</h1>
+        <p className="text-muted-foreground text-sm font-medium">{t.dashboard.subtitle}</p>
       </div>
 
        <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
           <Card className="bg-card/50 border-white/5 shadow-xl">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Active Orders</CardTitle>
+                  <CardTitle className="text-xs font-black uppercase tracking-widest text-muted-foreground">{t.dashboard.activeOrders}</CardTitle>
                   <Activity className="h-4 w-4 text-chart-1" />
               </CardHeader>
               <CardContent>
@@ -110,7 +113,7 @@ function UserDashboard({ user }: { user: FirebaseUser | null }) {
           </Card>
           <Card className="bg-card/50 border-white/5 shadow-xl">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Unread Messages</CardTitle>
+                  <CardTitle className="text-xs font-black uppercase tracking-widest text-muted-foreground">{t.dashboard.unreadMessages}</CardTitle>
                   <MessageSquare className="h-4 w-4 text-chart-3" />
               </CardHeader>
               <CardContent>
@@ -120,7 +123,7 @@ function UserDashboard({ user }: { user: FirebaseUser | null }) {
           </Card>
            <Card className="bg-card/50 border-white/5 shadow-xl md:col-span-1 sm:col-span-2">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Marketplace Spend</CardTitle>
+                  <CardTitle className="text-xs font-black uppercase tracking-widest text-muted-foreground">{t.dashboard.spend}</CardTitle>
                   <DollarSign className="h-4 w-4 text-chart-2" />
               </CardHeader>
               <CardContent>
@@ -135,7 +138,7 @@ function UserDashboard({ user }: { user: FirebaseUser | null }) {
         <CardHeader className="pb-4">
           <CardTitle className="text-lg font-black uppercase tracking-widest flex items-center gap-2">
             <Activity className="h-4 w-4 text-primary" />
-            Recent Lifecycle Activity
+            {t.dashboard.recentActivity}
           </CardTitle>
            <CardDescription className="font-medium text-xs">
             The latest technical updates on your service procurement stream.
@@ -145,10 +148,10 @@ function UserDashboard({ user }: { user: FirebaseUser | null }) {
           <Table>
             <TableHeader>
               <TableRow className="hover:bg-transparent border-white/5">
-                <TableHead className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Service Identity</TableHead>
-                <TableHead className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Deployment Status</TableHead>
-                <TableHead className="hidden md:table-cell text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Ecosystem Partner</TableHead>
-                <TableHead className="text-right text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Amount</TableHead>
+                <TableHead className="text-xs font-black uppercase tracking-widest text-muted-foreground/60">Service Identity</TableHead>
+                <TableHead className="text-xs font-black uppercase tracking-widest text-muted-foreground/60">Deployment Status</TableHead>
+                <TableHead className="hidden md:table-cell text-xs font-black uppercase tracking-widest text-muted-foreground/60">Ecosystem Partner</TableHead>
+                <TableHead className="text-right text-xs font-black uppercase tracking-widest text-muted-foreground/60">Amount</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -158,10 +161,10 @@ function UserDashboard({ user }: { user: FirebaseUser | null }) {
                   <TableRow key={transaction.id} className="border-white/5 hover:bg-white/[0.02] group">
                     <TableCell className="py-4">
                       <div className="font-black text-sm uppercase tracking-tight group-hover:text-primary transition-colors">{transaction.service.title}</div>
-                      <div className="text-[9px] font-mono font-bold text-muted-foreground md:hidden mt-0.5">{partner.name}</div>
+                      <div className="text-xs font-mono font-bold text-muted-foreground md:hidden mt-0.5">{partner.name}</div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant={statusVariant[transaction.status] || 'default'} className="text-[9px] uppercase font-black px-2 py-0">
+                      <Badge variant={statusVariant[transaction.status] || 'default'} className="text-[10px] uppercase font-black px-2 py-0">
                         {transaction.status}
                       </Badge>
                     </TableCell>
@@ -179,7 +182,7 @@ function UserDashboard({ user }: { user: FirebaseUser | null }) {
                     <TableCell colSpan={4} className="h-48 text-center">
                         <div className="flex flex-col items-center gap-4 opacity-30">
                             <ShoppingCart className="h-12 w-12" />
-                            <p className="text-[10px] font-black uppercase tracking-widest">Repository Empty</p>
+                            <p className="text-xs font-black uppercase tracking-widest">Repository Empty</p>
                         </div>
                     </TableCell>
                   </TableRow>
@@ -194,6 +197,8 @@ function UserDashboard({ user }: { user: FirebaseUser | null }) {
 
 // --- Admin Dashboard ---
 function AdminDashboard({ user }: { user: FirebaseUser | null }) {
+    const { language } = useLanguage();
+    const t = translations[language];
     
     const { 
         revenueChartData, 
@@ -298,14 +303,14 @@ function AdminDashboard({ user }: { user: FirebaseUser | null }) {
         <div className="flex flex-col gap-8 pb-24">
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-5xl font-black tracking-tight uppercase italic">Command Center</h1>
-                    <p className="text-muted-foreground text-lg font-medium">Comprehensive marketplace performance oversight.</p>
+                    <h1 className="text-5xl font-black tracking-tight uppercase italic">{t.dashboard.title}</h1>
+                    <p className="text-muted-foreground text-lg font-medium">{t.dashboard.subtitle}</p>
                 </div>
                 <div className="hidden md:flex gap-3">
-                    <Button variant="outline" size="sm" className="font-black text-xs uppercase tracking-widest h-11 px-6 border-white/10">
+                    <Button variant="outline" size="sm" className="font-bold text-xs uppercase tracking-widest h-11 px-6 border-white/10">
                         Export Intel
                     </Button>
-                    <Button size="sm" className="font-black text-xs uppercase tracking-widest h-11 px-6 shadow-lg shadow-primary/20">
+                    <Button size="sm" className="font-bold text-xs uppercase tracking-widest h-11 px-6 shadow-lg shadow-primary/20">
                         Real-time Sync
                     </Button>
                 </div>
@@ -315,7 +320,7 @@ function AdminDashboard({ user }: { user: FirebaseUser | null }) {
             <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
                  <Card className="bg-card/50 border-white/5 shadow-xl">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-black uppercase tracking-widest text-muted-foreground">Net Revenue</CardTitle>
+                        <CardTitle className="text-xs font-black uppercase tracking-widest text-muted-foreground">Net Revenue</CardTitle>
                         <TrendingUp className="h-4 w-4 text-chart-2" />
                     </CardHeader>
                     <CardContent>
@@ -325,7 +330,7 @@ function AdminDashboard({ user }: { user: FirebaseUser | null }) {
                 </Card>
                 <Card className="bg-card/50 border-white/5 shadow-xl">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-black uppercase tracking-widest text-muted-foreground">Total Users</CardTitle>
+                        <CardTitle className="text-xs font-black uppercase tracking-widest text-muted-foreground">Total Users</CardTitle>
                         <UsersIcon className="h-4 w-4 text-chart-1" />
                     </CardHeader>
                     <CardContent>
@@ -335,7 +340,7 @@ function AdminDashboard({ user }: { user: FirebaseUser | null }) {
                 </Card>
                 <Card className="bg-card/50 border-white/5 shadow-xl">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-black uppercase tracking-widest text-muted-foreground">Sales Vol</CardTitle>
+                        <CardTitle className="text-xs font-black uppercase tracking-widest text-muted-foreground">Sales Vol</CardTitle>
                         <ShoppingCart className="h-4 w-4 text-chart-3" />
                     </CardHeader>
                     <CardContent>
@@ -345,7 +350,7 @@ function AdminDashboard({ user }: { user: FirebaseUser | null }) {
                 </Card>
                 <Card className="bg-card/50 border-white/5 shadow-xl">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-black uppercase tracking-widest text-muted-foreground">Deployments</CardTitle>
+                        <CardTitle className="text-xs font-black uppercase tracking-widest text-muted-foreground">Deployments</CardTitle>
                         <Activity className="h-4 w-4 text-chart-4" />
                     </CardHeader>
                     <CardContent>
@@ -355,7 +360,7 @@ function AdminDashboard({ user }: { user: FirebaseUser | null }) {
                 </Card>
                  <Card className="bg-card/50 border-white/5 shadow-xl">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-black uppercase tracking-widest text-muted-foreground">Traffic</CardTitle>
+                        <CardTitle className="text-xs font-black uppercase tracking-widest text-muted-foreground">Traffic</CardTitle>
                         <Eye className="h-4 w-4 text-chart-5" />
                     </CardHeader>
                     <CardContent>
@@ -365,7 +370,7 @@ function AdminDashboard({ user }: { user: FirebaseUser | null }) {
                 </Card>
                  <Card className="bg-card/50 border-white/5 shadow-xl">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-black uppercase tracking-widest text-muted-foreground">Avg. Dwell</CardTitle>
+                        <CardTitle className="text-xs font-black uppercase tracking-widest text-muted-foreground">Avg. Dwell</CardTitle>
                         <Clock className="h-4 w-4 text-primary" />
                     </CardHeader>
                     <CardContent>

@@ -274,10 +274,10 @@ function AppSidebarContent() {
     ];
 
     const companyNavItems = [
-      { href: '/about', label: 'About Us', icon: UsersIcon },
+      { href: '/about', label: t.nav.story, icon: UsersIcon },
       { href: '/investors', label: 'Investors', icon: LayoutGrid },
       { href: '/careers', label: 'Careers', icon: Briefcase },
-      { href: '/contact', label: 'Contact Sales', icon: Mail },
+      { href: '/contact', label: t.contact.title, icon: Mail },
       { href: '/advertise', label: 'Advertise', icon: DollarSign },
     ];
 
@@ -451,6 +451,9 @@ function AppSidebarContent() {
 }
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
+  const { language } = useLanguage();
+  const t = translations[language];
+
   return (
     <SidebarProvider>
       <Sidebar variant="sidebar" collapsible="icon">
@@ -488,18 +491,18 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                     <div className="space-y-6">
                         <h4 className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary">Marketplace</h4>
                         <ul className="space-y-3">
-                            <li><Link href="/commerce" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">Marketplace</Link></li>
-                            <li><Link href="/match" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">Smart Match</Link></li>
-                            <li><Link href="/demos" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">Product Demos</Link></li>
+                            <li><Link href="/commerce" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">{t.nav.marketplace}</Link></li>
+                            <li><Link href="/match" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">{t.nav.match}</Link></li>
+                            <li><Link href="/demos" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">{t.nav.demos}</Link></li>
                         </ul>
                     </div>
                     <div className="space-y-6">
                         <h4 className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary">Company</h4>
                         <ul className="space-y-3">
-                            <li><Link href="/about" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">About Us</Link></li>
+                            <li><Link href="/about" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">{t.nav.story}</Link></li>
                             <li><Link href="/investors" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">Investors</Link></li>
                             <li><Link href="/careers" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">Careers</Link></li>
-                            <li><Link href="/contact" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">Contact</Link></li>
+                            <li><Link href="/contact" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">{t.contact.title}</Link></li>
                         </ul>
                     </div>
                     <div className="space-y-6">
