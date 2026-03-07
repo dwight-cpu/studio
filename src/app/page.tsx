@@ -1,4 +1,3 @@
-
 'use client';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -17,6 +16,8 @@ import { defaultFeaturedCategories, defaultTestimonials } from '@/lib/homepage-d
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { getCompanyLogoUrl } from '@/lib/providers';
+import { useLanguage } from '@/context/language-context';
+import { translations } from '@/lib/translations';
 
 const brandColorMap: Record<string, string> = {
     'verizon': 'linear-gradient(135deg, #FF0000, #CD0000)',
@@ -93,7 +94,7 @@ function TrustBarLogo({ name, url }: { name: string, url: string }) {
             ) : (
                 <div 
                     className={cn(
-                        "h-full w-full flex items-center justify-center font-black text-white text-center uppercase p-2 leading-none",
+                        "h-full w-full flex items-center justify-center font-bold text-white text-center uppercase p-2 leading-none",
                         initials.length > 8 ? "text-[10px] tracking-tight" : "text-[12px] tracking-widest"
                     )}
                     style={{ background: brandGradient }}
@@ -178,7 +179,7 @@ function CategoryCard({ category }: { category: { name: string; icon: string; co
                         <Icon className={cn("h-5 w-5 transition-colors", styles.icon, "group-hover:text-primary-foreground")} />
                     </div>
                     <CardTitle className="text-xs font-bold leading-tight uppercase tracking-wider">{category.name}</CardTitle>
-                    <CardDescription className="mt-1 text-[9px] text-muted-foreground font-medium uppercase tracking-widest line-clamp-1">{description}</CardDescription>
+                    <CardDescription className="mt-1 text-xs text-muted-foreground font-medium uppercase tracking-widest line-clamp-1">{description}</CardDescription>
                 </Card>
             </motion.div>
         </Link>
@@ -188,6 +189,8 @@ function CategoryCard({ category }: { category: { name: string; icon: string; co
 export default function HomePage() {
   const firestore = useFirestore();
   const { user, profile } = useUser();
+  const { language } = useLanguage();
+  const t = translations[language];
 
   const partnerLogos = useMemo(() => [
     { name: 'Cisco', url: getCompanyLogoUrl('Cisco') },
@@ -248,23 +251,23 @@ export default function HomePage() {
             <div className="lg:col-span-5 space-y-6 sm:space-y-8">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-[10px] sm:text-xs font-bold uppercase tracking-wider">
                     <Zap className="h-3 w-3" />
-                    Revolutionizing IT Procurement
+                    {t.hero.eyebrow}
                 </div>
-                <h1 className="text-4xl sm:text-5xl md:text-7xl font-black tracking-tighter leading-[1.1] md:leading-[1]">
-                    The Intelligent Marketplace for Enterprise IT
+                <h1 className="text-4xl sm:text-5xl md:text-7xl font-black tracking-tighter leading-[1.1] md:leading-[1] italic">
+                    {t.hero.headline}
                 </h1>
-                <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-xl">
-                    Source, compare, and deploy connectivity, security, and infrastructure services with AI-driven precision.
+                <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-xl font-medium">
+                    {t.hero.subheadline}
                 </p>
                 <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
                     <Button asChild size="lg" className="h-14 px-8 text-base font-bold shadow-lg shadow-primary/20 w-full sm:w-auto">
                         <Link href="/commerce">
-                            Marketplace <ArrowRight className="ml-2 h-5 w-5" />
+                            {t.buttons.getStarted} <ArrowRight className="ml-2 h-5 w-5" />
                         </Link>
                     </Button>
                     <Button asChild variant="outline" size="lg" className="h-14 px-8 text-base font-bold border-2 w-full sm:w-auto">
                         <Link href="/match">
-                            Smart Match
+                            {t.buttons.smartMatch}
                         </Link>
                     </Button>
                 </div>
@@ -280,19 +283,9 @@ export default function HomePage() {
                                 </Avatar>
                             ))}
                         </div>
-                        <div className="text-[11px] sm:text-sm font-black uppercase tracking-tight whitespace-nowrap">
+                        <div className="text-xs sm:text-sm font-bold uppercase tracking-tight whitespace-nowrap">
                             500+ Businesses trust Letnix
                         </div>
-                    </div>
-                    <div className="relative h-12 w-48 rounded-xl overflow-hidden border border-white/10 shadow-lg hidden md:block">
-                        <Image 
-                            src="https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=800&auto=format&fit=crop" 
-                            alt="Ecosystem Scale" 
-                            fill 
-                            className="object-cover" 
-                            data-ai-hint="team work"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-transparent mix-blend-overlay" />
                     </div>
                 </div>
             </div>
@@ -304,9 +297,9 @@ export default function HomePage() {
                     </div>
                     <div className="relative z-10 space-y-6">
                         <div className="flex items-center justify-between">
-                            <h2 className="text-lg sm:text-xl font-black uppercase italic tracking-tight">Explore by Domain</h2>
-                            <Button asChild variant="ghost" className="h-8 px-3 text-[10px] font-black uppercase tracking-widest text-primary hover:bg-primary/10">
-                                <Link href="/commerce">View All <ArrowRight className="ml-1.5 h-3 w-3" /></Link>
+                            <h2 className="text-lg sm:text-xl font-bold uppercase italic tracking-tight">Explore by Domain</h2>
+                            <Button asChild variant="ghost" className="h-8 px-3 text-xs font-bold uppercase tracking-widest text-primary hover:bg-primary/10">
+                                <Link href="/commerce">{t.buttons.viewAll} <ArrowRight className="ml-1.5 h-3 w-3" /></Link>
                             </Button>
                         </div>
                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
@@ -334,7 +327,7 @@ export default function HomePage() {
       {/* Trust Bar */}
       <section className="bg-muted/30 py-12 -mx-4 md:-mx-8 border-y border-white/5 overflow-hidden">
         <div className="container mx-auto px-4 text-center">
-            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground mb-8 opacity-60">
+            <p className="text-xs font-bold uppercase tracking-[0.3em] text-muted-foreground mb-8 opacity-60">
                 Partnering with Global Technology Leaders
             </p>
             <div className="flex flex-wrap justify-center items-center gap-6 md:gap-8 lg:gap-12">
@@ -354,8 +347,8 @@ export default function HomePage() {
       {/* Why Us Section */}
       <section className="px-4">
         <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black uppercase italic tracking-tight">The Letnix Advantage</h2>
-            <p className="text-muted-foreground text-sm sm:text-lg">We bridge the gap between complex enterprise needs and world-class service delivery.</p>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold uppercase italic tracking-tight">The Letnix Advantage</h2>
+            <p className="text-muted-foreground text-sm sm:text-lg font-medium">We bridge the gap between complex enterprise needs and world-class service delivery.</p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8">
             {whyUsItems.map((item, i) => (
@@ -374,39 +367,11 @@ export default function HomePage() {
                             <CardTitle className="text-xl font-bold">{item.title}</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <p className="text-muted-foreground text-sm sm:text-base leading-relaxed">{item.description}</p>
+                            <p className="text-muted-foreground text-sm sm:text-base leading-relaxed font-medium">{item.description}</p>
                         </CardContent>
                     </Card>
                 </motion.div>
             ))}
-        </div>
-      </section>
-
-      {/* How It Works Section */}
-      <section className="px-4 bg-muted/20 py-16 sm:py-24 -mx-4 md:-mx-8 border-y border-white/5">
-        <div className="container mx-auto">
-            <div className="text-center mb-16 sm:mb-20">
-                <h2 className="text-2xl sm:text-3xl md:text-4xl font-black uppercase italic tracking-tight">Streamlined Procurement</h2>
-                <p className="text-muted-foreground text-sm sm:text-lg mt-4">From initial discovery to deployment in three simple steps.</p>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-12 relative">
-                <div className="hidden md:block absolute top-10 left-1/4 right-1/4 h-px bg-white/10 -z-10" />
-                {howItWorksSteps.map((step, i) => {
-                    const Icon = step.icon;
-                    return (
-                        <div key={step.title} className="flex flex-col items-center text-center space-y-6">
-                            <div className="w-20 h-20 rounded-2xl bg-card border border-white/5 shadow-2xl flex items-center justify-center relative">
-                                <span className="absolute -top-2 -right-2 bg-primary text-primary-foreground text-[10px] font-black px-2 py-1 rounded-md shadow-lg">0{i+1}</span>
-                                <Icon className={cn("h-8 w-8", step.iconColor)} />
-                            </div>
-                            <div className="space-y-2 max-w-[250px]">
-                                <h3 className="text-xl font-bold uppercase tracking-tight">{step.title}</h3>
-                                <p className="text-muted-foreground text-sm leading-relaxed">{step.description}</p>
-                            </div>
-                        </div>
-                    )
-                })}
-            </div>
         </div>
       </section>
 
@@ -416,8 +381,8 @@ export default function HomePage() {
             <div className="flex justify-center gap-1 opacity-50">
                 {[...Array(5)].map((_, i) => <Star key={i} className="h-4 w-4 text-chart-3 fill-chart-3" />)}
             </div>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black uppercase italic tracking-tight">User Success Stories</h2>
-            <p className="text-muted-foreground text-sm sm:text-lg">See how Letnix is accelerating growth for IT teams globally.</p>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold uppercase italic tracking-tight">User Success Stories</h2>
+            <p className="text-muted-foreground text-sm sm:text-lg font-medium">See how Letnix is accelerating growth for IT teams globally.</p>
         </div>
          {isLoadingTestimonials ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
@@ -445,7 +410,7 @@ export default function HomePage() {
                               </Avatar>
                               <div className="min-w-0">
                                   <CardTitle className="text-base font-bold truncate">{testimonial.name}</CardTitle>
-                                  <CardDescription className="text-xs truncate font-black uppercase tracking-widest text-primary/70">{testimonial.title}</CardDescription>
+                                  <CardDescription className="text-xs truncate font-bold uppercase tracking-widest text-primary/70">{testimonial.title}</CardDescription>
                               </div>
                           </CardHeader>
                       </Card>
@@ -454,47 +419,6 @@ export default function HomePage() {
           </div>
         )}
       </section>
-
-      {/* Partner Call-to-Action */}
-      <motion.section
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        className="px-4"
-      >
-        <Card className="overflow-hidden border-none shadow-2xl bg-primary text-primary-foreground">
-            <div className="grid grid-cols-1 md:grid-cols-2 items-center">
-                <div className="p-6 sm:p-8 md:p-16 space-y-6 sm:space-y-8 order-last md:order-first">
-                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-white text-[10px] font-black uppercase tracking-widest">
-                        Partner Opportunities
-                     </div>
-                     <h2 className="text-2xl sm:text-3xl md:text-5xl font-black tracking-tight leading-tight uppercase italic">Scale Your IT Sales Engine</h2>
-                     <p className="text-primary-foreground/80 text-base sm:text-lg leading-relaxed max-w-xl font-medium">
-                        Join our curated ecosystem of pro sellers. Get access to verified high-intent leads and close complex enterprise deals faster with our automation tools.
-                     </p>
-                     <div className="pt-4">
-                        <Button asChild size="lg" variant="secondary" className="h-14 px-10 text-base font-black uppercase tracking-widest shadow-xl w-full sm:w-auto">
-                            <Link href="/listings/create">
-                                Apply to Join <ArrowRight className="ml-2 h-5 w-5" />
-                            </Link>
-                        </Button>
-                     </div>
-                </div>
-                <div className="relative aspect-video sm:aspect-square md:aspect-auto h-full min-h-[300px] sm:min-h-[400px] overflow-hidden">
-                    {isLoadingPartner ? <Skeleton className="h-full w-full"/> : (
-                        <Image 
-                            src={partnerContent.imageUrl}
-                            alt={partnerContent.imageHint}
-                            fill
-                            className="object-cover"
-                            data-ai-hint={partnerContent.imageHint}
-                        />
-                    )}
-                    <div className="absolute inset-0 bg-primary/10 mix-blend-multiply" />
-                </div>
-            </div>
-        </Card>
-      </motion.section>
 
       {isUserAdmin && (
         <div className="fixed bottom-4 right-4 md:right-24 z-50">

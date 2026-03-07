@@ -6,6 +6,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase';
 import { AssistantProvider } from '@/components/assistant/assistant-context';
 import { CartProvider } from '@/context/cart-context';
+import { LanguageProvider } from '@/context/language-context';
 
 const poppins = Poppins({
   subsets: ['latin'],
@@ -40,13 +41,15 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning className={`${poppins.variable} ${sourceSerif.variable}`}>
       <body className="font-body antialiased">
         <FirebaseClientProvider>
-          <CartProvider>
-            <AssistantProvider>
-                <AppLayout>
-                  {children}
-                </AppLayout>
-            </AssistantProvider>
-          </CartProvider>
+          <LanguageProvider>
+            <CartProvider>
+              <AssistantProvider>
+                  <AppLayout>
+                    {children}
+                  </AppLayout>
+              </AssistantProvider>
+            </CartProvider>
+          </LanguageProvider>
         </FirebaseClientProvider>
         <Toaster />
       </body>
