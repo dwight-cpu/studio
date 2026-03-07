@@ -19,6 +19,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { ContractDialog } from '../components/contract-dialog';
 import { BrandIdentity } from '@/components/brand-identity';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/context/language-context';
+import { translations } from '@/lib/translations';
 
 function SummaryPageContent() {
   const { user, profile } = useUser();
@@ -29,6 +31,8 @@ function SummaryPageContent() {
   const [isContractDialogOpen, setIsContractDialogOpen] = useState(false);
   const [step, setStep] = useState<'review' | 'payment'>('review');
   const [isClient, setIsClient] = useState(false);
+  const { language } = useLanguage();
+  const t = translations[language];
 
   useEffect(() => {
     setIsClient(true);
@@ -96,16 +100,16 @@ function SummaryPageContent() {
             <div className="bg-muted/20 p-8 rounded-full w-fit mx-auto ring-8 ring-muted/5 mb-4">
                 <ShoppingCart className="h-12 w-12 text-muted-foreground opacity-30" />
             </div>
-            <h1 className="text-3xl font-black font-headline uppercase italic tracking-tight">Cart Repository Empty</h1>
+            <h1 className="text-3xl font-black font-headline uppercase italic tracking-tight">{t.cart.emptyTitle}</h1>
             <p className="text-muted-foreground font-medium max-w-xs mx-auto leading-relaxed">
-                Your procurement session has no active assets. Discover industry-leading technology services in the marketplace.
+                {t.cart.emptyDesc}
             </p>
             <div className="flex justify-center gap-4 pt-4">
                 <Button onClick={() => router.push('/commerce')} size="lg" className="font-black uppercase tracking-widest text-xs h-14 px-8 shadow-lg shadow-primary/20">
-                    Return to Marketplace
+                    {t.buttons.browseMarketplace}
                 </Button>
                 <Button onClick={() => router.push('/match')} variant="outline" size="lg" className="font-black uppercase tracking-widest text-xs h-14 px-8">
-                    Smart Match AI
+                    {t.buttons.smartMatchAI}
                 </Button>
             </div>
         </div>
@@ -123,9 +127,9 @@ function SummaryPageContent() {
                 <FileText className="h-8 w-8 text-primary" />
             </div>
             <div>
-                <h1 className="text-3xl font-black font-headline tracking-tight uppercase italic leading-none">Procurement Summary</h1>
+                <h1 className="text-3xl font-black font-headline tracking-tight uppercase italic leading-none">{t.cart.title}</h1>
                 <p className="text-muted-foreground text-sm font-medium mt-1">
-                    Review selected infrastructure and finalize your service profile.
+                    {t.cart.subtitle}
                 </p>
             </div>
         </div>
@@ -133,7 +137,7 @@ function SummaryPageContent() {
         <Card className="border-none shadow-xl bg-card/30 backdrop-blur-md overflow-hidden">
             <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
             <CardHeader className="pb-4">
-                <CardTitle className="text-lg font-black uppercase tracking-widest">Selected Inventory</CardTitle>
+                <CardTitle className="text-lg font-black uppercase tracking-widest">{t.cart.inventory}</CardTitle>
                 <CardDescription className="font-medium">
                   Reviewing {cartItems.length} core technology components.
                 </CardDescription>
@@ -143,11 +147,11 @@ function SummaryPageContent() {
                     <Table>
                     <TableHeader>
                         <TableRow className="hover:bg-transparent border-white/5">
-                        <TableHead className="w-[100px] text-[10px] font-black uppercase tracking-widest">Asset</TableHead>
-                        <TableHead className="text-[10px] font-black uppercase tracking-widest">Identity & Provider</TableHead>
-                        <TableHead className="w-[120px] text-[10px] font-black uppercase tracking-widest">Scale</TableHead>
-                        <TableHead className="w-[120px] text-right text-[10px] font-black uppercase tracking-widest">Unit Val</TableHead>
-                        <TableHead className="text-right text-[10px] font-black uppercase tracking-widest">Line Total</TableHead>
+                        <TableHead className="w-[100px] text-[10px] font-black uppercase tracking-widest">{t.cart.table.asset}</TableHead>
+                        <TableHead className="text-[10px] font-black uppercase tracking-widest">{t.cart.table.identity}</TableHead>
+                        <TableHead className="w-[120px] text-[10px] font-black uppercase tracking-widest">{t.cart.table.scale}</TableHead>
+                        <TableHead className="w-[120px] text-right text-[10px] font-black uppercase tracking-widest">{t.cart.table.unitVal}</TableHead>
+                        <TableHead className="text-right text-[10px] font-black uppercase tracking-widest">{t.cart.table.lineTotal}</TableHead>
                         <TableHead className="w-[50px]"></TableHead>
                         </TableRow>
                     </TableHeader>
@@ -198,20 +202,20 @@ function SummaryPageContent() {
         <div className="grid md:grid-cols-2 gap-8">
             <Card className="border-none shadow-xl bg-card/30">
                 <CardHeader>
-                    <CardTitle className="text-lg font-black uppercase tracking-widest">Financial Overview</CardTitle>
+                    <CardTitle className="text-lg font-black uppercase tracking-widest">{t.cart.financial.title}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <div className="flex justify-between text-sm font-medium">
-                        <span className="text-muted-foreground uppercase tracking-wider">Subtotal</span>
+                        <span className="text-muted-foreground uppercase tracking-wider">{t.cart.financial.subtotal}</span>
                         <span className="font-mono font-bold">${total.toLocaleString()}</span>
                     </div>
                     <div className="flex justify-between text-sm font-medium">
-                        <span className="text-muted-foreground uppercase tracking-wider">Est. Taxes (8%)</span>
+                        <span className="text-muted-foreground uppercase tracking-wider">{t.cart.financial.tax}</span>
                         <span className="font-mono font-bold">${tax.toLocaleString()}</span>
                     </div>
                     <Separator className="bg-white/5" />
                     <div className="flex justify-between items-end">
-                        <span className="text-xs font-black uppercase tracking-[0.2em] text-primary">Aggregate Total</span>
+                        <span className="text-xs font-black uppercase tracking-[0.2em] text-primary">{t.cart.financial.total}</span>
                         <span className="text-3xl font-black tracking-tight">${finalTotal.toLocaleString()}</span>
                     </div>
                 </CardContent>
@@ -220,8 +224,8 @@ function SummaryPageContent() {
              {step === 'review' ? (
                 <Card className="border-none shadow-xl bg-card/30">
                     <CardHeader>
-                        <CardTitle className="text-lg font-black uppercase tracking-widest">Commitment Logic</CardTitle>
-                        <CardDescription className="font-medium text-xs">Define your next operational step.</CardDescription>
+                        <CardTitle className="text-lg font-black uppercase tracking-widest">{t.cart.logic.title}</CardTitle>
+                        <CardDescription className="font-medium text-xs">{t.cart.logic.subtitle}</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <RadioGroup value={nextAction} onValueChange={setNextAction} className="grid grid-cols-1 gap-3">
@@ -235,8 +239,8 @@ function SummaryPageContent() {
                                 <RadioGroupItem value="finalize" id="finalize" className="sr-only" />
                                 <FileText className={cn("h-5 w-5", nextAction === 'finalize' ? "text-primary" : "text-muted-foreground")} />
                                 <div className="flex flex-col">
-                                    <span className="font-black text-xs uppercase tracking-widest">Execute Profile</span>
-                                    <span className="text-[10px] text-muted-foreground font-medium">Proceed to secure verification and provider dispatch.</span>
+                                    <span className="font-black text-xs uppercase tracking-widest">{t.cart.logic.execute}</span>
+                                    <span className="text-[10px] text-muted-foreground font-medium">{t.cart.logic.executeDesc}</span>
                                 </div>
                             </Label>
                             <Label 
@@ -249,50 +253,50 @@ function SummaryPageContent() {
                                 <RadioGroupItem value="return" id="return" className="sr-only" />
                                 <ShoppingCart className={cn("h-5 w-5", nextAction === 'return' ? "text-primary" : "text-muted-foreground")} />
                                 <div className="flex flex-col">
-                                    <span className="font-black text-xs uppercase tracking-widest">Expand Scope</span>
-                                    <span className="text-[10px] text-muted-foreground font-medium">Return to ecosystem to source additional capabilities.</span>
+                                    <span className="font-black text-xs uppercase tracking-widest">{t.cart.logic.expand}</span>
+                                    <span className="text-[10px] text-muted-foreground font-medium">{t.cart.logic.expandDesc}</span>
                                 </div>
                             </Label>
                         </RadioGroup>
                     </CardContent>
                     <CardFooter>
                         <Button className="w-full h-14 font-black uppercase tracking-widest text-xs shadow-lg shadow-primary/20" onClick={handleContinue}>
-                        {user ? 'Process Commitment' : 'Initialize Session to Continue'}
+                        {user ? t.cart.logic.process : t.cart.logic.loginToContinue}
                         </Button>
                     </CardFooter>
                 </Card>
             ) : (
                  <Card className="border-none shadow-xl bg-card/30">
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2 font-black uppercase tracking-widest text-lg"><CreditCard className="h-5 w-5 text-primary" /> Identity Verification</CardTitle>
-                        <CardDescription className="font-medium text-xs">Simulated secure billing validation for the procurement record.</CardDescription>
+                        <CardTitle className="flex items-center gap-2 font-black uppercase tracking-widest text-lg"><CreditCard className="h-5 w-5 text-primary" /> {t.cart.payment.title}</CardTitle>
+                        <CardDescription className="font-medium text-xs">{t.cart.payment.subtitle}</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <div className="space-y-2">
-                            <Label htmlFor="card-name" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Authorized Signatory</Label>
+                            <Label htmlFor="card-name" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{t.cart.payment.signatory}</Label>
                             <Input id="card-name" placeholder="Full Professional Name" className="bg-card/50 border-none h-11 ring-1 ring-white/10 font-bold" />
                         </div>
                          <div className="space-y-2">
-                            <Label htmlFor="card-number" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Corporate Validation ID</Label>
+                            <Label htmlFor="card-number" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{t.cart.payment.cardId}</Label>
                             <Input id="card-number" placeholder="XXXX XXXX XXXX XXXX" className="bg-card/50 border-none h-11 ring-1 ring-white/10 font-mono font-bold" />
                         </div>
                          <div className="grid grid-cols-2 gap-4">
                              <div className="space-y-2">
-                                <Label htmlFor="expiry" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Valid Through</Label>
+                                <Label htmlFor="expiry" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{t.cart.payment.validThrough}</Label>
                                 <Input id="expiry" placeholder="MM/YY" className="bg-card/50 border-none h-11 ring-1 ring-white/10 font-bold" />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="cvc" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Auth Code</Label>
+                                <Label htmlFor="cvc" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{t.cart.payment.authCode}</Label>
                                 <Input id="cvc" placeholder="XXX" className="bg-card/50 border-none h-11 ring-1 ring-white/10 font-bold" />
                             </div>
                         </div>
                     </CardContent>
                     <CardFooter className="flex-col gap-3">
                         <Button className="w-full h-14 font-black uppercase tracking-widest text-xs shadow-lg shadow-primary/20" onClick={handlePaymentSubmit}>
-                           <Lock className="mr-2 h-4 w-4" /> Finalize Dispatch
+                           <Lock className="mr-2 h-4 w-4" /> {t.cart.payment.finalize}
                         </Button>
                          <Button variant="ghost" className="w-full font-bold uppercase tracking-widest text-[10px]" onClick={() => setStep('review')}>
-                           Back to Commitment Logic
+                           {t.common.back}
                         </Button>
                     </CardFooter>
                 </Card>

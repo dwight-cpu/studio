@@ -11,7 +11,16 @@ export const translations = {
       cancel: "Cancel",
       save: "Save",
       more: "Show More",
-      less: "Show Less"
+      less: "Show Less",
+      details: "Details",
+      actions: "Actions",
+      status: "Status",
+      date: "Date",
+      amount: "Amount",
+      provider: "Provider",
+      category: "Category",
+      price: "Price",
+      rating: "Rating"
     },
     nav: {
       home: "Home",
@@ -25,7 +34,23 @@ export const translations = {
       documents: "Documents",
       portfolio: "Portfolio",
       login: "Login",
-      join: "Join"
+      join: "Join",
+      logout: "Log Out",
+      investors: "Investors",
+      careers: "Careers",
+      advertise: "Advertise",
+      newsroom: "Newsroom",
+      successStories: "Success Stories",
+      trustCenter: "Trust Center",
+      terms: "Terms",
+      privacy: "Privacy",
+      administration: "Administration",
+      allOrders: "All Orders",
+      userManagement: "User Management",
+      advertisements: "Advertisements",
+      homepage: "Homepage",
+      companyLogos: "Company Logos",
+      publicFiles: "Public Files"
     },
     hero: {
       eyebrow: "Revolutionizing IT Procurement",
@@ -39,7 +64,10 @@ export const translations = {
       sortBy: "Sort By",
       filters: "Marketplace Filters",
       noResults: "Zero Alignment. No verified services match your current filters.",
-      quickJump: "Quick Jump Domain"
+      quickJump: "Quick Jump Domain",
+      availableSolutions: "Available Solutions",
+      compare: "Compare",
+      contactSales: "Contact Sales Desk"
     },
     match: {
       title: "Smart Match",
@@ -53,6 +81,52 @@ export const translations = {
         timeline: "Target Timeline",
         companySize: "Organization Size",
         description: "Strategic Goals"
+      },
+      results: {
+        title: "Optimized Recommendations",
+        matchRelevance: "Match Relevance",
+        consultantNote: "Consultant Note",
+        viewCapabilities: "View Capabilities",
+        addToComparison: "Add to Comparison"
+      }
+    },
+    comparison: {
+      title: "Service Alignment Matrix",
+      subtitle: "Comparing solutions in",
+      emptyTitle: "Comparison Repository Empty",
+      emptyDesc: "Please select at least two ecosystem services from the marketplace to initialize an analysis.",
+      vectors: "Analytical Vectors",
+      financial: "Financial Profile",
+      sentiment: "Market Sentiment",
+      strategic: "Strategic Value",
+      capabilityMapping: "Capability Mapping",
+      dispatch: "Operational Dispatch",
+      per: "per",
+      reviews: "verified reviews"
+    },
+    serviceDetail: {
+      capabilities: "Solution Capabilities",
+      strategicContext: "Strategic Context",
+      valueProp: "Executive Value Prop",
+      ecosystem: "Provider Ecosystem",
+      sentiment: "Market Sentiment",
+      reviews: "verified reviews",
+      reviewForm: {
+        title: "Post-Implementation Review",
+        subtitle: "Verified customer feedback contributes to regional provider scoring.",
+        selectRating: "Select Rating",
+        feedback: "Your Feedback",
+        placeholder: "Describe your operational experience with this provider...",
+        submit: "Publish Review"
+      },
+      procurementProfile: {
+        title: "Procurement Profile",
+        contractUnit: "Contract Unit",
+        guarantee: "Performance Guarantee",
+        billing: "Transparent Global Billing",
+        architecture: "Enterprise Tier Architecture",
+        initiate: "Initiate Service Request",
+        secureLifecycle: "Secure Lifecycle v2.0"
       }
     },
     dashboard: {
@@ -62,26 +136,88 @@ export const translations = {
       activeOrders: "Active Orders",
       unreadMessages: "Unread Messages",
       spend: "Marketplace Spend",
-      recentActivity: "Recent Lifecycle Activity"
+      recentActivity: "Recent Lifecycle Activity",
+      recentActivityDesc: "The latest technical updates on your service procurement stream.",
+      noActivity: "Repository Empty"
+    },
+    cart: {
+      title: "Procurement Summary",
+      subtitle: "Review selected infrastructure and finalize your service profile.",
+      emptyTitle: "Cart Repository Empty",
+      emptyDesc: "Your procurement session has no active assets. Discover industry-leading technology services in the marketplace.",
+      inventory: "Selected Inventory",
+      table: {
+        asset: "Asset",
+        identity: "Identity & Provider",
+        scale: "Scale",
+        unitVal: "Unit Val",
+        lineTotal: "Line Total"
+      },
+      financial: {
+        title: "Financial Overview",
+        subtotal: "Subtotal",
+        tax: "Est. Taxes (8%)",
+        total: "Aggregate Total"
+      },
+      logic: {
+        title: "Commitment Logic",
+        subtitle: "Define your next operational step.",
+        execute: "Execute Profile",
+        executeDesc: "Proceed to secure verification and provider dispatch.",
+        expand: "Expand Scope",
+        expandDesc: "Return to ecosystem to source additional capabilities.",
+        process: "Process Commitment",
+        loginToContinue: "Initialize Session to Continue"
+      },
+      payment: {
+        title: "Identity Verification",
+        subtitle: "Simulated secure billing validation for the procurement record.",
+        signatory: "Authorized Signatory",
+        cardId: "Corporate Validation ID",
+        validThrough: "Valid Through",
+        authCode: "Auth Code",
+        finalize: "Finalize Dispatch"
+      }
     },
     showcase: {
       title: "The Showcase",
       subtitle: "Experience the world's leading technology platforms through verified walkthroughs and sandbox trials.",
       searchPlaceholder: "Filter technology domains...",
-      enterShowcase: "Enter Domain Showcase"
+      enterShowcase: "Enter Domain Showcase",
+      categoriesTitle: "Solution Domains",
+      categoriesDesc: "Curated interactive showcases across our verified ecosystem.",
+      liveSolutions: "Live Solutions",
+      interactiveAvailable: "INTERACTIVE DEMOS AVAILABLE"
     },
     about: {
       title: "Our Story",
       headline: "We bridge the gap between Strategy and Technology.",
       missionTitle: "Our Mission",
       missionText: "To simplify complex technology decisions for global enterprises while strengthening security.",
-      teamTitle: "Executive Leadership"
+      teamTitle: "Executive Leadership",
+      commitmentTitle: "Our Commitment",
+      commitmentText: "We identify and deliver the right solutions using proven and emerging technologies. Our consultative approach bridges the gap between business goals, IT strategy, and ROI."
     },
     contact: {
       title: "Get in Touch",
       subtitle: "Whether you're looking for enterprise infrastructure or specialized compliance audits, our consultants are ready to help.",
       formTitle: "Request a Consultation",
-      formSubtitle: "An industry specialist will contact you within 2 business hours."
+      formSubtitle: "An industry specialist will contact you within 2 business hours.",
+      directChannels: "Direct Channels",
+      salesInquiry: "Sales Inquiry",
+      salesInquiryDesc: "New project scopes and marketplace vendor applications.",
+      techSupport: "Tech Support",
+      techSupportDesc: "Platform assistance and active order management."
+    },
+    profile: {
+      title: "My Identity",
+      edit: "Edit Profile",
+      organization: "Organization",
+      homeBase: "Home Base",
+      accountStatus: "Account Status",
+      verified: "Verified Identity",
+      skills: "Core Skills",
+      portfolio: "Project Portfolio"
     },
     advantages: {
       title: "The Letnix Advantage",
@@ -113,7 +249,9 @@ export const translations = {
       smartMatch: "Smart Match",
       viewAll: "View All",
       consult: "Consult Assistant",
-      launchWizard: "Launch Wizard"
+      launchWizard: "Launch Wizard",
+      browseMarketplace: "Browse Marketplace",
+      smartMatchAI: "Smart Match AI"
     }
   },
   es: {
@@ -128,7 +266,16 @@ export const translations = {
       cancel: "Cancelar",
       save: "Guardar",
       more: "Ver Más",
-      less: "Ver Menos"
+      less: "Ver Menos",
+      details: "Detalles",
+      actions: "Acciones",
+      status: "Estado",
+      date: "Fecha",
+      amount: "Monto",
+      provider: "Proveedor",
+      category: "Categoría",
+      price: "Precio",
+      rating: "Calificación"
     },
     nav: {
       home: "Inicio",
@@ -142,7 +289,23 @@ export const translations = {
       documents: "Documentos",
       portfolio: "Portafolio",
       login: "Acceder",
-      join: "Unirse"
+      join: "Unirse",
+      logout: "Cerrar Sesión",
+      investors: "Inversionistas",
+      careers: "Carreras",
+      advertise: "Publicidad",
+      newsroom: "Prensa",
+      successStories: "Casos de Éxito",
+      trustCenter: "Centro de Confianza",
+      terms: "Términos",
+      privacy: "Privacidad",
+      administration: "Administración",
+      allOrders: "Todos los Pedidos",
+      userManagement: "Gestión de Usuarios",
+      advertisements: "Anuncios",
+      homepage: "Inicio",
+      companyLogos: "Logos Corporativos",
+      publicFiles: "Archivos Públicos"
     },
     hero: {
       eyebrow: "Revolucionando las Compras de TI",
@@ -156,7 +319,10 @@ export const translations = {
       sortBy: "Ordenar Por",
       filters: "Filtros del Mercado",
       noResults: "Sin alineación. Ningún servicio verificado coincide con sus filtros actuales.",
-      quickJump: "Salto Rápido a Dominio"
+      quickJump: "Salto Rápido a Dominio",
+      availableSolutions: "Soluciones Disponibles",
+      compare: "Comparar",
+      contactSales: "Contactar Ventas"
     },
     match: {
       title: "Smart Match",
@@ -170,6 +336,52 @@ export const translations = {
         timeline: "Plazo Objetivo",
         companySize: "Tamaño de la Organización",
         description: "Objetivos Estratégicos"
+      },
+      results: {
+        title: "Recomendaciones Optimizadas",
+        matchRelevance: "Relevancia",
+        consultantNote: "Nota del Consultor",
+        viewCapabilities: "Ver Capacidades",
+        addToComparison: "Añadir a Comparación"
+      }
+    },
+    comparison: {
+      title: "Matriz de Alineación de Servicios",
+      subtitle: "Comparando soluciones en",
+      emptyTitle: "Repositorio de Comparación Vacío",
+      emptyDesc: "Seleccione al menos dos servicios del ecosistema para iniciar un análisis.",
+      vectors: "Vectores Analíticos",
+      financial: "Perfil Financiero",
+      sentiment: "Sentimiento del Mercado",
+      strategic: "Valor Estratégico",
+      capabilityMapping: "Mapa de Capacidades",
+      dispatch: "Despacho Operativo",
+      per: "por",
+      reviews: "reseñas verificadas"
+    },
+    serviceDetail: {
+      capabilities: "Capacidades de la Solución",
+      strategicContext: "Contexto Estratégico",
+      valueProp: "Propuesta de Valor Ejecutiva",
+      ecosystem: "Ecosistema del Proveedor",
+      sentiment: "Sentimiento del Mercado",
+      reviews: "reseñas verificadas",
+      reviewForm: {
+        title: "Revisión Post-Implementación",
+        subtitle: "Los comentarios verificados contribuyen a la puntuación regional del proveedor.",
+        selectRating: "Seleccionar Calificación",
+        feedback: "Tu Opinión",
+        placeholder: "Describe tu experiencia operativa con este proveedor...",
+        submit: "Publicar Reseña"
+      },
+      procurementProfile: {
+        title: "Perfil de Adquisición",
+        contractUnit: "Unidad de Contrato",
+        guarantee: "Garantía de Rendimiento",
+        billing: "Facturación Global Transparente",
+        architecture: "Arquitectura de Nivel Empresarial",
+        initiate: "Iniciar Solicitud de Servicio",
+        secureLifecycle: "Ciclo de Vida Seguro v2.0"
       }
     },
     dashboard: {
@@ -179,58 +391,122 @@ export const translations = {
       activeOrders: "Pedidos Activos",
       unreadMessages: "Mensajes no leídos",
       spend: "Gasto en el Mercado",
-      recentActivity: "Actividad Reciente del Ciclo de Vida"
+      recentActivity: "Actividad Reciente",
+      recentActivityDesc: "Últimas actualizaciones técnicas en su flujo de adquisiciones.",
+      noActivity: "Repositorio Vacío"
+    },
+    cart: {
+      title: "Resumen de Adquisición",
+      subtitle: "Revise la infraestructura seleccionada y finalice su perfil de servicio.",
+      emptyTitle: "Carrito Vacío",
+      emptyDesc: "Su sesión de adquisiciones no tiene activos. Descubra servicios líderes en el mercado.",
+      inventory: "Inventario Seleccionado",
+      table: {
+        asset: "Activo",
+        identity: "Identidad y Proveedor",
+        scale: "Escala",
+        unitVal: "Valor Unitario",
+        lineTotal: "Total de Línea"
+      },
+      financial: {
+        title: "Resumen Financiero",
+        subtotal: "Subtotal",
+        tax: "Impuestos (8%)",
+        total: "Total Agregado"
+      },
+      logic: {
+        title: "Lógica de Compromiso",
+        subtitle: "Defina su próximo paso operativo.",
+        execute: "Ejecutar Perfil",
+        executeDesc: "Proceder a la verificación segura y despacho del proveedor.",
+        expand: "Ampliar Alcance",
+        expandDesc: "Volver al ecosistema para buscar capacidades adicionales.",
+        process: "Procesar Compromiso",
+        loginToContinue: "Iniciar Sesión para Continuar"
+      },
+      payment: {
+        title: "Verificación de Identidad",
+        subtitle: "Validación de facturación segura simulada.",
+        signatory: "Firmatario Autorizado",
+        cardId: "ID de Validación Corporativa",
+        validThrough: "Válido Hasta",
+        authCode: "Código de Autorización",
+        finalize: "Finalizar Despacho"
+      }
     },
     showcase: {
       title: "El Escaparate",
-      subtitle: "Experimente las plataformas tecnológicas líderes en el mundo a través de recorridos verificados y pruebas de sandbox.",
+      subtitle: "Experimente las plataformas tecnológicas líderes en el mundo a través de recorridos verificados.",
       searchPlaceholder: "Filtrar dominios tecnológicos...",
-      enterShowcase: "Entrar al Escaparate"
+      enterShowcase: "Entrar al Escaparate",
+      categoriesTitle: "Dominios de Solución",
+      categoriesDesc: "Escaparates interactivos en nuestro ecosistema verificado.",
+      liveSolutions: "Soluciones en Vivo",
+      interactiveAvailable: "DEMOS INTERACTIVAS DISPONIBLES"
     },
     about: {
       title: "Nuestra Historia",
       headline: "Cerramos la brecha entre la estrategia y la tecnología.",
       missionTitle: "Nuestra Misión",
       missionText: "Simplificar las decisiones tecnológicas complejas para empresas globales mientras se fortalece la seguridad.",
-      teamTitle: "Liderazgo Ejecutivo"
+      teamTitle: "Liderazgo Ejecutivo",
+      commitmentTitle: "Nuestro Compromiso",
+      commitmentText: "Identificamos y entregamos las soluciones adecuadas utilizando tecnologías probadas y emergentes."
     },
     contact: {
       title: "Póngase en Contacto",
-      subtitle: "Ya sea que busque infraestructura empresarial o auditorías de cumplimiento especializadas, nuestros consultores están listos.",
-      formTitle: "Solicitar una Consulta",
-      formSubtitle: "Un especialista de la industria se pondrá en contacto con usted en un plazo de 2 horas hábiles."
+      subtitle: "Ya sea que busque infraestructura o auditorías, nuestros consultores están listos.",
+      formTitle: "Solicitar Consulta",
+      formSubtitle: "Un especialista se pondrá en contacto en 2 horas hábiles.",
+      directChannels: "Canales Directos",
+      salesInquiry: "Consulta de Ventas",
+      salesInquiryDesc: "Nuevos proyectos y aplicaciones de proveedores.",
+      techSupport: "Soporte Técnico",
+      techSupportDesc: "Asistencia en plataforma y gestión de pedidos."
+    },
+    profile: {
+      title: "Mi Identidad",
+      edit: "Editar Perfil",
+      organization: "Organización",
+      homeBase: "Base de Operaciones",
+      accountStatus: "Estado de la Cuenta",
+      verified: "Identidad Verificada",
+      skills: "Habilidades Core",
+      portfolio: "Portafolio de Proyectos"
     },
     advantages: {
       title: "La Ventaja de Letnix",
-      subtitle: "Cerramos la brecha entre las necesidades empresariales complejas y la prestación de servicios de clase mundial.",
+      subtitle: "Cerramos la brecha entre las necesidades empresariales y la entrega de servicios.",
       vetted: {
         title: "Expertos Verificados",
-        desc: "Cada proveedor de servicios es rigurosamente examinado para comprobar su competencia técnica y estabilidad financiera."
+        desc: "Cada proveedor es rigurosamente examinado en competencia técnica y estabilidad."
       },
       matching: {
         title: "Emparejamiento por IA",
-        desc: "Nuestro motor de inteligencia mapea sus requisitos técnicos únicos con las capacidades perfectas de los socios."
+        desc: "Nuestro motor mapea sus requisitos únicos con las capacidades perfectas."
       },
       transparency: {
         title: "Transparencia de Costos",
-        desc: "Compare precios estandarizados entre cientos de proveedores para optimizar su presupuesto tecnológico."
+        desc: "Compare precios estandarizados para optimizar su presupuesto tecnológico."
       }
     },
     howItWorks: {
       title: "Vía Rápida Operativa",
-      step1Title: "1. Alcance",
-      step1Desc: "Defina sus objetivos técnicos utilizando nuestras herramientas de descubrimiento asistido.",
+      step1Title: "1. Definir",
+      step1Desc: "Defina sus objetivos técnicos con nuestras herramientas de descubrimiento.",
       step2Title: "2. Smart Match",
-      step2Desc: "Nuestra IA presenta los 3 mejores proveedores verificados para su perfil específico.",
-      step3Title: "3. Ejecución",
-      step3Desc: "Inicie directamente solicitudes de servicio y finalice contratos sin problemas."
+      step2Desc: "Nuestra IA presenta los 3 mejores proveedores para su perfil.",
+      step3Title: "3. Ejecutar",
+      step3Desc: "Inicie solicitudes y finalice contratos sin problemas."
     },
     buttons: {
       getStarted: "Ir al Mercado",
       smartMatch: "Smart Match",
       viewAll: "Ver Todo",
       consult: "Consultar Asistente",
-      launchWizard: "Lanzar Asistente"
+      launchWizard: "Lanzar Asistente",
+      browseMarketplace: "Ver Mercado",
+      smartMatchAI: "Smart Match AI"
     }
   },
   fr: {
@@ -245,7 +521,16 @@ export const translations = {
       cancel: "Annuler",
       save: "Enregistrer",
       more: "Voir Plus",
-      less: "Voir Moins"
+      less: "Voir Moins",
+      details: "Détails",
+      actions: "Actions",
+      status: "Statut",
+      date: "Date",
+      amount: "Montant",
+      provider: "Fournisseur",
+      category: "Catégorie",
+      price: "Prix",
+      rating: "Note"
     },
     nav: {
       home: "Accueil",
@@ -254,100 +539,227 @@ export const translations = {
       demos: "Démos Produits",
       story: "Notre Histoire",
       dashboard: "Tableau de Bord",
-      orders: "Mes Commandes",
+      orders: "Commandes",
       messages: "Messages",
       documents: "Documents",
       portfolio: "Portfolio",
       login: "Connexion",
-      join: "S'inscrire"
+      join: "S'inscrire",
+      logout: "Déconnexion",
+      investors: "Investisseurs",
+      careers: "Carrières",
+      advertise: "Publicité",
+      newsroom: "Presse",
+      successStories: "Histoires de Succès",
+      trustCenter: "Centre de Confiance",
+      terms: "Conditions",
+      privacy: "Confidentialité",
+      administration: "Administration",
+      allOrders: "Toutes les Commandes",
+      userManagement: "Gestion Utilisateurs",
+      advertisements: "Publicités",
+      homepage: "Accueil",
+      companyLogos: "Logos Entreprise",
+      publicFiles: "Fichiers Publics"
     },
     hero: {
       eyebrow: "Révolutionner l'Approvisionnement IT",
       headline: "La Place de Marché Intelligente pour l'IT Entreprise",
-      subheadline: "Sourcez, comparez et déployez des services de connectivité, de sécurité et d'infrastructure avec une précision pilotée par l'IA."
+      subheadline: "Sourcez, comparez et déployez des services avec une précision pilotée par l'IA."
     },
     marketplace: {
       title: "Le Marché",
-      subtitle: "Le moteur d'approvisionnement le plus intelligent au monde pour le matériel informatique, la connectivité et le cloud sécurisé.",
-      searchPlaceholder: "Quelle technologie recherchez-vous aujourd'hui ?",
+      subtitle: "Le moteur d'approvisionnement le plus intelligent au monde pour le matériel IT et le cloud sécurisé.",
+      searchPlaceholder: "Quelle technologie recherchez-vous ?",
       sortBy: "Trier Par",
       filters: "Filtres du Marché",
-      noResults: "Aucun résultat. Aucun service vérifié ne correspond à vos filtres.",
-      quickJump: "Saut Rapide par Domaine"
+      noResults: "Aucun résultat pour vos filtres.",
+      quickJump: "Saut Rapide par Domaine",
+      availableSolutions: "Solutions Disponibles",
+      compare: "Comparer",
+      contactSales: "Contacter les Ventes"
     },
     match: {
       title: "Smart Match",
-      subtitle: "Consultant guidé pour les partenaires technologiques.",
-      description: "Parlez de votre projet à notre moteur pour débloquer les meilleures correspondances technologiques.",
+      subtitle: "Conseiller guidé pour les partenaires technologiques.",
+      description: "Parlez-nous de votre projet pour obtenir les meilleures correspondances.",
       formLabels: {
         category: "Catégorie",
         expertise: "Expertise",
         keywords: "Besoin Primaire",
         budget: "Budget Mensuel",
-        timeline: "Échéancier Cible",
-        companySize: "Taille de l'Entreprise",
+        timeline: "Échéancier",
+        companySize: "Taille Entreprise",
         description: "Objectifs Stratégiques"
+      },
+      results: {
+        title: "Recommandations Optimisées",
+        matchRelevance: "Pertinence",
+        consultantNote: "Note du Consultant",
+        viewCapabilities: "Voir Capacités",
+        addToComparison: "Comparer"
+      }
+    },
+    comparison: {
+      title: "Matrice d'Alignement des Services",
+      subtitle: "Comparaison des solutions en",
+      emptyTitle: "Aucune Comparaison",
+      emptyDesc: "Sélectionnez au moins deux services pour lancer une analyse.",
+      vectors: "Vecteurs Analytiques",
+      financial: "Profil Financier",
+      sentiment: "Sentiment du Marché",
+      strategic: "Valeur Stratégique",
+      capabilityMapping: "Cartographie des Capacités",
+      dispatch: "Lancement Opérationnel",
+      per: "par",
+      reviews: "avis vérifiés"
+    },
+    serviceDetail: {
+      capabilities: "Capacités de la Solution",
+      strategicContext: "Contexte Stratégique",
+      valueProp: "Proposition de Valeur",
+      ecosystem: "Écosystème Fournisseur",
+      sentiment: "Sentiment du Marché",
+      reviews: "avis vérifiés",
+      reviewForm: {
+        title: "Avis Post-Implémentation",
+        subtitle: "Vos retours contribuent au score des fournisseurs.",
+        selectRating: "Noter",
+        feedback: "Votre Avis",
+        placeholder: "Décrivez votre expérience...",
+        submit: "Publier"
+      },
+      procurementProfile: {
+        title: "Profil d'Approvisionnement",
+        contractUnit: "Unité de Contrat",
+        guarantee: "Garantie de Performance",
+        billing: "Facturation Transparente",
+        architecture: "Architecture Entreprise",
+        initiate: "Lancer la Demande",
+        secureLifecycle: "Cycle de Vie Sécurisé"
       }
     },
     dashboard: {
-      title: "Centre de Commande",
-      subtitle: "Surveillance complète des performances du marché.",
+      title: "Tableau de Bord",
+      subtitle: "Surveillance des performances du marché.",
       welcome: "Bon retour",
       activeOrders: "Commandes Actives",
       unreadMessages: "Messages Non Lus",
       spend: "Dépenses Marché",
-      recentActivity: "Activité Récente du Cycle de Vie"
+      recentActivity: "Activité Récente",
+      recentActivityDesc: "Dernières mises à jour de vos services.",
+      noActivity: "Aucune Activité"
+    },
+    cart: {
+      title: "Résumé de la Commande",
+      subtitle: "Vérifiez vos choix et finalisez votre profil.",
+      emptyTitle: "Panier Vide",
+      emptyDesc: "Votre panier est actuellement vide.",
+      inventory: "Inventaire Sélectionné",
+      table: {
+        asset: "Actif",
+        identity: "Identité",
+        scale: "Échelle",
+        unitVal: "Prix Unitaire",
+        lineTotal: "Total"
+      },
+      financial: {
+        title: "Résumé Financier",
+        subtotal: "Sous-total",
+        tax: "Taxes (8%)",
+        total: "Total Global"
+      },
+      logic: {
+        title: "Validation",
+        subtitle: "Choisissez votre prochaine étape.",
+        execute: "Valider",
+        executeDesc: "Procéder à la vérification finale.",
+        expand: "Continuer",
+        expandDesc: "Retourner au marché pour d'autres besoins.",
+        process: "Valider la Commande",
+        loginToContinue: "Se connecter pour continuer"
+      },
+      payment: {
+        title: "Vérification d'Identité",
+        subtitle: "Validation sécurisée de la facturation.",
+        signatory: "Signataire Autorisé",
+        cardId: "ID de Carte Corporate",
+        validThrough: "Expire le",
+        authCode: "Code Sécu",
+        finalize: "Finaliser"
+      }
     },
     showcase: {
       title: "La Vitrine",
-      subtitle: "Découvrez les plateformes technologiques leaders grâce à des démonstrations vérifiées et des essais sandbox.",
-      searchPlaceholder: "Filtrer les domaines technologiques...",
-      enterShowcase: "Entrer dans la Vitrine"
+      subtitle: "Découvrez les meilleures plateformes via des démos vérifiées.",
+      searchPlaceholder: "Filtrer les domaines...",
+      enterShowcase: "Entrer dans la Vitrine",
+      categoriesTitle: "Domaines de Solution",
+      categoriesDesc: "Vitrines interactives de notre écosystème.",
+      liveSolutions: "Solutions Disponibles",
+      interactiveAvailable: "DÉMOS DISPONIBLES"
     },
     about: {
       title: "Notre Histoire",
-      headline: "Nous comblons le fossé entre la stratégie et la technologie.",
+      headline: "Nous comblons le fossé entre stratégie et technologie.",
       missionTitle: "Notre Mission",
-      missionText: "Simplifier les décisions technologiques complexes pour les entreprises mondiales tout en renforçant la sécurité.",
-      teamTitle: "Direction Exécutive"
+      missionText: "Simplifier les choix technologiques pour les entreprises mondiales.",
+      teamTitle: "Direction"
     },
     contact: {
       title: "Contactez-nous",
-      subtitle: "Que vous recherchiez une infrastructure d'entreprise ou des audits de conformité, nos consultants sont là.",
+      subtitle: "Nos consultants sont prêts à vous aider.",
       formTitle: "Demander une Consultation",
-      formSubtitle: "Un spécialiste du secteur vous contactera dans les 2 heures ouvrables."
+      formSubtitle: "Réponse sous 2 heures ouvrables.",
+      directChannels: "Canaux Directs",
+      salesInquiry: "Ventes",
+      salesInquiryDesc: "Nouveaux projets.",
+      techSupport: "Support",
+      techSupportDesc: "Assistance technique."
+    },
+    profile: {
+      title: "Mon Profil",
+      edit: "Modifier le Profil",
+      organization: "Entreprise",
+      homeBase: "Localisation",
+      accountStatus: "Statut",
+      verified: "Compte Vérifié",
+      skills: "Compétences",
+      portfolio: "Portfolio"
     },
     advantages: {
       title: "L'Avantage Letnix",
-      subtitle: "Nous comblons le fossé entre les besoins complexes des entreprises et la prestation de services de classe mondiale.",
+      subtitle: "Qualité et performance au service des entreprises.",
       vetted: {
         title: "Experts Vétérans",
-        desc: "Chaque fournisseur de services est rigoureusement examiné pour sa compétence technique et sa stabilité financière."
+        desc: "Fournisseurs rigoureusement sélectionnés."
       },
       matching: {
         title: "Matching IA",
-        desc: "Notre moteur d'intelligence associe vos exigences techniques uniques aux capacités parfaites des partenaires."
+        desc: "Intelligence au service de vos besoins."
       },
       transparency: {
-        title: "Transparence des Coûts",
-        desc: "Comparez les prix standardisés parmi des centaines de fournisseurs pour optimiser votre budget technologique."
+        title: "Transparence",
+        desc: "Tarification claire et sans surprise."
       }
     },
     howItWorks: {
-      title: "Accélération Opérationnelle",
-      step1Title: "1. Définition",
-      step1Desc: "Définissez vos objectifs techniques à l'aide de nos outils de découverte assistée.",
-      step2Title: "2. Smart Match",
-      step2Desc: "Notre IA présente les 3 meilleurs fournisseurs vérifiés pour votre profil spécifique.",
-      step3Title: "3. Lancement",
-      step3Desc: "Lancez directement les demandes de service et finalisez les contrats en toute simplicité."
+      title: "Accélération",
+      step1Title: "1. Besoins",
+      step1Desc: "Définissez vos objectifs.",
+      step2Title: "2. Match",
+      step2Desc: "Obtenez les 3 meilleurs choix.",
+      step3Title: "3. Succès",
+      step3Desc: "Signez et lancez."
     },
     buttons: {
       getStarted: "Le Marché",
       smartMatch: "Smart Match",
       viewAll: "Voir Tout",
-      consult: "Consulter l'Assistant",
-      launchWizard: "Lancer l'Assistant"
+      consult: "Assistant IA",
+      launchWizard: "Lancer l'Assistant",
+      browseMarketplace: "Vers le Marché",
+      smartMatchAI: "Smart Match AI"
     }
   },
   de: {
@@ -362,109 +774,245 @@ export const translations = {
       cancel: "Abbrechen",
       save: "Speichern",
       more: "Mehr",
-      less: "Weniger"
+      less: "Weniger",
+      details: "Details",
+      actions: "Aktionen",
+      status: "Status",
+      date: "Datum",
+      amount: "Betrag",
+      provider: "Anbieter",
+      category: "Kategorie",
+      price: "Preis",
+      rating: "Bewertung"
     },
     nav: {
       home: "Startseite",
       match: "Anbieter Finden",
       marketplace: "Marktplatz",
       demos: "Produktdemos",
-      story: "Unsere Geschichte",
+      story: "Geschichte",
       dashboard: "Dashboard",
-      orders: "Meine Aufträge",
+      orders: "Aufträge",
       messages: "Nachrichten",
       documents: "Dokumente",
       portfolio: "Portfolio",
       login: "Anmelden",
-      join: "Beitreten"
+      join: "Registrieren",
+      logout: "Abmelden",
+      investors: "Investoren",
+      careers: "Karriere",
+      advertise: "Werbung",
+      newsroom: "Presse",
+      successStories: "Erfolgsgeschichten",
+      trustCenter: "Trust Center",
+      terms: "AGB",
+      privacy: "Datenschutz",
+      administration: "Verwaltung",
+      allOrders: "Alle Aufträge",
+      userManagement: "Benutzerverwaltung",
+      advertisements: "Anzeigen",
+      homepage: "Startseite",
+      companyLogos: "Logos",
+      publicFiles: "Öffentliche Dateien"
     },
     hero: {
       eyebrow: "Revolutionierung der IT-Beschaffung",
       headline: "Der Intelligente Marktplatz für Enterprise IT",
-      subheadline: "Finden, vergleichen und implementieren Sie Konnektivitäts-, Sicherheits- und Infrastrukturdienste mit KI-gestützter Präzision."
+      subheadline: "Vergleichen und implementieren Sie Dienste mit KI-gestützter Präzision."
     },
     marketplace: {
       title: "Der Marktplatz",
-      subtitle: "Die weltweit intelligenteste Beschaffungs-Engine für IT-Hardware, Konnektivität und sichere Cloud-Infrastruktur.",
-      searchPlaceholder: "Welche Technologie suchen Sie heute?",
+      subtitle: "Die weltweit intelligenteste Beschaffungs-Engine für IT.",
+      searchPlaceholder: "Was suchen Sie heute?",
       sortBy: "Sortieren nach",
       filters: "Marktplatz-Filter",
-      noResults: "Keine Übereinstimmung. Keine verifizierten Dienste entsprechen Ihren Filtern.",
-      quickJump: "Bereichs-Schnellsprung"
+      noResults: "Keine Treffer für Ihre Filter.",
+      quickJump: "Bereichs-Schnellsprung",
+      availableSolutions: "Verfügbare Lösungen",
+      compare: "Vergleichen",
+      contactSales: "Vertrieb kontaktieren"
     },
     match: {
       title: "Smart Match",
-      subtitle: "Geführte Beratung für Technologiepartner.",
-      description: "Erzählen Sie unserer Engine von Ihrem Projekt, um die relevantesten Technologie-Treffer zu finden.",
+      subtitle: "Geführte Beratung für IT-Partner.",
+      description: "Erzählen Sie uns von Ihrem Projekt für die besten Übereinstimmungen.",
       formLabels: {
         category: "Kategorie",
         expertise: "Expertise",
         keywords: "Hauptbedarf",
-        budget: "Monatliches Budget",
+        budget: "Monatsbudget",
         timeline: "Zeitplan",
         companySize: "Unternehmensgröße",
         description: "Strategische Ziele"
+      },
+      results: {
+        title: "Optimierte Empfehlungen",
+        matchRelevance: "Relevanz",
+        consultantNote: "Beraternotiz",
+        viewCapabilities: "Leistungen ansehen",
+        addToComparison: "Vergleichen"
+      }
+    },
+    comparison: {
+      title: "Service-Vergleichs-Matrix",
+      subtitle: "Lösungen vergleichen in",
+      emptyTitle: "Keine Auswahl",
+      emptyDesc: "Wählen Sie zwei Dienste aus, um die Analyse zu starten.",
+      vectors: "Analytische Faktoren",
+      financial: "Finanzprofil",
+      sentiment: "Markt-Feedback",
+      strategic: "Strategischer Wert",
+      capabilityMapping: "Leistungskarte",
+      dispatch: "Umsetzung",
+      per: "pro",
+      reviews: "verifizierte Bewertungen"
+    },
+    serviceDetail: {
+      capabilities: "Leistungsmerkmale",
+      strategicContext: "Strategischer Kontext",
+      valueProp: "Nutzenversprechen",
+      ecosystem: "Anbieter-Portfolio",
+      sentiment: "Markt-Feedback",
+      reviews: "Bewertungen",
+      reviewForm: {
+        title: "Bewertung abgeben",
+        subtitle: "Ihr Feedback hilft anderen Nutzern.",
+        selectRating: "Bewerten",
+        feedback: "Ihr Kommentar",
+        placeholder: "Beschreiben Sie Ihre Erfahrung...",
+        submit: "Veröffentlichen"
+      },
+      procurementProfile: {
+        title: "Beschaffungsprofil",
+        contractUnit: "Vertragseinheit",
+        guarantee: "Leistungsgarantie",
+        billing: "Transparente Abrechnung",
+        architecture: "Enterprise-Architektur",
+        initiate: "Anfrage starten",
+        secureLifecycle: "Sicherer Prozess"
       }
     },
     dashboard: {
-      title: "Kommandozentrale",
-      subtitle: "Umfassende Markt-Performance-Überwachung.",
+      title: "Dashboard",
+      subtitle: "Überblick über Ihre Marktaktivitäten.",
       welcome: "Willkommen zurück",
       activeOrders: "Aktive Aufträge",
       unreadMessages: "Ungelesene Nachrichten",
-      spend: "Marktplatz-Ausgaben",
-      recentActivity: "Aktuelle Lebenszyklus-Aktivität"
+      spend: "Ausgaben",
+      recentActivity: "Letzte Aktivitäten",
+      recentActivityDesc: "Aktuelle Status-Updates zu Ihren Diensten.",
+      noActivity: "Keine Daten"
+    },
+    cart: {
+      title: "Bestellübersicht",
+      subtitle: "Überprüfen Sie Ihre Auswahl.",
+      emptyTitle: "Warenkorb leer",
+      emptyDesc: "Keine Artikel in der Liste.",
+      inventory: "Ausgewähltes Inventar",
+      table: {
+        asset: "Leistung",
+        identity: "Anbieter",
+        scale: "Umfang",
+        unitVal: "Einzelpreis",
+        lineTotal: "Gesamt"
+      },
+      financial: {
+        title: "Finanzielle Übersicht",
+        subtotal: "Zwischensumme",
+        tax: "MwSt. (8%)",
+        total: "Gesamtsumme"
+      },
+      logic: {
+        title: "Abschluss",
+        subtitle: "Wie möchten Sie fortfahren?",
+        execute: "Bestätigen",
+        executeDesc: "Zur finalen Verifizierung.",
+        expand: "Weiter einkaufen",
+        expandDesc: "Zurück zum Marktplatz.",
+        process: "Bestellung abschließen",
+        loginToContinue: "Anmelden zum Fortfahren"
+      },
+      payment: {
+        title: "Identitätsprüfung",
+        subtitle: "Gesicherte Abrechnungsdaten.",
+        signatory: "Bevollmächtigter",
+        cardId: "Firmen-ID",
+        validThrough: "Gültig bis",
+        authCode: "Prüfziffer",
+        finalize: "Abschließen"
+      }
     },
     showcase: {
       title: "Showcase",
-      subtitle: "Erleben Sie die weltweit führenden Technologieplattformen durch verifizierte Walkthroughs und Sandbox-Tests.",
-      searchPlaceholder: "Technologiebereiche filtern...",
-      enterShowcase: "Showcase betreten"
+      subtitle: "Erleben Sie IT-Plattformen in verifizierten Walkthroughs.",
+      searchPlaceholder: "Bereiche filtern...",
+      enterShowcase: "Bereich betreten",
+      categoriesTitle: "Lösungsbereiche",
+      categoriesDesc: "Interaktive Einblicke in unser Ökosystem.",
+      liveSolutions: "Verfügbare Lösungen",
+      interactiveAvailable: "INTERAKTIVE DEMOS"
     },
     about: {
       title: "Unsere Geschichte",
-      headline: "Wir schlagen die Brücke zwischen Strategie und Technologie.",
-      missionTitle: "Unsere Mission",
-      missionText: "Komplexe Technologieentscheidungen für globale Unternehmen vereinfachen und gleichzeitig die Sicherheit stärken.",
-      teamTitle: "Unternehmensführung"
+      headline: "Wir verbinden Strategie mit Technologie.",
+      missionTitle: "Mission",
+      missionText: "IT-Entscheidungen für Unternehmen weltweit vereinfachen.",
+      teamTitle: "Geschäftsführung"
     },
     contact: {
-      title: "Kontakt aufnehmen",
-      subtitle: "Egal ob Unternehmensinfrastruktur oder Compliance-Audits, unsere Berater stehen bereit.",
+      title: "Kontakt",
+      subtitle: "Unsere Berater sind für Sie da.",
       formTitle: "Beratung anfordern",
-      formSubtitle: "Ein Branchenspezialist wird Sie innerhalb von 2 Geschäftsstunden kontaktieren."
+      formSubtitle: "Antwort innerhalb von 2 Stunden.",
+      directChannels: "Direkte Kanäle",
+      salesInquiry: "Vertrieb",
+      salesInquiryDesc: "Neue Projekte.",
+      techSupport: "Support",
+      techSupportDesc: "Plattform-Hilfe."
+    },
+    profile: {
+      title: "Mein Profil",
+      edit: "Profil bearbeiten",
+      organization: "Unternehmen",
+      homeBase: "Standort",
+      accountStatus: "Status",
+      verified: "Verifiziert",
+      skills: "Kernkompetenzen",
+      portfolio: "Portfolio"
     },
     advantages: {
-      title: "Der Letnix-Vorteil",
-      subtitle: "Wir schließen die Lücke zwischen komplexen Unternehmensanforderungen und erstklassiger Servicebereitstellung.",
+      title: "Vorteile",
+      subtitle: "Warum Letnix die beste Wahl ist.",
       vetted: {
         title: "Geprüfte Experten",
-        desc: "Jeder Dienstleister wird streng auf technische Kompetenz und finanzielle Stabilität geprüft."
+        desc: "Strenge Auswahl der Partner."
       },
       matching: {
-        title: "KI-gestütztes Matching",
-        desc: "Unsere Intelligence-Engine gleicht Ihre individuellen technischen Anforderungen mit den perfekten Partnerkapazitäten ab."
+        title: "KI-Matching",
+        desc: "Perfekte Übereinstimmung."
       },
       transparency: {
-        title: "Kostentransparenz",
-        desc: "Vergleichen Sie standardisierte Preise von Hunderten von Anbietern, um Ihr Technologiebudget zu optimieren."
+        title: "Transparenz",
+        desc: "Klare Preise und Bedingungen."
       }
     },
     howItWorks: {
-      title: "Operative Beschleunigung",
-      step1Title: "1. Anforderungen",
-      step1Desc: "Definieren Sie Ihre technischen Ziele mit unseren unterstützten Discovery-Tools.",
-      step2Title: "2. Smart Match",
-      step2Desc: "Unsere KI präsentiert die Top 3 der geprüften Anbieter für Ihr spezifisches Profil.",
-      step3Title: "3. Abwicklung",
-      step3Desc: "Leiten Sie Serviceanfragen direkt ein und schließen Sie Verträge nahtlos ab."
+      title: "Ablauf",
+      step1Title: "1. Analyse",
+      step1Desc: "Anforderungen definieren.",
+      step2Title: "2. Match",
+      step2Desc: "Top 3 Anbieter erhalten.",
+      step3Title: "3. Start",
+      step3Desc: "Vertrag und Umsetzung."
     },
     buttons: {
-      getStarted: "Zum Marktplatz",
+      getStarted: "Marktplatz",
       smartMatch: "Smart Match",
       viewAll: "Alle ansehen",
-      consult: "Assistenten fragen",
-      launchWizard: "Wizard starten"
+      consult: "KI-Assistent",
+      launchWizard: "Assistent starten",
+      browseMarketplace: "Zum Marktplatz",
+      smartMatchAI: "Smart Match AI"
     }
   },
   ja: {
@@ -479,11 +1027,20 @@ export const translations = {
       cancel: "キャンセル",
       save: "保存",
       more: "もっと見る",
-      less: "閉じる"
+      less: "閉じる",
+      details: "詳細",
+      actions: "操作",
+      status: "ステータス",
+      date: "日付",
+      amount: "金額",
+      provider: "プロバイダー",
+      category: "カテゴリー",
+      price: "価格",
+      rating: "評価"
     },
     nav: {
       home: "ホーム",
-      match: "プロバイダーを探す",
+      match: "プロバイダー検索",
       marketplace: "マーケットプレイス",
       demos: "製品デモ",
       story: "私たちの物語",
@@ -493,26 +1050,45 @@ export const translations = {
       documents: "ドキュメント",
       portfolio: "ポートフォリオ",
       login: "ログイン",
-      join: "参加する"
+      join: "参加する",
+      logout: "ログアウト",
+      investors: "投資家情報",
+      careers: "採用情報",
+      advertise: "広告掲載",
+      newsroom: "ニュースルーム",
+      successStories: "成功事例",
+      trustCenter: "トラストセンター",
+      terms: "利用規約",
+      privacy: "プライバシー",
+      administration: "管理画面",
+      allOrders: "全注文",
+      userManagement: "ユーザー管理",
+      advertisements: "広告管理",
+      homepage: "ホームページ",
+      companyLogos: "企業ロゴ",
+      publicFiles: "公開ファイル"
     },
     hero: {
       eyebrow: "IT調達の革命",
       headline: "エンタープライズITのためのインテリジェント・マーケットプレイス",
-      subheadline: "AIによる精密な分析で、接続性、セキュリティ、インフラストラクチャ・サービスを調達、比較、展開します。"
+      subheadline: "AIによる精密な分析で、接続性、セキュリティ、インフラストラクチャ・サービスを調達します。"
     },
     marketplace: {
       title: "マーケットプレイス",
-      subtitle: "ITハードウェア、接続性、安全なクラウドインフラのための世界で最もインテリジェントな調達エンジン。",
-      searchPlaceholder: "今日はどのようなテクノロジーをお探しですか？",
+      subtitle: "ITハードウェア、接続性、安全なクラウドインフラのためのインテリジェントな調達エンジン。",
+      searchPlaceholder: "どのようなテクノロジーをお探しですか？",
       sortBy: "並べ替え",
-      filters: "マーケットプレイス・フィルター",
-      noResults: "一致なし。現在のフィルターに一致する検証済みサービスはありません。",
-      quickJump: "クイック・ジャンプ"
+      filters: "検索フィルター",
+      noResults: "一致するサービスは見つかりませんでした。",
+      quickJump: "クイック・ジャンプ",
+      availableSolutions: "利用可能なソリューション",
+      compare: "比較する",
+      contactSales: "セールスに問い合わせ"
     },
     match: {
       title: "スマートマッチ",
       subtitle: "テクノロジーパートナーのためのガイド付きコンサルタント。",
-      description: "プロジェクトの詳細を入力して、最も関連性の高いテクノロジーの組み合わせを見つけましょう。",
+      description: "プロジェクトの詳細を入力して、最適な組み合わせを見つけましょう。",
       formLabels: {
         category: "カテゴリー",
         expertise: "専門知識",
@@ -521,67 +1097,175 @@ export const translations = {
         timeline: "目標スケジュール",
         companySize: "組織の規模",
         description: "戦略的目標"
+      },
+      results: {
+        title: "最適化された推奨事項",
+        matchRelevance: "適合度",
+        consultantNote: "コンサルタントのメモ",
+        viewCapabilities: "機能を見る",
+        addToComparison: "比較に追加"
+      }
+    },
+    comparison: {
+      title: "サービス適合性マトリックス",
+      subtitle: "ソリューションの比較：",
+      emptyTitle: "比較リストが空です",
+      emptyDesc: "マーケットプレイスから2つ以上のサービスを選択して分析を開始してください。",
+      vectors: "分析ベクトル",
+      financial: "財務プロファイル",
+      sentiment: "市場の評価",
+      strategic: "戦略的価値",
+      capabilityMapping: "機能マッピング",
+      dispatch: "運用の実行",
+      per: "/",
+      reviews: "件の検証済みレビュー"
+    },
+    serviceDetail: {
+      capabilities: "ソリューション機能",
+      strategicContext: "戦略的コンテキスト",
+      valueProp: "エグゼクティブ・バリュー",
+      ecosystem: "プロバイダー・エコシステム",
+      sentiment: "市場の評価",
+      reviews: "件の検証済みレビュー",
+      reviewForm: {
+        title: "導入後のレビュー",
+        subtitle: "検証済みのフィードバックはプロバイダーのスコアリングに反映されます。",
+        selectRating: "評価を選択",
+        feedback: "あなたのフィードバック",
+        placeholder: "このプロバイダーとの運用の経験を記述してください...",
+        submit: "レビューを公開"
+      },
+      procurementProfile: {
+        title: "調達プロファイル",
+        contractUnit: "契約単位",
+        guarantee: "パフォーマンス保証",
+        billing: "透明なグローバル請求",
+        architecture: "エンタープライズ・アーキテクチャ",
+        initiate: "サービスリクエストを開始",
+        secureLifecycle: "セキュア・ライフサイクル v2.0"
       }
     },
     dashboard: {
       title: "コマンドセンター",
-      subtitle: "マーケットプレイス全体のパフォーマンス監視。",
+      subtitle: "マーケットプレイスのパフォーマンス監視。",
       welcome: "おかえりなさい",
       activeOrders: "有効な注文",
       unreadMessages: "未読メッセージ",
-      spend: "利用金額",
-      recentActivity: "最近のアクティビティ"
+      spend: "マーケットプレイス利用額",
+      recentActivity: "最近のアクティビティ",
+      recentActivityDesc: "調達ストリームの最新の技術アップデート。",
+      noActivity: "データがありません"
+    },
+    cart: {
+      title: "調達の概要",
+      subtitle: "選択したインフラを確認し、サービスプロファイルを確定します。",
+      emptyTitle: "カートが空です",
+      emptyDesc: "アクティブな資産がありません。マーケットプレイスでサービスを見つけましょう。",
+      inventory: "選択されたインベントリ",
+      table: {
+        asset: "資産",
+        identity: "IDとプロバイダー",
+        scale: "規模",
+        unitVal: "単価",
+        lineTotal: "小計"
+      },
+      financial: {
+        title: "財務の概要",
+        subtotal: "小計",
+        tax: "税金 (8%)",
+        total: "合計"
+      },
+      logic: {
+        title: "確定ロジック",
+        subtitle: "次のステップを選択してください。",
+        execute: "プロファイルを承認",
+        executeDesc: "セキュアな検証とプロバイダーの派遣に進みます。",
+        expand: "範囲を拡大",
+        expandDesc: "エコシステムに戻り、追加の機能を探します。",
+        process: "確定処理へ進む",
+        loginToContinue: "続行するにはログインしてください"
+      },
+      payment: {
+        title: "本人確認",
+        subtitle: "調達記録のためのシミュレーションされたセキュア請求検証。",
+        signatory: "権限のある署名者",
+        cardId: "法人検証ID",
+        validThrough: "有効期限",
+        authCode: "認証コード",
+        finalize: "派遣を確定する"
+      }
     },
     showcase: {
       title: "ショーケース",
-      subtitle: "検証済みのウォークスルーとサンドボックス試用を通じて、世界をリードするテクノロジープラットフォームを体験してください。",
+      subtitle: "検証済みのウォークスルーを通じて、世界をリードするテクノロジーを体験。",
       searchPlaceholder: "テクノロジードメインを絞り込む...",
-      enterShowcase: "ショーケースを見る"
+      enterShowcase: "ドメイン・ショーケースに入る",
+      categoriesTitle: "ソリューション・ドメイン",
+      categoriesDesc: "検証済みエコシステムのインタラクティブ・ショーケース。",
+      liveSolutions: "ライブ・ソリューション",
+      interactiveAvailable: "インタラクティブ・デモ利用可能"
     },
     about: {
       title: "私たちの物語",
       headline: "戦略とテクノロジーの架け橋となります。",
-      missionTitle: "ミッション",
-      missionText: "セキュリティを強化しながら、グローバル企業の複雑なテクノロジーの意思決定を簡素化すること。",
+      missionTitle: "私たちのミッション",
+      missionText: "グローバル企業の複雑なテクノロジーの決定を簡素化し、セキュリティを強化すること。",
       teamTitle: "エグゼクティブ・リーダーシップ"
     },
     contact: {
       title: "お問い合わせ",
-      subtitle: "エンタープライズインフラからコンプライアンス監査まで、当社のコンサルタントがサポートします。",
-      formTitle: "コンサルティングを依頼する",
-      formSubtitle: "担当者が2営業時間以内にご連絡いたします。"
+      subtitle: "インフラからコンプライアンス監査まで、コンサルタントがサポートします。",
+      formTitle: "コンサルティングを依頼",
+      formSubtitle: "担当者が2営業時間以内にご連絡いたします。",
+      directChannels: "ダイレクト・チャネル",
+      salesInquiry: "セールスのお問い合わせ",
+      salesInquiryDesc: "新しいプロジェクトやベンダー申請。",
+      techSupport: "テクニカルサポート",
+      techSupportDesc: "プラットフォーム支援と注文管理。"
+    },
+    profile: {
+      title: "マイ・アイデンティティ",
+      edit: "プロフィール編集",
+      organization: "組織",
+      homeBase: "拠点",
+      accountStatus: "アカウント・ステータス",
+      verified: "検証済みアイデンティティ",
+      skills: "主要スキル",
+      portfolio: "プロジェクト・ポートフォリオ"
     },
     advantages: {
       title: "Letnixの強み",
-      subtitle: "複雑な企業のニーズと世界クラスのサービス提供の間の架け橋となります。",
+      subtitle: "複雑な企業のニーズと世界クラスのサービス提供の間の架け橋。",
       vetted: {
         title: "厳選されたエキスパート",
-        desc: "すべてのサービスプロバイダーは、技術的な習熟度と財務的な安定性について厳格に審査されています。"
+        desc: "すべてのプロバイダーは厳格に審査されています。"
       },
       matching: {
-        title: "AIによるマッチング",
-        desc: "当社のインテリジェンスエンジンが、お客様独自の技術要件を最適なパートナーの能力にマッピングします。"
+        title: "AIマッチング",
+        desc: "独自の要件を最適なパートナーにマッピング。"
       },
       transparency: {
         title: "コストの透明性",
-        desc: "数百のプロバイダーの標準化された価格を比較し、テクノロジー予算を最適化します。"
+        desc: "標準化された価格を比較し、予算を最適化。"
       }
     },
     howItWorks: {
-      title: "迅速な導入プロセス",
+      title: "迅速な導入",
       step1Title: "1. 要件定義",
-      step1Desc: "ガイド付きディスカバリーツールを使用して技術目標を定義します。",
+      step1Desc: "技術目標を定義します。",
       step2Title: "2. スマートマッチ",
-      step2Desc: "AIがお客様のプロフィールに最適な検証済みプロバイダー上位3社を提案します。",
-      step3Title: "3. 契約・開始",
-      step3Desc: "サービスリクエストを直接開始し、契約をシームレスに完了させます。"
+      step2Desc: "AIが上位3社を提案します。",
+      step3Title: "3. 実行",
+      step3Desc: "リクエストを開始し、契約を完了。"
     },
     buttons: {
       getStarted: "マーケットプレイス",
       smartMatch: "スマートマッチ",
       viewAll: "すべて表示",
       consult: "アシスタントに相談",
-      launchWizard: "ウィザードを開始"
+      launchWizard: "ウィザードを開始",
+      browseMarketplace: "マーケットプレイスを見る",
+      smartMatchAI: "スマートマッチ AI"
     }
   },
   zh: {
@@ -596,35 +1280,63 @@ export const translations = {
       cancel: "取消",
       save: "保存",
       more: "显示更多",
-      less: "收起"
+      less: "收起",
+      details: "详情",
+      actions: "操作",
+      status: "状态",
+      date: "日期",
+      amount: "金额",
+      provider: "供应商",
+      category: "类别",
+      price: "价格",
+      rating: "评分"
     },
     nav: {
       home: "首页",
       match: "寻找供应商",
-      marketplace: "市场",
+      marketplace: "交易市场",
       demos: "产品演示",
       story: "品牌故事",
       dashboard: "控制面板",
       orders: "我的订单",
-      messages: "消息",
-      documents: "文档",
+      messages: "消息中心",
+      documents: "文档管理",
       portfolio: "作品集",
       login: "登录",
-      join: "加入"
+      join: "加入我们",
+      logout: "退出登录",
+      investors: "投资者关系",
+      careers: "职业发展",
+      advertise: "广告投放",
+      newsroom: "新闻中心",
+      successStories: "成功案例",
+      trustCenter: "信任中心",
+      terms: "服务条款",
+      privacy: "隐私政策",
+      administration: "平台管理",
+      allOrders: "全部订单",
+      userManagement: "用户管理",
+      advertisements: "广告管理",
+      homepage: "主页管理",
+      companyLogos: "企业标识",
+      publicFiles: "公开文件"
     },
     hero: {
-      eyebrow: "变革IT采购模式",
-      headline: "企业级IT智能交易市场",
-      subheadline: "借助AI驱动的精准度，寻找、比较并部署连接、安全和基础设施服务。"
+      eyebrow: "变革 IT 采购模式",
+      headline: "企业级 IT 智能交易市场",
+      subheadline: "借助 AI 驱动的精准度，寻找、比较并部署连接、安全和基础设施服务。"
     },
     marketplace: {
-      title: "智能市场",
-      subtitle: "全球最智能的IT硬件、连接及安全云基础设施采购引擎。",
+      title: "交易市场",
+      subtitle: "全球最智能的 IT 硬件、连接及安全云基础设施采购引擎。",
       searchPlaceholder: "您今天正在寻找什么技术？",
       sortBy: "排序方式",
       filters: "市场筛选",
       noResults: "无匹配项。没有经过验证的服务符合您当前的筛选条件。",
-      quickJump: "快速跳转领域"
+      quickJump: "快速跳转领域",
+      availableSolutions: "可用解决方案",
+      compare: "对比",
+      contactSales: "联系销售"
     },
     match: {
       title: "智能匹配",
@@ -638,6 +1350,52 @@ export const translations = {
         timeline: "目标时间线",
         companySize: "组织规模",
         description: "战略目标"
+      },
+      results: {
+        title: "优化推荐",
+        matchRelevance: "匹配相关度",
+        consultantNote: "顾问笔记",
+        viewCapabilities: "查看功能",
+        addToComparison: "添加到对比"
+      }
+    },
+    comparison: {
+      title: "服务对齐矩阵",
+      subtitle: "对比解决方案：",
+      emptyTitle: "对比列表为空",
+      emptyDesc: "请从市场中选择至少两个服务以启动分析。",
+      vectors: "分析维度",
+      financial: "财务概况",
+      sentiment: "市场反馈",
+      strategic: "战略价值",
+      capabilityMapping: "功能映射",
+      dispatch: "运营执行",
+      per: "每",
+      reviews: "条经验证的评论"
+    },
+    serviceDetail: {
+      capabilities: "解决方案功能",
+      strategicContext: "战略背景",
+      valueProp: "执行价值主张",
+      ecosystem: "供应商生态系统",
+      sentiment: "市场反馈",
+      reviews: "条经验证的评论",
+      reviewForm: {
+        title: "实施后评价",
+        subtitle: "经验证的客户反馈将计入区域供应商评分。",
+        selectRating: "选择评分",
+        feedback: "您的反馈",
+        placeholder: "描述您与该供应商的合作体验...",
+        submit: "发布评论"
+      },
+      procurementProfile: {
+        title: "采购详情",
+        contractUnit: "合约单位",
+        guarantee: "性能保证",
+        billing: "透明的全球账单",
+        architecture: "企业级架构",
+        initiate: "发起服务请求",
+        secureLifecycle: "安全生命周期 v2.0"
       }
     },
     dashboard: {
@@ -647,58 +1405,120 @@ export const translations = {
       activeOrders: "进行中的订单",
       unreadMessages: "未读消息",
       spend: "市场支出",
-      recentActivity: "近期生命周期活动"
+      recentActivity: "近期活动",
+      recentActivityDesc: "采购流的最新技术更新。",
+      noActivity: "暂无记录"
+    },
+    cart: {
+      title: "采购摘要",
+      subtitle: "查看选定的基础设施并确定服务详情。",
+      emptyTitle: "购物车为空",
+      emptyDesc: "您的采购会话中没有活动资产。请在市场中发现服务。",
+      inventory: "已选清单",
+      table: {
+        asset: "资产",
+        identity: "身份与供应商",
+        scale: "规模",
+        unitVal: "单价",
+        lineTotal: "总计"
+      },
+      financial: {
+        title: "财务概览",
+        subtotal: "小计",
+        tax: "预计税费 (8%)",
+        total: "总计"
+      },
+      logic: {
+        title: "确定逻辑",
+        subtitle: "确定您的下一步操作。",
+        execute: "确定配置",
+        executeDesc: "进行安全验证和供应商派发。",
+        expand: "扩大范围",
+        expandDesc: "返回生态系统寻找更多功能。",
+        process: "处理确定项",
+        loginToContinue: "登录以继续"
+      },
+      payment: {
+        title: "身份验证",
+        subtitle: "模拟安全账单验证以进行采购记录。",
+        signatory: "授权签字人",
+        cardId: "企业验证 ID",
+        validThrough: "有效期至",
+        authCode: "验证码",
+        finalize: "确定派发"
+      }
     },
     showcase: {
       title: "产品展示",
-      subtitle: "通过验证的演练和即时沙盒试用，体验全球领先的技术平台。",
+      subtitle: "通过经验证的演示和沙盒试用体验全球领先的技术平台。",
       searchPlaceholder: "筛选技术领域...",
-      enterShowcase: "进入领域展示"
+      enterShowcase: "进入领域展示",
+      categoriesTitle: "解决方案领域",
+      categoriesDesc: "我们验证生态系统中的互动展示。",
+      liveSolutions: "在线解决方案",
+      interactiveAvailable: "提供互动演示"
     },
     about: {
       title: "品牌故事",
       headline: "我们连接战略与技术之间的鸿沟。",
       missionTitle: "我们的使命",
-      missionText: "在加强安全性的同时，简化全球企业的复杂技术决策。",
+      missionText: "简化全球企业的复杂技术决策，同时加强安全性。",
       teamTitle: "执行领导团队"
     },
     contact: {
       title: "联系我们",
-      subtitle: "无论您是在寻找企业基础设施还是专门的合规审计，我们的顾问都已准备就绪。",
+      subtitle: "无论您是寻找基础设施还是审计，我们的顾问都随时为您提供帮助。",
       formTitle: "申请咨询",
-      formSubtitle: "行业专家将在2个工作小时内与您联系。"
+      formSubtitle: "行业专家将在 2 个工作小时内与您联系。",
+      directChannels: "直接渠道",
+      salesInquiry: "销售咨询",
+      salesInquiryDesc: "新项目和供应商申请。",
+      techSupport: "技术支持",
+      techSupportDesc: "平台协助和订单管理。"
+    },
+    profile: {
+      title: "我的身份",
+      edit: "编辑资料",
+      organization: "所属机构",
+      homeBase: "所在地",
+      accountStatus: "账户状态",
+      verified: "已验证身份",
+      skills: "核心技能",
+      portfolio: "项目作品集"
     },
     advantages: {
       title: "Letnix 优势",
-      subtitle: "我们在复杂的企业需求与世界级的服务交付之间架起桥梁。",
+      subtitle: "我们连接企业需求与世界级服务交付。",
       vetted: {
-        title: "经过验证的专家",
-        desc: "每家服务提供商都经过严格的业务能力和财务稳定性审查。"
+        title: "资深专家",
+        desc: "每家供应商都经过严格的技术和财务审查。"
       },
       matching: {
         title: "AI 驱动匹配",
-        desc: "我们的智能引擎将您独特的技术需求与完美的合作伙伴能力相匹配。"
+        desc: "我们的引擎将您的需求映射到完美的合作伙伴。"
       },
       transparency: {
         title: "成本透明",
-        desc: "比较数百家供应商的标准定价，以优化您的技术预算。"
+        desc: "对比数百家供应商的标准定价，优化预算。"
       }
     },
     howItWorks: {
       title: "运营提速",
-      step1Title: "1. 需求界定",
-      step1Desc: "使用我们的辅助发现工具定义您的技术目标。",
+      step1Title: "1. 确定需求",
+      step1Desc: "使用我们的工具定义技术目标。",
       step2Title: "2. 智能匹配",
-      step2Desc: "我们的 AI 为您的特定需求展示排名前 3 的已验证供应商。",
+      step2Desc: "AI 为您展示排名前 3 的资深供应商。",
       step3Title: "3. 快速通道",
-      step3Desc: "直接发起服务请求并无缝完成合同签署。"
+      step3Desc: "直接发起请求并无缝签署合同。"
     },
     buttons: {
       getStarted: "进入市场",
       smartMatch: "智能匹配",
       viewAll: "查看全部",
       consult: "咨询助手",
-      launchWizard: "启动向导"
+      launchWizard: "启动向导",
+      browseMarketplace: "浏览市场",
+      smartMatchAI: "智能匹配 AI"
     }
   }
 };

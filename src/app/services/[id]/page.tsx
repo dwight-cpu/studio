@@ -19,6 +19,8 @@ import { useToast } from '@/hooks/use-toast';
 import { Textarea } from '@/components/ui/textarea';
 import { BrandIdentity } from '@/components/brand-identity';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/context/language-context';
+import { translations } from '@/lib/translations';
 
 const mockReviews: Review[] = [
     { id: 'rev1', author: 'Alex R.', avatarUrl: 'https://picsum.photos/seed/alex/100/100', rating: 5, comment: 'Exceptional service and seamless integration. The team was knowledgeable and supportive throughout the entire process. Highly recommend!', date: '2023-11-01' },
@@ -48,6 +50,8 @@ function ReviewForm() {
     const [rating, setRating] = useState(0);
     const [comment, setComment] = useState('');
     const { toast } = useToast();
+    const { language } = useLanguage();
+    const t = translations[language];
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -67,22 +71,22 @@ function ReviewForm() {
     return (
         <form onSubmit={handleSubmit} className="space-y-6">
              <div className="space-y-2">
-                <p className="font-bold text-[10px] uppercase tracking-widest text-muted-foreground">Select Rating</p>
+                <p className="font-bold text-[10px] uppercase tracking-widest text-muted-foreground">{t.serviceDetail.reviewForm.selectRating}</p>
                 <StarRating rating={rating} onRatingChange={setRating} />
              </div>
              <div className="space-y-2">
-                <p className="font-bold text-[10px] uppercase tracking-widest text-muted-foreground">Your Feedback</p>
+                <p className="font-bold text-[10px] uppercase tracking-widest text-muted-foreground">{t.serviceDetail.reviewForm.feedback}</p>
                 <Textarea 
-                    placeholder="Describe your operational experience with this provider..." 
+                    placeholder={t.serviceDetail.reviewForm.placeholder} 
                     value={comment}
                     onChange={(e) => setComment(e.target.value)}
                     rows={4}
                     className="bg-card/50 text-sm font-medium resize-none leading-relaxed"
                 />
              </div>
-            <Button type="submit" className="font-bold uppercase tracking-widest text-[10px] h-11 px-8 shadow-lg shadow-primary/20">
+            <Button type="submit" className="font-black uppercase tracking-widest text-xs h-11 px-8 shadow-lg shadow-primary/20">
                 <Send className="mr-2 h-3.5 w-3.5" />
-                Publish Review
+                {t.serviceDetail.reviewForm.submit}
             </Button>
         </form>
     );
@@ -99,6 +103,8 @@ export default function ServiceDetailPage() {
   const [isClient, setIsClient] = useState(false);
   const { addToCart, isItemInCart } = useCart();
   const router = useRouter();
+  const { language } = useLanguage();
+  const t = translations[language];
 
   useEffect(() => {
     setIsClient(true);
@@ -172,7 +178,7 @@ export default function ServiceDetailPage() {
                 <div className="bg-primary/10 p-2.5 rounded-2xl shadow-inner">
                     <LayoutGrid className="h-6 w-6 text-primary" />
                 </div>
-                <h2 className="text-2xl font-black font-headline uppercase italic tracking-tight">Solution Capabilities</h2>
+                <h2 className="text-2xl font-black font-headline uppercase italic tracking-tight">{t.serviceDetail.capabilities}</h2>
             </div>
             <div className="grid sm:grid-cols-2 gap-6">
                 {service.features.map((feature, index) => (
@@ -185,7 +191,7 @@ export default function ServiceDetailPage() {
           </div>
 
           <div className="space-y-6">
-            <h2 className="text-2xl font-black font-headline uppercase italic tracking-tight">Strategic Context</h2>
+            <h2 className="text-2xl font-black font-headline uppercase italic tracking-tight">{t.serviceDetail.strategicContext}</h2>
             <div className="text-muted-foreground leading-relaxed space-y-6 max-w-none text-base font-medium italic border-l-2 border-primary/20 pl-6">
               {service.description.split('\n\n').map((paragraph, index) => (
                 <p key={index}>{paragraph}</p>
@@ -199,7 +205,7 @@ export default function ServiceDetailPage() {
             </div>
             <h2 className="text-xl font-black font-headline uppercase italic tracking-tight mb-6 flex items-center gap-2">
                 <Star className="h-5 w-5 text-chart-3" />
-                Executive Value Prop
+                {t.serviceDetail.valueProp}
             </h2>
              <p className="text-muted-foreground text-lg leading-relaxed font-semibold">&quot;{service.benefits}&quot;</p>
           </div>
@@ -208,9 +214,9 @@ export default function ServiceDetailPage() {
           {otherServicesFromSeller.length > 0 && (
               <div className="space-y-8 pt-8">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-white/5 pb-6 gap-4">
-                      <h2 className="text-2xl font-black font-headline uppercase italic tracking-tight">Provider Ecosystem: {service.seller.name}</h2>
+                      <h2 className="text-2xl font-black font-headline uppercase italic tracking-tight">{t.serviceDetail.ecosystem}: {service.seller.name}</h2>
                       <Button asChild variant="outline" className="h-10 px-6 font-bold uppercase tracking-widest text-[10px] border-primary/20 text-primary hover:bg-primary/5">
-                          <Link href={`/commerce?q=${encodeURIComponent(service.seller.name)}`}>Full Portfolio <ArrowRight className="ml-2 h-3.5 w-3.5" /></Link>
+                          <Link href={`/commerce?q=${encodeURIComponent(service.seller.name)}`}>{t.common.viewAll} <ArrowRight className="ml-2 h-3.5 w-3.5" /></Link>
                       </Button>
                   </div>
                   <div className="grid sm:grid-cols-2 gap-6">
@@ -245,7 +251,7 @@ export default function ServiceDetailPage() {
             
           <div className="space-y-10">
             <div className="flex items-center justify-between">
-                <h2 className="text-2xl font-black font-headline uppercase italic tracking-tight">Market Sentiment</h2>
+                <h2 className="text-2xl font-black font-headline uppercase italic tracking-tight">{t.serviceDetail.sentiment}</h2>
                 <div className="flex items-center gap-3 bg-primary/10 px-4 py-2 rounded-2xl border border-primary/20 shadow-inner">
                     <Star className="h-5 w-5 text-primary fill-primary" />
                     <span className="text-lg font-black text-primary">{service.rating.toFixed(1)} / 5.0</span>
@@ -268,7 +274,7 @@ export default function ServiceDetailPage() {
                             </div>
                         </CardHeader>
                         <CardContent>
-                            <p className="text-sm text-muted-foreground leading-relaxed italic font-medium">&quot;{review.comment}&quot;</p>
+                            <p className="text-sm text-muted-foreground font-medium leading-relaxed italic">&quot;{review.comment}&quot;</p>
                         </CardContent>
                     </Card>
                 ))}
@@ -277,8 +283,8 @@ export default function ServiceDetailPage() {
 
           <Card className="border-none shadow-2xl bg-card/50 overflow-hidden">
             <div className="bg-primary/10 px-8 py-6 border-b border-white/5">
-                <CardTitle className="text-xl font-black font-headline uppercase italic tracking-tight">Post-Implementation Review</CardTitle>
-                <CardDescription className="text-xs font-semibold uppercase tracking-wider mt-1">Verified customer feedback contributes to regional provider scoring.</CardDescription>
+                <CardTitle className="text-xl font-black font-headline uppercase italic tracking-tight">{t.serviceDetail.reviewForm.title}</CardTitle>
+                <CardDescription className="text-xs font-semibold uppercase tracking-wider mt-1">{t.serviceDetail.reviewForm.subtitle}</CardDescription>
             </div>
             <CardContent className="p-8">
                 <ReviewForm />
@@ -291,7 +297,7 @@ export default function ServiceDetailPage() {
           <Card className="border-none shadow-2xl bg-card/80 backdrop-blur-xl overflow-hidden group">
             <div className="bg-primary h-1.5 w-full" />
             <CardHeader className="pb-6">
-              <CardTitle className="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground">Ecosystem Partner</CardTitle>
+              <CardTitle className="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground">{t.comparison.vectors.split(' ')[1]}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-8">
               <div className="flex items-center gap-5">
@@ -307,7 +313,7 @@ export default function ServiceDetailPage() {
               <Button variant="outline" className="w-full h-14 font-bold uppercase tracking-widest text-[11px] border-primary/20 hover:bg-primary/5 text-primary rounded-xl shadow-lg" asChild>
                 <Link href={`/dashboard/messages?recipient=${service.seller.id}`}>
                   <MessageSquare className="mr-3 h-4 w-4" />
-                  Chat with Consultant
+                  {t.buttons.consult}
                 </Link>
               </Button>
             </CardContent>
@@ -315,17 +321,17 @@ export default function ServiceDetailPage() {
           
           <Card className="border-none shadow-2xl bg-card/80 backdrop-blur-xl overflow-hidden ring-2 ring-primary/20 rounded-[2rem]">
             <CardHeader className="bg-muted/30 px-8 py-6">
-              <CardTitle className="text-[10px] font-bold uppercase tracking-[0.3em]">Procurement Profile</CardTitle>
+              <CardTitle className="text-[10px] font-bold uppercase tracking-[0.3em]">{t.serviceDetail.procurementProfile.title}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-8 p-8">
               <div className="flex items-end justify-between">
                 <div className="space-y-1">
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Contract Unit</span>
-                    <p className="text-[10px] font-black text-primary uppercase tracking-widest">per {service.priceModel}</p>
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{t.serviceDetail.procurementProfile.contractUnit}</span>
+                    <p className="text-[10px] font-black text-primary uppercase tracking-widest">{t.comparison.per} {service.priceModel}</p>
                 </div>
                 <div className="text-right">
                     <div className="text-4xl font-black tracking-tighter leading-none">
-                        {service.price > 0 ? `$${service.price.toLocaleString()}` : "Quote Only"}
+                        {service.price > 0 ? `$${service.price.toLocaleString()}` : t.marketplace.contactSales.split(' ')[1]}
                     </div>
                 </div>
               </div>
@@ -334,9 +340,9 @@ export default function ServiceDetailPage() {
               
               <ul className="space-y-4">
                   {[
-                      { icon: Briefcase, text: "Enterprise Tier Architecture" },
-                      { icon: DollarSign, text: "Transparent Global Billing" },
-                      { icon: Star, text: "99.99% Performance Guarantee" }
+                      { icon: Briefcase, text: t.serviceDetail.procurementProfile.architecture },
+                      { icon: DollarSign, text: t.serviceDetail.procurementProfile.billing },
+                      { icon: Star, text: t.serviceDetail.procurementProfile.guarantee }
                   ].map((item, i) => (
                       <li key={i} className="flex items-center gap-4 text-[11px] font-bold uppercase tracking-wider text-muted-foreground/90">
                           <item.icon className="w-4 h-4 text-primary shrink-0"/>
@@ -350,13 +356,13 @@ export default function ServiceDetailPage() {
                   <>
                     <CartControls item={serviceAsCartItem} className="h-14 w-full font-bold uppercase tracking-widest text-[11px] rounded-xl" />
                     <Button size="lg" className="w-full h-16 font-bold uppercase tracking-widest text-xs shadow-2xl shadow-primary/30 rounded-xl" onClick={handleInitiateRequest}>
-                        Initiate Service Request <ArrowRight className="ml-3 h-5 w-5" />
+                        {t.serviceDetail.procurementProfile.initiate} <ArrowRight className="ml-3 h-5 w-5" />
                     </Button>
                   </>
                 ) : (
                   <Button size="lg" className="w-full h-16 font-bold uppercase tracking-widest text-xs rounded-xl shadow-2xl shadow-primary/30" asChild>
                     <Link href="/contact">
-                      Contact Sales Desk <ArrowRight className="ml-3 h-5 w-5" />
+                      {t.marketplace.contactSales} <ArrowRight className="ml-3 h-5 w-5" />
                     </Link>
                   </Button>
                 )}
@@ -365,7 +371,7 @@ export default function ServiceDetailPage() {
             <CardFooter className="bg-muted/30 p-6 justify-center">
                 <div className="flex items-center gap-3">
                     <ShieldCheck className="h-4 w-4 text-muted-foreground/40" />
-                    <p className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-[0.2em]">Secure Lifecycle v2.0</p>
+                    <p className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-[0.2em]">{t.serviceDetail.procurementProfile.secureLifecycle}</p>
                 </div>
             </CardFooter>
           </Card>

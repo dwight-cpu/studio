@@ -204,19 +204,19 @@ function Header() {
                 <DropdownMenuItem asChild className="h-11 rounded-lg">
                   <Link href="/profile">
                     <User className="mr-3 h-4 w-4 text-primary" />
-                    <span className="text-xs font-bold uppercase tracking-wider">My Identity</span>
+                    <span className="text-xs font-bold uppercase tracking-wider">{t.profile.title}</span>
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild className="h-11 rounded-lg">
                   <Link href="/dashboard">
                     <LayoutDashboard className="mr-3 h-4 w-4 text-primary" />
-                    <span className="text-xs font-bold uppercase tracking-wider">Command Center</span>
+                    <span className="text-xs font-bold uppercase tracking-wider">{t.nav.dashboard}</span>
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleLogout} className="h-11 rounded-lg text-destructive focus:text-destructive">
                     <LogOut className="mr-3 h-4 w-4" />
-                    <span className="text-xs font-bold uppercase tracking-wider">Initialize Logout</span>
+                    <span className="text-xs font-bold uppercase tracking-wider">{t.nav.logout}</span>
                 </DropdownMenuItem>
             </DropdownMenuContent>
             </DropdownMenu>
@@ -275,25 +275,25 @@ function AppSidebarContent() {
 
     const companyNavItems = [
       { href: '/about', label: t.nav.story, icon: UsersIcon },
-      { href: '/investors', label: 'Investors', icon: LayoutGrid },
-      { href: '/careers', label: 'Careers', icon: Briefcase },
+      { href: '/investors', label: t.nav.investors, icon: LayoutGrid },
+      { href: '/careers', label: t.nav.careers, icon: Briefcase },
       { href: '/contact', label: t.contact.title, icon: Mail },
-      { href: '/advertise', label: 'Advertise', icon: DollarSign },
+      { href: '/advertise', label: t.nav.advertise, icon: DollarSign },
     ];
 
     const resourcesNavItems = [
-      { href: '/newsroom', label: 'Newsroom', icon: MessageSquare },
-      { href: '/success-stories', label: 'Success Stories', icon: Award },
-      { href: '/trust-center', label: 'Trust Center', icon: ShieldCheck },
+      { href: '/newsroom', label: t.nav.newsroom, icon: MessageSquare },
+      { href: '/success-stories', label: t.nav.successStories, icon: Award },
+      { href: '/trust-center', label: t.nav.trustCenter, icon: ShieldCheck },
     ];
 
     const adminNavItems = [
-        { href: '/dashboard/admin/orders', label: 'All Orders', icon: LayoutGrid },
-        { href: '/dashboard/admin/users', label: 'User Management', icon: UserCog },
-        { href: '/dashboard/admin/advertisements', label: 'Advertisements', icon: DollarSign },
-        { href: '/dashboard/admin/homepage', label: 'Homepage', icon: LayoutTemplate },
-        { href: '/dashboard/admin/company-logos', label: 'Company Logos', icon: Building },
-        { href: '/dashboard/admin/public-files', label: 'Public Files', icon: FolderUp },
+        { href: '/dashboard/admin/orders', label: t.nav.allOrders, icon: LayoutGrid },
+        { href: '/dashboard/admin/users', label: t.nav.userManagement, icon: UserCog },
+        { href: '/dashboard/admin/advertisements', label: t.nav.advertisements, icon: DollarSign },
+        { href: '/dashboard/admin/homepage', label: t.nav.homepage, icon: LayoutTemplate },
+        { href: '/dashboard/admin/company-logos', label: t.nav.companyLogos, icon: Building },
+        { href: '/dashboard/admin/public-files', label: t.nav.publicFiles, icon: FolderUp },
     ];
 
     return (
@@ -306,7 +306,7 @@ function AppSidebarContent() {
             <SidebarContent>
                 <ScrollArea>
                     <SidebarMenu className="px-3">
-                        <p className="px-4 text-[9px] text-sidebar-foreground/40 font-bold tracking-[0.3em] uppercase mb-4 mt-2 group-data-[collapsible=icon]:hidden">Marketplace</p>
+                        <p className="px-4 text-[9px] text-sidebar-foreground/40 font-bold tracking-[0.3em] uppercase mb-4 mt-2 group-data-[collapsible=icon]:hidden">{t.nav.marketplace}</p>
                         {marketplaceNavItems.map((item) => (
                             <SidebarMenuItem key={item.href}>
                                 <SidebarMenuButton
@@ -328,7 +328,7 @@ function AppSidebarContent() {
                         </div>
                         {user && !user.isAnonymous && (
                             <>
-                                <p className="px-4 text-[9px] text-sidebar-foreground/40 font-bold tracking-[0.3em] uppercase mb-4 group-data-[collapsible=icon]:hidden">My Account</p>
+                                <p className="px-4 text-[9px] text-sidebar-foreground/40 font-bold tracking-[0.3em] uppercase mb-4 group-data-[collapsible=icon]:hidden">{t.nav.dashboard}</p>
                                 {dashboardNavItems.map((item) => (
                                     <SidebarMenuItem key={item.href}>
                                         <SidebarMenuButton
@@ -383,7 +383,7 @@ function AppSidebarContent() {
                         ))}
                         {isUserAdmin && (
                             <>
-                                <p className="px-4 mt-8 text-[9px] text-sidebar-foreground/40 font-bold tracking-[0.3em] uppercase mb-4 group-data-[collapsible=icon]:hidden">Administration</p>
+                                <p className="px-4 mt-8 text-[9px] text-sidebar-foreground/40 font-bold tracking-[0.3em] uppercase mb-4 group-data-[collapsible=icon]:hidden">{t.nav.administration}</p>
                                 {adminNavItems.map((item) => (
                                     <SidebarMenuItem key={item.href}>
                                         <SidebarMenuButton
@@ -421,7 +421,7 @@ function AppSidebarContent() {
                         <SidebarMenuItem>
                             <SidebarMenuButton onClick={handleLogout} className="h-11 rounded-xl text-muted-foreground/60">
                                 <LogOut className="h-4 w-4" />
-                                <span className="text-xs font-bold uppercase tracking-wider">Log Out</span>
+                                <span className="text-xs font-bold uppercase tracking-wider">{t.nav.logout}</span>
                             </SidebarMenuButton>
                         </SidebarMenuItem>
                     ) : (
@@ -489,7 +489,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                         </div>
                     </div>
                     <div className="space-y-6">
-                        <h4 className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary">Marketplace</h4>
+                        <h4 className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary">{t.nav.marketplace}</h4>
                         <ul className="space-y-3">
                             <li><Link href="/commerce" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">{t.nav.marketplace}</Link></li>
                             <li><Link href="/match" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">{t.nav.match}</Link></li>
@@ -500,19 +500,19 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                         <h4 className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary">Company</h4>
                         <ul className="space-y-3">
                             <li><Link href="/about" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">{t.nav.story}</Link></li>
-                            <li><Link href="/investors" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">Investors</Link></li>
-                            <li><Link href="/careers" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">Careers</Link></li>
+                            <li><Link href="/investors" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">{t.nav.investors}</Link></li>
+                            <li><Link href="/careers" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">{t.nav.careers}</Link></li>
                             <li><Link href="/contact" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">{t.contact.title}</Link></li>
                         </ul>
                     </div>
                     <div className="space-y-6">
                         <h4 className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary">Resources</h4>
                         <ul className="space-y-3">
-                            <li><Link href="/newsroom" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">Newsroom</Link></li>
-                            <li><Link href="/success-stories" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">Success Stories</Link></li>
-                            <li><Link href="/trust-center" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">Trust Center</Link></li>
-                            <li><Link href="/terms" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">Terms</Link></li>
-                            <li><Link href="/privacy" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">Privacy</Link></li>
+                            <li><Link href="/newsroom" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">{t.nav.newsroom}</Link></li>
+                            <li><Link href="/success-stories" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">{t.nav.successStories}</Link></li>
+                            <li><Link href="/trust-center" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">{t.nav.trustCenter}</Link></li>
+                            <li><Link href="/terms" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">{t.nav.terms}</Link></li>
+                            <li><Link href="/privacy" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">{t.nav.privacy}</Link></li>
                         </ul>
                     </div>
                 </div>
