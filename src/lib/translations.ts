@@ -83,6 +83,31 @@ export const translations = {
       formTitle: "Request a Consultation",
       formSubtitle: "An industry specialist will contact you within 2 business hours."
     },
+    advantages: {
+      title: "The Letnix Advantage",
+      subtitle: "We bridge the gap between complex enterprise needs and world-class service delivery.",
+      vetted: {
+        title: "Vetted Experts",
+        desc: "Every service provider is rigorously screened for technical proficiency and financial stability."
+      },
+      matching: {
+        title: "AI-Powered Matching",
+        desc: "Our intelligence engine maps your unique technical requirements to the perfect partner capabilities."
+      },
+      transparency: {
+        title: "Cost Transparency",
+        desc: "Compare standardized pricing across hundreds of providers to optimize your technology budget."
+      }
+    },
+    howItWorks: {
+      title: "Operational Fast-Track",
+      step1Title: "1. Scope Needs",
+      step1Desc: "Define your technical goals using our assisted discovery tools.",
+      step2Title: "2. Smart Match",
+      step2Desc: "Our AI presents the top 3 vetted providers for your specific profile.",
+      step3Title: "3. Fast-Track",
+      step3Desc: "Directly initiate service requests and finalize contracts seamlessly."
+    },
     buttons: {
       getStarted: "Marketplace",
       smartMatch: "Smart Match",
@@ -174,6 +199,31 @@ export const translations = {
       subtitle: "Ya sea que busque infraestructura empresarial o auditorías de cumplimiento especializadas, nuestros consultores están listos.",
       formTitle: "Solicitar una Consulta",
       formSubtitle: "Un especialista de la industria se pondrá en contacto con usted en un plazo de 2 horas hábiles."
+    },
+    advantages: {
+      title: "La Ventaja de Letnix",
+      subtitle: "Cerramos la brecha entre las necesidades empresariales complejas y la prestación de servicios de clase mundial.",
+      vetted: {
+        title: "Expertos Verificados",
+        desc: "Cada proveedor de servicios es rigurosamente examinado para comprobar su competencia técnica y estabilidad financiera."
+      },
+      matching: {
+        title: "Emparejamiento por IA",
+        desc: "Nuestro motor de inteligencia mapea sus requisitos técnicos únicos con las capacidades perfectas de los socios."
+      },
+      transparency: {
+        title: "Transparencia de Costos",
+        desc: "Compare precios estandarizados entre cientos de proveedores para optimizar su presupuesto tecnológico."
+      }
+    },
+    howItWorks: {
+      title: "Vía Rápida Operativa",
+      step1Title: "1. Alcance",
+      step1Desc: "Defina sus objetivos técnicos utilizando nuestras herramientas de descubrimiento asistido.",
+      step2Title: "2. Smart Match",
+      step2Desc: "Nuestra IA presenta los 3 mejores proveedores verificados para su perfil específico.",
+      step3Title: "3. Ejecución",
+      step3Desc: "Inicie directamente solicitudes de servicio y finalice contratos sin problemas."
     },
     buttons: {
       getStarted: "Ir al Mercado",
@@ -267,6 +317,31 @@ export const translations = {
       formTitle: "Demander une Consultation",
       formSubtitle: "Un spécialiste du secteur vous contactera dans les 2 heures ouvrables."
     },
+    advantages: {
+      title: "L'Avantage Letnix",
+      subtitle: "Nous comblons le fossé entre les besoins complexes des entreprises et la prestation de services de classe mondiale.",
+      vetted: {
+        title: "Experts Vétérans",
+        desc: "Chaque fournisseur de services est rigoureusement examiné pour sa compétence technique et sa stabilité financière."
+      },
+      matching: {
+        title: "Matching IA",
+        desc: "Notre moteur d'intelligence associe vos exigences techniques uniques aux capacités parfaites des partenaires."
+      },
+      transparency: {
+        title: "Transparence des Coûts",
+        desc: "Comparez les prix standardisés parmi des centaines de fournisseurs pour optimiser votre budget technologique."
+      }
+    },
+    howItWorks: {
+      title: "Accélération Opérationnelle",
+      step1Title: "1. Définition",
+      step1Desc: "Définissez vos objectifs techniques à l'aide de nos outils de découverte assistée.",
+      step2Title: "2. Smart Match",
+      step2Desc: "Notre IA présente les 3 meilleurs fournisseurs vérifiés pour votre profil spécifique.",
+      step3Title: "3. Lancement",
+      step3Desc: "Lancez directement les demandes de service et finalisez les contrats en toute simplicité."
+    },
     buttons: {
       getStarted: "Le Marché",
       smartMatch: "Smart Match",
@@ -358,6 +433,31 @@ export const translations = {
       subtitle: "Egal ob Unternehmensinfrastruktur oder Compliance-Audits, unsere Berater stehen bereit.",
       formTitle: "Beratung anfordern",
       formSubtitle: "Ein Branchenspezialist wird Sie innerhalb von 2 Geschäftsstunden kontaktieren."
+    },
+    advantages: {
+      title: "Der Letnix-Vorteil",
+      subtitle: "Wir schließen die Lücke zwischen komplexen Unternehmensanforderungen und erstklassiger Servicebereitstellung.",
+      vetted: {
+        title: "Geprüfte Experten",
+        desc: "Jeder Dienstleister wird streng auf technische Kompetenz und finanzielle Stabilität geprüft."
+      },
+      matching: {
+        title: "KI-gestütztes Matching",
+        desc: "Unsere Intelligence-Engine gleicht Ihre individuellen technischen Anforderungen mit den perfekten Partnerkapazitäten ab."
+      },
+      transparency: {
+        title: "Kostentransparenz",
+        desc: "Vergleichen Sie standardisierte Preise von Hunderten von Anbietern, um Ihr Technologiebudget zu optimieren."
+      }
+    },
+    howItWorks: {
+      title: "Operative Beschleunigung",
+      step1Title: "1. Anforderungen",
+      step1Desc: "Definieren Sie Ihre technischen Ziele mit unseren unterstützten Discovery-Tools.",
+      step2Title: "2. Smart Match",
+      step2Desc: "Unsere KI präsentiert die Top 3 der geprüften Anbieter für Ihr spezifisches Profil.",
+      step3Title: "3. Abwicklung",
+      step3Desc: "Leiten Sie Serviceanfragen direkt ein und schließen Sie Verträge nahtlos ab."
     },
     buttons: {
       getStarted: "Zum Marktplatz",
@@ -451,6 +551,31 @@ export const translations = {
       formTitle: "コンサルティングを依頼する",
       formSubtitle: "担当者が2営業時間以内にご連絡いたします。"
     },
+    advantages: {
+      title: "Letnixの強み",
+      subtitle: "複雑な企業のニーズと世界クラスのサービス提供の間の架け橋となります。",
+      vetted: {
+        title: "厳選されたエキスパート",
+        desc: "すべてのサービスプロバイダーは、技術的な習熟度と財務的な安定性について厳格に審査されています。"
+      },
+      matching: {
+        title: "AIによるマッチング",
+        desc: "当社のインテリジェンスエンジンが、お客様独自の技術要件を最適なパートナーの能力にマッピングします。"
+      },
+      transparency: {
+        title: "コストの透明性",
+        desc: "数百のプロバイダーの標準化された価格を比較し、テクノロジー予算を最適化します。"
+      }
+    },
+    howItWorks: {
+      title: "迅速な導入プロセス",
+      step1Title: "1. 要件定義",
+      step1Desc: "ガイド付きディスカバリーツールを使用して技術目標を定義します。",
+      step2Title: "2. スマートマッチ",
+      step2Desc: "AIがお客様のプロフィールに最適な検証済みプロバイダー上位3社を提案します。",
+      step3Title: "3. 契約・開始",
+      step3Desc: "サービスリクエストを直接開始し、契約をシームレスに完了させます。"
+    },
     buttons: {
       getStarted: "マーケットプレイス",
       smartMatch: "スマートマッチ",
@@ -542,6 +667,31 @@ export const translations = {
       subtitle: "无论您是在寻找企业基础设施还是专门的合规审计，我们的顾问都已准备就绪。",
       formTitle: "申请咨询",
       formSubtitle: "行业专家将在2个工作小时内与您联系。"
+    },
+    advantages: {
+      title: "Letnix 优势",
+      subtitle: "我们在复杂的企业需求与世界级的服务交付之间架起桥梁。",
+      vetted: {
+        title: "经过验证的专家",
+        desc: "每家服务提供商都经过严格的业务能力和财务稳定性审查。"
+      },
+      matching: {
+        title: "AI 驱动匹配",
+        desc: "我们的智能引擎将您独特的技术需求与完美的合作伙伴能力相匹配。"
+      },
+      transparency: {
+        title: "成本透明",
+        desc: "比较数百家供应商的标准定价，以优化您的技术预算。"
+      }
+    },
+    howItWorks: {
+      title: "运营提速",
+      step1Title: "1. 需求界定",
+      step1Desc: "使用我们的辅助发现工具定义您的技术目标。",
+      step2Title: "2. 智能匹配",
+      step2Desc: "我们的 AI 为您的特定需求展示排名前 3 的已验证供应商。",
+      step3Title: "3. 快速通道",
+      step3Desc: "直接发起服务请求并无缝完成合同签署。"
     },
     buttons: {
       getStarted: "进入市场",

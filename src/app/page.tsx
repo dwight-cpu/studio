@@ -106,51 +106,6 @@ function TrustBarLogo({ name, url }: { name: string, url: string }) {
     );
 }
 
-const whyUsItems = [
-    {
-        title: "Vetted Experts",
-        description: "Every service provider is rigorously screened for technical proficiency and financial stability.",
-        icon: ShieldCheck,
-        color: "text-chart-1",
-        bg: "bg-chart-1/10"
-    },
-    {
-        title: "AI-Powered Matching",
-        description: "Our intelligence engine maps your unique technical requirements to the perfect partner capabilities.",
-        icon: Sparkles,
-        color: "text-chart-3",
-        bg: "bg-chart-3/10"
-    },
-    {
-        title: "Cost Transparency",
-        description: "Compare standardized pricing across hundreds of providers to optimize your technology budget.",
-        icon: DollarSign,
-        color: "text-chart-2",
-        bg: "bg-chart-2/10"
-    }
-];
-
-const howItWorksSteps = [
-    {
-        icon: Search,
-        title: "1. Scope Needs",
-        description: "Define your technical goals using our assisted discovery tools.",
-        iconColor: "text-chart-1"
-    },
-    {
-        icon: Sparkles,
-        title: "2. Smart Match",
-        description: "Our AI presents the top 3 vetted providers for your specific profile.",
-        iconColor: "text-chart-3"
-    },
-    {
-        icon: Handshake,
-        title: "3. Fast-Track",
-        description: "Directly initiate service requests and finalize contracts seamlessly.",
-        iconColor: "text-chart-2"
-    }
-];
-
 function CategoryCard({ category }: { category: { name: string; icon: string; color?: string } }) {
     const Icon = categoryIconMap[category.icon] || Globe;
     const details = categoryDetails[category.name];
@@ -202,6 +157,51 @@ export default function HomePage() {
     { name: 'Verizon', url: getCompanyLogoUrl('Verizon') },
     { name: 'IBM', url: getCompanyLogoUrl('IBM') },
   ], []);
+
+  const whyUsItems = useMemo(() => [
+    {
+        title: t.advantages.vetted.title,
+        description: t.advantages.vetted.desc,
+        icon: ShieldCheck,
+        color: "text-chart-1",
+        bg: "bg-chart-1/10"
+    },
+    {
+        title: t.advantages.matching.title,
+        description: t.advantages.matching.desc,
+        icon: Sparkles,
+        color: "text-chart-3",
+        bg: "bg-chart-3/10"
+    },
+    {
+        title: t.advantages.transparency.title,
+        description: t.advantages.transparency.desc,
+        icon: DollarSign,
+        color: "text-chart-2",
+        bg: "bg-chart-2/10"
+    }
+  ], [t]);
+
+  const howItWorksSteps = useMemo(() => [
+    {
+        icon: Search,
+        title: t.howItWorks.step1Title,
+        description: t.howItWorks.step1Desc,
+        iconColor: "text-chart-1"
+    },
+    {
+        icon: Sparkles,
+        title: t.howItWorks.step2Title,
+        description: t.howItWorks.step2Desc,
+        iconColor: "text-chart-3"
+    },
+    {
+        icon: Handshake,
+        title: t.howItWorks.step3Title,
+        description: t.howItWorks.step3Desc,
+        iconColor: "text-chart-2"
+    }
+  ], [t]);
 
   const categoriesQuery = useMemoFirebase(
     () => firestore ? query(collection(firestore, 'homepageFeaturedCategories'), orderBy('order')) : null,
@@ -347,8 +347,8 @@ export default function HomePage() {
       {/* Why Us Section */}
       <section className="px-4">
         <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold uppercase italic tracking-tight">The Letnix Advantage</h2>
-            <p className="text-muted-foreground text-sm sm:text-lg font-medium">We bridge the gap between complex enterprise needs and world-class service delivery.</p>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold uppercase italic tracking-tight">{t.advantages.title}</h2>
+            <p className="text-muted-foreground text-sm sm:text-lg font-medium">{t.advantages.subtitle}</p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8">
             {whyUsItems.map((item, i) => (
@@ -371,6 +371,24 @@ export default function HomePage() {
                         </CardContent>
                     </Card>
                 </motion.div>
+            ))}
+        </div>
+      </section>
+
+      {/* How It Works Section */}
+      <section className="px-4">
+        <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold uppercase italic tracking-tight">{t.howItWorks.title}</h2>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
+            {howItWorksSteps.map((step, i) => (
+                <div key={i} className="flex flex-col items-center text-center space-y-4">
+                    <div className={cn("p-4 rounded-2xl bg-muted/20 border border-white/5", step.iconColor)}>
+                        <step.icon className="h-8 w-8" />
+                    </div>
+                    <h3 className="text-lg font-bold uppercase italic">{step.title}</h3>
+                    <p className="text-sm text-muted-foreground max-w-xs font-medium">{step.description}</p>
+                </div>
             ))}
         </div>
       </section>
