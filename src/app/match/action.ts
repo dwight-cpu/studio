@@ -44,11 +44,11 @@ export async function findMatchingProviders(
       return { error: 'No providers found in this category. Please try another category.' };
     }
 
-    const scoredServices = servicesInCategory.map((service) => {
+    const scoredServices = servicesInCategory.map((service, index) => {
       // Base score includes provider rating for baseline quality
       let score = service.rating * 5; 
       const uniqueHits: string[] = [];
-      const idHash = service.id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+      const idHash = service.id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0) + index;
 
       // 1. PRIMARY TECHNICAL MATCH (High Weight)
       if (selectedKeyword && service.keywords.includes(selectedKeyword)) {
@@ -86,13 +86,14 @@ export async function findMatchingProviders(
       if (timeline && timeline !== 'undetermined') score += 20;
 
       // 5. DYNAMIC CONSULTANT NOTE GENERATION
-      // Use persona rotation to make every note feel different
       const personas = [
           "Strategic Insight:",
           "Consultant Recommendation:",
           "Technical Alignment:",
           "Performance Outlook:",
-          "Ecosystem Fit:"
+          "Ecosystem Fit:",
+          "Architectural Review:",
+          "Risk Assessment:"
       ];
       
       const connectors = [
@@ -100,7 +101,9 @@ export async function findMatchingProviders(
           "stands out for how it",
           "is highly recommended as it",
           "excels specifically by how it",
-          "provides superior value since it"
+          "provides superior value since it",
+          "is the logical choice given its",
+          "demonstrates industry leadership through"
       ];
       
       const conclusions = [
@@ -108,7 +111,9 @@ export async function findMatchingProviders(
           `perfectly scaled for ${companySize || 'your'} organizational footprint.`,
           `optimized for your ${budget || 'specified'} budget tier.`,
           `highly effective for ${expertise.toLowerCase()} requirements.`,
-          `verified for global ${serviceCategory.toLowerCase()} standards.`
+          `verified for global ${serviceCategory.toLowerCase()} standards.`,
+          `addressing the core challenges of your digital strategy.`,
+          `enabling high-velocity technical transformation.`
       ];
 
       const persona = personas[idHash % personas.length];

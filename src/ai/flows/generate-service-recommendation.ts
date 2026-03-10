@@ -13,7 +13,7 @@ import type { Service } from '@/lib/types';
 /**
  * Finds the best service providers by scoring them against the user's configuration.
  * This function runs locally without calling an external AI service.
- * It now returns the top 3 recommendations.
+ * It now returns the top 3 recommendations with unique, professionally generated justifications.
  */
 export async function generateServiceRecommendation(input: ServiceRecommendationInput): Promise<ServiceRecommendationOutput> {
   const { serviceCategory, userConfiguration } = input;
@@ -44,10 +44,10 @@ export async function generateServiceRecommendation(input: ServiceRecommendation
         // Higher score for feature/keyword matches
         if (service.features.some(f => f.toLowerCase().includes(lowerVal))) {
             score += 15;
-            reasons.push(`includes the '${val}' feature`);
+            reasons.push(`includes essential ${val} capabilities`);
         } else if (service.keywords.some(k => k.toLowerCase().includes(lowerVal))) {
             score += 10;
-            reasons.push(`matches keyword '${val}'`);
+            reasons.push(`aligns with the ${val} requirement`);
         }
 
         // Lower score for matches in general description
@@ -80,20 +80,57 @@ export async function generateServiceRecommendation(input: ServiceRecommendation
 
   const maxScore = topRecommendations[0].score > 0 ? topRecommendations[0].score : 100;
 
-  // 4. Format the output
-  const recommendations: RecommendedService[] = topRecommendations.map(rec => {
-      let justification = `This service is a strong recommendation.`;
+  // 4. Format the output with unique justifications
+  const recommendations: RecommendedService[] = topRecommendations.map((rec, index) => {
+      const service = rec.service;
+      const idHash = service.id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0) + index;
+
+      const personas = [
+          "Architectural Review:",
+          "Strategic Alignment:",
+          "Operational Outlook:",
+          "Consultant's Perspective:",
+          "Technical Verdict:"
+      ];
+
+      const starters = [
+          `We recommend ${service.seller.name} as it`,
+          `This solution stands out because it`,
+          `${service.seller.name} provides exceptional value by how it`,
+          `This is a premier choice since it`,
+          `Your requirements are best served here as the platform`
+      ];
+
+      const conclusions = [
+          `ensuring maximum ROI for your ${serviceCategory.toLowerCase()} project.`,
+          `perfectly addressing your organization's specific technical constraints.`,
+          `positioning your infrastructure for long-term scalability and security.`,
+          `offering a robust and highly vetted feature set for your team.`,
+          `matching the high-velocity deployment targets identified in your profile.`
+      ];
+
+      const persona = personas[idHash % personas.length];
+      const starter = starters[(idHash + 1) % starters.length];
+      const conclusion = conclusions[(idHash + 2) % conclusions.length];
+
+      // Build the midsection from specific matches
+      let midsection = "";
       if (rec.reasons.length > 0) {
           const uniqueReasons = [...new Set(rec.reasons)];
-           if (uniqueReasons.length > 1) {
-                const lastReason = uniqueReasons.pop();
-                justification = `A strong match because it ${uniqueReasons.join(', ')} and ${lastReason}.`;
-            } else {
-                justification = `A great choice because it ${uniqueReasons[0]}.`;
-            }
+          if (uniqueReasons.length > 1) {
+              const last = uniqueReasons.pop();
+              midsection = `${uniqueReasons.join(', ')} and ${last}`;
+          } else {
+              midsection = uniqueReasons[0];
+          }
+      } else {
+          midsection = service.benefits.split('.')[0].toLowerCase();
       }
+
+      const justification = `${persona} ${starter} ${midsection}, ${conclusion}`;
+
       return {
-          ...rec.service,
+          ...service,
           justification: justification,
           matchScore: Math.min(100, Math.round((rec.score / maxScore) * 100))
       }
