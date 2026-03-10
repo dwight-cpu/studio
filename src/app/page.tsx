@@ -43,12 +43,12 @@ function CategoryCard({ category }: { category: { name: string; icon: string; co
                 className="h-full"
                 whileHover={{ y: -4, scale: 1.02 }}
             >
-                <Card className="group h-full flex flex-col items-center text-center p-4 transition-all duration-300 ease-in-out hover:shadow-lg hover:border-primary/20 border-border bg-card">
+                <Card className="group h-full flex flex-col items-center text-center p-4 transition-all duration-300 ease-in-out hover:shadow-lg hover:border-primary/20 border-border border-2 bg-card">
                     <div className={cn("p-2.5 rounded-full mb-2 transition-colors", styles.bg, styles.hoverBg)}>
                         <Icon className={cn("h-5 w-5 transition-colors", styles.icon, "group-hover:text-primary-foreground")} />
                     </div>
                     <CardTitle className="text-xs font-bold leading-tight uppercase tracking-wider text-foreground">{category.name}</CardTitle>
-                    <CardDescription className="mt-1 text-xs text-muted-foreground font-medium uppercase tracking-widest line-clamp-1">{description}</CardDescription>
+                    <CardDescription className="mt-1 text-xs text-muted-foreground font-semibold uppercase tracking-widest line-clamp-1">{description}</CardDescription>
                 </Card>
             </motion.div>
         </Link>
@@ -173,7 +173,7 @@ export default function HomePage() {
                 <h1 className="text-4xl sm:text-5xl md:text-7xl font-black tracking-tighter leading-[1.1] md:leading-[1] italic text-foreground">
                     {t.hero.headline}
                 </h1>
-                <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-xl font-medium">
+                <p className="text-sm sm:text-base text-foreground/80 leading-relaxed max-w-xl font-semibold">
                     {t.hero.subheadline}
                 </p>
                 <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
@@ -182,7 +182,7 @@ export default function HomePage() {
                             {t.buttons.getStarted} <ArrowRight className="ml-2 h-5 w-5" />
                         </Link>
                     </Button>
-                    <Button asChild variant="outline" size="lg" className="h-14 px-8 text-base font-bold border-2 bg-white w-full sm:w-auto">
+                    <Button asChild variant="outline" size="lg" className="h-14 px-8 text-base font-bold border-2 bg-white w-full sm:w-auto shadow-sm">
                         <Link href="/match">
                             {t.buttons.smartMatch}
                         </Link>
@@ -190,7 +190,7 @@ export default function HomePage() {
                 </div>
                 
                 <div className="flex flex-wrap items-center gap-4 pt-2 sm:pt-4">
-                    <div className="flex items-center gap-3 bg-muted/50 p-2 pr-4 rounded-2xl border border-border shadow-sm w-full sm:w-auto justify-center sm:justify-start">
+                    <div className="flex items-center gap-3 bg-muted/50 p-2 pr-4 rounded-2xl border-2 border-border shadow-sm w-full sm:w-auto justify-center sm:justify-start">
                         <div className="flex -space-x-2.5">
                             {[1, 2, 3, 4].map(i => (
                                 <Avatar key={i} className="border-2 border-white h-8 w-8 shadow-sm">
@@ -207,7 +207,7 @@ export default function HomePage() {
             </div>
 
             <div className="lg:col-span-7">
-                <div className="bg-white p-4 sm:p-6 md:p-8 rounded-3xl border border-border shadow-xl relative overflow-hidden">
+                <div className="bg-white p-4 sm:p-6 md:p-8 rounded-3xl border-2 border-border shadow-xl relative overflow-hidden">
                     <div className="absolute top-0 right-0 p-8 opacity-[0.03] pointer-events-none">
                         <LayoutGrid className="h-64 w-64 text-primary" strokeWidth={0.5} />
                     </div>
@@ -241,9 +241,9 @@ export default function HomePage() {
       </motion.section>
 
       {/* Trust Bar */}
-      <section className="bg-muted/30 py-12 -mx-4 md:-mx-8 border-y border-border overflow-hidden">
+      <section className="bg-muted/30 py-12 -mx-4 md:-mx-8 border-y-2 border-border overflow-hidden">
         <div className="container mx-auto px-4 text-center">
-            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground mb-8 opacity-60">
+            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground mb-8 opacity-80">
                 Partnering with Global Technology Leaders
             </p>
             <div className="flex flex-wrap justify-center items-center gap-6 md:gap-8 lg:gap-12">
@@ -257,7 +257,7 @@ export default function HomePage() {
                             name={logo.name} 
                             logoUrl={logo.url} 
                             size="custom" 
-                            className="h-12 w-36 bg-white border-border shadow-sm hover:scale-105 hover:shadow-md transition-all duration-300" 
+                            className="h-12 w-36 bg-white border-2 border-border shadow-sm hover:scale-105 hover:shadow-md transition-all duration-300" 
                             grayscale={true}
                         />
                     </Link>
@@ -270,7 +270,7 @@ export default function HomePage() {
       <section className="px-4">
         <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold uppercase italic tracking-tight text-foreground">{t.advantages.title}</h2>
-            <p className="text-muted-foreground text-sm sm:text-lg font-medium">{t.advantages.subtitle}</p>
+            <p className="text-foreground/80 text-sm sm:text-lg font-semibold">{t.advantages.subtitle}</p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8">
             {whyUsItems.map((item, i) => (
@@ -281,7 +281,7 @@ export default function HomePage() {
                     viewport={{ once: true }}
                     transition={{ delay: i * 0.1 }}
                 >
-                    <Card className="h-full border-border shadow-md bg-white hover:shadow-xl transition-all duration-300">
+                    <Card className="h-full border-2 border-border shadow-md bg-white hover:shadow-xl transition-all duration-300">
                         <CardHeader>
                             <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center mb-4", item.bg)}>
                                 <item.icon className={cn("h-6 w-6", item.color)} />
@@ -289,7 +289,7 @@ export default function HomePage() {
                             <CardTitle className="text-xl font-bold text-foreground">{item.title}</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <p className="text-muted-foreground text-sm sm:text-base leading-relaxed font-medium">{item.description}</p>
+                            <p className="text-muted-foreground text-sm sm:text-base leading-relaxed font-semibold">{item.description}</p>
                         </CardContent>
                     </Card>
                 </motion.div>
@@ -305,11 +305,11 @@ export default function HomePage() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
             {howItWorksSteps.map((step, i) => (
                 <div key={i} className="flex flex-col items-center text-center space-y-4">
-                    <div className={cn("p-4 rounded-2xl border border-border shadow-sm", step.iconBg, step.iconColor)}>
+                    <div className={cn("p-4 rounded-2xl border-2 border-border shadow-sm", step.iconBg, step.iconColor)}>
                         <step.icon className="h-8 w-8" />
                     </div>
                     <h3 className="text-lg font-bold uppercase italic text-foreground">{step.title}</h3>
-                    <p className="text-sm text-muted-foreground max-w-xs font-medium">{step.description}</p>
+                    <p className="text-sm text-foreground/80 max-w-xs font-semibold">{step.description}</p>
                 </div>
             ))}
         </div>
@@ -322,7 +322,7 @@ export default function HomePage() {
                 {[...Array(5)].map((_, i) => <Star key={i} className="h-4 w-4 text-primary fill-primary" />)}
             </div>
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold uppercase italic tracking-tight text-foreground">User Success Stories</h2>
-            <p className="text-muted-foreground text-sm sm:text-lg font-medium">See how Letnix is accelerating growth for IT teams globally.</p>
+            <p className="text-foreground/80 text-sm sm:text-lg font-semibold">See how Letnix is accelerating growth for IT teams globally.</p>
         </div>
          {isLoadingTestimonials ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
@@ -338,10 +338,10 @@ export default function HomePage() {
                       viewport={{ once: true }}
                       transition={{ delay: i * 0.1 }}
                   >
-                      <Card className="h-full flex flex-col border-border shadow-lg bg-white hover:shadow-2xl transition-all duration-300">
+                      <Card className="h-full flex flex-col border-2 border-border shadow-lg bg-white hover:shadow-2xl transition-all duration-300">
                           <CardContent className="pt-8 flex-grow">
                               <div className="text-4xl font-black text-primary opacity-10 mb-[-1rem] leading-none">“</div>
-                              <p className="italic text-muted-foreground leading-relaxed text-sm md:text-base font-medium">&quot;{testimonial.testimonial}&quot;</p>
+                              <p className="italic text-muted-foreground leading-relaxed text-sm md:text-base font-semibold">&quot;{testimonial.testimonial}&quot;</p>
                           </CardContent>
                           <CardHeader className="flex-row items-center gap-4 pt-0">
                               <Avatar className="h-12 w-12 border-2 border-primary/20 shadow-sm bg-white">

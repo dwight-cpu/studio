@@ -53,7 +53,7 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
 
     return (
         <motion.div layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="h-full">
-            <Card className="flex flex-col h-full overflow-hidden transition-all duration-300 hover:shadow-xl hover:border-primary/20 border-border group bg-white">
+            <Card className="flex flex-col h-full overflow-hidden transition-all duration-300 hover:shadow-xl hover:border-primary/40 border-border group bg-white">
                 <CardHeader className="p-4 space-y-3">
                     <div className="flex justify-between items-start gap-2">
                         <div className="space-y-1 min-w-0 flex-1">
@@ -71,13 +71,13 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
                             <Star className="w-3 h-3 fill-primary mr-1" />
                             {rating.toFixed(1)}
                         </div>
-                        <span className="text-muted-foreground font-medium">({reviews} reviews)</span>
+                        <span className="text-muted-foreground font-semibold">({reviews} reviews)</span>
                     </div>
                 </CardHeader>
                 <CardContent className="p-4 pt-0 flex-grow space-y-3">
                     <div className="space-y-1.5">
                         {features.slice(0, 3).map((feature, idx) => (
-                            <div key={idx} className="flex items-start gap-2 text-xs text-muted-foreground font-medium">
+                            <div key={idx} className="flex items-start gap-2 text-xs text-muted-foreground/90 font-semibold">
                                 <CheckCircle2 className="h-3.5 w-3.5 text-primary mt-0.5 shrink-0" />
                                 <span className="line-clamp-1">{feature}</span>
                             </div>
@@ -353,19 +353,19 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
     <div className="flex flex-col gap-6 pb-24 md:pb-32">
         <BackButton />
         
-        <Card className="overflow-hidden bg-white border-border shadow-md relative">
+        <Card className="overflow-hidden bg-white border-border shadow-md relative border-2">
             <div className="absolute top-0 right-0 p-8 opacity-[0.03] pointer-events-none">
                 <ShoppingCart className="h-64 w-64 text-primary" strokeWidth={0.5} />
             </div>
             <div className="grid md:grid-cols-2 relative z-10">
                 <div className="p-6 md:p-12 flex flex-col justify-center">
                     <div className="flex items-center gap-3 mb-4">
-                        <div className="bg-primary/10 p-2.5 rounded-xl">
+                        <div className="bg-primary/10 p-2.5 rounded-xl border border-primary/20 shadow-inner">
                             <ShoppingCart className="h-6 w-6 text-primary" />
                         </div>
                         <h1 className="text-2xl md:text-4xl font-black font-headline tracking-tight uppercase italic text-foreground">{t.marketplace.title}</h1>
                     </div>
-                    <p className="text-muted-foreground text-sm md:text-base max-w-md mb-8 leading-relaxed font-medium">
+                    <p className="text-foreground/80 text-sm md:text-base max-w-md mb-8 leading-relaxed font-semibold">
                         {t.marketplace.subtitle}
                     </p>
                     <div className="flex flex-wrap gap-3">
@@ -395,7 +395,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                         </DropdownMenu>
                     </div>
                 </div>
-                <div className="relative h-32 md:h-full w-full opacity-40 md:opacity-100 border-l border-border">
+                <div className="relative h-32 md:h-full w-full opacity-40 md:opacity-100 border-l-2 border-border">
                     <Image src="https://images.unsplash.com/photo-1556740738-b6a63e27c4df?q=80&w=1470&auto=format&fit=crop" alt="Marketplace" fill className="object-cover" data-ai-hint="IT background" />
                     <div className="absolute inset-0 bg-gradient-to-r from-white md:from-transparent to-transparent" />
                 </div>
@@ -403,7 +403,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
         </Card>
 
         <div className="sticky top-[65px] md:top-[80px] z-30 flex flex-col gap-4">
-            <Card className="p-2 md:p-3 shadow-xl border-border backdrop-blur-xl bg-white/90">
+            <Card className="p-2 md:p-3 shadow-xl border-border border-2 backdrop-blur-xl bg-white/90">
                 <div className="flex flex-col lg:flex-row gap-2 md:gap-4 items-center">
                     <div className="relative flex-grow w-full">
                         <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary opacity-50" />
@@ -459,7 +459,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <aside className="hidden lg:block lg:col-span-3 space-y-6 sticky top-[160px]">
-                <Card className="p-6 border-border shadow-lg bg-white">
+                <Card className="p-6 border-border border-2 shadow-lg bg-white">
                     <FilterSidebar 
                         categories={uniqueCategories}
                         selectedCategory={selectedCategory}
