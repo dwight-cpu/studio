@@ -112,9 +112,6 @@ export default function DemosPage() {
     <div className="flex flex-col gap-12 max-w-6xl mx-auto pb-24 px-4 sm:px-0">
        {/* Hero Showcase */}
        <Card className="overflow-hidden border-none bg-card shadow-2xl relative rounded-[2rem]">
-            <div className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none">
-                <Video className="h-80 w-80 text-primary" strokeWidth={0.5} />
-            </div>
             <div className="grid md:grid-cols-2 relative z-10">
                 <div className="p-8 md:p-16 flex flex-col justify-center space-y-8">
                     <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-[0.2em] shadow-inner border border-primary/5">

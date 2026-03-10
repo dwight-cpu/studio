@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo, Suspense, useEffect } from "react";
@@ -357,9 +356,6 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
         <BackButton />
         
         <Card className="overflow-hidden bg-white border-border shadow-md relative border-2">
-            <div className="absolute top-0 right-0 p-8 opacity-[0.03] pointer-events-none">
-                <ShoppingCart className="h-64 w-64 text-primary" strokeWidth={0.5} />
-            </div>
             <div className="grid md:grid-cols-2 relative z-10">
                 <div className="p-6 md:p-12 flex flex-col justify-center">
                     <div className="flex items-center gap-4 mb-4">

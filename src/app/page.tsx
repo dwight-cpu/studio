@@ -208,9 +208,6 @@ export default function HomePage() {
 
             <div className="lg:col-span-7">
                 <div className="bg-white p-4 sm:p-6 md:p-8 rounded-3xl border-2 border-border shadow-xl relative overflow-hidden">
-                    <div className="absolute top-0 right-0 p-8 opacity-[0.03] pointer-events-none">
-                        <LayoutGrid className="h-64 w-64 text-primary" strokeWidth={0.5} />
-                    </div>
                     <div className="relative z-10 space-y-6">
                         <div className="flex items-center justify-between">
                             <h2 className="text-lg sm:text-xl font-bold uppercase italic tracking-tight text-foreground">Explore by Domain</h2>
