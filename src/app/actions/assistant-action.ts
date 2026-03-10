@@ -11,37 +11,43 @@ interface AssistantFlowInput {
 }
 
 /**
- * Searches internal services based on a query.
- * This version performs a more precise, whole-word search on titles and categories.
+ * Searches internal services based on a query using weighted relevance.
+ * This version uses tokenized search and prioritizes technical keywords.
  */
 function searchInternalServices(query: string) {
   console.log(`[Local Search] Searching internal services for: ${query}`);
   const lowercasedQuery = query.toLowerCase();
-
-  const queryWords = [...new Set(lowercasedQuery.split(' ').filter(k => k.length > 2))];
+  const tokens = lowercasedQuery.split(/\s+/).filter(t => t.length > 1);
+  const noiseWords = ['solution', 'service', 'services', 'provider', 'enterprise', 'grade', 'platform'];
   
-  if (queryWords.length === 0) {
+  if (tokens.length === 0) {
       return [];
   }
-
-  const queryRegexes = queryWords.map(word => new RegExp(`\\b${word}\\b`));
 
   const results = allGeneratedServices
     .map(service => {
       let score = 0;
-      const titleText = service.title.toLowerCase();
-      const categoryText = service.category.toLowerCase();
-      const descriptionText = service.description.toLowerCase();
-      const sellerText = service.seller.name.toLowerCase();
-      const keywordsText = service.keywords.map(k => k.toLowerCase()).join(' ');
+      const title = service.title.toLowerCase();
+      const category = service.category.toLowerCase();
+      const seller = service.seller.name.toLowerCase();
+      const keywords = service.keywords.map(k => k.toLowerCase());
+      const description = service.description.toLowerCase();
 
-      for (const regex of queryRegexes) {
-          if (regex.test(titleText)) score += 5; // Highest weight
-          if (regex.test(categoryText)) score += 3;
-          if (regex.test(keywordsText)) score += 2;
-          if (regex.test(descriptionText)) score += 1;
-          if (regex.test(sellerText)) score += 1;
-      }
+      // 1. EXACT CATEGORY MATCH
+      if (category === lowercasedQuery) score += 100;
+      else if (category.includes(lowercasedQuery)) score += 40;
+
+      // 2. TOKENIZED WEIGHTED SEARCH
+      tokens.forEach(token => {
+          const isNoise = noiseWords.includes(token);
+          const tokenRegex = new RegExp(`\\b${token}\\b`, 'i');
+
+          if (category.includes(token)) score += isNoise ? 5 : 20;
+          if (tokenRegex.test(title)) score += isNoise ? 10 : 30;
+          if (keywords.some(k => k.includes(token))) score += isNoise ? 5 : 25;
+          if (seller.includes(token)) score += 5;
+          if (description.includes(token)) score += 1;
+      });
       
       return { service, score };
     })
@@ -50,7 +56,13 @@ function searchInternalServices(query: string) {
     .slice(0, 3);
   
   console.log(`[Local Search] Found ${results.length} internal services.`);
-  return results.map(({ service }) => ({ id: service.id, title: service.title, category: service.category, description: service.description, price: service.price }));
+  return results.map(({ service }) => ({ 
+      id: service.id, 
+      title: service.title, 
+      category: service.category, 
+      description: service.description, 
+      price: service.price 
+  }));
 }
 
 

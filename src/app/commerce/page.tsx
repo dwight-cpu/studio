@@ -299,21 +299,68 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
   const uniqueCategories = useMemo(() => ['all', ...Array.from(new Set(allGeneratedServices.map(s => s.category)))].sort(), []);
 
   const filteredServices = useMemo(() => {
+    if (!debouncedSearchTerm) {
+        let final = allGeneratedServices;
+        if (selectedCategory && selectedCategory !== 'all') {
+            final = final.filter(s => s.category === selectedCategory);
+        }
+        final = final.filter(s => s.price >= priceRange[0] && (priceRange[1] >= 10000 ? true : s.price <= priceRange[1]));
+        final = final.filter(s => s.rating >= minRating);
+        final.sort((a, b) => {
+            switch (sortBy) {
+                case 'price-asc': return a.price - b.price;
+                case 'price-desc': return b.price - a.price;
+                case 'rating-desc': return b.rating - a.rating || b.reviews - a.reviews;
+                case 'reviews-desc': return b.reviews - a.reviews;
+                default: return 0;
+            }
+        });
+        return final;
+    }
+
+    const query = debouncedSearchTerm.toLowerCase();
+    const tokens = query.split(/\s+/).filter(t => t.length > 1);
+    const noiseWords = ['solution', 'service', 'services', 'provider', 'enterprise', 'grade', 'next-gen', 'platform'];
+    
     let results = allGeneratedServices.map(service => {
         let score = 0;
-        const lowercasedQuery = debouncedSearchTerm.toLowerCase();
-        if (lowercasedQuery) {
-            if (service.title.toLowerCase().includes(lowercasedQuery)) score += 10;
-            if (service.seller.name.toLowerCase().includes(lowercasedQuery)) score += 8;
-            if (service.category.toLowerCase().includes(lowercasedQuery)) score += 5;
-            if (service.description.toLowerCase().includes(lowercasedQuery)) score += 1;
-        }
+        const title = service.title.toLowerCase();
+        const category = service.category.toLowerCase();
+        const seller = service.seller.name.toLowerCase();
+        const keywords = service.keywords.map(k => k.toLowerCase());
+        const description = service.description.toLowerCase();
+
+        // 1. EXACT CATEGORY MATCH (Maximum Weight)
+        if (category === query) score += 100;
+        else if (category.includes(query)) score += 40;
+
+        // 2. TOKEN MATCHING WITH NOISE FILTERING
+        tokens.forEach(token => {
+            const isNoise = noiseWords.includes(token);
+            const tokenRegex = new RegExp(`\\b${token}\\b`, 'i');
+            
+            // Category tokens
+            if (category.includes(token)) score += isNoise ? 5 : 20;
+            
+            // Title tokens (Prefer whole word)
+            if (tokenRegex.test(title)) score += isNoise ? 10 : 30;
+            else if (title.includes(token)) score += isNoise ? 2 : 10;
+
+            // Keyword tokens (Crucial for Wireless/VoIP disambiguation)
+            if (keywords.some(k => k.includes(token))) score += isNoise ? 5 : 25;
+
+            // Seller Name
+            if (seller.includes(token)) score += 5;
+
+            // Description
+            if (description.includes(token)) score += 1;
+        });
+
         return { service, searchScore: score };
     });
 
-    if (debouncedSearchTerm) {
-        results = results.filter(item => item.searchScore > 0);
-    }
+    results = results.filter(item => item.searchScore > 0);
+    results.sort((a, b) => b.searchScore - a.searchScore);
 
     let final = results.map(item => item.service);
 
@@ -323,15 +370,17 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
     final = final.filter(s => s.price >= priceRange[0] && (priceRange[1] >= 10000 ? true : s.price <= priceRange[1]));
     final = final.filter(s => s.rating >= minRating);
 
-    final.sort((a, b) => {
-        switch (sortBy) {
-            case 'price-asc': return a.price - b.price;
-            case 'price-desc': return b.price - a.price;
-            case 'rating-desc': return b.rating - a.rating || b.reviews - a.reviews;
-            case 'reviews-desc': return b.reviews - a.reviews;
-            default: return 0;
-        }
-    });
+    // Apply secondary sort if user selected one, otherwise maintain relevance
+    if (sortBy !== 'rating-desc') {
+        final.sort((a, b) => {
+            switch (sortBy) {
+                case 'price-asc': return a.price - b.price;
+                case 'price-desc': return b.price - a.price;
+                case 'reviews-desc': return b.reviews - a.reviews;
+                default: return 0;
+            }
+        });
+    }
 
     return final;
   }, [debouncedSearchTerm, selectedCategory, priceRange, minRating, sortBy]);
