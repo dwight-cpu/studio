@@ -91,8 +91,8 @@ export default function AboutPage() {
         <div className="grid md:grid-cols-2 gap-8">
             <Card className="bg-primary/5 border-primary/20">
                 <CardHeader>
-                    <div className="bg-primary/10 p-3 rounded-xl w-fit mb-4">
-                        <Target className="h-6 w-6 text-primary" />
+                    <div className="bg-primary/10 p-4 rounded-2xl w-fit mb-4">
+                        <Target className="h-8 w-8 text-primary" />
                     </div>
                     <CardTitle className="text-2xl font-black font-headline">{t.about.missionTitle}</CardTitle>
                 </CardHeader>
@@ -102,8 +102,8 @@ export default function AboutPage() {
             </Card>
             <Card className="bg-secondary/5 border-secondary/20">
                 <CardHeader>
-                    <div className="bg-secondary/10 p-3 rounded-xl w-fit mb-4">
-                        <ShieldCheck className="h-6 w-6 text-chart-2" />
+                    <div className="bg-secondary/10 p-4 rounded-2xl w-fit mb-4">
+                        <ShieldCheck className="h-8 w-8 text-chart-2" />
                     </div>
                     <CardTitle className="text-2xl font-black font-headline">{t.about.commitmentTitle}</CardTitle>
                 </CardHeader>
@@ -155,7 +155,7 @@ export default function AboutPage() {
             ].map((stat) => (
                 <Card key={stat.label} className="text-center py-8 bg-card/30 border-white/5">
                     <CardContent className="space-y-2">
-                        <stat.icon className={cn("h-8 w-8 mx-auto mb-2", stat.color)} />
+                        <stat.icon className={cn("h-10 w-10 mx-auto mb-2", stat.color)} />
                         <div className="text-3xl font-black font-headline italic">{stat.value}</div>
                         <div className="text-xs font-bold uppercase tracking-widest text-muted-foreground/60">{stat.label}</div>
                     </CardContent>

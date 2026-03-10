@@ -43,12 +43,12 @@ function CategoryCard({ category }: { category: { name: string; icon: string; co
                 className="h-full"
                 whileHover={{ y: -4, scale: 1.02 }}
             >
-                <Card className="group h-full flex flex-col items-center text-center p-4 transition-all duration-300 ease-in-out hover:shadow-lg hover:border-primary/20 border-border border-2 bg-card">
-                    <div className={cn("p-2.5 rounded-full mb-2 transition-colors", styles.bg, styles.hoverBg)}>
-                        <Icon className={cn("h-5 w-5 transition-colors", styles.icon, "group-hover:text-primary-foreground")} />
+                <Card className="group h-full flex flex-col items-center text-center p-4 sm:p-6 transition-all duration-300 ease-in-out hover:shadow-lg hover:border-primary/20 border-border border-2 bg-card">
+                    <div className={cn("p-4 rounded-full mb-4 transition-colors", styles.bg, styles.hoverBg)}>
+                        <Icon className={cn("h-8 w-8 transition-colors", styles.icon, "group-hover:text-primary-foreground")} />
                     </div>
-                    <CardTitle className="text-xs font-bold leading-tight uppercase tracking-wider text-foreground">{category.name}</CardTitle>
-                    <CardDescription className="mt-1 text-xs text-muted-foreground font-semibold uppercase tracking-widest line-clamp-1">{description}</CardDescription>
+                    <CardTitle className="text-xs sm:text-sm font-bold leading-tight uppercase tracking-wider text-foreground">{category.name}</CardTitle>
+                    <CardDescription className="mt-2 text-[10px] sm:text-xs text-muted-foreground font-semibold uppercase tracking-widest line-clamp-1">{description}</CardDescription>
                 </Card>
             </motion.div>
         </Link>
@@ -165,7 +165,7 @@ export default function HomePage() {
         className="pt-4"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center px-2 sm:px-4 md:px-0">
-            <div className="lg:col-span-5 space-y-6 sm:space-y-8">
+            <div className="lg:col-span-5 space-y-6 sm:y-8">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-[10px] sm:text-xs font-bold uppercase tracking-wider">
                     <Zap className="h-3 w-3" />
                     {t.hero.eyebrow}
@@ -283,8 +283,8 @@ export default function HomePage() {
                 >
                     <Card className="h-full border-2 border-border shadow-md bg-white hover:shadow-xl transition-all duration-300">
                         <CardHeader>
-                            <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center mb-4", item.bg)}>
-                                <item.icon className={cn("h-6 w-6", item.color)} />
+                            <div className={cn("w-16 h-16 rounded-2xl flex items-center justify-center mb-6", item.bg)}>
+                                <item.icon className={cn("h-10 w-10", item.color)} />
                             </div>
                             <CardTitle className="text-xl font-bold text-foreground">{item.title}</CardTitle>
                         </CardHeader>
@@ -302,14 +302,16 @@ export default function HomePage() {
         <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold uppercase italic tracking-tight text-foreground">{t.howItWorks.title}</h2>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-12 sm:gap-8">
             {howItWorksSteps.map((step, i) => (
-                <div key={i} className="flex flex-col items-center text-center space-y-4">
-                    <div className={cn("p-4 rounded-2xl border-2 border-border shadow-sm", step.iconBg, step.iconColor)}>
-                        <step.icon className="h-8 w-8" />
+                <div key={i} className="flex flex-col items-center text-center space-y-6">
+                    <div className={cn("p-6 rounded-3xl border-2 border-border shadow-sm", step.iconBg, step.iconColor)}>
+                        <step.icon className="h-12 w-12" />
                     </div>
-                    <h3 className="text-lg font-bold uppercase italic text-foreground">{step.title}</h3>
-                    <p className="text-sm text-foreground/80 max-w-xs font-semibold">{step.description}</p>
+                    <div className="space-y-2">
+                        <h3 className="text-xl font-bold uppercase italic text-foreground">{step.title}</h3>
+                        <p className="text-sm text-foreground/80 max-w-xs font-semibold leading-relaxed">{step.description}</p>
+                    </div>
                 </div>
             ))}
         </div>

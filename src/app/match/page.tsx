@@ -88,7 +88,7 @@ function RecommendationCard({ recommendation, onSelect, isSelected, selectionDis
              </div>
              <div>
                 <p className="text-[10px] font-bold mb-1.5 flex items-center gap-1.5 uppercase text-muted-foreground tracking-widest">
-                    <CheckCircle2 className="h-3 w-3 text-primary" />
+                    <CheckCircle2 className="h-4 w-4 text-primary" />
                     Consultant Note
                 </p>
                 <p className="text-sm text-muted-foreground leading-relaxed italic font-medium">&quot;{reason}&quot;</p>
@@ -219,8 +219,8 @@ export default function MatchPage() {
     <div className="flex flex-col gap-8 max-w-6xl mx-auto pb-24">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-            <div className="bg-primary/10 p-3 rounded-xl">
-                <Sparkles className="h-8 w-8 text-primary" />
+            <div className="bg-primary/10 p-4 rounded-2xl shadow-inner">
+                <Sparkles className="h-10 w-10 text-primary" />
             </div>
             <div>
                 <h1 className="text-3xl font-black font-headline tracking-tight uppercase italic leading-none text-foreground">{t.match.title}</h1>

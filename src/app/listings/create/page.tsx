@@ -95,8 +95,8 @@ export default function BecomePartnerPage() {
             {benefits.map((item, i) => (
                 <Card key={item.title} className="h-full border-none shadow-md bg-card/50 backdrop-blur-sm">
                     <CardHeader>
-                        <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center mb-4", item.bg)}>
-                            <item.icon className={cn("h-6 w-6", item.color)} />
+                        <div className={cn("w-16 h-16 rounded-2xl flex items-center justify-center mb-6", item.bg)}>
+                            <item.icon className={cn("h-8 w-8", item.color)} />
                         </div>
                         <CardTitle className="text-xl font-bold">{item.title}</CardTitle>
                     </CardHeader>
@@ -121,7 +121,7 @@ export default function BecomePartnerPage() {
                     "Transparent pricing and response time SLAs"
                 ].map((text) => (
                     <li key={text} className="flex items-start gap-3">
-                        <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+                        <CheckCircle2 className="h-6 w-6 text-primary mt-0.5 shrink-0" />
                         <span className="font-medium">{text}</span>
                     </li>
                 ))}
@@ -129,7 +129,7 @@ export default function BecomePartnerPage() {
         </div>
         <Card className="bg-primary text-primary-foreground border-none shadow-2xl">
             <CardHeader>
-                <ShieldCheck className="h-12 w-12 mb-4 opacity-80" />
+                <ShieldCheck className="h-16 w-16 mb-6 opacity-80" />
                 <CardTitle className="text-2xl font-bold">Vetting Process</CardTitle>
                 <CardDescription className="text-primary-foreground/80">Every partner is rigorously screened to ensure the integrity of our marketplace.</CardDescription>
             </CardHeader>
@@ -152,8 +152,8 @@ export default function BecomePartnerPage() {
 
       {/* Final Call to Action */}
       <section className="text-center space-y-8">
-          <div className="inline-flex items-center justify-center p-4 bg-primary/10 rounded-full mb-4">
-            <Rocket className="h-8 w-8 text-primary animate-pulse" />
+          <div className="inline-flex items-center justify-center p-6 bg-primary/10 rounded-full mb-4">
+            <Rocket className="h-12 w-12 text-primary animate-pulse" />
           </div>
           <h2 className="text-4xl font-black tracking-tight">Accelerate your business today.</h2>
           <p className="text-muted-foreground text-lg max-w-xl mx-auto">Join the next generation of IT technology agents and close more deals with the power of LetnixAI.</p>

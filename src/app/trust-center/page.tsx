@@ -29,12 +29,12 @@ export default function TrustCenterPage() {
             { icon: Lock, title: "Data Sovereignty", desc: "Enterprise-grade encryption and regional data residency to meet global standards." },
             { icon: Eye, title: "Zero Trust Architecture", desc: "Identity-first security protocols governing every interaction in our marketplace." }
         ].map((item) => (
-            <Card key={item.title} className="bg-card/50 border-white/5 shadow-xl p-8 text-center space-y-4">
-                <div className="bg-primary/10 w-12 h-12 rounded-xl flex items-center justify-center mx-auto">
-                    <item.icon className="h-6 w-6 text-primary" />
+            <Card key={item.title} className="bg-card/50 border-white/5 shadow-xl p-8 text-center space-y-6">
+                <div className="bg-primary/10 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto">
+                    <item.icon className="h-8 w-8 text-primary" />
                 </div>
                 <CardTitle className="text-xl font-bold uppercase italic">{item.title}</CardTitle>
-                <p className="text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
+                <p className="text-sm text-muted-foreground leading-relaxed font-medium">{item.desc}</p>
             </Card>
         ))}
       </div>
@@ -77,7 +77,7 @@ export default function TrustCenterPage() {
                             "Supply Chain Risk Management"
                         ].map(feature => (
                             <div key={feature} className="flex items-center gap-3">
-                                <CheckCircle2 className="h-5 w-5 text-primary" />
+                                <CheckCircle2 className="h-6 w-6 text-primary shrink-0" />
                                 <span className="text-sm font-bold uppercase tracking-tight text-muted-foreground">{feature}</span>
                             </div>
                         ))}
@@ -112,7 +112,7 @@ export default function TrustCenterPage() {
                     ].map(doc => (
                         <div key={doc.label} className="flex items-center justify-between p-3 rounded-xl bg-background border border-white/5 hover:border-primary/20 transition-colors cursor-pointer group">
                             <div className="flex items-center gap-3">
-                                <FileText className="h-4 w-4 text-muted-foreground group-hover:text-primary" />
+                                <FileText className="h-5 w-5 text-muted-foreground group-hover:text-primary" />
                                 <div>
                                     <p className="text-[10px] font-black uppercase leading-none">{doc.label}</p>
                                     <p className="text-[8px] font-bold text-muted-foreground/60 mt-1 uppercase">{doc.size}</p>

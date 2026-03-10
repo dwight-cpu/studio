@@ -68,7 +68,7 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
                     </div>
                     <div className="flex items-center gap-1.5 text-xs">
                         <div className="flex items-center bg-primary/10 px-1.5 py-0.5 rounded text-primary font-bold">
-                            <Star className="w-3 h-3 fill-primary mr-1" />
+                            <Star className="w-4 h-4 fill-primary mr-1" />
                             {rating.toFixed(1)}
                         </div>
                         <span className="text-muted-foreground font-semibold">({reviews} reviews)</span>
@@ -78,7 +78,7 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
                     <div className="space-y-1.5">
                         {features.slice(0, 3).map((feature, idx) => (
                             <div key={idx} className="flex items-start gap-2 text-xs text-muted-foreground/90 font-semibold">
-                                <CheckCircle2 className="h-3.5 w-3.5 text-primary mt-0.5 shrink-0" />
+                                <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 shrink-0" />
                                 <span className="line-clamp-1">{feature}</span>
                             </div>
                         ))}
@@ -138,7 +138,7 @@ function ServiceRow({ service, onSelect, isSelected, selectionDisabled }: { serv
                     <div className="flex flex-wrap justify-center sm:justify-start items-center gap-2 mb-1">
                         <Badge variant="outline" className="text-[10px] uppercase h-5 font-bold border-border text-primary">{service.category}</Badge>
                         <div className="flex items-center text-xs font-bold text-primary">
-                            <Star className="w-3 h-3 fill-primary mr-1" />
+                            <Star className="w-4 h-4 fill-primary mr-1" />
                             {rating.toFixed(1)}
                         </div>
                     </div>
@@ -359,9 +359,9 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
             </div>
             <div className="grid md:grid-cols-2 relative z-10">
                 <div className="p-6 md:p-12 flex flex-col justify-center">
-                    <div className="flex items-center gap-3 mb-4">
-                        <div className="bg-primary/10 p-2.5 rounded-xl border border-primary/20 shadow-inner">
-                            <ShoppingCart className="h-6 w-6 text-primary" />
+                    <div className="flex items-center gap-4 mb-4">
+                        <div className="bg-primary/10 p-4 rounded-2xl border border-primary/20 shadow-inner">
+                            <ShoppingCart className="h-10 w-10 text-primary" />
                         </div>
                         <h1 className="text-2xl md:text-4xl font-black font-headline tracking-tight uppercase italic text-foreground">{t.marketplace.title}</h1>
                     </div>
