@@ -66,7 +66,7 @@ function LanguageSelector() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="h-10 px-3 gap-2 border border-transparent hover:border-white/10 hover:bg-white/5 rounded-xl">
+        <Button variant="ghost" className="h-10 px-3 gap-2 border border-transparent hover:bg-muted/50 rounded-xl">
           <Globe className="h-4 w-4 text-primary" />
           <span className="text-[11px] font-bold uppercase tracking-widest hidden sm:inline">{currentLang.code}</span>
           <ChevronDown className="h-3 w-3 opacity-50" />
@@ -149,7 +149,7 @@ function Header() {
             {item.label}
           </Link>
         ))}
-        <div className="h-4 w-px bg-white/20 mx-2" />
+        <div className="h-4 w-px bg-border/50 mx-2" />
         <Link 
             href="/about" 
             className={cn(
@@ -164,7 +164,7 @@ function Header() {
       <div className="flex w-full items-center justify-end gap-1 sm:gap-4">
         <LanguageSelector />
         
-        <Button asChild variant="ghost" className="relative h-10 px-2 sm:px-3 gap-1 sm:gap-2 border border-transparent hover:border-white/10 hover:bg-white/5">
+        <Button asChild variant="ghost" className="relative h-10 px-2 sm:px-3 gap-1 sm:gap-2 border border-transparent hover:bg-muted/50">
             <Link href="/commerce/summary">
                 <ShoppingCart className="h-5 w-5 text-primary" />
                 {cartItems.length > 0 && (
@@ -179,8 +179,8 @@ function Header() {
         {user && !user.isAnonymous ? (
             <DropdownMenu>
             <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="relative h-10 sm:h-12 gap-2 sm:gap-3 px-1 sm:pl-2 sm:pr-4 rounded-xl border border-white/5 hover:bg-white/5">
-                    <Avatar className="h-7 w-7 sm:h-8 sm:h-8 border-2 border-primary shadow-lg">
+                <Button variant="ghost" className="relative h-10 sm:h-12 gap-2 sm:gap-3 px-1 sm:pl-2 sm:pr-4 rounded-xl border border-border hover:bg-muted/50 shadow-sm">
+                    <Avatar className="h-7 w-7 sm:h-8 sm:h-8 border-2 border-primary shadow-sm">
                         <AvatarImage src={user.photoURL || ''} alt={user.displayName || 'User'} />
                         <AvatarFallback className="font-bold text-[10px]">{getInitials(user.displayName || user.email || '')}</AvatarFallback>
                     </Avatar>
@@ -190,7 +190,7 @@ function Header() {
                     </div>
                 </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-64 p-2" align="end" forceMount>
+            <DropdownMenuContent className="w-64 p-2 shadow-xl border-border" align="end" forceMount>
                 <DropdownMenuLabel className="font-normal px-4 py-4">
                     <div className="flex flex-col space-y-2">
                         <p className="text-sm font-bold uppercase tracking-tight leading-none">{user.displayName}</p>
@@ -214,7 +214,7 @@ function Header() {
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleLogout} className="h-11 rounded-lg text-destructive focus:text-destructive">
+                <DropdownMenuItem onClick={handleLogout} className="h-11 rounded-lg text-destructive focus:text-destructive focus:bg-destructive/10">
                     <LogOut className="mr-3 h-4 w-4" />
                     <span className="text-xs font-bold uppercase tracking-wider">{t.nav.logout}</span>
                 </DropdownMenuItem>
@@ -306,7 +306,7 @@ function AppSidebarContent() {
             <SidebarContent>
                 <ScrollArea>
                     <SidebarMenu className="px-3">
-                        <p className="px-4 text-[9px] text-sidebar-foreground/40 font-bold tracking-[0.3em] uppercase mb-4 mt-2 group-data-[collapsible=icon]:hidden">{t.nav.marketplace}</p>
+                        <p className="px-4 text-[9px] text-muted-foreground/60 font-bold tracking-[0.3em] uppercase mb-4 mt-2 group-data-[collapsible=icon]:hidden">{t.nav.marketplace}</p>
                         {marketplaceNavItems.map((item) => (
                             <SidebarMenuItem key={item.href}>
                                 <SidebarMenuButton
@@ -324,11 +324,11 @@ function AppSidebarContent() {
                             </SidebarMenuItem>
                         ))}
                         <div className="px-2 my-6">
-                            <div className="h-px w-full bg-sidebar-border/50" />
+                            <div className="h-px w-full bg-border/50" />
                         </div>
                         {user && !user.isAnonymous && (
                             <>
-                                <p className="px-4 text-[9px] text-sidebar-foreground/40 font-bold tracking-[0.3em] uppercase mb-4 group-data-[collapsible=icon]:hidden">{t.nav.dashboard}</p>
+                                <p className="px-4 text-[9px] text-muted-foreground/60 font-bold tracking-[0.3em] uppercase mb-4 group-data-[collapsible=icon]:hidden">{t.nav.dashboard}</p>
                                 {dashboardNavItems.map((item) => (
                                     <SidebarMenuItem key={item.href}>
                                         <SidebarMenuButton
@@ -347,7 +347,7 @@ function AppSidebarContent() {
                                 ))}
                             </>
                         )}
-                        <p className="px-4 mt-8 text-[9px] text-sidebar-foreground/40 font-bold tracking-[0.3em] uppercase mb-4 group-data-[collapsible=icon]:hidden">Corporate</p>
+                        <p className="px-4 mt-8 text-[9px] text-muted-foreground/60 font-bold tracking-[0.3em] uppercase mb-4 group-data-[collapsible=icon]:hidden">Corporate</p>
                         {companyNavItems.map((item) => (
                              <SidebarMenuItem key={item.href}>
                                 <SidebarMenuButton
@@ -364,7 +364,7 @@ function AppSidebarContent() {
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
                         ))}
-                        <p className="px-4 mt-8 text-[9px] text-sidebar-foreground/40 font-bold tracking-[0.3em] uppercase mb-4 group-data-[collapsible=icon]:hidden">Resources</p>
+                        <p className="px-4 mt-8 text-[9px] text-muted-foreground/60 font-bold tracking-[0.3em] uppercase mb-4 group-data-[collapsible=icon]:hidden">Resources</p>
                         {resourcesNavItems.map((item) => (
                              <SidebarMenuItem key={item.href}>
                                 <SidebarMenuButton
@@ -383,7 +383,7 @@ function AppSidebarContent() {
                         ))}
                         {isUserAdmin && (
                             <>
-                                <p className="px-4 mt-8 text-[9px] text-sidebar-foreground/40 font-bold tracking-[0.3em] uppercase mb-4 group-data-[collapsible=icon]:hidden">{t.nav.administration}</p>
+                                <p className="px-4 mt-8 text-[9px] text-muted-foreground/60 font-bold tracking-[0.3em] uppercase mb-4 group-data-[collapsible=icon]:hidden">{t.nav.administration}</p>
                                 {adminNavItems.map((item) => (
                                     <SidebarMenuItem key={item.href}>
                                         <SidebarMenuButton
@@ -427,7 +427,7 @@ function AppSidebarContent() {
                     ) : (
                         <div className="grid grid-cols-2 gap-2 mt-2">
                             <SidebarMenuItem>
-                                <SidebarMenuButton asChild onClick={handleLinkClick} tooltip="Login" className="h-11 justify-center bg-muted/30 rounded-xl">
+                                <SidebarMenuButton asChild onClick={handleLinkClick} tooltip="Login" className="h-11 justify-center bg-muted/50 rounded-xl shadow-sm border border-border">
                                     <Link href="/login">
                                         <LogIn className="h-4 w-4" />
                                         <span className="text-[10px] font-bold uppercase tracking-widest">{t.nav.login}</span>
@@ -435,7 +435,7 @@ function AppSidebarContent() {
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
                             <SidebarMenuItem>
-                                <SidebarMenuButton asChild onClick={handleLinkClick} tooltip="Register" className="h-11 justify-center bg-primary rounded-xl text-primary-foreground">
+                                <SidebarMenuButton asChild onClick={handleLinkClick} tooltip="Register" className="h-11 justify-center bg-primary rounded-xl text-primary-foreground shadow-sm">
                                     <Link href="/register">
                                         <UserPlus className="h-4 w-4" />
                                         <span className="text-[10px] font-bold uppercase tracking-widest">{t.nav.join}</span>
@@ -456,7 +456,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <SidebarProvider>
-      <Sidebar variant="sidebar" collapsible="icon">
+      <Sidebar variant="sidebar" collapsible="icon" className="border-r border-border">
         <AppSidebarContent />
       </Sidebar>
       <SidebarInset>
@@ -465,7 +465,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             <main className="p-4 lg:p-8 xl:p-12 flex-grow">
             {children}
             </main>
-            <footer className="p-12 lg:p-24 border-t bg-card/30">
+            <footer className="p-12 lg:p-24 border-t bg-muted/20">
               <div className="container mx-auto">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 mb-16">
                     <div className="lg:col-span-2 space-y-8">
@@ -474,16 +474,16 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                             Letnix is the world&apos;s most intelligent procurement engine for IT hardware, connectivity, and secure cloud infrastructure.
                         </p>
                         <div className="flex gap-4">
-                            <Button asChild variant="outline" size="icon" className="rounded-full h-10 w-10 border-white/5 bg-white/5 hover:bg-primary transition-colors">
+                            <Button asChild variant="outline" size="icon" className="rounded-full h-10 w-10 border-border bg-white hover:bg-primary hover:text-white transition-colors">
                                 <Link href="#"><Linkedin className="h-4 w-4" /></Link>
                             </Button>
-                            <Button asChild variant="outline" size="icon" className="rounded-full h-10 w-10 border-white/5 bg-white/5 hover:bg-primary transition-colors">
+                            <Button asChild variant="outline" size="icon" className="rounded-full h-10 w-10 border-border bg-white hover:bg-primary hover:text-white transition-colors">
                                 <Link href="#"><Twitter className="h-4 w-4" /></Link>
                             </Button>
-                            <Button asChild variant="outline" size="icon" className="rounded-full h-10 w-10 border-white/5 bg-white/5 hover:bg-primary transition-colors">
+                            <Button asChild variant="outline" size="icon" className="rounded-full h-10 w-10 border-border bg-white hover:bg-primary hover:text-white transition-colors">
                                 <Link href="#"><Facebook className="h-4 w-4" /></Link>
                             </Button>
-                            <Button asChild variant="outline" size="icon" className="rounded-full h-10 w-10 border-white/5 bg-white/5 hover:bg-primary transition-colors">
+                            <Button asChild variant="outline" size="icon" className="rounded-full h-10 w-10 border-border bg-white hover:bg-primary hover:text-white transition-colors">
                                 <Link href="#"><Youtube className="h-4 w-4" /></Link>
                             </Button>
                         </div>
@@ -516,7 +516,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                         </ul>
                     </div>
                 </div>
-                <div className="flex flex-col sm:flex-row justify-between items-center pt-12 border-t border-white/5 text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground/40">
+                <div className="flex flex-col sm:flex-row justify-between items-center pt-12 border-t border-border/50 text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground/60">
                     <p>&copy; {new Date().getFullYear()} Letnix Marketplace Global. All rights reserved.</p>
                     <div className="flex gap-8 mt-6 sm:mt-0">
                         <span className="flex items-center gap-2"><Shield className="h-3 w-3" /> Identity Sync: Active</span>

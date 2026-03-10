@@ -1,4 +1,3 @@
-
 'use client';
 
 import { cn } from "@/lib/utils";
@@ -17,8 +16,8 @@ export default function CompanyLogo({ subtitleClassName }: { subtitleClassName?:
         >
           <defs>
             <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" style={{ stopColor: 'hsl(348, 83%, 55%)', stopOpacity: 1 }} />
-              <stop offset="100%" style={{ stopColor: 'hsl(348, 83%, 45%)', stopOpacity: 1 }} />
+              <stop offset="0%" style={{ stopColor: 'hsl(221, 83%, 53%)', stopOpacity: 1 }} />
+              <stop offset="100%" style={{ stopColor: 'hsl(221, 83%, 43%)', stopOpacity: 1 }} />
             </linearGradient>
           </defs>
           <path
@@ -31,8 +30,8 @@ export default function CompanyLogo({ subtitleClassName }: { subtitleClassName?:
         </svg>
 
         <div className="flex flex-col group-data-[collapsible=icon]:hidden px-2 py-1">
-            <span className="font-bold text-lg whitespace-nowrap">Letnix</span>
-            <span className={cn("hidden sm:block text-sm font-semibold text-sidebar-foreground/80 whitespace-nowrap", subtitleClassName)}>Intelligence that connects</span>
+            <span className="font-bold text-lg whitespace-nowrap text-foreground">Letnix</span>
+            <span className={cn("hidden sm:block text-xs font-semibold text-muted-foreground/80 whitespace-nowrap", subtitleClassName)}>Intelligence that connects</span>
         </div>
       </div>
     </div>
