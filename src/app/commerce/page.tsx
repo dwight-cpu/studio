@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo, Suspense, useEffect } from "react";
@@ -349,6 +350,8 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
     }
   };
 
+  const suggestedCategories = uniqueCategories.filter(c => c !== 'all').slice(0, 4);
+
   return (
     <div className="flex flex-col gap-6 pb-24 md:pb-32">
         <BackButton />
@@ -404,8 +407,8 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
 
         <div className="sticky top-[65px] md:top-[80px] z-30 flex flex-col gap-4">
             <Card className="p-2 md:p-3 shadow-xl border-border border-2 backdrop-blur-xl bg-white/90">
-                <div className="flex flex-col lg:flex-row gap-2 md:gap-4 items-center">
-                    <div className="relative flex-grow w-full">
+                <div className="flex flex-col lg:grid lg:grid-cols-12 gap-2 md:gap-4 items-center">
+                    <div className="relative flex-grow w-full lg:col-span-8">
                         <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary opacity-50" />
                         <Input 
                             placeholder={t.marketplace.searchPlaceholder} 
@@ -414,9 +417,9 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                             onChange={(e) => setSearchTerm(e.target.value)} 
                         />
                     </div>
-                    <div className="flex items-center gap-2 w-full lg:w-auto">
+                    <div className="flex items-center gap-2 w-full lg:col-span-4">
                         <Select value={sortBy} onValueChange={setSortBy}>
-                            <SelectTrigger className="h-11 md:h-12 w-full lg:w-[200px] text-xs font-bold uppercase tracking-widest bg-muted/30 border-border shadow-sm">
+                            <SelectTrigger className="h-11 md:h-12 w-full text-xs font-bold uppercase tracking-widest bg-muted/30 border-border shadow-sm">
                                 <SelectValue placeholder={t.marketplace.sortBy} />
                             </SelectTrigger>
                             <SelectContent>
@@ -505,6 +508,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                             size="icon" 
                             className={cn("h-8 w-8 rounded-lg", viewMode === 'grid' ? "bg-white shadow-sm text-primary" : "opacity-40")}
                             onClick={() => setViewMode('grid')}
+                            aria-label="Grid View"
                         >
                             <LayoutGrid className="h-4 w-4" />
                         </Button>
@@ -513,6 +517,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                             size="icon" 
                             className={cn("h-8 w-8 rounded-lg", viewMode === 'list' ? "bg-white shadow-sm text-primary" : "opacity-40")}
                             onClick={() => setViewMode('list')}
+                            aria-label="List View"
                         >
                             <List className="h-4 w-4" />
                         </Button>
@@ -550,21 +555,33 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                     </div>
                 ) : (
                     <Card className="flex flex-col items-center justify-center p-12 md:p-24 text-center border-dashed border-2 bg-muted/10 border-border">
-                        <div className="bg-muted p-6 rounded-full mb-6 ring-8 ring-muted/30">
+                        <div className="bg-muted p-6 rounded-full mb-6 ring-8 ring-muted/5">
                             <Search className="h-10 w-10 md:h-12 md:w-12 text-muted-foreground opacity-50" />
                         </div>
                         <h3 className="text-xl md:text-2xl font-black font-headline uppercase italic tracking-tight text-foreground">{t.marketplace.noResults.split('.')[0]}</h3>
-                        <p className="text-sm text-muted-foreground max-w-xs mt-3 font-semibold uppercase tracking-wider leading-relaxed">
+                        <p className="text-sm text-muted-foreground max-w-xs mt-3 font-semibold uppercase tracking-wider leading-relaxed mb-8">
                             {t.marketplace.noResults.split('.')[1]}
                         </p>
-                        <Button variant="outline" className="mt-8 font-bold uppercase tracking-widest text-xs h-11 px-8 border-border bg-white" onClick={() => {
-                            setSearchTerm('');
-                            setSelectedCategory('all');
-                            setPriceRange([0, 10000]);
-                            setMinRating(0);
-                        }}>
-                            Reset Infrastructure Search
-                        </Button>
+                        
+                        <div className="space-y-4 w-full max-w-md">
+                            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">Suggested Infrastructure Domains</p>
+                            <div className="flex flex-wrap justify-center gap-2">
+                                {suggestedCategories.map(cat => (
+                                    <Button key={cat} variant="outline" size="sm" className="h-9 px-4 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white" onClick={() => setSelectedCategory(cat)}>
+                                        {cat}
+                                    </Button>
+                                ))}
+                            </div>
+                            <Separator className="my-6" />
+                            <Button variant="outline" className="w-full font-bold uppercase tracking-widest text-xs h-11 px-8 border-border bg-white" onClick={() => {
+                                setSearchTerm('');
+                                setSelectedCategory('all');
+                                setPriceRange([0, 10000]);
+                                setMinRating(0);
+                            }}>
+                                Reset Search Parameters
+                            </Button>
+                        </div>
                     </Card>
                 )}
             </main>

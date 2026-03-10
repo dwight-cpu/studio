@@ -65,11 +65,12 @@ export function BrandIdentity({ name, logoPath, logoUrl, size = 'md', className,
         );
     }
 
+    // Explicitly show the typographic fallback if there's an error or no URL
     if (hasError || (!finalUrl && !isStorageLoading)) {
         return (
             <div 
                 className={cn(
-                    "flex items-center justify-center rounded-lg border font-black text-white text-center uppercase p-1 leading-none shadow-lg ring-1 ring-inset ring-white/10 overflow-hidden shrink-0", 
+                    "flex items-center justify-center rounded-lg border font-black text-white text-center uppercase p-1 leading-none shadow-lg ring-1 ring-inset ring-white/10 overflow-hidden shrink-0 transition-opacity duration-300", 
                     sizeMap[size],
                     fontMap[size],
                     initials.length > 6 && size === 'sm' ? "text-[8px] tracking-tighter" : "",
@@ -85,7 +86,7 @@ export function BrandIdentity({ name, logoPath, logoUrl, size = 'md', className,
 
     return (
         <div className={cn(
-            "shrink-0 relative rounded-lg border bg-white p-1.5 shadow-sm overflow-hidden flex items-center justify-center", 
+            "shrink-0 relative rounded-lg border bg-white p-1.5 shadow-sm overflow-hidden flex items-center justify-center transition-all duration-300", 
             sizeMap[size], 
             className
         )}>
@@ -105,7 +106,10 @@ export function BrandIdentity({ name, logoPath, logoUrl, size = 'md', className,
                 )} 
                 referrerPolicy="no-referrer"
                 onLoad={() => setIsImageLoaded(true)}
-                onError={() => setHasError(true)}
+                onError={() => {
+                    console.warn(`BrandIdentity: Failed to load logo for ${name}. Falling back to typography.`);
+                    setHasError(true);
+                }}
             />
         </div>
     );

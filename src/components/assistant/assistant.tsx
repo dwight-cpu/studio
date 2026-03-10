@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useRef, useEffect, useTransition } from 'react';
@@ -5,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { X, Send, Bot, User, ArrowRight, Loader2, Maximize, Minimize, Mic, MicOff, Share2 } from 'lucide-react';
+import { X, Send, Bot, User, ArrowRight, Loader2, Maximize, Minimize, Mic, MicOff, Share2, GripHorizontal } from 'lucide-react';
 import { AnimatePresence, motion, useDragControls } from 'framer-motion';
 import { runAssistant, generateAudioForText } from '@/app/actions/assistant-action';
 import type { AssistantMessage } from '@/lib/types';
@@ -286,46 +287,51 @@ export function AssistantChatWindow() {
               isExpanded ? "w-[90vw] max-w-[800px] h-[80vh]" : "w-full max-w-md h-[70vh] max-h-[600px]"
             )}
           >
-            <Card className="w-full h-full flex flex-col shadow-2xl">
+            <Card className="w-full h-full flex flex-col shadow-2xl overflow-hidden border-2 border-primary/10">
               <motion.div
                 onPointerDown={(e) => dragControls.start(e)}
-                className="cursor-grab active:cursor-grabbing"
+                className="cursor-grab active:cursor-grabbing bg-muted/30 border-b relative"
               >
-                <CardHeader className="flex-row items-center justify-between">
+                <div className="absolute top-1 left-1/2 -translate-x-1/2 opacity-20">
+                    <GripHorizontal className="h-4 w-4" />
+                </div>
+                <CardHeader className="flex-row items-center justify-between py-4">
                   <div className="flex items-center gap-3">
-                      <Bot className="h-8 w-8 text-primary" />
+                      <div className="bg-primary/10 p-2 rounded-xl">
+                        <Bot className="h-6 w-6 text-primary" />
+                      </div>
                       <div>
-                        <CardTitle>Letnix Assistant</CardTitle>
-                        <CardDescription className="text-sm">Your AI guide to the IT Marketplace</CardDescription>
+                        <CardTitle className="text-sm font-black uppercase tracking-tight">Letnix Assistant</CardTitle>
+                        <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-primary/60">Global Strategy Guide</CardDescription>
                       </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                      <Button variant="ghost" size="icon" onClick={handleShare} className="h-8 w-8">
-                          <Share2 className="h-5 w-5" />
+                  <div className="flex items-center gap-1">
+                      <Button variant="ghost" size="icon" onClick={handleShare} className="h-8 w-8 hover:bg-primary/5" aria-label="Share Chat">
+                          <Share2 className="h-4 w-4" />
                       </Button>
-                      <Button variant="ghost" size="icon" onClick={handleToggleExpand} className="h-8 w-8">
-                          {isExpanded ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}
+                      <Button variant="ghost" size="icon" onClick={handleToggleExpand} className="h-8 w-8 hover:bg-primary/5" aria-label={isExpanded ? "Minimize" : "Maximize"}>
+                          {isExpanded ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
                       </Button>
-                      <Button variant="ghost" size="icon" onClick={handleClose} className="h-8 w-8">
-                          <X className="h-5 w-5" />
+                      <Button variant="ghost" size="icon" onClick={handleClose} className="h-8 w-8 hover:bg-destructive/5 hover:text-destructive" aria-label="Close Assistant">
+                          <X className="h-4 w-4" />
                       </Button>
                   </div>
                 </CardHeader>
               </motion.div>
-              <CardContent className="flex-1 overflow-hidden p-0">
+              <CardContent className="flex-1 overflow-hidden p-0 bg-white">
                 <ScrollArea className="h-full" ref={scrollAreaRef}>
                   <div className="p-4 space-y-4">
                      <div className={cn('flex items-start gap-3', 'justify-start')}>
                        <AvatarIcon><Bot className="h-5 w-5" /></AvatarIcon>
                        <div className="flex flex-col gap-2 max-w-[85%]">
-                          <div className={cn('rounded-lg px-3 py-2', 'prose prose-sm max-w-full break-words', 'bg-muted')}>
+                          <div className={cn('rounded-2xl px-4 py-3', 'prose prose-sm max-w-full break-words', 'bg-muted/50 border shadow-sm')}>
                             <ReactMarkdown>Welcome to the Letnix IT Marketplace! How can I help you find or compare services today?</ReactMarkdown>
                           </div>
                         </div>
                      </div>
                     {messages.map((msg) => (
                       <div key={msg.id} className={cn('flex w-full items-start gap-3', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
-                        {msg.role === 'model' && <AvatarIcon><Bot className="h-5 w-5" /></AvatarIcon>}
+                        {msg.role === 'model' && <AvatarIcon><Bot className="h-5 w-5 text-primary" /></AvatarIcon>}
                         <div className="flex flex-col gap-1 items-start max-w-[85%]">
                           {msg.audio && (
                             <audio controls src={msg.audio} className="w-full h-10 mb-2">
@@ -333,9 +339,9 @@ export function AssistantChatWindow() {
                             </audio>
                           )}
                           <div className={cn(
-                            'rounded-lg px-3 py-2',
+                            'rounded-2xl px-4 py-3 shadow-sm border',
                             'prose prose-sm max-w-full break-words',
-                            msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'
+                            msg.role === 'user' ? 'bg-primary text-primary-foreground border-primary' : 'bg-muted/50 border-border'
                           )}>
                             {msg.content.map((part, partIndex) => (
                               <div key={partIndex} className="break-words">
@@ -348,21 +354,21 @@ export function AssistantChatWindow() {
                             ))}
                           </div>
                         </div>
-                        {msg.role === 'user' && <AvatarIcon><User className="h-5 w-5" /></AvatarIcon>}
+                        {msg.role === 'user' && <AvatarIcon className="bg-primary/10 border-primary/20"><User className="h-5 w-5 text-primary" /></AvatarIcon>}
                       </div>
                     ))}
                     {isPending && (
                         <div className="flex gap-3 justify-start">
-                             <AvatarIcon><Bot className="h-5 w-5" /></AvatarIcon>
-                             <div className="rounded-lg px-3 py-2 bg-muted flex items-center">
-                                <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                             <AvatarIcon><Bot className="h-5 w-5 text-primary animate-pulse" /></AvatarIcon>
+                             <div className="rounded-2xl px-4 py-3 bg-muted/50 border flex items-center">
+                                <Loader2 className="h-5 w-5 animate-spin text-primary/40" />
                              </div>
                         </div>
                     )}
                   </div>
                 </ScrollArea>
               </CardContent>
-              <CardFooter>
+              <CardFooter className="p-4 bg-muted/10 border-t">
                 <div className="relative w-full flex items-center gap-2">
                   <Input
                     placeholder="Ask about a service or to compare categories..."
@@ -370,25 +376,29 @@ export function AssistantChatWindow() {
                     onChange={(e) => setInput(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleSend()}
                     disabled={isPending}
-                    className="h-11"
+                    className="h-12 bg-white rounded-xl shadow-inner border-border focus-visible:ring-primary"
                   />
-                  <Button
-                    size="icon"
-                    className="h-8 w-8"
-                    onClick={handleToggleRecording}
-                    disabled={isPending}
-                    variant={isRecording ? 'destructive' : 'ghost'}
-                  >
-                    {isRecording ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-                  </Button>
-                  <Button
-                    size="icon"
-                    className="h-8 w-8"
-                    onClick={handleSend}
-                    disabled={isPending || !input.trim()}
-                  >
-                    <Send className="h-4 w-4" />
-                  </Button>
+                  <div className="flex items-center gap-1">
+                    <Button
+                        size="icon"
+                        className="h-10 w-10 rounded-xl"
+                        onClick={handleToggleRecording}
+                        disabled={isPending}
+                        variant={isRecording ? 'destructive' : 'ghost'}
+                        aria-label={isRecording ? "Stop Recording" : "Voice Input"}
+                    >
+                        {isRecording ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5 text-primary" />}
+                    </Button>
+                    <Button
+                        size="icon"
+                        className="h-10 w-10 rounded-xl shadow-lg shadow-primary/20"
+                        onClick={handleSend}
+                        disabled={isPending || !input.trim()}
+                        aria-label="Send Message"
+                    >
+                        <Send className="h-5 w-5" />
+                    </Button>
+                  </div>
                 </div>
               </CardFooter>
             </Card>
@@ -399,8 +409,8 @@ export function AssistantChatWindow() {
   );
 }
 
-const AvatarIcon = ({ children }: { children: React.ReactNode }) => (
-    <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center shrink-0 border">
+const AvatarIcon = ({ children, className }: { children: React.ReactNode, className?: string }) => (
+    <div className={cn("w-9 h-9 rounded-full bg-secondary flex items-center justify-center shrink-0 border shadow-sm", className)}>
         {children}
     </div>
 );
@@ -428,10 +438,11 @@ export function FloatingWidgetButton() {
           >
             <Button
               size="icon"
-              className="rounded-full w-14 h-14 shadow-lg"
+              className="rounded-2xl w-16 h-16 shadow-2xl shadow-primary/20 hover:scale-105 transition-transform"
               onClick={() => setOpen(true)}
+              aria-label="Open AI Assistant"
             >
-              <Bot className="h-7 w-7" />
+              <Bot className="h-8 w-8" />
             </Button>
           </motion.div>
         )}
