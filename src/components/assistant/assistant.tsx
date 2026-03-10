@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useRef, useEffect, useTransition } from 'react';
@@ -38,7 +37,7 @@ function ToolButton({ toolRequest, onAction }: { toolRequest: any; onAction: (ur
     );
   }
    if (toolRequest.name === 'initiateContract' || toolRequest.name === 'initiateServiceRequest') {
-    const serviceUrl = toolRequest.output.match(/redirect to: (.*)/)?.[1];
+    const serviceUrl = toolRequest.output?.match(/redirect to: (.*)/)?.[1] || toolRequest.input?.url;
     if (serviceUrl) {
       return (
         <Button

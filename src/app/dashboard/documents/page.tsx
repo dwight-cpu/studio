@@ -141,13 +141,15 @@ export default function DocumentsPage() {
 
     // Delete doc from Firestore
     const docRef = doc(firestore, 'users', user.uid, 'documents', document.id);
-    try {
-        await deleteDoc(docRef);
-        toast({ title: 'File Deleted', description: 'The file has been permanently deleted.' });
-    } catch (error: any) {
-        console.error("Firestore Delete error:", error);
-        toast({ variant: 'destructive', title: 'Firestore Delete Failed', description: error.message });
-    }
+    deleteDoc(docRef).catch((serverError) => {
+        const permissionError = new FirestorePermissionError({
+            path: docRef.path,
+            operation: 'delete',
+        });
+        errorEmitter.emit('permission-error', permissionError);
+    });
+    
+    toast({ title: 'File Deleted', description: 'The deletion request has been initiated.' });
   };
 
   if (isUserLoading) {

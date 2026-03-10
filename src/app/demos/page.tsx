@@ -36,7 +36,7 @@ function DemoCategoryCard({ category, services, index }: { category: string; ser
                 <CardHeader className="p-5 space-y-1">
                     <div className="flex items-center justify-between">
                         <div className="inline-flex items-center rounded-lg border border-primary/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.2em] bg-primary/5 text-primary">
-                            {services.length} Live Solutions
+                            {services.length} {t.showcase.liveSolutions}
                         </div>
                         <Layers className="h-4 w-4 text-muted-foreground opacity-30 group-hover:text-primary transition-colors group-hover:opacity-100" />
                     </div>
@@ -50,6 +50,7 @@ function DemoCategoryCard({ category, services, index }: { category: string; ser
                         className="object-cover transition-transform duration-1000 group-hover:scale-110"
                         data-ai-hint={representativeService.imageHint}
                         loading="lazy"
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                     />
                     <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-500 backdrop-blur-[3px]">
                         <motion.div 
@@ -64,7 +65,7 @@ function DemoCategoryCard({ category, services, index }: { category: string; ser
                 </CardContent>
                 <CardFooter className="p-5 bg-muted/10">
                     <div className="flex items-center justify-between w-full">
-                        <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-[0.15em]">INTERACTIVE DEMOS AVAILABLE</span>
+                        <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-[0.15em]">{t.showcase.interactiveAvailable}</span>
                         <ArrowRight className="h-4 w-4 text-primary group-hover:translate-x-1.5 transition-transform" />
                     </div>
                 </CardFooter>
@@ -122,7 +123,7 @@ export default function DemosPage() {
                     </div>
                     <div className="space-y-4">
                         <h1 className="text-4xl md:text-7xl font-black tracking-tighter uppercase italic leading-[0.95]">
-                            {t.showcase.title.split(' ')[0]} <span className="text-primary">{t.showcase.title.split(' ')[1] || 'Showcase'}</span>
+                            {t.showcase.titleStart} <span className="text-primary">{t.showcase.titleHighlight}</span>
                         </h1>
                         <p className="text-muted-foreground text-lg md:text-xl leading-relaxed max-w-md font-medium">
                             {t.showcase.subtitle}
@@ -162,6 +163,7 @@ export default function DemosPage() {
                         className="object-cover"
                         data-ai-hint="collaboration meeting"
                         priority
+                        sizes="(max-width: 768px) 100vw, 50vw"
                     />
                     <div className="absolute inset-0 bg-gradient-to-r from-card via-card/20 md:via-transparent to-transparent" />
                 </div>
@@ -172,8 +174,8 @@ export default function DemosPage() {
         <div className="space-y-10">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 border-b border-white/5 pb-10">
                 <div className="space-y-3">
-                    <h2 className="text-3xl md:text-5xl font-black uppercase italic tracking-tighter">Solution Domains</h2>
-                    <p className="text-sm text-muted-foreground font-bold uppercase tracking-[0.2em] opacity-70">Curated interactive showcases across our verified ecosystem.</p>
+                    <h2 className="text-3xl md:text-5xl font-black uppercase italic tracking-tighter">{t.showcase.categoriesTitle}</h2>
+                    <p className="text-sm text-muted-foreground font-bold uppercase tracking-[0.2em] opacity-70">{t.showcase.categoriesDesc}</p>
                 </div>
                 <div className="flex flex-col sm:flex-row items-center gap-5">
                     <div className="relative w-full sm:w-80">

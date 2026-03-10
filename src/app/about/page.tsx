@@ -65,7 +65,7 @@ export default function AboutPage() {
                         {t.about.title}
                     </div>
                     <h1 className="text-4xl md:text-6xl font-black font-headline tracking-tight leading-tight">
-                        {t.about.headline.split('Strategy')[0]} <span className="text-primary italic">Strategy</span> {t.about.headline.split('Strategy')[1]}
+                        {t.about.headlineStart} <span className="text-primary italic">{t.about.headlineHighlight}</span> {t.about.headlineEnd}
                     </h1>
                     <p className="text-lg text-muted-foreground leading-relaxed font-medium">
                         Letnix delivers end-to-end telecommunications and security solutions through deep industry expertise and AI-driven execution.
@@ -73,7 +73,14 @@ export default function AboutPage() {
                 </div>
                 <div className="relative h-64 lg:h-full w-full min-h-[400px]">
                      {isLoadingAboutImage ? <Skeleton className="h-full w-full"/> : (
-                        <Image src={aboutContent.imageUrl} alt={aboutContent.imageHint} fill className="object-cover" data-ai-hint={aboutContent.imageHint} />
+                        <Image 
+                            src={aboutContent.imageUrl} 
+                            alt={aboutContent.imageHint} 
+                            fill 
+                            className="object-cover" 
+                            data-ai-hint={aboutContent.imageHint} 
+                            sizes="(max-width: 1024px) 100vw, 50vw"
+                        />
                      )}
                      <div className="absolute inset-0 bg-gradient-to-r from-card lg:from-transparent to-transparent" />
                 </div>
@@ -98,10 +105,10 @@ export default function AboutPage() {
                     <div className="bg-secondary/10 p-3 rounded-xl w-fit mb-4">
                         <ShieldCheck className="h-6 w-6 text-chart-2" />
                     </div>
-                    <CardTitle className="text-2xl font-black font-headline">Our Commitment</CardTitle>
+                    <CardTitle className="text-2xl font-black font-headline">{t.about.commitmentTitle}</CardTitle>
                 </CardHeader>
                 <CardContent className="text-muted-foreground leading-relaxed font-medium">
-                    We identify and deliver the right solutions using proven and emerging technologies. Our consultative approach bridges the gap between business goals, IT strategy, and ROI.
+                    {t.about.commitmentText}
                 </CardContent>
             </Card>
         </div>
@@ -122,6 +129,7 @@ export default function AboutPage() {
                                 fill 
                                 className="object-cover object-top" 
                                 data-ai-hint={member.imageHint} 
+                                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                             />
                             <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A] to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
                         </div>

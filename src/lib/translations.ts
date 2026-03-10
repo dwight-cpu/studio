@@ -180,7 +180,8 @@ export const translations = {
       }
     },
     showcase: {
-      title: "The Showcase",
+      titleStart: "The",
+      titleHighlight: "Showcase",
       subtitle: "Experience the world's leading technology platforms through verified walkthroughs and sandbox trials.",
       searchPlaceholder: "Filter technology domains...",
       enterShowcase: "Enter Domain Showcase",
@@ -191,7 +192,9 @@ export const translations = {
     },
     about: {
       title: "Our Story",
-      headline: "We bridge the gap between Strategy and Technology.",
+      headlineStart: "We bridge the gap between",
+      headlineHighlight: "Strategy",
+      headlineEnd: "and Technology.",
       missionTitle: "Our Mission",
       missionText: "To simplify complex technology decisions for global enterprises while strengthening security.",
       teamTitle: "Executive Leadership",
@@ -419,7 +422,7 @@ export const translations = {
         subtitle: "Defina su próximo paso operativo.",
         execute: "Ejecutar Perfil",
         executeDesc: "Proceder a la verificación segura y despacho del proveedor.",
-        expand: "Ampliar Alcance",
+        expand: "Explorar Más",
         expandDesc: "Volver al ecosistema para buscar capacidades adicionales.",
         process: "Procesar Compromiso",
         loginToContinue: "Iniciar Sesión para Continuar"
@@ -435,7 +438,8 @@ export const translations = {
       }
     },
     showcase: {
-      title: "El Escaparate",
+      titleStart: "El",
+      titleHighlight: "Escaparate",
       subtitle: "Experimente las plataformas tecnológicas líderes en el mundo a través de recorridos verificados.",
       searchPlaceholder: "Filtrar dominios tecnológicos...",
       enterShowcase: "Entrar al Escaparate",
@@ -446,7 +450,9 @@ export const translations = {
     },
     about: {
       title: "Nuestra Historia",
-      headline: "Cerramos la brecha entre la estrategia y la tecnología.",
+      headlineStart: "Cerramos la brecha entre la",
+      headlineHighlight: "Estrategia",
+      headlineEnd: "y la Tecnología.",
       missionTitle: "Nuestra Misión",
       missionText: "Simplificar las decisiones tecnológicas complejas para empresas globales mientras se fortalece la seguridad.",
       teamTitle: "Liderazgo Ejecutivo",
@@ -690,7 +696,8 @@ export const translations = {
       }
     },
     showcase: {
-      title: "La Vitrine",
+      titleStart: "La",
+      titleHighlight: "Vitrine",
       subtitle: "Découvrez les meilleures plateformes via des démos vérifiées.",
       searchPlaceholder: "Filtrer les domaines...",
       enterShowcase: "Entrer dans la Vitrine",
@@ -701,7 +708,9 @@ export const translations = {
     },
     about: {
       title: "Notre Histoire",
-      headline: "Nous comblons le fossé entre stratégie et technologie.",
+      headlineStart: "Nous comblons le fossé entre la",
+      headlineHighlight: "Stratégie",
+      headlineEnd: "et la Technologie.",
       missionTitle: "Notre Mission",
       missionText: "Simplifier les choix technologiques pour les entreprises mondiales.",
       teamTitle: "Direction"
@@ -943,7 +952,8 @@ export const translations = {
       }
     },
     showcase: {
-      title: "Showcase",
+      titleStart: "Der",
+      titleHighlight: "Showcase",
       subtitle: "Erleben Sie IT-Plattformen in verifizierten Walkthroughs.",
       searchPlaceholder: "Bereiche filtern...",
       enterShowcase: "Bereich betreten",
@@ -954,7 +964,9 @@ export const translations = {
     },
     about: {
       title: "Unsere Geschichte",
-      headline: "Wir verbinden Strategie mit Technologie.",
+      headlineStart: "Wir verbinden die",
+      headlineHighlight: "Strategie",
+      headlineEnd: "mit der Technologie.",
       missionTitle: "Mission",
       missionText: "IT-Entscheidungen für Unternehmen weltweit vereinfachen.",
       teamTitle: "Geschäftsführung"
@@ -1196,7 +1208,8 @@ export const translations = {
       }
     },
     showcase: {
-      title: "ショーケース",
+      titleStart: "製品",
+      titleHighlight: "ショーケース",
       subtitle: "検証済みのウォークスルーを通じて、世界をリードするテクノロジーを体験。",
       searchPlaceholder: "テクノロジードメインを絞り込む...",
       enterShowcase: "ドメイン・ショーケースに入る",
@@ -1207,7 +1220,9 @@ export const translations = {
     },
     about: {
       title: "私たちの物語",
-      headline: "戦略とテクノロジーの架け橋となります。",
+      headlineStart: "私たちは",
+      headlineHighlight: "戦略",
+      headlineEnd: "とテクノロジーの架け橋となります。",
       missionTitle: "私たちのミッション",
       missionText: "グローバル企業の複雑なテクノロジーの決定を簡素化し、セキュリティを強化すること。",
       teamTitle: "エグゼクティブ・リーダーシップ"
@@ -1433,7 +1448,7 @@ export const translations = {
         subtitle: "确定您的下一步操作。",
         execute: "确定配置",
         executeDesc: "进行安全验证和供应商派发。",
-        expand: "扩大范围",
+        expand: "寻找更多",
         expandDesc: "返回生态系统寻找更多功能。",
         process: "处理确定项",
         loginToContinue: "登录以继续"
@@ -1449,7 +1464,8 @@ export const translations = {
       }
     },
     showcase: {
-      title: "产品展示",
+      titleStart: "产品",
+      titleHighlight: "展示",
       subtitle: "通过经验证的演示和沙盒试用体验全球领先的技术平台。",
       searchPlaceholder: "筛选技术领域...",
       enterShowcase: "进入领域展示",
@@ -1460,7 +1476,9 @@ export const translations = {
     },
     about: {
       title: "品牌故事",
-      headline: "我们连接战略与技术之间的鸿沟。",
+      headlineStart: "我们连接",
+      headlineHighlight: "战略",
+      headlineEnd: "与技术之间的鸿沟。",
       missionTitle: "我们的使命",
       missionText: "简化全球企业的复杂技术决策，同时加强安全性。",
       teamTitle: "执行领导团队"
@@ -1509,7 +1527,7 @@ export const translations = {
       step2Title: "2. 智能匹配",
       step2Desc: "AI 为您展示排名前 3 的资深供应商。",
       step3Title: "3. 快速通道",
-      step3Desc: "直接发起请求并无缝签署合同。"
+      step3Desc: "直接发起请求并无缝签署合同。",
     },
     buttons: {
       getStarted: "进入市场",

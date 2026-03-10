@@ -38,12 +38,12 @@ function SummaryPageContent() {
     setIsClient(true);
   }, []);
 
-
-  const tax = total * 0.08;
-  const finalTotal = total + tax;
+  const subtotal = Number(total) || 0;
+  const tax = subtotal * 0.08;
+  const finalTotal = subtotal + tax;
 
   const handlePriceBlur = (itemId: string, currentPrice: string | number) => {
-    const numericPrice = parseFloat(String(currentPrice));
+    const numericPrice = parseFloat(String(currentPrice).replace(/[^0-9.]/g, ''));
     const price = isNaN(numericPrice) || numericPrice < 0 ? 0 : numericPrice;
     updatePrice(itemId, price);
   };
@@ -171,7 +171,7 @@ function SummaryPageContent() {
                                 min="1"
                                 value={item.quantity} 
                                 className="w-20 h-9 bg-card/50 border-none font-bold text-xs ring-1 ring-white/10" 
-                                onChange={(e) => updateQuantity(item.id, parseInt(e.target.value, 10))}
+                                onChange={(e) => updateQuantity(item.id, parseInt(e.target.value, 10) || 1)}
                             />
                             </TableCell>
                             <TableCell className="text-right">
@@ -207,7 +207,7 @@ function SummaryPageContent() {
                 <CardContent className="space-y-4">
                     <div className="flex justify-between text-sm font-medium">
                         <span className="text-muted-foreground uppercase tracking-wider">{t.cart.financial.subtotal}</span>
-                        <span className="font-mono font-bold">${total.toLocaleString()}</span>
+                        <span className="font-mono font-bold">${subtotal.toLocaleString()}</span>
                     </div>
                     <div className="flex justify-between text-sm font-medium">
                         <span className="text-muted-foreground uppercase tracking-wider">{t.cart.financial.tax}</span>
