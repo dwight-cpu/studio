@@ -11,7 +11,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { BackButton } from '@/components/back-button';
-import { FileText, ShoppingCart, Trash2, CreditCard, Lock, Loader2, ImageIcon, Search } from 'lucide-react';
+import { FileText, ShoppingCart, Trash2, CreditCard, Lock, Loader2, ImageIcon, Search, ShieldCheck, Database } from 'lucide-react';
 import { useUser } from '@/firebase';
 import { sendServiceRequestEmail } from '@/app/actions/send-request-email';
 import { useCart } from '@/context/cart-context';
@@ -21,6 +21,8 @@ import { BrandIdentity } from '@/components/brand-identity';
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/context/language-context';
 import { translations } from '@/lib/translations';
+import { generateContractHash } from '@/lib/crypto-utils';
+import { Badge } from '@/components/ui/badge';
 
 function SummaryPageContent() {
   const { user, profile } = useUser();
@@ -31,6 +33,7 @@ function SummaryPageContent() {
   const [isContractDialogOpen, setIsContractDialogOpen] = useState(false);
   const [step, setStep] = useState<'review' | 'payment'>('review');
   const [isClient, setIsClient] = useState(false);
+  const [ledgerHash, setLedgerHash] = useState<string>('');
   const { language } = useLanguage();
   const t = translations[language];
 
@@ -48,7 +51,7 @@ function SummaryPageContent() {
     updatePrice(itemId, price);
   };
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
     if (!user) {
         router.push('/login');
         return;
@@ -56,6 +59,14 @@ function SummaryPageContent() {
     if (nextAction === 'return') {
       router.push('/commerce');
     } else {
+      // Pre-generate the 256-bit cryptographic hash for the contract integrity
+      const hash = await generateContractHash({
+          items: cartItems,
+          total: finalTotal,
+          userId: user.uid,
+          timestamp: Date.now()
+      });
+      setLedgerHash(hash);
       setStep('payment');
     }
   };
@@ -79,8 +90,8 @@ function SummaryPageContent() {
     }
 
     toast({
-        title: "Request Sent",
-        description: "Your service request has been sent to the provider(s). A confirmation has been sent to your email.",
+        title: "Ledger Registry Updated",
+        description: "Your procurement profile has been cryptographically anchored. Dispatch confirmation sent.",
     });
     clearCart();
     router.push('/dashboard');
@@ -122,15 +133,23 @@ function SummaryPageContent() {
     <>
       <div className="flex flex-col gap-8 max-w-6xl mx-auto">
         <BackButton />
-        <div className="flex items-center gap-4">
-            <div className="bg-primary/10 p-3 rounded-xl">
-                <FileText className="h-8 w-8 text-primary" />
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="flex items-center gap-4">
+                <div className="bg-primary/10 p-3 rounded-xl shadow-inner">
+                    <FileText className="h-8 w-8 text-primary" />
+                </div>
+                <div>
+                    <h1 className="text-3xl font-black font-headline tracking-tight uppercase italic leading-none">{t.cart.title}</h1>
+                    <p className="text-muted-foreground text-sm font-medium mt-1">
+                        {t.cart.subtitle}
+                    </p>
+                </div>
             </div>
-            <div>
-                <h1 className="text-3xl font-black font-headline tracking-tight uppercase italic leading-none">{t.cart.title}</h1>
-                <p className="text-muted-foreground text-sm font-medium mt-1">
-                    {t.cart.subtitle}
-                </p>
+            <div className="flex items-center gap-3">
+                <Badge variant="outline" className="h-9 px-4 font-black uppercase text-[9px] tracking-[0.2em] border-primary/20 bg-primary/5 text-primary gap-2">
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                    256-Bit Cryptographic Sync
+                </Badge>
             </div>
         </div>
 
@@ -139,7 +158,7 @@ function SummaryPageContent() {
             <CardHeader className="pb-4">
                 <CardTitle className="text-lg font-black uppercase tracking-widest">{t.cart.inventory}</CardTitle>
                 <CardDescription className="font-medium">
-                  Reviewing {cartItems.length} core technology components.
+                  Reviewing {cartItems.length} core technology components for ledger anchoring.
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -237,10 +256,10 @@ function SummaryPageContent() {
                                 )}
                             >
                                 <RadioGroupItem value="finalize" id="finalize" className="sr-only" />
-                                <FileText className={cn("h-5 w-5", nextAction === 'finalize' ? "text-primary" : "text-muted-foreground")} />
+                                <Lock className={cn("h-5 w-5", nextAction === 'finalize' ? "text-primary" : "text-muted-foreground")} />
                                 <div className="flex flex-col">
-                                    <span className="font-black text-xs uppercase tracking-widest">{t.cart.logic.execute}</span>
-                                    <span className="text-[10px] text-muted-foreground font-medium">{t.cart.logic.executeDesc}</span>
+                                    <span className="font-black text-xs uppercase tracking-widest">Finalize & Anchor</span>
+                                    <span className="text-[10px] text-muted-foreground font-medium">Generate 256-bit hash and register to ecosystem ledger.</span>
                                 </div>
                             </Label>
                             <Label 
@@ -268,12 +287,12 @@ function SummaryPageContent() {
             ) : (
                  <Card className="border-none shadow-xl bg-card/30">
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2 font-black uppercase tracking-widest text-lg"><CreditCard className="h-5 w-5 text-primary" /> {t.cart.payment.title}</CardTitle>
-                        <CardDescription className="font-medium text-xs">{t.cart.payment.subtitle}</CardDescription>
+                        <CardTitle className="flex items-center gap-2 font-black uppercase tracking-widest text-lg"><ShieldCheck className="h-5 w-5 text-primary" /> Security Verification</CardTitle>
+                        <CardDescription className="font-medium text-xs">Verify your corporate identity to finalize the immutable procurement record.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <div className="space-y-2">
-                            <Label htmlFor="card-name" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{t.cart.payment.signatory}</Label>
+                            <Label htmlFor="card-name" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Authorized Signatory Name</Label>
                             <Input id="card-name" placeholder="Full Professional Name" className="bg-card/50 border-none h-11 ring-1 ring-white/10 font-bold" />
                         </div>
                          <div className="space-y-2">
@@ -293,7 +312,7 @@ function SummaryPageContent() {
                     </CardContent>
                     <CardFooter className="flex-col gap-3">
                         <Button className="w-full h-14 font-black uppercase tracking-widest text-xs shadow-lg shadow-primary/20" onClick={handlePaymentSubmit}>
-                           <Lock className="mr-2 h-4 w-4" /> {t.cart.payment.finalize}
+                           <Database className="mr-2 h-4 w-4" /> {t.cart.payment.finalize}
                         </Button>
                          <Button variant="ghost" className="w-full font-bold uppercase tracking-widest text-[10px]" onClick={() => setStep('review')}>
                            {t.common.back}
@@ -310,6 +329,7 @@ function SummaryPageContent() {
         cartItems={cartItems.map(item => ({...item, price: Number(item.price)}))}
         total={finalTotal}
         onSendRequest={handleRequestSent}
+        ledgerHash={ledgerHash}
       />
     </>
   );

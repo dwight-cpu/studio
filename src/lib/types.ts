@@ -157,6 +157,7 @@ export type Transaction = {
   status: 'Initiated' | 'In Progress' | 'Completed' | 'Cancelled';
   date: string;
   amount: number;
+  ledgerHash?: string;
 };
 
 export type Message = {

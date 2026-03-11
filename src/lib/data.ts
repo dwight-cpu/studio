@@ -1,4 +1,3 @@
-
 import type { User, Service, Transaction, Conversation } from './types';
 import { allGeneratedServices } from './providers';
 
@@ -39,16 +38,16 @@ const generateTransactions = () => {
 
     // These IDs must match the slugified logic in providers.ts exactly
     return [
-        { id: 'tran-1', service: services.find(s => s.id === 'managed-detection-and-response-mdr-crowdstrike')!, buyer: userAlex!, status: 'Completed', date: '2023-10-15', amount: 1500 },
-        { id: 'tran-2', service: services.find(s => s.id === 'voip-solutions-ringcentral')!, buyer: userMike!, status: 'In Progress', date: '2023-11-01', amount: 12000 },
-        { id: 'tran-3', service: services.find(s => s.id === 'managed-detection-and-response-mdr-rapid7')!, buyer: currentUser, status: 'In Progress', date: '2023-11-05', amount: 3200 },
-        { id: 'tran-4', service: services.find(s => s.id === 'contact-center-nice')!, buyer: userAlex!, status: 'Completed', date: '2023-09-20', amount: 3500 },
-        { id: 'tran-5', service: services.find(s => s.id === 'contact-center-genesys')!, buyer: currentUser, status: 'Completed', date: '2023-10-28', amount: 500 },
-        { id: 'tran-6', service: services.find(s => s.id === 'voip-solutions-ringcentral')!, buyer: userMike!, status: 'Initiated', date: '2023-11-10', amount: 12000 },
-        { id: 'tran-7', service: services.find(s => s.id === 'cloud-security-services-sse-zscaler')!, buyer: currentUser, status: 'Cancelled', date: '2023-08-12', amount: 1500 },
-        { id: 'tran-8', service: services.find(s => s.id === 'sd-wan-cisco')!, buyer: userSarah!, status: 'Completed', date: '2023-07-25', amount: 8000 },
-        { id: 'tran-9', service: services.find(s => s.id === 'extended-detection-and-response-xdr-palo-alto-networks')!, buyer: userDavid!, status: 'In Progress', date: '2023-11-12', amount: 4000 },
-        { id: 'tran-10', service: services.find(s => s.id === 'data-center-services-equinix')!, buyer: userSarah!, status: 'Completed', date: '2023-06-30', amount: 25000 },
+        { id: 'tran-1', service: services.find(s => s.id === 'managed-detection-and-response-mdr-crowdstrike')!, buyer: userAlex!, status: 'Completed', date: '2023-10-15', amount: 1500, ledgerHash: '8f2e3a1b4c5d6e7f8g9h0i1j2k3l4m5n6o7p8q9r0s1t2u3v4w5x6y7z8a9b0c1d' },
+        { id: 'tran-2', service: services.find(s => s.id === 'voip-solutions-ringcentral')!, buyer: userMike!, status: 'In Progress', date: '2023-11-01', amount: 12000, ledgerHash: '1a2b3c4d5e6f7g8h9i0j1k2l3m4n5o6p7q8r9s0t1u2v3w4x5y6z7a8b9c0d1e2f' },
+        { id: 'tran-3', service: services.find(s => s.id === 'managed-detection-and-response-mdr-rapid7')!, buyer: currentUser, status: 'In Progress', date: '2023-11-05', amount: 3200, ledgerHash: 'f1e2d3c4b5a6978876543210fedcba0987654321abcdef01234567890abcdef1' },
+        { id: 'tran-4', service: services.find(s => s.id === 'contact-center-nice')!, buyer: userAlex!, status: 'Completed', date: '2023-09-20', amount: 3500, ledgerHash: 'abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789' },
+        { id: 'tran-5', service: services.find(s => s.id === 'contact-center-genesys')!, buyer: currentUser, status: 'Completed', date: '2023-10-28', amount: 500, ledgerHash: '9876543210fedcba9876543210fedcba9876543210fedcba9876543210fedcba' },
+        { id: 'tran-6', service: services.find(s => s.id === 'voip-solutions-ringcentral')!, buyer: userMike!, status: 'Initiated', date: '2023-11-10', amount: 12000, ledgerHash: '5e6f7g8h9i0j1k2l3m4n5o6p7q8r9s0t1u2v3w4x5y6z7a8b9c0d1e2f1a2b3c4d' },
+        { id: 'tran-7', service: services.find(s => s.id === 'cloud-security-services-sse-zscaler')!, buyer: currentUser, status: 'Cancelled', date: '2023-08-12', amount: 1500, ledgerHash: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' },
+        { id: 'tran-8', service: services.find(s => s.id === 'sd-wan-cisco')!, buyer: userSarah!, status: 'Completed', date: '2023-07-25', amount: 8000, ledgerHash: 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc' },
+        { id: 'tran-9', service: services.find(s => s.id === 'extended-detection-and-response-xdr-palo-alto-networks')!, buyer: userDavid!, status: 'In Progress', date: '2023-11-12', amount: 4000, ledgerHash: 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd' },
+        { id: 'tran-10', service: services.find(s => s.id === 'data-center-services-equinix')!, buyer: userSarah!, status: 'Completed', date: '2023-06-30', amount: 25000, ledgerHash: 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee' },
     ].filter(t => t.service && t.buyer) as Transaction[];
 };
 

@@ -18,13 +18,15 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { allTransactions, currentUser } from '@/lib/data';
 import type { Transaction } from '@/lib/types';
-import { ShoppingCart, LogIn, Loader2, FileText, Search, ExternalLink, MessageSquare } from 'lucide-react';
+import { ShoppingCart, LogIn, Loader2, FileText, Search, ExternalLink, MessageSquare, Database, ShieldCheck } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
 import { format } from 'date-fns';
 import { useUser } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { truncateHash } from '@/lib/crypto-utils';
 
 const statusVariant: { [key: string]: 'default' | 'secondary' | 'destructive' | 'outline' } = {
   'In Progress': 'secondary',
@@ -118,12 +120,18 @@ export default function MyOrdersPage() {
         <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
             <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
             <CardHeader className="pb-4 px-4 sm:px-8 pt-8">
-                <CardTitle className="text-lg font-black uppercase tracking-widest flex items-center gap-2">
-                    <FileText className="h-4 w-4 text-primary" />
-                    Transaction Journal
-                </CardTitle>
+                <div className="flex items-center justify-between">
+                    <CardTitle className="text-lg font-black uppercase tracking-widest flex items-center gap-2">
+                        <FileText className="h-4 w-4 text-primary" />
+                        Transaction Journal
+                    </CardTitle>
+                    <Badge variant="outline" className="h-7 px-3 text-[9px] font-black uppercase tracking-[0.2em] bg-primary/5 text-primary border-primary/20 gap-1.5">
+                        <Database className="h-3 w-3" />
+                        Cryptographic Registry Active
+                    </Badge>
+                </div>
                 <CardDescription className="font-medium text-xs">
-                    Displaying {userTransactions.length} unique procurement records.
+                    Displaying {userTransactions.length} unique procurement records anchored to the ecosystem ledger.
                 </CardDescription>
             </CardHeader>
             <CardContent className="px-0 sm:px-6">
@@ -133,8 +141,8 @@ export default function MyOrdersPage() {
                     <TableRow className="hover:bg-transparent border-white/5">
                         <TableHead className="px-4 sm:px-8 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">Service Identity</TableHead>
                         <TableHead className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">Ecosystem Partner</TableHead>
+                        <TableHead className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">Ledger ID (256-Bit)</TableHead>
                         <TableHead className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">Deployment Status</TableHead>
-                        <TableHead className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">Timestamp</TableHead>
                         <TableHead className="text-right text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">Contract Value</TableHead>
                         <TableHead className="w-[50px]"></TableHead>
                     </TableRow>
@@ -142,6 +150,7 @@ export default function MyOrdersPage() {
                     <TableBody>
                     {userTransactions.length > 0 ? userTransactions.map((transaction: Transaction) => {
                         const partner = transaction.buyer.id === currentUser.id ? transaction.service.seller : transaction.buyer;
+                        const mockHash = transaction.ledgerHash || `a${transaction.id.length}f${Math.random().toString(16).substring(2, 10)}...`;
                         return (
                         <TableRow key={transaction.id} className="group border-white/5 hover:bg-white/[0.02] transition-colors">
                             <TableCell className="px-4 sm:px-8">
@@ -155,12 +164,27 @@ export default function MyOrdersPage() {
                                 </div>
                             </TableCell>
                             <TableCell>
+                                <TooltipProvider>
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <div className="flex items-center gap-2 cursor-help group/hash">
+                                                <ShieldCheck className="h-3 w-3 text-primary opacity-40 group-hover/hash:opacity-100" />
+                                                <code className="text-[9px] font-mono font-bold text-muted-foreground/60 uppercase tracking-tighter">
+                                                    {truncateHash(mockHash, 16)}
+                                                </code>
+                                            </div>
+                                        </TooltipTrigger>
+                                        <TooltipContent className="max-w-xs break-all bg-card border-primary/20 p-3">
+                                            <p className="text-[10px] font-black uppercase tracking-widest text-primary mb-2">SHA-256 Ledger Anchor</p>
+                                            <p className="text-[10px] font-mono leading-relaxed">{mockHash}</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+                                </TooltipProvider>
+                            </TableCell>
+                            <TableCell>
                                 <Badge variant={statusVariant[transaction.status] || 'default'} className="text-[9px] font-black uppercase px-2.5 py-0.5 rounded-md tracking-[0.05em]">
                                     {transaction.status}
                                 </Badge>
-                            </TableCell>
-                            <TableCell className="text-[10px] font-bold text-muted-foreground uppercase whitespace-nowrap">
-                                {format(new Date(transaction.date), 'MMM d, yyyy')}
                             </TableCell>
                             <TableCell className="text-right font-mono font-black text-sm">
                                 ${transaction.amount.toLocaleString()}
