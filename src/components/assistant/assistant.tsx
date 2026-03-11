@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useRef, useEffect, useTransition } from 'react';
@@ -128,8 +127,6 @@ export function AssistantChatWindow() {
       };
 
       recognitionRef.current = recognition;
-    } else {
-        console.warn("Speech Recognition API not supported in this browser.");
     }
 
     return () => {
@@ -224,7 +221,6 @@ export function AssistantChatWindow() {
     setInput('');
 
     startTransition(async () => {
-      // 1. Get text-only response from assistant
       const textResponse = await runAssistant({
         history: currentMessages,
         prompt: promptToSend,
@@ -234,13 +230,10 @@ export function AssistantChatWindow() {
       const modelMessage: AssistantMessage = {
         id: modelMessageId,
         ...textResponse,
-        // Audio is initially undefined
       };
 
-      // 2. Display the text message immediately
       setMessages((prev) => [...prev, modelMessage]);
       
-      // 3. Fire-and-forget promise to fetch audio and update state when done
       const textForSpeech = getTtsText(modelMessage.content);
       if (textForSpeech) {
           generateAudioForText(textForSpeech).then(audioUrl => {
@@ -269,7 +262,7 @@ export function AssistantChatWindow() {
 
   return (
     <>
-      <div ref={constraintsRef} className="fixed inset-0 pointer-events-none z-40" />
+      <div ref={constraintsRef} className="fixed inset-0 pointer-events-none z-40" aria-hidden="true" />
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -286,30 +279,32 @@ export function AssistantChatWindow() {
               "fixed bottom-6 right-6 z-50",
               isExpanded ? "w-[90vw] max-w-[800px] h-[80vh]" : "w-full max-w-md h-[70vh] max-h-[600px]"
             )}
+            role="dialog"
+            aria-labelledby="assistant-title"
           >
             <Card className="w-full h-full flex flex-col shadow-2xl overflow-hidden border-2 border-primary/10">
               <motion.div
                 onPointerDown={(e) => dragControls.start(e)}
                 className="cursor-grab active:cursor-grabbing bg-muted/30 border-b relative"
               >
-                <div className="absolute top-1 left-1/2 -translate-x-1/2 opacity-20">
+                <div className="absolute top-1 left-1/2 -translate-x-1/2 opacity-20" aria-hidden="true">
                     <GripHorizontal className="h-4 w-4" />
                 </div>
                 <CardHeader className="flex-row items-center justify-between py-4">
                   <div className="flex items-center gap-3">
                       <div className="bg-primary/10 p-2 rounded-xl">
-                        <Bot className="h-6 w-6 text-primary" />
+                        <Bot className="h-6 w-6 text-primary" aria-hidden="true" />
                       </div>
                       <div>
-                        <CardTitle className="text-sm font-black uppercase tracking-tight">Letnix Assistant</CardTitle>
+                        <CardTitle id="assistant-title" className="text-sm font-black uppercase tracking-tight">Letnix Assistant</CardTitle>
                         <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-primary/60">Global Strategy Guide</CardDescription>
                       </div>
                   </div>
                   <div className="flex items-center gap-1">
-                      <Button variant="ghost" size="icon" onClick={handleShare} className="h-8 w-8 hover:bg-primary/5" aria-label="Share Chat">
+                      <Button variant="ghost" size="icon" onClick={handleShare} className="h-8 w-8 hover:bg-primary/5" aria-label="Share Chat History">
                           <Share2 className="h-4 w-4" />
                       </Button>
-                      <Button variant="ghost" size="icon" onClick={handleToggleExpand} className="h-8 w-8 hover:bg-primary/5" aria-label={isExpanded ? "Minimize" : "Maximize"}>
+                      <Button variant="ghost" size="icon" onClick={handleToggleExpand} className="h-8 w-8 hover:bg-primary/5" aria-label={isExpanded ? "Minimize Chat" : "Maximize Chat"}>
                           {isExpanded ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
                       </Button>
                       <Button variant="ghost" size="icon" onClick={handleClose} className="h-8 w-8 hover:bg-destructive/5 hover:text-destructive" aria-label="Close Assistant">
@@ -322,7 +317,7 @@ export function AssistantChatWindow() {
                 <ScrollArea className="h-full" ref={scrollAreaRef}>
                   <div className="p-4 space-y-4">
                      <div className={cn('flex items-start gap-3', 'justify-start')}>
-                       <AvatarIcon><Bot className="h-5 w-5" /></AvatarIcon>
+                       <AvatarIcon><Bot className="h-5 w-5" aria-hidden="true" /></AvatarIcon>
                        <div className="flex flex-col gap-2 max-w-[85%]">
                           <div className={cn('rounded-2xl px-4 py-3', 'prose prose-sm max-w-full break-words', 'bg-muted/50 border shadow-sm')}>
                             <ReactMarkdown>Welcome to the Letnix IT Marketplace! How can I help you find or compare services today?</ReactMarkdown>
@@ -331,7 +326,7 @@ export function AssistantChatWindow() {
                      </div>
                     {messages.map((msg) => (
                       <div key={msg.id} className={cn('flex w-full items-start gap-3', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
-                        {msg.role === 'model' && <AvatarIcon><Bot className="h-5 w-5 text-primary" /></AvatarIcon>}
+                        {msg.role === 'model' && <AvatarIcon><Bot className="h-5 w-5 text-primary" aria-hidden="true" /></AvatarIcon>}
                         <div className="flex flex-col gap-1 items-start max-w-[85%]">
                           {msg.audio && (
                             <audio controls src={msg.audio} className="w-full h-10 mb-2">
@@ -354,14 +349,14 @@ export function AssistantChatWindow() {
                             ))}
                           </div>
                         </div>
-                        {msg.role === 'user' && <AvatarIcon className="bg-primary/10 border-primary/20"><User className="h-5 w-5 text-primary" /></AvatarIcon>}
+                        {msg.role === 'user' && <AvatarIcon className="bg-primary/10 border-primary/20"><User className="h-5 w-5 text-primary" aria-hidden="true" /></AvatarIcon>}
                       </div>
                     ))}
                     {isPending && (
                         <div className="flex gap-3 justify-start">
-                             <AvatarIcon><Bot className="h-5 w-5 text-primary animate-pulse" /></AvatarIcon>
+                             <AvatarIcon><Bot className="h-5 w-5 text-primary animate-pulse" aria-hidden="true" /></AvatarIcon>
                              <div className="rounded-2xl px-4 py-3 bg-muted/50 border flex items-center">
-                                <Loader2 className="h-5 w-5 animate-spin text-primary/40" />
+                                <Loader2 className="h-5 w-5 animate-spin text-primary/40" aria-label="Assistant is thinking" />
                              </div>
                         </div>
                     )}
@@ -377,6 +372,7 @@ export function AssistantChatWindow() {
                     onKeyDown={(e) => e.key === 'Enter' && handleSend()}
                     disabled={isPending}
                     className="h-12 bg-white rounded-xl shadow-inner border-border focus-visible:ring-primary"
+                    aria-label="Message Input"
                   />
                   <div className="flex items-center gap-1">
                     <Button
@@ -385,7 +381,7 @@ export function AssistantChatWindow() {
                         onClick={handleToggleRecording}
                         disabled={isPending}
                         variant={isRecording ? 'destructive' : 'ghost'}
-                        aria-label={isRecording ? "Stop Recording" : "Voice Input"}
+                        aria-label={isRecording ? "Stop voice input" : "Start voice input"}
                     >
                         {isRecording ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5 text-primary" />}
                     </Button>
@@ -421,9 +417,7 @@ export function FloatingWidgetButton() {
 
   return (
     <>
-      {/* This invisible div defines the boundaries for dragging. */}
-      <div ref={constraintsRef} className="fixed inset-0 pointer-events-none z-40" />
-      
+      <div ref={constraintsRef} className="fixed inset-0 pointer-events-none z-40" aria-hidden="true" />
       <AnimatePresence>
         {!isOpen && (
           <motion.div
@@ -440,9 +434,9 @@ export function FloatingWidgetButton() {
               size="icon"
               className="rounded-2xl w-16 h-16 shadow-2xl shadow-primary/20 hover:scale-105 transition-transform"
               onClick={() => setOpen(true)}
-              aria-label="Open AI Assistant"
+              aria-label="Open Letnix AI Assistant"
             >
-              <Bot className="h-8 w-8" />
+              <Bot className="h-8 w-8" aria-hidden="true" />
             </Button>
           </motion.div>
         )}

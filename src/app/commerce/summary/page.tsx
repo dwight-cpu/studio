@@ -109,7 +109,7 @@ function SummaryPageContent() {
     return (
         <div className="flex flex-col gap-8 max-w-2xl mx-auto text-center py-24">
             <div className="bg-muted/20 p-8 rounded-full w-fit mx-auto ring-8 ring-muted/5 mb-4">
-                <ShoppingCart className="h-12 w-12 text-muted-foreground opacity-30" />
+                <ShoppingCart className="h-12 w-12 text-muted-foreground opacity-30" aria-hidden="true" />
             </div>
             <h1 className="text-3xl font-black font-headline uppercase italic tracking-tight">{t.cart.emptyTitle}</h1>
             <p className="text-muted-foreground font-medium max-w-xs mx-auto leading-relaxed">
@@ -136,7 +136,7 @@ function SummaryPageContent() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="flex items-center gap-4">
                 <div className="bg-primary/10 p-3 rounded-xl shadow-inner">
-                    <FileText className="h-8 w-8 text-primary" />
+                    <FileText className="h-8 w-8 text-primary" aria-hidden="true" />
                 </div>
                 <div>
                     <h1 className="text-3xl font-black font-headline tracking-tight uppercase italic leading-none">{t.cart.title}</h1>
@@ -147,7 +147,7 @@ function SummaryPageContent() {
             </div>
             <div className="flex items-center gap-3">
                 <Badge variant="outline" className="h-9 px-4 font-black uppercase text-[9px] tracking-[0.2em] border-primary/20 bg-primary/5 text-primary gap-2">
-                    <ShieldCheck className="h-3.5 w-3.5" />
+                    <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                     256-Bit Cryptographic Sync
                 </Badge>
             </div>
@@ -171,7 +171,7 @@ function SummaryPageContent() {
                         <TableHead className="w-[120px] text-[10px] font-black uppercase tracking-widest">{t.cart.table.scale}</TableHead>
                         <TableHead className="w-[120px] text-right text-[10px] font-black uppercase tracking-widest">{t.cart.table.unitVal}</TableHead>
                         <TableHead className="text-right text-[10px] font-black uppercase tracking-widest">{t.cart.table.lineTotal}</TableHead>
-                        <TableHead className="w-[50px]"></TableHead>
+                        <TableHead className="w-[50px]"><span className="sr-only">Actions</span></TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -191,6 +191,7 @@ function SummaryPageContent() {
                                 value={item.quantity} 
                                 className="w-20 h-9 bg-card/50 border-none font-bold text-xs ring-1 ring-white/10" 
                                 onChange={(e) => updateQuantity(item.id, parseInt(e.target.value, 10) || 1)}
+                                aria-label={`Quantity for ${item.name}`}
                             />
                             </TableCell>
                             <TableCell className="text-right">
@@ -202,11 +203,15 @@ function SummaryPageContent() {
                                 onBlur={(e) => handlePriceBlur(item.id, e.target.value)}
                                 placeholder="0.00"
                                 disabled={!canEditPrice}
+                                aria-label={`Unit price for ${item.name}`}
                             />
                             </TableCell>
-                            <TableCell className="text-right font-mono font-black text-sm">${((Number(item.price) || 0) * item.quantity).toLocaleString()}</TableCell>
+                            <TableCell className="text-right font-mono font-black text-sm">
+                                <span className="sr-only">Total: </span>
+                                ${((Number(item.price) || 0) * item.quantity).toLocaleString()}
+                            </TableCell>
                             <TableCell>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-destructive/10 hover:text-destructive" onClick={() => removeFromCart(item.id)}>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-destructive/10 hover:text-destructive" onClick={() => removeFromCart(item.id)} aria-label={`Remove ${item.name} from procurement session`}>
                                 <Trash2 className="h-4 w-4" />
                             </Button>
                             </TableCell>
@@ -235,7 +240,9 @@ function SummaryPageContent() {
                     <Separator className="bg-white/5" />
                     <div className="flex justify-between items-end">
                         <span className="text-xs font-black uppercase tracking-[0.2em] text-primary">{t.cart.financial.total}</span>
-                        <span className="text-3xl font-black tracking-tight">${finalTotal.toLocaleString()}</span>
+                        <span className="text-3xl font-black tracking-tight" role="status" aria-label={`Grand Total: ${finalTotal.toLocaleString()}`}>
+                            ${finalTotal.toLocaleString()}
+                        </span>
                     </div>
                 </CardContent>
             </Card>
@@ -247,7 +254,7 @@ function SummaryPageContent() {
                         <CardDescription className="font-medium text-xs">{t.cart.logic.subtitle}</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <RadioGroup value={nextAction} onValueChange={setNextAction} className="grid grid-cols-1 gap-3">
+                        <RadioGroup value={nextAction} onValueChange={setNextAction} className="grid grid-cols-1 gap-3" aria-label="Commitment Options">
                             <Label 
                                 htmlFor="finalize" 
                                 className={cn(
@@ -256,7 +263,7 @@ function SummaryPageContent() {
                                 )}
                             >
                                 <RadioGroupItem value="finalize" id="finalize" className="sr-only" />
-                                <Lock className={cn("h-5 w-5", nextAction === 'finalize' ? "text-primary" : "text-muted-foreground")} />
+                                <Lock className={cn("h-5 w-5", nextAction === 'finalize' ? "text-primary" : "text-muted-foreground")} aria-hidden="true" />
                                 <div className="flex flex-col">
                                     <span className="font-black text-xs uppercase tracking-widest">Finalize & Anchor</span>
                                     <span className="text-[10px] text-muted-foreground font-medium">Generate 256-bit hash and register to ecosystem ledger.</span>
@@ -270,7 +277,7 @@ function SummaryPageContent() {
                                 )}
                             >
                                 <RadioGroupItem value="return" id="return" className="sr-only" />
-                                <ShoppingCart className={cn("h-5 w-5", nextAction === 'return' ? "text-primary" : "text-muted-foreground")} />
+                                <ShoppingCart className={cn("h-5 w-5", nextAction === 'return' ? "text-primary" : "text-muted-foreground")} aria-hidden="true" />
                                 <div className="flex flex-col">
                                     <span className="font-black text-xs uppercase tracking-widest">{t.cart.logic.expand}</span>
                                     <span className="text-[10px] text-muted-foreground font-medium">{t.cart.logic.expandDesc}</span>
@@ -287,7 +294,10 @@ function SummaryPageContent() {
             ) : (
                  <Card className="border-none shadow-xl bg-card/30">
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2 font-black uppercase tracking-widest text-lg"><ShieldCheck className="h-5 w-5 text-primary" /> Security Verification</CardTitle>
+                        <CardTitle className="flex items-center gap-2 font-black uppercase tracking-widest text-lg">
+                            <ShieldCheck className="h-5 w-5 text-primary" aria-hidden="true" /> 
+                            Security Verification
+                        </CardTitle>
                         <CardDescription className="font-medium text-xs">Verify your corporate identity to finalize the immutable procurement record.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
@@ -312,7 +322,7 @@ function SummaryPageContent() {
                     </CardContent>
                     <CardFooter className="flex-col gap-3">
                         <Button className="w-full h-14 font-black uppercase tracking-widest text-xs shadow-lg shadow-primary/20" onClick={handlePaymentSubmit}>
-                           <Database className="mr-2 h-4 w-4" /> {t.cart.payment.finalize}
+                           <Database className="mr-2 h-4 w-4" aria-hidden="true" /> {t.cart.payment.finalize}
                         </Button>
                          <Button variant="ghost" className="w-full font-bold uppercase tracking-widest text-[10px]" onClick={() => setStep('review')}>
                            {t.common.back}

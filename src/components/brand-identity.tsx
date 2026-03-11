@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { getBrandColor, getBrandInitials } from '@/lib/brand-utils';
@@ -28,7 +28,7 @@ const sizeMap = {
 
 /**
  * High-fidelity component for consistent provider branding.
- * Uses next/image for optimized loading and provides resilient fallbacks.
+ * Optimized for instant loading and ADA compliance.
  */
 export function BrandIdentity({ 
     name, 
@@ -42,6 +42,7 @@ export function BrandIdentity({
     const { url: storageUrl, isLoading: isStorageLoading } = useStorageUrl(logoPath);
     const [hasError, setHasError] = useState(false);
     const [isImageLoaded, setIsImageLoaded] = useState(false);
+    const imageRef = useRef<HTMLImageElement>(null);
 
     // Prioritize Storage URL, then provided logoUrl (Clearbit/External)
     const finalUrl = storageUrl || logoUrl;
@@ -49,19 +50,24 @@ export function BrandIdentity({
     const initials = useMemo(() => getBrandInitials(name), [name]);
     const brandGradient = useMemo(() => getBrandColor(name), [name]);
 
-    // Handle the case where there is no URL at all immediately
+    // Handle cache-first detection to prevent spinner flicker
+    useEffect(() => {
+        if (imageRef.current?.complete) {
+            setIsImageLoaded(true);
+        }
+    }, [finalUrl]);
+
     const noUrl = !finalUrl && !isStorageLoading;
 
-    if (isStorageLoading) {
+    if (isStorageLoading && !isImageLoaded) {
         return (
-            <div className={cn("rounded-lg bg-muted/10 border flex items-center justify-center", sizeMap[size], className)}>
+            <div className={cn("rounded-lg bg-muted/10 border flex items-center justify-center", sizeMap[size], className)} aria-hidden="true">
                 <Loader2 className="h-4 w-4 animate-spin text-primary/20" />
             </div>
         );
     }
 
     if (hasError || noUrl) {
-        // Dynamic font size logic based on the length of initials and the target container size
         const getFontSizeClass = () => {
             const length = initials.length;
             if (size === 'xs') return 'text-[6px]';
@@ -95,6 +101,8 @@ export function BrandIdentity({
                     fallbackClassName
                 )}
                 style={{ background: brandGradient }}
+                role="img"
+                aria-label={`${name} corporate identity`}
             >
                 <span className="drop-shadow-md break-all">{initials}</span>
             </div>
@@ -108,13 +116,14 @@ export function BrandIdentity({
             className
         )}>
             {!isImageLoaded && (
-                <div className="absolute inset-0 flex items-center justify-center bg-muted/5">
+                <div className="absolute inset-0 flex items-center justify-center bg-muted/5" aria-hidden="true">
                     <Loader2 className="h-4 w-4 animate-spin text-primary/10" />
                 </div>
             )}
             <Image 
+                ref={imageRef}
                 src={finalUrl!} 
-                alt={name} 
+                alt={`${name} professional logo`} 
                 fill
                 className={cn(
                     "object-contain p-1 transition-all duration-500",

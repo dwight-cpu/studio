@@ -67,25 +67,25 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
                         <BrandIdentity name={seller.name} logoPath={logoPath} logoUrl={logoUrl} size="sm" />
                     </div>
                     <div className="flex items-center gap-1.5 text-xs">
-                        <div className="flex items-center bg-primary/10 px-1.5 py-0.5 rounded text-primary font-bold">
-                            <Star className="w-4 h-4 fill-primary mr-1" />
+                        <div className="flex items-center bg-primary/10 px-1.5 py-0.5 rounded text-primary font-bold" role="status" aria-label={`${rating} stars from ${reviews} reviews`}>
+                            <Star className="w-4 h-4 fill-primary mr-1" aria-hidden="true" />
                             {rating.toFixed(1)}
                         </div>
                         <span className="text-muted-foreground font-semibold">({reviews} reviews)</span>
                     </div>
                 </CardHeader>
                 <CardContent className="p-4 pt-0 flex-grow space-y-3">
-                    <div className="space-y-1.5">
+                    <div className="space-y-1.5" role="list">
                         {features.slice(0, 3).map((feature, idx) => (
-                            <div key={idx} className="flex items-start gap-2 text-xs text-muted-foreground/90 font-semibold">
-                                <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+                            <div key={idx} className="flex items-start gap-2 text-xs text-muted-foreground/90 font-semibold" role="listitem">
+                                <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 shrink-0" aria-hidden="true" />
                                 <span className="line-clamp-1">{feature}</span>
                             </div>
                         ))}
                     </div>
                     
                     <div className="pt-2 border-t border-border">
-                        <div className="flex items-baseline gap-1">
+                        <div className="flex items-baseline gap-1" aria-label={`Price: ${price} dollars per ${priceModel}`}>
                             {price > 0 ? (
                                 <>
                                     <span className="text-2xl font-bold tracking-tight text-foreground">${price.toLocaleString()}</span>
@@ -109,6 +109,7 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
                                 checked={isSelected}
                                 disabled={selectionDisabled && !isSelected}
                                 className="h-4 w-4"
+                                aria-label={`Compare ${title}`}
                             />
                             <label htmlFor={`compare-${id}`} className="text-xs font-bold uppercase tracking-wider leading-none cursor-pointer text-muted-foreground/80">
                                 Compare
@@ -116,7 +117,7 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
                         </div>
                         <Button asChild size="sm" variant="ghost" className="h-8 text-xs px-2 text-primary font-bold uppercase tracking-wider">
                             <Link href={`/services/${id}`}>
-                                Details <ArrowRight className="ml-1 h-3.5 w-3.5" />
+                                Details <ArrowRight className="ml-1 h-3.5 w-3.5" aria-hidden="true" />
                             </Link>
                         </Button>
                     </div>
@@ -137,8 +138,8 @@ function ServiceRow({ service, onSelect, isSelected, selectionDisabled }: { serv
                 <div className="flex-grow min-w-0 text-center sm:text-left">
                     <div className="flex flex-wrap justify-center sm:justify-start items-center gap-2 mb-1">
                         <Badge variant="outline" className="text-[10px] uppercase h-5 font-bold border-border text-primary">{service.category}</Badge>
-                        <div className="flex items-center text-xs font-bold text-primary">
-                            <Star className="w-4 h-4 fill-primary mr-1" />
+                        <div className="flex items-center text-xs font-bold text-primary" role="status">
+                            <Star className="w-4 h-4 fill-primary mr-1" aria-hidden="true" />
                             {rating.toFixed(1)}
                         </div>
                     </div>
@@ -149,10 +150,10 @@ function ServiceRow({ service, onSelect, isSelected, selectionDisabled }: { serv
                 </div>
                 <div className="flex flex-col items-center sm:items-end sm:px-6 min-w-[120px]">
                     {price > 0 ? (
-                        <>
+                        <div aria-label={`Price: ${price} dollars per ${priceModel}`}>
                             <p className="text-2xl font-bold tracking-tight text-foreground">${price.toLocaleString()}</p>
                             <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider">/{priceModel}</p>
-                        </>
+                        </div>
                     ) : (
                         <p className="text-sm font-bold text-muted-foreground uppercase">Contact Sales</p>
                     )}
@@ -162,7 +163,7 @@ function ServiceRow({ service, onSelect, isSelected, selectionDisabled }: { serv
                         <CartControls item={cartItem} size="sm" className="w-full font-bold uppercase text-[10px] tracking-widest" />
                     </div>
                     <div className="flex flex-col items-center gap-1">
-                        <Checkbox checked={isSelected} onCheckedChange={onSelect} disabled={selectionDisabled && !isSelected} id={`row-comp-${id}`} />
+                        <Checkbox checked={isSelected} onCheckedChange={onSelect} disabled={selectionDisabled && !isSelected} id={`row-comp-${id}`} aria-label={`Compare ${title}`} />
                         <label htmlFor={`row-comp-${id}`} className="text-[9px] uppercase font-bold text-muted-foreground tracking-widest">Matrix</label>
                     </div>
                 </div>
@@ -197,10 +198,10 @@ function FilterSidebar({
         <div className="space-y-8">
             <div>
                 <h3 className="text-xs font-bold uppercase tracking-[0.3em] mb-4 flex items-center gap-2 text-primary">
-                    <Filter className="h-3.5 w-3.5" /> Domain
+                    <Filter className="h-3.5 w-3.5" aria-hidden="true" /> Domain
                 </h3>
                 <Select value={selectedCategory || 'all'} onValueChange={onCategoryChange}>
-                    <SelectTrigger className="w-full h-10 font-bold text-[11px] uppercase tracking-widest border-border bg-white shadow-sm">
+                    <SelectTrigger className="w-full h-10 font-bold text-[11px] uppercase tracking-widest border-border bg-white shadow-sm" aria-label="Select Infrastructure Domain">
                         <SelectValue placeholder="All Categories" />
                     </SelectTrigger>
                     <SelectContent>
@@ -216,7 +217,7 @@ function FilterSidebar({
 
             <div>
                 <h3 className="text-xs font-bold uppercase tracking-[0.3em] mb-6 flex items-center gap-2 text-primary">
-                    <SlidersHorizontal className="h-3.5 w-3.5" /> Budget Range
+                    <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" /> Budget Range
                 </h3>
                 <div className="px-2 space-y-4">
                     <Slider 
@@ -225,8 +226,9 @@ function FilterSidebar({
                         step={100} 
                         value={[priceRange[0], priceRange[1]]}
                         onValueChange={(val) => onPriceChange(val as [number, number])}
+                        aria-label="Filter by Price Range"
                     />
-                    <div className="flex items-center justify-between text-[10px] font-mono font-bold text-muted-foreground uppercase">
+                    <div className="flex items-center justify-between text-[10px] font-mono font-bold text-muted-foreground uppercase" aria-hidden="true">
                         <span>${priceRange[0]}</span>
                         <span>${priceRange[1]}+</span>
                     </div>
@@ -237,7 +239,7 @@ function FilterSidebar({
 
             <div>
                 <h3 className="text-xs font-bold uppercase tracking-[0.3em] mb-4 flex items-center gap-2 text-primary">
-                    <Star className="h-3.5 w-3.5" /> Sentiment
+                    <Star className="h-3.5 w-3.5" aria-hidden="true" /> Sentiment
                 </h3>
                 <div className="space-y-2">
                     {[4, 3, 2].map((star) => (
@@ -248,8 +250,10 @@ function FilterSidebar({
                                 "flex items-center gap-2 w-full px-3 py-2 rounded-md text-[10px] font-bold uppercase tracking-widest transition-all",
                                 minRating === star ? "bg-primary text-primary-foreground shadow-md" : "text-muted-foreground hover:bg-muted"
                             )}
+                            aria-label={`Filter by ${star} stars and up`}
+                            aria-pressed={minRating === star}
                         >
-                            <div className="flex">
+                            <div className="flex" aria-hidden="true">
                                 {[...Array(5)].map((_, i) => (
                                     <Star key={i} className={cn("h-3 w-3", i < star ? (minRating === star ? "fill-white text-white" : "fill-primary text-primary") : "text-border")} />
                                 ))}
@@ -263,6 +267,8 @@ function FilterSidebar({
                             "w-full text-left px-3 py-2 rounded-md text-[10px] font-bold uppercase tracking-widest transition-all",
                             minRating === 0 ? "bg-primary text-primary-foreground shadow-md" : "text-muted-foreground hover:bg-muted"
                         )}
+                        aria-label="Show all ratings"
+                        aria-pressed={minRating === 0}
                     >
                         Any Rating
                     </button>
@@ -409,7 +415,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                 <div className="p-6 md:p-12 flex flex-col justify-center">
                     <div className="flex items-center gap-4 mb-4">
                         <div className="bg-primary/10 p-4 rounded-2xl border border-primary/20 shadow-inner">
-                            <ShoppingCart className="h-10 w-10 text-primary" />
+                            <ShoppingCart className="h-10 w-10 text-primary" aria-hidden="true" />
                         </div>
                         <h1 className="text-2xl md:text-4xl font-black font-headline tracking-tight uppercase italic text-foreground">{t.marketplace.title}</h1>
                     </div>
@@ -419,16 +425,16 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                     <div className="flex flex-wrap gap-3">
                         <Button asChild variant="outline" className="h-11 px-6 gap-2 border-border bg-white hover:bg-muted font-bold uppercase tracking-widest text-[10px] shadow-sm">
                             <Link href="/match">
-                                <Sparkles className="h-4 w-4 text-indigo-600" />
+                                <Sparkles className="h-4 w-4 text-indigo-600" aria-hidden="true" />
                                 {t.buttons.smartMatch}
                             </Link>
                         </Button>
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                                 <Button variant="outline" className="h-11 px-6 gap-2 border-border bg-white hover:bg-muted font-bold uppercase tracking-widest text-[10px] shadow-sm">
-                                    <SlidersHorizontal className="h-4 w-4 text-cyan-600" />
+                                    <SlidersHorizontal className="h-4 w-4 text-cyan-600" aria-hidden="true" />
                                     {t.buttons.launchWizard}
-                                    <ChevronDown className="h-3 w-3 opacity-50" />
+                                    <ChevronDown className="h-3 w-3 opacity-50" aria-hidden="true" />
                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="start" className="w-[280px] max-h-[400px] overflow-y-auto shadow-xl">
@@ -444,7 +450,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                     </div>
                 </div>
                 <div className="relative h-32 md:h-full w-full opacity-40 md:opacity-100 border-l-2 border-border">
-                    <Image src="https://images.unsplash.com/photo-1556740738-b6a63e27c4df?q=80&w=1470&auto=format&fit=crop" alt="Marketplace" fill className="object-cover" data-ai-hint="IT background" />
+                    <Image src="https://images.unsplash.com/photo-1556740738-b6a63e27c4df?q=80&w=1470&auto=format&fit=crop" alt="Marketplace technical environment" fill className="object-cover" data-ai-hint="IT background" />
                     <div className="absolute inset-0 bg-gradient-to-r from-white md:from-transparent to-transparent" />
                 </div>
             </div>
@@ -454,17 +460,18 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
             <Card className="p-2 md:p-3 shadow-xl border-border border-2 backdrop-blur-xl bg-white/90">
                 <div className="flex flex-col lg:grid lg:grid-cols-12 gap-2 md:gap-4 items-center">
                     <div className="relative flex-grow w-full lg:col-span-8">
-                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary opacity-50" />
+                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary opacity-50" aria-hidden="true" />
                         <Input 
                             placeholder={t.marketplace.searchPlaceholder} 
                             className="pl-11 h-11 md:h-12 border-border bg-muted/30 focus-visible:ring-primary text-sm font-semibold" 
                             value={searchTerm} 
                             onChange={(e) => setSearchTerm(e.target.value)} 
+                            aria-label="Search Infrastructure Services"
                         />
                     </div>
                     <div className="flex items-center gap-2 w-full lg:col-span-4">
                         <Select value={sortBy} onValueChange={setSortBy}>
-                            <SelectTrigger className="h-11 md:h-12 w-full text-xs font-bold uppercase tracking-widest bg-muted/30 border-border shadow-sm">
+                            <SelectTrigger className="h-11 md:h-12 w-full text-xs font-bold uppercase tracking-widest bg-muted/30 border-border shadow-sm" aria-label="Sort marketplace results">
                                 <SelectValue placeholder={t.marketplace.sortBy} />
                             </SelectTrigger>
                             <SelectContent>
@@ -477,8 +484,8 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                         
                         <Sheet>
                             <SheetTrigger asChild>
-                                <Button variant="outline" size="icon" className="h-11 w-11 md:h-12 md:w-12 lg:hidden shrink-0 border-border bg-muted/30">
-                                    <Filter className="h-4 w-4" />
+                                <Button variant="outline" size="icon" className="h-11 w-11 md:h-12 md:w-12 lg:hidden shrink-0 border-border bg-muted/30" aria-label="Open filter mobile menu">
+                                    <Filter className="h-4 w-4" aria-hidden="true" />
                                 </Button>
                             </SheetTrigger>
                             <SheetContent side="left" className="w-[300px] sm:w-[400px] bg-white">
@@ -521,11 +528,11 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                 </Card>
                 
                 <Card className="p-6 bg-primary text-primary-foreground border-none shadow-xl relative overflow-hidden">
-                    <div className="absolute -bottom-4 -right-4 opacity-10">
+                    <div className="absolute -bottom-4 -right-4 opacity-10" aria-hidden="true">
                         <Sparkles className="h-24 w-24" />
                     </div>
                     <div className="flex items-center gap-2 mb-3 relative z-10">
-                        <Sparkles className="h-5 w-5" />
+                        <Sparkles className="h-5 w-5" aria-hidden="true" />
                         <h4 className="font-bold text-xs uppercase tracking-[0.2em]">Discovery Engine</h4>
                     </div>
                     <p className="text-xs text-primary-foreground/90 mb-6 font-semibold leading-relaxed relative z-10">Can&apos;t find what you need? Let our guided assistant build your scope.</p>
@@ -542,18 +549,19 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                     <div className="flex items-center gap-3">
                         <h2 className="text-sm md:text-xl font-black font-headline uppercase italic tracking-tight text-foreground">Available Solutions ({filteredServices.length})</h2>
                         {selectedCategory !== 'all' && (
-                            <Badge variant="secondary" className="gap-1.5 px-3 h-7 cursor-pointer text-xs font-bold uppercase tracking-wider bg-primary/10 text-primary hover:bg-primary/20 transition-colors" onClick={() => setSelectedCategory('all')}>
+                            <Badge variant="secondary" className="gap-1.5 px-3 h-7 cursor-pointer text-xs font-bold uppercase tracking-wider bg-primary/10 text-primary hover:bg-primary/20 transition-colors" onClick={() => setSelectedCategory('all')} role="button" aria-label={`Remove ${selectedCategory} filter`}>
                                 {selectedCategory} <XSmall />
                             </Badge>
                         )}
                     </div>
-                    <div className="hidden sm:flex items-center gap-1 border rounded-xl p-1.5 bg-muted/30 border-border">
+                    <div className="hidden sm:flex items-center gap-1 border rounded-xl p-1.5 bg-muted/30 border-border" role="group" aria-label="View Mode Toggle">
                         <Button 
                             variant="ghost" 
                             size="icon" 
                             className={cn("h-8 w-8 rounded-lg", viewMode === 'grid' ? "bg-white shadow-sm text-primary" : "opacity-40")}
                             onClick={() => setViewMode('grid')}
-                            aria-label="Grid View"
+                            aria-label="Switch to Grid View"
+                            aria-pressed={viewMode === 'grid'}
                         >
                             <LayoutGrid className="h-4 w-4" />
                         </Button>
@@ -562,7 +570,8 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                             size="icon" 
                             className={cn("h-8 w-8 rounded-lg", viewMode === 'list' ? "bg-white shadow-sm text-primary" : "opacity-40")}
                             onClick={() => setViewMode('list')}
-                            aria-label="List View"
+                            aria-label="Switch to List View"
+                            aria-pressed={viewMode === 'list'}
                         >
                             <List className="h-4 w-4" />
                         </Button>
@@ -601,7 +610,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                 ) : (
                     <Card className="flex flex-col items-center justify-center p-12 md:p-24 text-center border-dashed border-2 bg-muted/10 border-border">
                         <div className="bg-muted p-6 rounded-full mb-6 ring-8 ring-muted/5">
-                            <Search className="h-10 w-10 md:h-12 md:w-12 text-muted-foreground opacity-50" />
+                            <Search className="h-10 w-10 md:h-12 md:w-12 text-muted-foreground opacity-50" aria-hidden="true" />
                         </div>
                         <h3 className="text-xl md:text-2xl font-black font-headline uppercase italic tracking-tight text-foreground">{t.marketplace.noResults.split('.')[0]}</h3>
                         <p className="text-sm text-muted-foreground max-w-xs mt-3 font-semibold uppercase tracking-wider leading-relaxed mb-8">
@@ -641,7 +650,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
 }
 
 const XSmall = () => (
-    <svg width="8" height="8" viewBox="0 0 8 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <svg width="8" height="8" viewBox="0 0 8 8" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <path d="M1 1L7 7M1 7L7 1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
     </svg>
 )
