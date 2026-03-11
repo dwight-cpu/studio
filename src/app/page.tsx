@@ -176,6 +176,24 @@ export default function HomePage() {
                 <p className="text-sm sm:text-base text-foreground/80 leading-relaxed max-w-xl font-semibold">
                     {t.hero.subheadline}
                 </p>
+
+                {/* Relocated Operational Guide */}
+                <div className="py-4 space-y-4">
+                    <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-primary/70 flex items-center gap-2">
+                        <ArrowRight className="h-3 w-3" /> {t.howItWorks.title}
+                    </h2>
+                    <div className="grid grid-cols-3 gap-3">
+                        {howItWorksSteps.map((step, i) => (
+                            <div key={i} className="space-y-3">
+                                <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center border-2", step.iconBg, step.iconColor, "border-white shadow-sm ring-1 ring-black/5")}>
+                                    <step.icon className="h-5 w-5" />
+                                </div>
+                                <p className="text-[10px] font-black uppercase leading-tight tracking-tight text-foreground/80">{step.title.split('. ')[1]}</p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
                 <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
                     <Button asChild size="lg" className="h-14 px-8 text-base font-bold shadow-lg shadow-primary/20 w-full sm:w-auto">
                         <Link href="/commerce">
@@ -290,26 +308,6 @@ export default function HomePage() {
                         </CardContent>
                     </Card>
                 </motion.div>
-            ))}
-        </div>
-      </section>
-
-      {/* How It Works Section */}
-      <section className="px-4">
-        <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold uppercase italic tracking-tight text-foreground">{t.howItWorks.title}</h2>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-12 sm:gap-8">
-            {howItWorksSteps.map((step, i) => (
-                <div key={i} className="flex flex-col items-center text-center space-y-6">
-                    <div className={cn("p-6 rounded-3xl border-2 border-border shadow-sm", step.iconBg, step.iconColor)}>
-                        <step.icon className="h-12 w-12" />
-                    </div>
-                    <div className="space-y-2">
-                        <h3 className="text-xl font-bold uppercase italic text-foreground">{step.title}</h3>
-                        <p className="text-sm text-foreground/80 max-w-xs font-semibold leading-relaxed">{step.description}</p>
-                    </div>
-                </div>
             ))}
         </div>
       </section>

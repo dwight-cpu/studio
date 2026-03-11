@@ -239,7 +239,7 @@ export const translations = {
       }
     },
     howItWorks: {
-      title: "Operational Fast-Track",
+      title: "Your Path to Enterprise Deployment",
       step1Title: "1. Scope Needs",
       step1Desc: "Define your technical goals using our assisted discovery tools.",
       step2Title: "2. Smart Match",
@@ -343,7 +343,7 @@ export const translations = {
       results: {
         title: "Recomendaciones Optimizadas",
         matchRelevance: "Relevancia",
-        consultantNote: "Nota del Consultor",
+        consultantNote: "Consultant Note",
         viewCapabilities: "Ver Capacidades",
         addToComparison: "Añadir a Comparación"
       }
@@ -497,7 +497,7 @@ export const translations = {
       }
     },
     howItWorks: {
-      title: "Vía Rápida Operativa",
+      title: "Su camino hacia el despliegue empresarial",
       step1Title: "1. Definir",
       step1Desc: "Defina sus objetivos técnicos con nuestras herramientas de descubrimiento.",
       step2Title: "2. Smart Match",
@@ -753,7 +753,7 @@ export const translations = {
       }
     },
     howItWorks: {
-      title: "Accélération",
+      title: "Votre parcours vers le déploiement en entreprise",
       step1Title: "1. Besoins",
       step1Desc: "Définissez vos objectifs.",
       step2Title: "2. Match",
@@ -1009,7 +1009,7 @@ export const translations = {
       }
     },
     howItWorks: {
-      title: "Ablauf",
+      title: "Ihr Weg zur Bereitstellung im Unternehmen",
       step1Title: "1. Analyse",
       step1Desc: "Anforderungen definieren.",
       step2Title: "2. Match",
@@ -1265,7 +1265,7 @@ export const translations = {
       }
     },
     howItWorks: {
-      title: "迅速な導入",
+      title: "企業導入への道筋",
       step1Title: "1. 要件定義",
       step1Desc: "技術目標を定義します。",
       step2Title: "2. スマートマッチ",
@@ -1521,7 +1521,7 @@ export const translations = {
       }
     },
     howItWorks: {
-      title: "运营提速",
+      title: "您的企业部署之路",
       step1Title: "1. 确定需求",
       step1Desc: "使用我们的工具定义技术目标。",
       step2Title: "2. 智能匹配",
