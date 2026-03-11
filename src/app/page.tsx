@@ -191,19 +191,19 @@ export default function HomePage() {
                 </div>
 
                 {/* Enhanced Operational Guide - Positioned Below Buttons */}
-                <div className="py-6 space-y-6 border-t border-border/50">
-                    <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-primary/70 flex items-center gap-2">
-                        <ArrowRight className="h-3 w-3" /> {t.howItWorks.title}
+                <div className="py-6 space-y-8 border-t border-border/50">
+                    <h2 className="text-xs font-black uppercase tracking-[0.2em] text-primary/70 flex items-center gap-2">
+                        <ArrowRight className="h-3.5 w-3.5" /> {t.howItWorks.title}
                     </h2>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
                         {howItWorksSteps.map((step, i) => (
-                            <div key={i} className="flex flex-col gap-3">
-                                <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center border-2", step.iconBg, step.iconColor, "border-white shadow-sm ring-1 ring-black/5 shrink-0")}>
-                                    <step.icon className="h-5 w-5" />
+                            <div key={i} className="flex flex-col gap-4">
+                                <div className={cn("w-14 h-14 rounded-2xl flex items-center justify-center border-2", step.iconBg, step.iconColor, "border-white shadow-sm ring-1 ring-black/5 shrink-0")}>
+                                    <step.icon className="h-7 w-7" />
                                 </div>
-                                <div className="space-y-1">
-                                    <p className="text-[11px] font-black uppercase leading-tight tracking-tight text-foreground">{step.title.split('. ')[1]}</p>
-                                    <p className="text-[10px] text-muted-foreground font-medium leading-relaxed">{step.description}</p>
+                                <div className="space-y-1.5">
+                                    <p className="text-sm font-black uppercase leading-tight tracking-tight text-foreground">{step.title.split('. ')[1]}</p>
+                                    <p className="text-xs text-muted-foreground font-medium leading-relaxed">{step.description}</p>
                                 </div>
                             </div>
                         ))}
