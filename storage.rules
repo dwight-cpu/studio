@@ -23,10 +23,17 @@ service firebase.storage {
       allow write: if hasAdminClaim();
     }
     
-    // --- Shared Files ---
+    // --- Public/Shared Files ---
     // Anyone with a download URL can get a file.
     // Listing the contents of the directory is not allowed from the client.
     // Only admins can write (upload, update, delete) files.
+    // Fixed: Matches both path aliases used in the application code.
+    match /public_files/{path=**} {
+      allow get: if true;
+      allow list: if false;
+      allow write: if hasAdminClaim();
+    }
+    
     match /shared_files/{path=**} {
       allow get: if true;
       allow list: if false;
