@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Button } from "@/components/ui/button";
@@ -25,8 +26,8 @@ const leadershipTeam = [
         name: "Cheryl Davis",
         title: "EVP Business Development",
         bio: "Cheryl leads our strategic partnership initiatives, bringing over 15 years of industry-leading experience in market expansion and vendor relations.",
-        imageUrl: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=800&auto=format&fit=crop",
-        imageHint: "professional female executive"
+        imageUrl: "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?q=80&w=800&auto=format&fit=crop",
+        imageHint: "professional black female executive"
     },
     {
         name: "Tammy Ballowe",
@@ -71,7 +72,7 @@ export default function AboutPage() {
                         <Target className="h-3 w-3" />
                         {t.about.title}
                     </div>
-                    <h1 className="text-4xl md:text-6xl font-black font-headline tracking-tight leading-tight">
+                    <h1 className="text-4xl md:text-6xl font-black font-headline tracking-tight leading-tight text-foreground">
                         {t.about.headlineStart} <span className="text-primary italic">{t.about.headlineHighlight}</span> {t.about.headlineEnd}
                     </h1>
                     <p className="text-lg text-muted-foreground leading-relaxed font-medium">
@@ -125,7 +126,7 @@ export default function AboutPage() {
         {/* Executive Team */}
         <section className="space-y-12">
             <div className="text-center space-y-4">
-                <h2 className="text-3xl md:text-4xl font-black font-headline uppercase italic tracking-tight">{t.about.teamTitle}</h2>
+                <h2 className="text-3xl md:text-4xl font-black font-headline uppercase italic tracking-tight text-foreground">{t.about.teamTitle}</h2>
                 <p className="text-muted-foreground text-lg max-w-2xl mx-auto font-medium">Our team brings over 75 years of combined experience in driving technology innovation and revenue growth.</p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
