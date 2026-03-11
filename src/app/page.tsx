@@ -177,7 +177,20 @@ export default function HomePage() {
                     {t.hero.subheadline}
                 </p>
 
-                {/* Relocated Operational Guide */}
+                <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
+                    <Button asChild size="lg" className="h-14 px-8 text-base font-bold shadow-lg shadow-primary/20 w-full sm:w-auto">
+                        <Link href="/commerce">
+                            {t.buttons.getStarted} <ArrowRight className="ml-2 h-5 w-5" />
+                        </Link>
+                    </Button>
+                    <Button asChild variant="outline" size="lg" className="h-14 px-8 text-base font-bold border-2 bg-white w-full sm:w-auto shadow-sm">
+                        <Link href="/match">
+                            {t.buttons.smartMatch}
+                        </Link>
+                    </Button>
+                </div>
+
+                {/* Relocated Operational Guide - Positioned Below Buttons */}
                 <div className="py-4 space-y-4">
                     <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-primary/70 flex items-center gap-2">
                         <ArrowRight className="h-3 w-3" /> {t.howItWorks.title}
@@ -192,19 +205,6 @@ export default function HomePage() {
                             </div>
                         ))}
                     </div>
-                </div>
-
-                <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
-                    <Button asChild size="lg" className="h-14 px-8 text-base font-bold shadow-lg shadow-primary/20 w-full sm:w-auto">
-                        <Link href="/commerce">
-                            {t.buttons.getStarted} <ArrowRight className="ml-2 h-5 w-5" />
-                        </Link>
-                    </Button>
-                    <Button asChild variant="outline" size="lg" className="h-14 px-8 text-base font-bold border-2 bg-white w-full sm:w-auto shadow-sm">
-                        <Link href="/match">
-                            {t.buttons.smartMatch}
-                        </Link>
-                    </Button>
                 </div>
                 
                 <div className="flex flex-wrap items-center gap-4 pt-2 sm:pt-4">
