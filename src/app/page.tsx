@@ -170,7 +170,7 @@ export default function HomePage() {
                     <Zap className="h-3 w-3" />
                     {t.hero.eyebrow}
                 </div>
-                <h1 className="text-4xl sm:text-5xl md:text-7xl font-black tracking-tighter leading-[1.1] md:leading-[1] italic text-foreground">
+                <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tighter leading-[1.1] md:leading-[1] text-foreground">
                     {t.hero.headline}
                 </h1>
                 <p className="text-sm sm:text-base text-foreground/80 leading-relaxed max-w-xl font-semibold">
