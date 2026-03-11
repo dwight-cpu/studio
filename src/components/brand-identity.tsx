@@ -1,7 +1,7 @@
-
 'use client';
 
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
+import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { getBrandColor, getBrandInitials } from '@/lib/brand-utils';
 import { useStorageUrl } from '@/hooks/use-storage-url';
@@ -10,7 +10,7 @@ import { Loader2 } from 'lucide-react';
 interface BrandIdentityProps {
     name: string;
     logoPath?: string;
-    logoUrl?: string; // High-fidelity external fallback
+    logoUrl?: string; 
     size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'custom';
     className?: string;
     fallbackClassName?: string;
@@ -36,15 +36,21 @@ const fontMap = {
 };
 
 /**
- * Reusable component for consistent provider branding across the platform.
- * Handles Storage URLs, external URLs, and high-fidelity typographic fallbacks.
- * Improved robustness for image loading state to prevent stuck spinners.
+ * High-fidelity component for consistent provider branding.
+ * Uses next/image for optimized loading and provides resilient fallbacks.
  */
-export function BrandIdentity({ name, logoPath, logoUrl, size = 'md', className, fallbackClassName, grayscale = false }: BrandIdentityProps) {
+export function BrandIdentity({ 
+    name, 
+    logoPath, 
+    logoUrl, 
+    size = 'md', 
+    className, 
+    fallbackClassName, 
+    grayscale = false 
+}: BrandIdentityProps) {
     const { url: storageUrl, isLoading: isStorageLoading } = useStorageUrl(logoPath);
     const [hasError, setHasError] = useState(false);
     const [isImageLoaded, setIsImageLoaded] = useState(false);
-    const imgRef = useRef<HTMLImageElement>(null);
 
     // Prioritize Storage URL, then provided logoUrl (Clearbit/External)
     const finalUrl = storageUrl || logoUrl;
@@ -52,35 +58,22 @@ export function BrandIdentity({ name, logoPath, logoUrl, size = 'md', className,
     const initials = useMemo(() => getBrandInitials(name), [name]);
     const brandGradient = useMemo(() => getBrandColor(name), [name]);
 
-    // Handle initial mount and cache scenarios
-    useEffect(() => {
-        if (imgRef.current?.complete) {
-            setIsImageLoaded(true);
-        }
-    }, [finalUrl]);
-
-    // Reset load state if the URL changes
-    useEffect(() => {
-        if (finalUrl) {
-            setIsImageLoaded(false);
-            setHasError(false);
-        }
-    }, [finalUrl]);
+    // Handle the case where there is no URL at all immediately
+    const noUrl = !finalUrl && !isStorageLoading;
 
     if (isStorageLoading) {
         return (
-            <div className={cn("rounded-lg bg-muted/20 border flex items-center justify-center animate-pulse", sizeMap[size], className)}>
+            <div className={cn("rounded-lg bg-muted/10 border flex items-center justify-center", sizeMap[size], className)}>
                 <Loader2 className="h-4 w-4 animate-spin text-primary/20" />
             </div>
         );
     }
 
-    // Explicitly show the typographic fallback if there's an error or no URL
-    if (hasError || (!finalUrl && !isStorageLoading)) {
+    if (hasError || noUrl) {
         return (
             <div 
                 className={cn(
-                    "flex items-center justify-center rounded-lg border font-black text-white text-center uppercase p-1 leading-none shadow-lg ring-1 ring-inset ring-white/10 overflow-hidden shrink-0 transition-opacity duration-300", 
+                    "flex items-center justify-center rounded-lg border font-black text-white text-center uppercase p-1 leading-none shadow-lg ring-1 ring-inset ring-white/10 overflow-hidden shrink-0", 
                     sizeMap[size],
                     fontMap[size],
                     initials.length > 6 && size === 'sm' ? "text-[8px] tracking-tighter" : "",
@@ -101,25 +94,22 @@ export function BrandIdentity({ name, logoPath, logoUrl, size = 'md', className,
             className
         )}>
             {!isImageLoaded && (
-                <div className="absolute inset-0 flex items-center justify-center bg-muted/10 animate-pulse">
-                    <Loader2 className="h-4 w-4 animate-spin text-primary/20" />
+                <div className="absolute inset-0 flex items-center justify-center bg-muted/5">
+                    <Loader2 className="h-4 w-4 animate-spin text-primary/10" />
                 </div>
             )}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img 
-                ref={imgRef}
+            <Image 
                 src={finalUrl!} 
                 alt={name} 
+                fill
                 className={cn(
-                    "h-full w-full object-contain transition-all duration-500",
+                    "object-contain p-1 transition-all duration-500",
                     grayscale ? "filter grayscale group-hover:grayscale-0" : "",
                     !isImageLoaded ? "opacity-0 scale-95" : "opacity-100 scale-100"
                 )} 
                 onLoad={() => setIsImageLoaded(true)}
-                onError={() => {
-                    console.warn(`BrandIdentity: Failed to load logo for ${name}. Falling back to typography.`);
-                    setHasError(true);
-                }}
+                onError={() => setHasError(true)}
+                unoptimized={finalUrl?.includes('clearbit.com') || finalUrl?.includes('picsum.photos')}
             />
         </div>
     );
