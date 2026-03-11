@@ -240,12 +240,12 @@ export const translations = {
     },
     howItWorks: {
       title: "Your Path to Enterprise Deployment",
-      step1Title: "1. Scope Needs",
-      step1Desc: "Define your technical goals using our assisted discovery tools.",
-      step2Title: "2. Smart Match",
-      step2Desc: "Our AI presents the top 3 vetted providers for your specific profile.",
-      step3Title: "3. Fast-Track",
-      step3Desc: "Directly initiate service requests and finalize contracts seamlessly."
+      step1Title: "1. Define Technical Scope",
+      step1Desc: "Map your specific infrastructure goals and requirements.",
+      step2Title: "2. AI-Powered Matching",
+      step2Desc: "Our engine identifies the top 3 providers mapped to your needs.",
+      step3Title: "3. Finalize & Deploy",
+      step3Desc: "Initiate service requests and anchor contracts to the ledger."
     },
     buttons: {
       getStarted: "Marketplace",
@@ -302,7 +302,7 @@ export const translations = {
       trustCenter: "Centro de Confianza",
       terms: "Términos",
       privacy: "Privacidad",
-      administration: "Administración",
+      administration: "Gestión",
       allOrders: "Todos los Pedidos",
       userManagement: "Gestión de Usuarios",
       advertisements: "Anuncios",
@@ -343,7 +343,7 @@ export const translations = {
       results: {
         title: "Recomendaciones Optimizadas",
         matchRelevance: "Relevancia",
-        consultantNote: "Consultant Note",
+        consultantNote: "Nota del Consultor",
         viewCapabilities: "Ver Capacidades",
         addToComparison: "Añadir a Comparación"
       }
@@ -472,7 +472,7 @@ export const translations = {
     },
     profile: {
       title: "Mi Identidad",
-      edit: "Editar Perfil",
+      edit: "Editar Profeil",
       organization: "Organización",
       homeBase: "Base de Operaciones",
       accountStatus: "Estado de la Cuenta",
@@ -497,13 +497,13 @@ export const translations = {
       }
     },
     howItWorks: {
-      title: "Su camino hacia el despliegue empresarial",
-      step1Title: "1. Definir",
-      step1Desc: "Defina sus objetivos técnicos con nuestras herramientas de descubrimiento.",
-      step2Title: "2. Smart Match",
-      step2Desc: "Nuestra IA presenta los 3 mejores proveedores para su perfil.",
-      step3Title: "3. Ejecutar",
-      step3Desc: "Inicie solicitudes y finalice contratos sin problemas."
+      title: "Su ruta hacia el despliegue empresarial",
+      step1Title: "1. Definir Alcance Técnico",
+      step1Desc: "Mapee sus objetivos y requisitos de infraestructura específicos.",
+      step2Title: "2. Emparejamiento por IA",
+      step2Desc: "Nuestro motor identifica los 3 mejores proveedores según sus necesidades.",
+      step3Title: "3. Finalizar y Desplegar",
+      step3Desc: "Inicie solicitudes de servicio y ancle contratos al registro seguro."
     },
     buttons: {
       getStarted: "Ir al Mercado",
@@ -622,7 +622,7 @@ export const translations = {
     },
     serviceDetail: {
       capabilities: "Capacités de la Solution",
-      strategicContext: "Contexte Stratégique",
+      strategicContext: "Stratégique",
       valueProp: "Proposition de Valeur",
       ecosystem: "Écosystème Fournisseur",
       sentiment: "Sentiment du Marché",
@@ -964,7 +964,7 @@ export const translations = {
     },
     about: {
       title: "Unsere Geschichte",
-      headlineStart: "Wir verbinden die",
+      headlineStart: "Wir verbindet die",
       headlineHighlight: "Strategie",
       headlineEnd: "mit der Technologie.",
       missionTitle: "Mission",
@@ -1522,7 +1522,7 @@ export const translations = {
     },
     howItWorks: {
       title: "您的企业部署之路",
-      step1Title: "1. 确定需求",
+      step1Title: "1. 确定技术需求",
       step1Desc: "使用我们的工具定义技术目标。",
       step2Title: "2. 智能匹配",
       step2Desc: "AI 为您展示排名前 3 的资深供应商。",

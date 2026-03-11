@@ -190,18 +190,21 @@ export default function HomePage() {
                     </Button>
                 </div>
 
-                {/* Relocated Operational Guide - Positioned Below Buttons */}
-                <div className="py-4 space-y-4">
+                {/* Enhanced Operational Guide - Positioned Below Buttons */}
+                <div className="py-6 space-y-6 border-t border-border/50">
                     <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-primary/70 flex items-center gap-2">
                         <ArrowRight className="h-3 w-3" /> {t.howItWorks.title}
                     </h2>
-                    <div className="grid grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
                         {howItWorksSteps.map((step, i) => (
-                            <div key={i} className="space-y-3">
-                                <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center border-2", step.iconBg, step.iconColor, "border-white shadow-sm ring-1 ring-black/5")}>
+                            <div key={i} className="flex flex-col gap-3">
+                                <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center border-2", step.iconBg, step.iconColor, "border-white shadow-sm ring-1 ring-black/5 shrink-0")}>
                                     <step.icon className="h-5 w-5" />
                                 </div>
-                                <p className="text-[10px] font-black uppercase leading-tight tracking-tight text-foreground/80">{step.title.split('. ')[1]}</p>
+                                <div className="space-y-1">
+                                    <p className="text-[11px] font-black uppercase leading-tight tracking-tight text-foreground">{step.title.split('. ')[1]}</p>
+                                    <p className="text-[10px] text-muted-foreground font-medium leading-relaxed">{step.description}</p>
+                                </div>
                             </div>
                         ))}
                     </div>
