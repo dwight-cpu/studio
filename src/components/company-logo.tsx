@@ -6,10 +6,17 @@ import { cn } from "@/lib/utils";
  * High-fidelity Company Logo component.
  * Replicates the provided Letnix brand identity with custom SVG orbit mark
  * and lowercase typographic lockup.
+ * Updated: Removed justify-center to ensure flush alignment with technical descriptions.
  */
-export default function CompanyLogo({ subtitleClassName }: { subtitleClassName?: string }) {
+export default function CompanyLogo({ 
+  className,
+  subtitleClassName 
+}: { 
+  className?: string;
+  subtitleClassName?: string 
+}) {
   return (
-    <div className="flex items-center justify-center p-1">
+    <div className={cn("flex items-center p-0", className)}>
       <div className="flex items-center gap-3 group">
         <svg
           width="42"
@@ -17,7 +24,7 @@ export default function CompanyLogo({ subtitleClassName }: { subtitleClassName?:
           viewBox="0 0 100 100"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className="shrink-0 transition-transform duration-500 group-hover:rotate-12"
+          className="shrink-0 transition-transform duration-500 group-hover:rotate-12 -ml-1"
         >
           <defs>
             <linearGradient id="letnixGradient" x1="0%" y1="100%" x2="100%" y2="0%">

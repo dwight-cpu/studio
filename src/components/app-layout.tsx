@@ -299,7 +299,7 @@ function AppSidebarContent() {
     return (
         <>
             <SidebarHeader>
-                 <div className="p-4 flex justify-center">
+                 <div className="p-4 flex justify-start">
                     <CompanyLogo subtitleClassName="text-muted-foreground" />
                 </div>
             </SidebarHeader>
