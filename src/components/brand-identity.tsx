@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
 import { getBrandColor, getBrandInitials } from '@/lib/brand-utils';
 import { useStorageUrl } from '@/hooks/use-storage-url';
@@ -38,12 +38,13 @@ const fontMap = {
 /**
  * Reusable component for consistent provider branding across the platform.
  * Handles Storage URLs, external URLs, and high-fidelity typographic fallbacks.
- * Includes improved loading state handling to prevent image lag.
+ * Improved robustness for image loading state to prevent stuck spinners.
  */
 export function BrandIdentity({ name, logoPath, logoUrl, size = 'md', className, fallbackClassName, grayscale = false }: BrandIdentityProps) {
     const { url: storageUrl, isLoading: isStorageLoading } = useStorageUrl(logoPath);
     const [hasError, setHasError] = useState(false);
     const [isImageLoaded, setIsImageLoaded] = useState(false);
+    const imgRef = useRef<HTMLImageElement>(null);
 
     // Prioritize Storage URL, then provided logoUrl (Clearbit/External)
     const finalUrl = storageUrl || logoUrl;
@@ -51,10 +52,19 @@ export function BrandIdentity({ name, logoPath, logoUrl, size = 'md', className,
     const initials = useMemo(() => getBrandInitials(name), [name]);
     const brandGradient = useMemo(() => getBrandColor(name), [name]);
 
-    // Reset load state if the URL changes to ensure smooth transitions
+    // Handle initial mount and cache scenarios
     useEffect(() => {
-        setIsImageLoaded(false);
-        setHasError(false);
+        if (imgRef.current?.complete) {
+            setIsImageLoaded(true);
+        }
+    }, [finalUrl]);
+
+    // Reset load state if the URL changes
+    useEffect(() => {
+        if (finalUrl) {
+            setIsImageLoaded(false);
+            setHasError(false);
+        }
     }, [finalUrl]);
 
     if (isStorageLoading) {
@@ -97,6 +107,7 @@ export function BrandIdentity({ name, logoPath, logoUrl, size = 'md', className,
             )}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img 
+                ref={imgRef}
                 src={finalUrl!} 
                 alt={name} 
                 className={cn(
@@ -104,7 +115,6 @@ export function BrandIdentity({ name, logoPath, logoUrl, size = 'md', className,
                     grayscale ? "filter grayscale group-hover:grayscale-0" : "",
                     !isImageLoaded ? "opacity-0 scale-95" : "opacity-100 scale-100"
                 )} 
-                referrerPolicy="no-referrer"
                 onLoad={() => setIsImageLoaded(true)}
                 onError={() => {
                     console.warn(`BrandIdentity: Failed to load logo for ${name}. Falling back to typography.`);

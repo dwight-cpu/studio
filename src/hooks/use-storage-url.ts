@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -39,8 +40,8 @@ export function useStorageUrl(storagePath: string | null | undefined): StorageUr
     }
     
     // 3. Wait for storage service to initialize
+    // We only set isLoading to true if we have a real path AND storage is ready to check it
     if (!storage) {
-      // Keep loading false until we actually have the service to check
       setState({ url: null, isLoading: false, error: null });
       return;
     }
