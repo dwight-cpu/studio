@@ -42,9 +42,9 @@ export default function AboutPage() {
   const firestore = useFirestore();
   const { language } = useLanguage();
   const t = translations[language];
-  const isUserAdmin = user && !user.isAnonymous && (profile?.role === 'Admin' || user.email === 'dwight@volicron.com');
+  const isUserAdmin = !!(user && !user.isAnonymous && (profile?.role === 'Admin' || user.email === 'dwight@volicron.com'));
 
-  const aboutImageQuery = useMemoFirebase(() => firestore ? doc(firestore, 'homepageContent', 'aboutUsHeroImage') : null, [firestore]);
+  const aboutImageQuery = useMemoFirebase(() => (firestore ? doc(firestore, 'homepageContent', 'aboutUsHeroImage') : null), [firestore]);
   const { data: aboutImageData, isLoading: isLoadingAboutImage } = useDoc<HomepageContent>(aboutImageQuery);
 
   const defaultAboutImage = {
@@ -72,7 +72,9 @@ export default function AboutPage() {
                     </p>
                 </div>
                 <div className="relative h-64 lg:h-full w-full min-h-[400px]">
-                     {isLoadingAboutImage ? <Skeleton className="h-full w-full"/> : (
+                     {isLoadingAboutImage ? (
+                        <Skeleton className="h-full w-full" />
+                     ) : (
                         <Image 
                             src={aboutContent.imageUrl} 
                             alt={aboutContent.imageHint} 
@@ -110,6 +112,7 @@ export default function AboutPage() {
                 <CardContent className="text-muted-foreground leading-relaxed font-medium">
                     {t.about.commitmentText}
                 </CardContent>
+            </Card>
         </div>
 
         {/* Executive Team */}
@@ -119,7 +122,7 @@ export default function AboutPage() {
                 <p className="text-muted-foreground text-lg max-w-2xl mx-auto font-medium">Our team brings over 75 years of combined experience in driving technology innovation and revenue growth.</p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                {leadershipTeam.map((member, i) => (
+                {leadershipTeam.map((member) => (
                     <Card key={member.name} className="group overflow-hidden hover:shadow-xl transition-all duration-300 border-white/5 bg-[#0A0A0A] backdrop-blur-sm">
                         <div className="relative aspect-[4/5] w-full grayscale group-hover:grayscale-0 transition-all duration-500">
                             <Image 
@@ -151,15 +154,18 @@ export default function AboutPage() {
                 { label: "Revenue Driven", value: "$125M+", icon: Cpu, color: "text-chart-3" },
                 { label: "Global Partners", value: "1,000+", icon: Handshake, color: "text-chart-2" },
                 { label: "Success Stories", value: "500+", icon: Users, color: "text-chart-4" },
-            ].map((stat) => (
-                <Card key={stat.label} className="text-center py-8 bg-card/30 border-white/5">
-                    <CardContent className="space-y-2">
-                        <stat.icon className={cn("h-10 w-10 mx-auto mb-2", stat.color)} />
-                        <div className="text-3xl font-black font-headline italic">{stat.value}</div>
-                        <div className="text-xs font-bold uppercase tracking-widest text-muted-foreground/60">{stat.label}</div>
-                    </CardContent>
-                </Card>
-            ))}
+            ].map((stat) => {
+                const Icon = stat.icon;
+                return (
+                    <Card key={stat.label} className="text-center py-8 bg-card/30 border-white/5">
+                        <CardContent className="space-y-2">
+                            <Icon className={cn("h-10 w-10 mx-auto mb-2", stat.color)} />
+                            <div className="text-3xl font-black font-headline italic">{stat.value}</div>
+                            <div className="text-xs font-bold uppercase tracking-widest text-muted-foreground/60">{stat.label}</div>
+                        </CardContent>
+                    </Card>
+                );
+            })}
         </section>
         
         {/* Footer CTA */}
