@@ -168,9 +168,8 @@ export async function runAssistant(
         if (matchingServices.length > 0) {
             const service = matchingServices[0];
             messageContent = [
-                { text: `It sounds like you're asking about **${service.title}**. Here’s how it can help:` },
-                { text: service.benefits },
-                { text: `Key features include: ${service.features.join(', ')}.`},
+                { text: `### ${service.title}\n\nIt sounds like you're asking about this solution. Here’s how it can help:\n\n${service.benefits}` },
+                { text: `**Key features include:**\n${service.features.map(f => `- ${f}`).join('\n')}`},
                 createNavigationTool(`/services/${service.id}`, `View ${service.title} Details`),
             ];
         }
@@ -183,7 +182,7 @@ export async function runAssistant(
         let content: AssistantMessage['content'] = [{ text: "I found a few services that might match what you're looking for:" }];
   
         results.forEach(service => {
-          content.push({ text: `**${service.title}**: ${service.description.substring(0, 100)}...` });
+          content.push({ text: `### ${service.title}\n${service.description}` });
           content.push(createNavigationTool(`/services/${service.id}`, `View ${service.title}`));
         });
   

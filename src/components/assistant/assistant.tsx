@@ -29,10 +29,11 @@ function ToolButton({ toolRequest, onAction }: { toolRequest: any; onAction: (ur
       <Button
         variant="outline"
         size="sm"
-        className="mt-2"
+        className="mt-2 h-auto py-2.5 px-4 text-left justify-start whitespace-normal break-words w-full border-primary/20 hover:bg-primary/5 hover:text-primary transition-all"
         onClick={() => onAction(toolRequest.input.url)}
       >
-        {toolRequest.input.description} <ArrowRight className="ml-2 h-4 w-4" />
+        <span className="flex-1 font-bold text-[11px] uppercase tracking-tight leading-tight">{toolRequest.input.description}</span>
+        <ArrowRight className="ml-2 h-3.5 w-3.5 shrink-0 opacity-50" />
       </Button>
     );
   }
@@ -43,10 +44,11 @@ function ToolButton({ toolRequest, onAction }: { toolRequest: any; onAction: (ur
         <Button
           variant="default"
           size="sm"
-          className="mt-2"
+          className="mt-2 h-auto py-2.5 px-4 text-left justify-start whitespace-normal break-words w-full font-bold uppercase tracking-widest text-[10px] shadow-lg shadow-primary/20"
           onClick={() => onAction(serviceUrl)}
         >
-          Proceed to Service Request <ArrowRight className="ml-2 h-4 w-4" />
+          <span className="flex-1">Proceed to Service Request</span>
+          <ArrowRight className="ml-2 h-4 w-4 shrink-0" />
         </Button>
       );
     }
@@ -319,7 +321,7 @@ export function AssistantChatWindow() {
                      <div className={cn('flex items-start gap-3', 'justify-start')}>
                        <AvatarIcon><Bot className="h-5 w-5" aria-hidden="true" /></AvatarIcon>
                        <div className="flex flex-col gap-2 max-w-[85%]">
-                          <div className={cn('rounded-2xl px-4 py-3', 'prose prose-sm max-w-full break-words', 'bg-muted/50 border shadow-sm')}>
+                          <div className={cn('rounded-2xl px-4 py-3', 'prose prose-sm max-w-full break-words shadow-sm bg-muted/50 border')}>
                             <ReactMarkdown>Welcome to the Letnix IT Marketplace! How can I help you find or compare services today?</ReactMarkdown>
                           </div>
                         </div>
@@ -327,20 +329,20 @@ export function AssistantChatWindow() {
                     {messages.map((msg) => (
                       <div key={msg.id} className={cn('flex w-full items-start gap-3', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
                         {msg.role === 'model' && <AvatarIcon><Bot className="h-5 w-5 text-primary" aria-hidden="true" /></AvatarIcon>}
-                        <div className="flex flex-col gap-1 items-start max-w-[85%]">
+                        <div className="flex flex-col gap-1 items-start w-full max-w-[85%]">
                           {msg.audio && (
                             <audio controls src={msg.audio} className="w-full h-10 mb-2">
                                 Your browser does not support the audio element.
                             </audio>
                           )}
                           <div className={cn(
-                            'rounded-2xl px-4 py-3 shadow-sm border',
+                            'rounded-2xl px-4 py-3 shadow-sm border w-full overflow-hidden',
                             'prose prose-sm max-w-full break-words',
                             msg.role === 'user' ? 'bg-primary text-primary-foreground border-primary' : 'bg-muted/50 border-border'
                           )}>
                             {msg.content.map((part, partIndex) => (
-                              <div key={partIndex} className="break-words">
-                                {part.text && <ReactMarkdown className="break-words">{part.text}</ReactMarkdown>}
+                              <div key={partIndex} className="break-words w-full">
+                                {part.text && <ReactMarkdown className="break-words whitespace-pre-wrap">{part.text}</ReactMarkdown>}
                                 {part.toolRequest && <ToolButton toolRequest={part.toolRequest} onAction={handleAction} />}
                                 {(part.toolResponse && (part.toolResponse.name === 'initiateContract' || part.toolResponse.name === 'initiateServiceRequest')) && (
                                   <ToolButton toolRequest={part.toolResponse} onAction={handleAction} />
