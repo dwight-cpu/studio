@@ -26,14 +26,14 @@ const leadershipTeam = [
         name: "Cheryl Davis",
         title: "EVP Business Development",
         bio: "Cheryl leads our strategic partnership initiatives, bringing over 15 years of industry-leading experience in market expansion and vendor relations.",
-        imageUrl: "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?q=80&w=800&auto=format&fit=crop",
+        imageUrl: "https://images.unsplash.com/photo-1567532300605-47e05d4505f5?q=80&w=800&auto=format&fit=crop",
         imageHint: "professional black female executive"
     },
     {
         name: "Tammy Ballowe",
         title: "Chief Operating Officer",
         bio: "Tammy oversees our global operations and service delivery framework, ensuring seamless execution and platform reliability for all ecosystem partners.",
-        imageUrl: "https://images.unsplash.com/photo-1598550874175-4d0fe4a2c906?q=80&w=800&auto=format&fit=crop",
+        imageUrl: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=800&auto=format&fit=crop",
         imageHint: "professional woman portrait"
     },
     {
