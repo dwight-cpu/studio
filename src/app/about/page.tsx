@@ -18,21 +18,21 @@ const leadershipTeam = [
         name: "Dwight Nelson",
         title: "President and CEO",
         bio: "Dwight is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship. He has driven over $125M in revenue growth at leading companies.",
-        imageUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=800&auto=format&fit=crop",
-        imageHint: "seasoned black executive glasses"
+        imageUrl: "https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=800&auto=format&fit=crop",
+        imageHint: "seasoned executive with glasses"
     },
     {
         name: "Cheryl Davis",
         title: "EVP Business Development",
         bio: "Cheryl leads our strategic partnership initiatives, bringing over 15 years of industry-leading experience in market expansion and vendor relations.",
-        imageUrl: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=800&auto=format&fit=crop",
-        imageHint: "professional woman executive"
+        imageUrl: "https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=800&auto=format&fit=crop",
+        imageHint: "professional female executive"
     },
     {
         name: "Ernie Lee",
         title: "Chief Financial Officer",
         bio: "Ernie oversees our financial strategy and marketplace economics, ensuring sustainable growth and value for our partners and clients.",
-        imageUrl: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=800&auto=format&fit=crop",
+        imageUrl: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=800&auto=format&fit=crop",
         imageHint: "male professional portrait"
     }
 ];
@@ -110,7 +110,6 @@ export default function AboutPage() {
                 <CardContent className="text-muted-foreground leading-relaxed font-medium">
                     {t.about.commitmentText}
                 </CardContent>
-            </Card>
         </div>
 
         {/* Executive Team */}

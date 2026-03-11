@@ -6,19 +6,19 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Building, Image as ImageIcon, UploadCloud, Loader2, Trash2, ShieldAlert, CheckCircle2, AlertCircle, RefreshCcw } from 'lucide-react';
-import { allGeneratedServices } from '@/lib/providers';
+import { Building, Image as ImageIcon, UploadCloud, Loader2, Trash2, ShieldAlert, CheckCircle2, AlertCircle, RefreshCcw, ShieldCheck } from 'lucide-react';
+import { allGeneratedServices, slugify } from '@/lib/providers';
 import Image from 'next/image';
 import { useStorageUrl } from '@/hooks/use-storage-url';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
 import { ref, uploadBytesResumable, deleteObject, getDownloadURL } from 'firebase/storage';
 import { cn } from '@/lib/utils';
 
-// Derive unique providers from the generated services list
+// Derive unique providers from the generated services list using standardized slugification
 const uniqueProviders = [...new Map(allGeneratedServices.map(s => [s.seller.name, { 
     id: s.seller.id, 
     name: s.seller.name, 
-    logoPath: s.logoPath 
+    logoPath: `companies/${slugify(s.seller.name)}/logo.png`
 }])).values()].sort((a, b) => a.name.localeCompare(b.name));
 
 const MAX_FILE_SIZE_MB = 5;
@@ -92,7 +92,11 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
         toast({ title: 'Sync Successful', description: `${provider.name} logo has been updated.` });
     } catch (error: any) {
         console.error("Upload error:", error);
-        toast({ variant: 'destructive', title: 'Upload Failed', description: error.code === 'storage/unauthorized' ? 'Permissions denied. Ensure you have the Admin role.' : error.message });
+        let msg = error.message;
+        if (error.code === 'storage/unauthorized') {
+            msg = 'Permissions denied. Ensure your Admin claim is active by clicking the "Verify Admin Session" button above.';
+        }
+        toast({ variant: 'destructive', title: 'Upload Failed', description: msg });
     } finally {
         setIsUploading(false);
     }
@@ -196,18 +200,42 @@ function ProviderLogoUploader({ provider }: { provider: Provider }) {
 }
 
 export default function CompanyLogosPage() {
+    const { user } = useUser();
+    const { toast } = useToast();
+    const [isVerifying, setIsVerifying] = useState(false);
+
+    const handleVerifySession = async () => {
+        if (!user) return;
+        setIsVerifying(true);
+        try {
+            // Force refresh the ID token to ensure custom claims are present
+            await user.getIdToken(true);
+            toast({ title: "Session Verified", description: "Admin identity synced with storage provider." });
+            window.location.reload(); // Reload to apply refreshed token
+        } catch (e) {
+            toast({ variant: 'destructive', title: "Verification Failed" });
+        }
+        setIsVerifying(false);
+    }
+
     return (
         <div className="space-y-8 pb-24">
-            <div className="flex items-center gap-4">
-                <div className="bg-primary/10 p-3 rounded-2xl shadow-inner">
-                    <Building className="h-8 w-8 text-primary" />
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div className="flex items-center gap-4">
+                    <div className="bg-primary/10 p-3 rounded-2xl shadow-inner">
+                        <Building className="h-8 w-8 text-primary" />
+                    </div>
+                    <div>
+                        <h1 className="text-3xl font-black tracking-tight uppercase italic leading-none mb-1">Brand Repository</h1>
+                        <p className="text-muted-foreground text-sm font-semibold tracking-wide">
+                            Global management of corporate identity assets for ecosystem partners.
+                        </p>
+                    </div>
                 </div>
-                <div>
-                    <h1 className="text-3xl font-black tracking-tight uppercase italic leading-none mb-1">Brand Repository</h1>
-                    <p className="text-muted-foreground text-sm font-semibold tracking-wide">
-                        Global management of corporate identity assets for ecosystem partners.
-                    </p>
-                </div>
+                <Button variant="outline" onClick={handleVerifySession} disabled={isVerifying} className="font-black uppercase tracking-widest text-[10px] h-11 px-6 border-primary/20 bg-primary/5 text-primary">
+                    {isVerifying ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />}
+                    Verify Admin Session
+                </Button>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
                 {uniqueProviders.map(provider => (
