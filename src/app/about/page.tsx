@@ -39,7 +39,7 @@ const leadershipTeam = [
         name: "Ernie Lee",
         title: "Chief Financial Officer",
         bio: "Ernie oversees our financial strategy and marketplace economics, ensuring sustainable growth and value for our partners and clients.",
-        imageUrl: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=800&auto=format&fit=crop",
+        imageUrl: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=800&auto=format&fit=crop",
         imageHint: "male professional portrait"
     }
 ];
