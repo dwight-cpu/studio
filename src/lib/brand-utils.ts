@@ -47,14 +47,21 @@ export function getBrandColor(name: string) {
     return `linear-gradient(135deg, hsl(${h}, 70%, 45%), hsl(${(h + 40) % 360}, 70%, 35%))`;
 }
 
-export function getBrandInitials(name: string, limit: number = 8): string {
+export function getBrandInitials(name: string, limit: number = 20): string {
+    // 1. Clean common corporate suffixes to get the core brand name
     const clean = name.replace(/(Inc\.|Inc|Corp\.|Corp|LLC|Ltd\.|Ltd|Networks|Systems|Solutions|Business|Platform|Services)$/i, '').trim();
-    if (clean.length <= limit) return clean.toUpperCase();
     
+    // 2. If the cleaned name is reasonably short, return it in full (e.g. "CROWDSTRIKE", "MICROSOFT")
+    if (clean.length <= 16) {
+        return clean.toUpperCase();
+    }
+    
+    // 3. Fallback to abbreviation only for very long multi-word brands
     const words = clean.split(/[\s-]+/).filter(w => w.length > 0);
     if (words.length >= 2) {
         const abbr = words.map(w => w[0]).join('').toUpperCase();
         return abbr.substring(0, limit);
     }
+    
     return clean.substring(0, limit).toUpperCase();
 }

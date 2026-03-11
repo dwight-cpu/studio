@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { getBrandColor, getBrandInitials } from '@/lib/brand-utils';
@@ -23,15 +23,6 @@ const sizeMap = {
     md: 'h-16 w-24',
     lg: 'h-24 w-32',
     xl: 'h-32 w-48',
-    custom: '',
-};
-
-const fontMap = {
-    xs: 'text-[6px]',
-    sm: 'text-[10px]',
-    md: 'text-[12px]',
-    lg: 'text-[16px]',
-    xl: 'text-[20px]',
     custom: '',
 };
 
@@ -70,19 +61,42 @@ export function BrandIdentity({
     }
 
     if (hasError || noUrl) {
+        // Dynamic font size logic based on the length of initials and the target container size
+        const getFontSizeClass = () => {
+            const length = initials.length;
+            if (size === 'xs') return 'text-[6px]';
+            if (size === 'sm') {
+                if (length > 10) return 'text-[6px] tracking-tighter';
+                if (length > 7) return 'text-[8px] tracking-tight';
+                return 'text-[10px]';
+            }
+            if (size === 'md') {
+                if (length > 12) return 'text-[9px] tracking-tighter';
+                if (length > 8) return 'text-[11px] tracking-tight';
+                return 'text-[12px]';
+            }
+            if (size === 'lg') return 'text-[16px]';
+            if (size === 'xl') return 'text-[20px]';
+            if (size === 'custom') {
+                if (length > 15) return 'text-[10px] tracking-tighter';
+                if (length > 10) return 'text-[12px] tracking-tight';
+                return 'text-[16px]';
+            }
+            return '';
+        };
+
         return (
             <div 
                 className={cn(
                     "flex items-center justify-center rounded-lg border font-black text-white text-center uppercase p-1 leading-none shadow-lg ring-1 ring-inset ring-white/10 overflow-hidden shrink-0", 
                     sizeMap[size],
-                    fontMap[size],
-                    initials.length > 6 && size === 'sm' ? "text-[8px] tracking-tighter" : "",
+                    getFontSizeClass(),
                     className,
                     fallbackClassName
                 )}
                 style={{ background: brandGradient }}
             >
-                <span className="drop-shadow-md">{initials}</span>
+                <span className="drop-shadow-md break-all">{initials}</span>
             </div>
         );
     }
