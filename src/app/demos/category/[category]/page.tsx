@@ -244,7 +244,7 @@ function ServiceDemoCard({ service, onSelect, isSelected, selectionDisabled }: {
                     htmlFor={`compare-${service.id}`}
                     className="text-[10px] font-bold uppercase tracking-[0.2em] cursor-pointer"
                 >
-                    Add to Matrix
+                    Compare
                 </label>
             </div>
         </CardFooter>

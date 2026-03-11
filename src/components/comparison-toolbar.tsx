@@ -46,7 +46,7 @@ export function ComparisonToolbar({ selectedServices, onCompare, onClear }: {
                     <div className="flex items-center gap-1 flex-shrink-0">
                         <Button variant="ghost" onClick={onClear} size="sm" className="text-[9px] sm:text-xs px-2 h-9 font-bold uppercase tracking-widest hover:bg-muted text-muted-foreground">Clear</Button>
                         <Button onClick={onCompare} disabled={serviceCount < 2} size="sm" className="text-[9px] sm:text-xs px-4 h-9 font-black uppercase tracking-widest shadow-lg shadow-primary/20">
-                            Matrix ({serviceCount})
+                            Compare ({serviceCount})
                         </Button>
                     </div>
                 </Card>

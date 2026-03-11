@@ -164,7 +164,7 @@ function ServiceRow({ service, onSelect, isSelected, selectionDisabled }: { serv
                     </div>
                     <div className="flex flex-col items-center gap-1">
                         <Checkbox checked={isSelected} onCheckedChange={onSelect} disabled={selectionDisabled && !isSelected} id={`row-comp-${id}`} aria-label={`Compare ${title}`} />
-                        <label htmlFor={`row-comp-${id}`} className="text-[9px] uppercase font-bold text-muted-foreground tracking-widest">Matrix</label>
+                        <label htmlFor={`row-comp-${id}`} className="text-[9px] uppercase font-bold text-muted-foreground tracking-widest">Compare</label>
                     </div>
                 </div>
             </CardContent>
