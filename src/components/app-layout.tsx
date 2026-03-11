@@ -37,6 +37,7 @@ import { translations } from '@/lib/translations';
 import { ScrollArea } from './ui/scroll-area';
 import { RoleBadge } from './admin/role-badge';
 import { cn } from '@/lib/utils';
+import { MobileNavbar } from './mobile-navbar';
 
 const getInitials = (name: string) => {
     if (!name) return 'V';
@@ -130,8 +131,9 @@ function Header() {
   return (
     <header className="flex h-16 items-center gap-2 sm:gap-4 border-b bg-background/80 backdrop-blur-xl px-2 sm:px-4 lg:px-8 sticky top-0 z-30 lg:h-24">
       <div className="flex items-center gap-2 sm:gap-4">
-        <SidebarTrigger className="lg:hidden" />
-        <div className="lg:hidden">
+        {/* Only show trigger on larger screens where sidebar is the primary nav */}
+        <SidebarTrigger className="hidden lg:flex" />
+        <div className="lg:ml-4">
             <CompanyLogo />
         </div>
       </div>
@@ -462,10 +464,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <SidebarInset>
         <div className="flex flex-col min-h-screen">
             <Header />
-            <main className="p-4 lg:p-8 xl:p-12 flex-grow">
+            <main className="p-4 lg:p-8 xl:p-12 flex-grow pb-24 lg:pb-8">
             {children}
             </main>
-            <footer className="p-12 lg:p-24 border-t bg-muted/20">
+            <footer className="hidden lg:block p-12 lg:p-24 border-t bg-muted/20">
               <div className="container mx-auto">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 mb-16">
                     <div className="lg:col-span-2 space-y-8">
@@ -529,6 +531,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       </SidebarInset>
       <FloatingWidgetButton />
       <AssistantChatWindow />
+      <MobileNavbar />
     </SidebarProvider>
   );
 }
