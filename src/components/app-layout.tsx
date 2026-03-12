@@ -120,9 +120,9 @@ function Header() {
             <header className="flex h-16 items-center gap-4 border-b bg-card px-4 lg:px-6 sticky top-0 z-30 lg:h-20">
                  <div className="flex items-center gap-4">
                     <SidebarTrigger className="lg:hidden" />
-                    <div className="lg:hidden">
+                    <Link href="/" className="lg:hidden hover:opacity-80 transition-opacity">
                         <CompanyLogo />
-                    </div>
+                    </Link>
                  </div>
             </header>
         )
@@ -131,11 +131,12 @@ function Header() {
   return (
     <header className="flex h-16 items-center gap-2 sm:gap-4 border-b bg-background/80 backdrop-blur-xl px-2 sm:px-4 lg:px-8 sticky top-0 z-30 lg:h-24">
       <div className="flex items-center gap-2 sm:gap-4">
-        {/* Only show trigger on larger screens where sidebar is the primary nav */}
+        {/* Sidebar Trigger only visible on desktop here as mobile nav handles its own toggle */}
         <SidebarTrigger className="hidden lg:flex" />
-        <div className="lg:ml-4">
+        {/* Hide logo in header on desktop as it's already visible in the sidebar */}
+        <Link href="/" className="lg:hidden hover:opacity-80 transition-opacity">
             <CompanyLogo />
-        </div>
+        </Link>
       </div>
 
       <nav className="hidden lg:flex items-center gap-8 ml-4">
@@ -301,9 +302,9 @@ function AppSidebarContent() {
     return (
         <>
             <SidebarHeader>
-                 <div className="p-4 flex justify-start">
+                 <Link href="/" className="p-4 flex justify-start hover:opacity-80 transition-opacity" onClick={handleLinkClick}>
                     <CompanyLogo subtitleClassName="text-muted-foreground" />
-                </div>
+                </Link>
             </SidebarHeader>
             <SidebarContent>
                 <ScrollArea>
@@ -471,7 +472,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               <div className="container mx-auto">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 mb-16">
                     <div className="lg:col-span-2 space-y-8">
-                        <CompanyLogo />
+                        <Link href="/" className="hover:opacity-80 transition-opacity">
+                            <CompanyLogo />
+                        </Link>
                         <p className="text-sm text-muted-foreground leading-relaxed max-w-sm font-medium">
                             Letnix is the world&apos;s most intelligent procurement engine for IT hardware, connectivity, and secure cloud infrastructure.
                         </p>
