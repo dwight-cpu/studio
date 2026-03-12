@@ -60,7 +60,7 @@ const getInitials = (name: string) => {
 function PartnerAvatar({ partner }: { partner: User }) {
     const { url, isLoading } = useStorageUrl(partner.avatarPath);
     return (
-        <Avatar className="h-8 w-8 border bg-white overflow-hidden">
+        <Avatar className="h-10 w-10 border bg-white overflow-hidden">
              {isLoading ? (
                 <AvatarFallback className="animate-pulse bg-muted" />
              ) : url ? (
@@ -96,58 +96,58 @@ function UserDashboard({ user }: { user: FirebaseUser | null }) {
   return (
     <div className="flex flex-col gap-8 pb-24">
       <div>
-        <h1 className="text-3xl font-black tracking-tight uppercase italic">{t.dashboard.welcome}, {user.displayName?.split(' ')[0] || 'User'}!</h1>
-        <p className="text-muted-foreground text-sm font-medium">{t.dashboard.subtitle}</p>
+        <h1 className="text-4xl font-black tracking-tight uppercase italic">{t.dashboard.welcome}, {user.displayName?.split(' ')[0] || 'User'}!</h1>
+        <p className="text-muted-foreground text-base font-medium">{t.dashboard.subtitle}</p>
       </div>
 
        <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
           <Card className="bg-card/50 border-white/5 shadow-xl">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-xs font-black uppercase tracking-widest text-muted-foreground">{t.dashboard.activeOrders}</CardTitle>
-                  <Activity className="h-4 w-4 text-chart-1" />
+                  <CardTitle className="text-sm font-black uppercase tracking-widest text-muted-foreground">{t.dashboard.activeOrders}</CardTitle>
+                  <Activity className="h-5 w-5 text-chart-1" />
               </CardHeader>
               <CardContent>
-                  <div className="text-3xl font-black">{activeProjects}</div>
-                  <p className="text-xs text-muted-foreground font-medium">Ongoing technology projects</p>
+                  <div className="text-4xl font-black">{activeProjects}</div>
+                  <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mt-1">Ongoing technology projects</p>
               </CardContent>
           </Card>
           <Card className="bg-card/50 border-white/5 shadow-xl">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-xs font-black uppercase tracking-widest text-muted-foreground">{t.dashboard.unreadMessages}</CardTitle>
-                  <MessageSquare className="h-4 w-4 text-chart-3" />
+                  <CardTitle className="text-sm font-black uppercase tracking-widest text-muted-foreground">{t.dashboard.unreadMessages}</CardTitle>
+                  <MessageSquare className="h-5 w-5 text-chart-3" />
               </CardHeader>
               <CardContent>
-                  <div className="text-3xl font-black">3</div>
-                  <p className="text-xs text-muted-foreground font-medium">Awaiting your response</p>
+                  <div className="text-4xl font-black">3</div>
+                  <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mt-1">Awaiting your response</p>
               </CardContent>
           </Card>
            <Card className="bg-card/50 border-white/5 shadow-xl md:col-span-1 sm:col-span-2">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-xs font-black uppercase tracking-widest text-muted-foreground">{t.dashboard.spend}</CardTitle>
-                  <DollarSign className="h-4 w-4 text-chart-2" />
+                  <CardTitle className="text-sm font-black uppercase tracking-widest text-muted-foreground">{t.dashboard.spend}</CardTitle>
+                  <DollarSign className="h-5 w-5 text-chart-2" />
               </CardHeader>
               <CardContent>
-                  <div className="text-3xl font-black">${totalSpent.toLocaleString()}</div>
-                  <p className="text-xs text-muted-foreground font-medium">Lifetime procurement value</p>
+                  <div className="text-4xl font-black">${totalSpent.toLocaleString()}</div>
+                  <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mt-1">Lifetime procurement value</p>
               </CardContent>
           </Card>
        </div>
 
       <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
-        <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
-        <CardHeader className="pb-4">
-          <CardTitle className="text-lg font-black uppercase tracking-widest flex items-center gap-2">
-            <Activity className="h-4 w-4 text-primary" />
+        <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1.5 w-full" />
+        <CardHeader className="pb-4 px-8 pt-8">
+          <CardTitle className="text-xl font-black uppercase tracking-widest flex items-center gap-2">
+            <Activity className="h-5 w-5 text-primary" />
             {t.dashboard.recentActivity}
           </CardTitle>
-           <CardDescription className="font-medium text-xs">
+           <CardDescription className="font-medium text-sm">
             The latest technical updates on your service procurement stream.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
-              <TableRow className="hover:bg-transparent border-white/5">
+              <TableRow className="hover:bg-transparent border-white/5 h-14">
                 <TableHead className="text-xs font-black uppercase tracking-widest text-muted-foreground/60">Service Identity</TableHead>
                 <TableHead className="text-xs font-black uppercase tracking-widest text-muted-foreground/60">Deployment Status</TableHead>
                 <TableHead className="hidden md:table-cell text-xs font-black uppercase tracking-widest text-muted-foreground/60">Ecosystem Partner</TableHead>
@@ -158,31 +158,31 @@ function UserDashboard({ user }: { user: FirebaseUser | null }) {
               {userTransactions.length > 0 ? userTransactions.slice(0, 5).map((transaction: Transaction) => {
                 const partner = transaction.buyer.id === currentUser.id ? transaction.service.seller : transaction.buyer;
                 return (
-                  <TableRow key={transaction.id} className="border-white/5 hover:bg-white/[0.02] group">
+                  <TableRow key={transaction.id} className="border-white/5 hover:bg-white/[0.02] group h-20">
                     <TableCell className="py-4">
-                      <div className="font-black text-sm uppercase tracking-tight group-hover:text-primary transition-colors">{transaction.service.title}</div>
+                      <div className="font-black text-base uppercase tracking-tight group-hover:text-primary transition-colors">{transaction.service.title}</div>
                       <div className="text-xs font-mono font-bold text-muted-foreground md:hidden mt-0.5">{partner.name}</div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant={statusVariant[transaction.status] || 'default'} className="text-[10px] uppercase font-black px-2 py-0">
+                      <Badge variant={statusVariant[transaction.status] || 'default'} className="text-[10px] uppercase font-black px-3 py-0.5 h-6">
                         {transaction.status}
                       </Badge>
                     </TableCell>
                     <TableCell className="hidden md:table-cell">
                       <div className="flex items-center gap-3">
                         <PartnerAvatar partner={partner} />
-                        <span className="text-xs font-black uppercase tracking-wider">{partner.name}</span>
+                        <span className="text-sm font-black uppercase tracking-wider">{partner.name}</span>
                       </div>
                     </TableCell>
-                    <TableCell className="text-right font-mono font-black text-sm">${transaction.amount.toLocaleString()}</TableCell>
+                    <TableCell className="text-right font-mono font-black text-base">${transaction.amount.toLocaleString()}</TableCell>
                   </TableRow>
                 );
               }) : (
                  <TableRow>
                     <TableCell colSpan={4} className="h-48 text-center">
                         <div className="flex flex-col items-center gap-4 opacity-30">
-                            <ShoppingCart className="h-12 w-12" />
-                            <p className="text-xs font-black uppercase tracking-widest">Repository Empty</p>
+                            <ShoppingCart className="h-14 w-14" />
+                            <p className="text-sm font-black uppercase tracking-widest">Repository Empty</p>
                         </div>
                     </TableCell>
                   </TableRow>

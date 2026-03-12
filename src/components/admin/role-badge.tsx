@@ -21,12 +21,12 @@ export function RoleBadge({ role, className, ...props }: RoleBadgeProps) {
             <Badge 
                 variant="outline" 
                 className={cn(
-                    "font-black uppercase tracking-widest text-[9px] gap-1 px-2 h-6 border-destructive/30 bg-destructive/5 text-destructive", 
+                    "font-black uppercase tracking-widest text-[10px] gap-1 px-3 h-7 border-destructive/30 bg-destructive/5 text-destructive", 
                     className
                 )} 
                 {...props}
             >
-                <AlertCircle className="h-3 w-3" />
+                <AlertCircle className="h-3.5 w-3.5" />
                 No Role
             </Badge>
         );
@@ -36,7 +36,7 @@ export function RoleBadge({ role, className, ...props }: RoleBadgeProps) {
         <Badge
             variant="outline"
             className={cn(
-                "font-black uppercase tracking-widest text-[9px] h-6 px-3", 
+                "font-black uppercase tracking-widest text-[10px] h-7 px-4", 
                 roleStyles[role], 
                 className
             )}

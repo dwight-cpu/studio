@@ -45,42 +45,42 @@ export default function UserManagementPage() {
              <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div className="flex items-center gap-4">
                     <div className="bg-primary/10 p-3 rounded-2xl shadow-inner">
-                        <UserCog className="h-8 w-8 text-primary" />
+                        <UserCog className="h-10 w-10 text-primary" />
                     </div>
                     <div>
-                        <h1 className="text-3xl font-black tracking-tight uppercase italic leading-none mb-1">User Management</h1>
-                        <p className="text-muted-foreground text-sm font-semibold tracking-wide">Assign roles and govern platform identity access.</p>
+                        <h1 className="text-4xl font-black tracking-tight uppercase italic leading-none mb-1">User Management</h1>
+                        <p className="text-muted-foreground text-base font-semibold tracking-wide">Assign roles and govern platform identity access.</p>
                     </div>
                 </div>
                 <div className="flex items-center gap-3">
                     <div className="relative">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary opacity-50" />
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-primary opacity-50" />
                         <Input 
                             placeholder="Filter identities..." 
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="pl-10 h-11 w-full md:w-64 border-none bg-card/50 px-4 py-2 text-xs font-bold uppercase tracking-wider ring-1 ring-white/5 focus-visible:ring-primary shadow-xl"
+                            className="pl-10 h-12 w-full md:w-72 border-none bg-card/50 px-4 py-2 text-sm font-bold uppercase tracking-wider ring-1 ring-white/5 focus-visible:ring-primary shadow-xl"
                         />
                     </div>
-                    <Button onClick={() => setIsInviteDialogOpen(true)} className="h-11 font-black uppercase tracking-widest text-[10px] px-6 shadow-lg shadow-primary/20">
-                        <UserPlus className="mr-2 h-4 w-4" />
+                    <Button onClick={() => setIsInviteDialogOpen(true)} className="h-12 font-black uppercase tracking-widest text-xs px-8 shadow-lg shadow-primary/20">
+                        <UserPlus className="mr-2 h-5 w-5" />
                         Invite Partner
                     </Button>
                 </div>
             </div>
 
             <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
-                <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
+                <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1.5 w-full" />
                 <CardHeader className="pb-4 px-8 pt-8">
                     <div className="flex items-center justify-between">
                         <div>
-                            <CardTitle className="text-lg font-black uppercase tracking-widest">Global Directory</CardTitle>
-                            <CardDescription className="font-medium">
+                            <CardTitle className="text-xl font-black uppercase tracking-widest">Global Directory</CardTitle>
+                            <CardDescription className="font-medium text-sm">
                                 {isLoading ? 'Synchronizing with identity provider...' : `A total of ${users?.length || 0} verified identities discovered.`}
                             </CardDescription>
                         </div>
                         {!isLoading && users && (
-                            <Badge variant="outline" className="h-7 font-black uppercase text-[9px] tracking-[0.2em] border-primary/20 px-3 bg-primary/5 text-primary">
+                            <Badge variant="outline" className="h-8 font-black uppercase text-[10px] tracking-[0.2em] border-primary/20 px-4 bg-primary/5 text-primary">
                                 Active Sync Ready
                             </Badge>
                         )}
@@ -89,44 +89,44 @@ export default function UserManagementPage() {
                 <CardContent className="px-0">
                     <Table>
                         <TableHeader>
-                            <TableRow className="hover:bg-transparent border-white/5">
-                                <TableHead className="px-8 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">Identity & Contact</TableHead>
-                                <TableHead className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">Assigned Role</TableHead>
-                                <TableHead className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">Position</TableHead>
-                                <TableHead className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">Organization</TableHead>
-                                <TableHead className="text-right px-8 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">Actions</TableHead>
+                            <TableRow className="hover:bg-transparent border-white/5 h-14">
+                                <TableHead className="px-8 text-xs font-black uppercase tracking-[0.2em] text-muted-foreground/60">Identity & Contact</TableHead>
+                                <TableHead className="text-xs font-black uppercase tracking-[0.2em] text-muted-foreground/60">Assigned Role</TableHead>
+                                <TableHead className="text-xs font-black uppercase tracking-[0.2em] text-muted-foreground/60">Position</TableHead>
+                                <TableHead className="text-xs font-black uppercase tracking-[0.2em] text-muted-foreground/60">Organization</TableHead>
+                                <TableHead className="text-right px-8 text-xs font-black uppercase tracking-[0.2em] text-muted-foreground/60">Actions</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {isLoading ? (
                                 <TableRow>
                                     <TableCell colSpan={5} className="h-64 text-center">
-                                        <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
-                                        <p className="mt-4 text-xs font-black uppercase tracking-[0.2em] text-muted-foreground">Hydrating Directory...</p>
+                                        <Loader2 className="h-10 w-10 animate-spin mx-auto text-primary" />
+                                        <p className="mt-4 text-sm font-black uppercase tracking-[0.2em] text-muted-foreground">Hydrating Directory...</p>
                                     </TableCell>
                                 </TableRow>
                             ) : filteredUsers.length > 0 ? (
                                 filteredUsers.map(user => (
-                                    <TableRow key={user.id} className="group border-white/5 hover:bg-white/[0.02] transition-colors">
+                                    <TableRow key={user.id} className="group border-white/5 hover:bg-white/[0.02] transition-colors h-20">
                                         <TableCell className="px-8 py-4">
                                             <div className="flex items-center gap-4">
-                                                <Avatar className="h-10 w-10 border-2 border-background shadow-lg ring-1 ring-white/10">
+                                                <Avatar className="h-12 w-12 border-2 border-background shadow-lg ring-1 ring-white/10">
                                                     <AvatarImage src={`https://avatar.vercel.sh/${user.email}.png`} alt={user.displayName} />
-                                                    <AvatarFallback className="font-bold">{getInitials(user.displayName)}</AvatarFallback>
+                                                    <AvatarFallback className="font-bold text-lg">{getInitials(user.displayName)}</AvatarFallback>
                                                 </Avatar>
                                                 <div>
-                                                    <p className="font-black text-sm group-hover:text-primary transition-colors">{user.displayName}</p>
-                                                    <p className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-wider">{user.email}</p>
+                                                    <p className="font-black text-base group-hover:text-primary transition-colors">{user.displayName}</p>
+                                                    <p className="text-xs font-bold text-muted-foreground/60 uppercase tracking-wider">{user.email}</p>
                                                 </div>
                                             </div>
                                         </TableCell>
                                         <TableCell>
-                                            <RoleBadge role={user.role} />
+                                            <RoleBadge role={user.role} className="h-7 px-4 text-[10px]" />
                                         </TableCell>
-                                        <TableCell className="text-xs font-semibold text-muted-foreground truncate max-w-[150px]">
+                                        <TableCell className="text-sm font-semibold text-muted-foreground truncate max-w-[200px]">
                                             {user.title || <span className="opacity-30 italic">Not Disclosed</span>}
                                         </TableCell>
-                                        <TableCell className="text-xs font-black uppercase tracking-wider text-muted-foreground">
+                                        <TableCell className="text-sm font-black uppercase tracking-wider text-muted-foreground">
                                             {user.companyName || <span className="opacity-30 italic">None</span>}
                                         </TableCell>
                                         <TableCell className="text-right px-8">
@@ -139,11 +139,11 @@ export default function UserManagementPage() {
                                     <TableCell colSpan={5} className="h-64 text-center">
                                         <div className="flex flex-col items-center gap-4 py-12">
                                             <div className="bg-muted/20 p-6 rounded-full">
-                                                <Search className="h-10 w-10 text-muted-foreground opacity-20" />
+                                                <Search className="h-12 w-12 text-muted-foreground opacity-20" />
                                             </div>
                                             <div className="space-y-1">
-                                                <h3 className="text-xl font-black uppercase italic text-muted-foreground/40">Zero Alignment</h3>
-                                                <p className="text-xs text-muted-foreground/60 font-bold uppercase tracking-widest">No users matched your current directory filters.</p>
+                                                <h3 className="text-2xl font-black uppercase italic text-muted-foreground/40">Zero Alignment</h3>
+                                                <p className="text-sm text-muted-foreground/60 font-bold uppercase tracking-widest">No users matched your current directory filters.</p>
                                             </div>
                                         </div>
                                     </TableCell>

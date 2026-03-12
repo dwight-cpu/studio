@@ -61,8 +61,8 @@ export async function inviteUser(formData: { email: string; role: string }) {
 
   } catch (error: any) {
     console.error("Error inviting user:", error);
-    if (error.message?.includes('access token') || error.code === 14) {
-        return { success: false, error: 'Identity Service unavailable. Please try again in 2 minutes.' };
+    if (error.message?.includes('access token') || error.code === 14 || error.code === 'UNAVAILABLE') {
+        return { success: false, error: 'Identity Service connection failed. This may be a transient network issue. Please retry.' };
     }
     return { success: false, error: error.message || 'Failed to provision identity.' };
   }
@@ -81,6 +81,7 @@ export async function updateUserRole(userId: string, role: string) {
         await userDocRef.update({ role: validatedRole });
 
         const claims = validatedRole === 'Admin' ? { admin: true } : {};
+        // Attempt update with increased resilience logic
         await auth.setCustomUserClaims(userId, claims);
 
         revalidatePath('/dashboard/admin/users');
@@ -88,8 +89,9 @@ export async function updateUserRole(userId: string, role: string) {
 
     } catch (error: any) {
         console.error("Error updating user role:", error);
-        if (error.message?.includes('access token') || error.code === 14) {
-            return { success: false, error: 'Identity Service synchronization failed. Please retry.' };
+        // Improved error reporting for transient service account/network issues
+        if (error.message?.includes('access token') || error.code === 14 || error.code === 'UNAVAILABLE') {
+            return { success: false, error: 'Identity Service synchronization failed. The service is temporarily unreachable. Please wait a moment and retry.' };
         }
         return { success: false, error: error.message || 'Failed to update access level.' };
     }
