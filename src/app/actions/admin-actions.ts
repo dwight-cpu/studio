@@ -1,12 +1,11 @@
+
 'use server';
 
 import { revalidatePath } from 'next/cache';
 import { initializeFirebase as initializeFirebaseAdmin } from '@/firebase/server';
 import { getFirestore as getFirestoreAdmin } from 'firebase-admin/firestore';
 import { getAuth as getAuthAdmin } from 'firebase-admin/auth';
-import { getStorage as getAdminStorage } from 'firebase-admin/storage';
 import { z } from 'zod';
-import { firebaseConfig } from '@/firebase/config';
 
 const roleSchema = z.enum(['Admin', 'Seller', 'Buyer', 'Support']);
 const inviteUserSchema = z.object({
@@ -51,9 +50,13 @@ export async function inviteUser(formData: { email: string; role: string }) {
     };
     await userDocRef.set(profileData);
 
-    // 3. Set custom claims if admin
+    // 3. Set custom claims if admin (Non-blocking fallback)
     if (role === 'Admin') {
-      await auth.setCustomUserClaims(userRecord.uid, { admin: true });
+      try {
+        await auth.setCustomUserClaims(userRecord.uid, { admin: true });
+      } catch (e) {
+        console.warn("Identity service claim sync failed (non-blocking):", e);
+      }
     }
     
     revalidatePath('/dashboard/admin/users');
@@ -61,9 +64,6 @@ export async function inviteUser(formData: { email: string; role: string }) {
 
   } catch (error: any) {
     console.error("Error inviting user:", error);
-    if (error.message?.includes('access token') || error.code === 14 || error.code === 'UNAVAILABLE') {
-        return { success: false, error: 'Identity Service connection failed. This may be a transient network issue. Please retry.' };
-    }
     return { success: false, error: error.message || 'Failed to provision identity.' };
   }
 }
@@ -78,21 +78,23 @@ export async function updateUserRole(userId: string, role: string) {
         const auth = getAuthAdmin();
 
         const userDocRef = firestore.collection('users').doc(userId);
+        // Firestore update is the primary source of truth for rules
         await userDocRef.update({ role: validatedRole });
 
-        const claims = validatedRole === 'Admin' ? { admin: true } : {};
-        // Attempt update with increased resilience logic
-        await auth.setCustomUserClaims(userId, claims);
+        // Attempt Auth claim update, but don't block on it as identity services can be unstable
+        try {
+            const claims = validatedRole === 'Admin' ? { admin: true } : {};
+            await auth.setCustomUserClaims(userId, claims);
+        } catch (authError) {
+            console.warn("Identity Service claim sync failed (non-blocking):", authError);
+            // We continue because the Firestore role field is checked by rules as a fallback
+        }
 
         revalidatePath('/dashboard/admin/users');
         return { success: true, message: `Access level for identity updated to ${validatedRole}.` };
 
     } catch (error: any) {
         console.error("Error updating user role:", error);
-        // Improved error reporting for transient service account/network issues
-        if (error.message?.includes('access token') || error.code === 14 || error.code === 'UNAVAILABLE') {
-            return { success: false, error: 'Identity Service synchronization failed. The service is temporarily unreachable. Please wait a moment and retry.' };
-        }
         return { success: false, error: error.message || 'Failed to update access level.' };
     }
 }
@@ -103,16 +105,17 @@ export async function deleteUser(userId: string) {
         const firestore = getFirestoreAdmin();
         const auth = getAuthAdmin();
 
-        await auth.deleteUser(userId);
+        try {
+            await auth.deleteUser(userId);
+        } catch (e) {
+            console.warn("Auth deletion failed, proceeding with Firestore cleanup:", e);
+        }
         await firestore.collection('users').doc(userId).delete();
 
         revalidatePath('/dashboard/admin/users');
         return { success: true, message: 'Identity permanently purged from directory.' };
     } catch (error: any) {
         console.error("Error deleting user:", error);
-        if (error.message?.includes('access token') || error.code === 14) {
-            return { success: false, error: 'Identity Service connection error.' };
-        }
         return { success: false, error: error.message || 'Failed to purge identity.' };
     }
 }

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -12,11 +13,10 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, PlusCircle, Edit, Trash2, Image as ImageIcon, Link as LinkIcon, LayoutTemplate, Star, Layers, Sparkles, Monitor, Quote } from 'lucide-react';
-import { useFirestore, useCollection, useMemoFirebase, useDoc } from '@/firebase';
-import { collection, query, orderBy, doc, writeBatch, getDocs } from 'firebase/firestore';
+import { Loader2, PlusCircle, Edit, Trash2, Image as ImageIcon, Link as LinkIcon, Star, Layers, Sparkles, Monitor, Quote } from 'lucide-react';
+import { useFirestore, useCollection, useMemoFirebase, useDoc, errorEmitter, FirestorePermissionError } from '@/firebase';
+import { collection, query, orderBy, doc, writeBatch, getDocs, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
 import type { Testimonial, HomepageFeaturedCategory, HomepageContent } from '@/lib/types';
-import { addOrUpdateTestimonial, deleteTestimonial, updateHomepageContent } from '@/app/actions/homepage-actions';
 import { categoryDetails } from '@/lib/category-data';
 import { categoryIconMap } from '@/lib/category-icons';
 import { defaultTestimonials } from '@/lib/homepage-data';
@@ -87,14 +87,27 @@ function ImageManagerCard({
     }, [contentData, form, contentId]);
 
     const onSubmit = async (values: HomepageContentFormValues) => {
+        if (!firestore) return;
         setIsSubmitting(true);
-        const result = await updateHomepageContent(values);
-        if (result.success) {
-            toast({ title: 'Asset Synchronized', description: `${title} has been updated globally.` });
-        } else {
-            toast({ variant: 'destructive', title: 'Update Failed', description: result.error });
-        }
-        setIsSubmitting(false);
+        const docRef = doc(firestore, 'homepageContent', values.id);
+        const dataToSave = {
+            ...values,
+            updatedAt: serverTimestamp(),
+        };
+
+        setDoc(docRef, dataToSave, { merge: true })
+            .then(() => {
+                toast({ title: 'Asset Synchronized', description: `${title} has been updated globally.` });
+            })
+            .catch((error) => {
+                const permissionError = new FirestorePermissionError({
+                    path: docRef.path,
+                    operation: 'update',
+                    requestResourceData: dataToSave,
+                });
+                errorEmitter.emit('permission-error', permissionError);
+            })
+            .finally(() => setIsSubmitting(false));
     };
 
     const imageUrl = form.watch('imageUrl');
@@ -210,27 +223,52 @@ function TestimonialsManager() {
   };
 
   const handleFormSubmit = async (values: TestimonialFormValues) => {
+    if (!firestore) return;
     setIsSubmitting(true);
-    const result = await addOrUpdateTestimonial(values);
-    if (result.success) {
-      toast({ title: result.id ? 'Identity Verified' : 'Success Story Published' });
-      setIsDialogOpen(false);
-    } else {
-      toast({ variant: 'destructive', title: 'Update Failed', description: result.error });
-    }
-    setIsSubmitting(false);
+    const docId = values.id || crypto.randomUUID();
+    const docRef = doc(firestore, 'testimonials', docId);
+    const dataToSave = {
+        name: values.name,
+        title: values.title,
+        testimonial: values.testimonial,
+        avatar: values.avatar,
+        imageHint: values.imageHint || 'person portrait',
+        createdAt: serverTimestamp(),
+    };
+
+    setDoc(docRef, dataToSave, { merge: true })
+        .then(() => {
+            toast({ title: editingTestimonial ? 'Story Updated' : 'Success Story Published' });
+            setIsDialogOpen(false);
+        })
+        .catch((error) => {
+            const permissionError = new FirestorePermissionError({
+                path: docRef.path,
+                operation: editingTestimonial ? 'update' : 'create',
+                requestResourceData: dataToSave,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        })
+        .finally(() => setIsSubmitting(false));
   };
 
   const handleDelete = async (id: string) => {
+    if (!firestore) return;
     if (!confirm('Purge this testimonial from the public index?')) return;
     setIsDeleting(id);
-    const result = await deleteTestimonial(id);
-    if (result.success) {
-      toast({ title: 'Record Purged' });
-    } else {
-      toast({ variant: 'destructive', title: 'Purge Failed', description: result.error });
-    }
-    setIsDeleting(null);
+    const docRef = doc(firestore, 'testimonials', id);
+    deleteDoc(docRef)
+        .then(() => {
+            toast({ title: 'Record Purged' });
+        })
+        .catch((error) => {
+            const permissionError = new FirestorePermissionError({
+                path: docRef.path,
+                operation: 'delete',
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        })
+        .finally(() => setIsDeleting(null));
   };
 
   return (

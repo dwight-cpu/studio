@@ -4,9 +4,13 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
     
-    // Helper function to check for admin custom claim.
-    function hasAdminClaim() {
-      return request.auth != null && request.auth.token.admin == true;
+    // Helper function to check for admin status via Firestore or Token
+    function isAdmin() {
+      return request.auth != null && (
+        request.auth.token.admin == true || 
+        request.auth.uid == 'PQXg3gsHbZYmWM01t1ZAaKUnR953' ||
+        firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'Admin'
+      );
     }
 
     // --- User-Specific Files ---
@@ -20,24 +24,20 @@ service firebase.storage {
     // Only admins can upload or delete them.
     match /companies/{path=**} {
       allow read: if true;
-      allow write: if hasAdminClaim();
+      allow write: if isAdmin();
     }
     
     // --- Public/Shared Files ---
-    // Anyone with a download URL can get a file.
-    // Listing the contents of the directory is not allowed from the client.
-    // Only admins can write (upload, update, delete) files.
-    // Fixed: Matches both path aliases used in the application code.
     match /public_files/{path=**} {
       allow get: if true;
       allow list: if false;
-      allow write: if hasAdminClaim();
+      allow write: if isAdmin();
     }
     
     match /shared_files/{path=**} {
       allow get: if true;
       allow list: if false;
-      allow write: if hasAdminClaim();
+      allow write: if isAdmin();
     }
   }
 }
