@@ -3,21 +3,6 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    /**
-     * Core Philosophy: This ruleset enforces a strict, user-centric and role-based security model.
-     * The primary principle is "Authorization Independence," where authorization data (like owner IDs) is denormalized
-     * onto documents to create simple, performant, and secure rules without costly cross-document `get()` calls where possible.
-     *
-     * Data Structure: Data is organized into top-level collections for primary entities like users, sellers, buyers,
-     * service listings, and service requests. This flat structure supports scalable queries. Messages are nested
-     * logically under the service request they belong to.
-     *
-     * Role-Based Access Control (RBAC):
-     * - A user's role is stored in their user document at /users/{userId}.
-     * - An 'Admin' role grants broad read/write access for management purposes.
-     * - Helper functions like `isAdmin()` check this role to gate access to protected resources.
-     */
-
     // ------------------------------------------------------------------------
     // Helper Functions
     // ------------------------------------------------------------------------
@@ -30,20 +15,20 @@ service cloud.firestore {
       return request.auth.uid == userId;
     }
     
-    function hasAdminClaim() {
-      // Use this for list rules as it doesn't perform a 'get()'
-      // This safer check prevents errors if the token object is null.
-      return request.auth != null && request.auth.token != null && request.auth.token.admin == true;
-    }
-
     /**
-     * Checks if the user has the 'Admin' role using a 'get' call.
-     * IMPORTANT: Do NOT use this function in a `list` rule for any collection that requires it.
-     * Use hasAdminClaim() instead for list rules.
+     * More resilient admin check.
+     * Prioritizes token claim, falls back to Firestore role.
      */
     function isAdmin() {
-      // The super-admin UID is checked first to bypass the 'get' call.
-      return request.auth.uid == 'PQXg3gsHbZYmWM01t1ZAaKUnR953' || (isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Admin');
+      return request.auth.uid == 'PQXg3gsHbZYmWM01t1ZAaKUnR953' || 
+             (isSignedIn() && (
+               (request.auth.token != null && request.auth.token.admin == true) || 
+               get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Admin'
+             ));
+    }
+
+    function hasAdminClaim() {
+      return request.auth != null && request.auth.token != null && request.auth.token.admin == true;
     }
 
     function isServiceRequestParticipant(serviceRequestId) {
@@ -60,98 +45,83 @@ service cloud.firestore {
 
     match /users/{userId} {
       allow get: if isOwner(userId) || isAdmin();
-      // Allow list for the super-admin UID or any user with an admin claim.
-      allow list: if request.auth.uid == 'PQXg3gsHbZYmWM01t1ZAaKUnR953' || hasAdminClaim();
+      allow list: if isAdmin();
       allow write: if isOwner(userId) || isAdmin();
       allow delete: if isAdmin();
 
-      // Documents subcollection for a user
       match /documents/{docId} {
-        allow list, read: if isOwner(userId) || hasAdminClaim();
+        allow list, read: if isOwner(userId) || isAdmin();
         allow create: if isOwner(userId) && request.resource.data.ownerUid == userId;
-        allow delete: if isOwner(userId) || hasAdminClaim();
+        allow delete: if isOwner(userId) || isAdmin();
       }
     }
     
     match /companies/{companyId} {
       allow read: if true;
-      allow write: if request.auth != null; // Allow any authenticated user to write
+      allow write: if isAdmin();
+    }
+
+    match /leadershipMembers/{memberId} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
     match /sharedFiles/{fileId} {
-      allow read: if true; // Allow anyone to read the file list
-      allow write: if hasAdminClaim(); // Only admins can upload/delete
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
     match /sellers/{sellerId} {
       allow get: if isOwner(sellerId) || isAdmin();
-      allow list: if hasAdminClaim();
+      allow list: if isAdmin();
       allow create: if isOwner(sellerId) && request.resource.data.userId == sellerId;
-      allow update: if (resource != null && isOwner(resource.data.userId)) || isAdmin();
-      allow delete: if (resource != null && isOwner(resource.data.userId)) || isAdmin();
+      allow update, delete: if (resource != null && isOwner(resource.data.userId)) || isAdmin();
     }
 
     match /buyers/{buyerId} {
       allow get: if isOwner(buyerId) || isAdmin();
-      allow list: if hasAdminClaim();
+      allow list: if isAdmin();
       allow create: if isOwner(buyerId) && request.resource.data.userId == buyerId;
-      allow update: if (resource != null && isOwner(resource.data.userId)) || isAdmin();
-      allow delete: if (resource != null && isOwner(resource.data.userId)) || isAdmin();
+      allow update, delete: if (resource != null && isOwner(resource.data.userId)) || isAdmin();
     }
 
     match /serviceListings/{serviceListingId} {
-      allow get: if true;
-      allow list: if true;
+      allow get, list: if true;
       allow create: if isSignedIn() && request.resource.data.sellerId == request.auth.uid;
-      allow update: if (resource != null && isOwner(resource.data.sellerId) && request.resource.data.sellerId == resource.data.sellerId) || isAdmin();
+      allow update: if (resource != null && isOwner(resource.data.sellerId)) || isAdmin();
       allow delete: if (resource != null && isOwner(resource.data.sellerId)) || isAdmin();
-    }
-    
-    // This top-level /files collection is now deprecated in favor of user-specific subcollections.
-    // Kept for reference but should not be used for new functionality.
-    match /files/{fileId} {
-      allow read, write: if false; 
     }
     
     match /serviceRequests/{serviceRequestId} {
       allow get: if isSignedIn() && (isServiceRequestParticipant(serviceRequestId) || isAdmin());
-      allow list: if false; // Listing all requests is a privacy risk
+      allow list: if false; 
       allow create: if isSignedIn() && request.resource.data.buyerId == request.auth.uid;
       allow update: if (resource != null && isServiceRequestParticipant(serviceRequestId)) || isAdmin();
       allow delete: if (resource != null && isOwner(resource.data.buyerId)) || isAdmin();
 
       match /messages/{messageId} {
         allow get: if isSignedIn() && (isServiceRequestParticipant(serviceRequestId) || isAdmin());
-        // `isServiceRequestParticipant` is not safe for list rules because it uses `get()`.
-        // A user should only be able to list messages for a request they are part of.
-        // This requires denormalizing participant IDs onto the messages or querying with user ID.
-        // For now, only admins can list messages to avoid complex rules.
-        allow list: if hasAdminClaim();
+        allow list: if isAdmin();
         allow create: if isSignedIn() && isServiceRequestParticipant(serviceRequestId) && request.resource.data.senderId == request.auth.uid;
-        allow update: if (resource != null && isOwner(resource.data.senderId));
-        allow delete: if (resource != null && isOwner(resource.data.senderId)) || isAdmin();
+        allow update, delete: if (resource != null && isOwner(resource.data.senderId)) || isAdmin();
       }
     }
 
     match /transactions/{transactionId} {
       allow get: if isSignedIn() && (isServiceRequestParticipant(resource.data.serviceRequestId) || isAdmin());
       allow list: if false;
-      allow create: if false; // Should be created by a trusted backend process
-      allow update: if false;
-      allow delete: if false;
+      allow create, update, delete: if false;
     }
     
     match /aiRecommendations/{aiRecommendationId} {
       allow get: if (resource != null && isOwner(resource.data.buyerId)) || isAdmin();
       allow list: if false;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow create, update, delete: if false;
     }
 
     match /testimonials/{testimonialId} {
       allow read: if true;
-      allow write: if hasAdminClaim();
+      allow write: if isAdmin();
     }
 
     match /homepageFeaturedCategories/{categoryId} {
@@ -161,19 +131,19 @@ service cloud.firestore {
     
     match /homepageContent/{contentId} {
       allow read: if true;
-      allow write: if hasAdminClaim();
+      allow write: if isAdmin();
     }
 
     match /publicContent/{contentId} {
       allow read: if true;
-      allow write: if hasAdminClaim();
+      allow write: if isAdmin();
     }
 
     match /advertisements/{adId} {
-      allow get: if request.auth.uid == 'PQXg3gsHbZYmWM01t1ZAaKUnR953' || hasAdminClaim() || (resource.data.status == 'approved') || (resource.data.advertiserId == request.auth.uid);
-      allow list: if request.auth.uid == 'PQXg3gsHbZYmWM01t1ZAaKUnR953' || hasAdminClaim();
+      allow get: if isAdmin() || (resource.data.status == 'approved') || (resource.data.advertiserId == request.auth.uid);
+      allow list: if isAdmin();
       allow create: if isSignedIn() && request.resource.data.advertiserId == request.auth.uid;
-      allow update, delete: if request.auth.uid == 'PQXg3gsHbZYmWM01t1ZAaKUnR953' || hasAdminClaim();
+      allow update, delete: if isAdmin();
     }
   }
 }

@@ -13,10 +13,10 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, PlusCircle, Edit, Trash2, Image as ImageIcon, Link as LinkIcon, Star, Layers, Sparkles, Monitor, Quote } from 'lucide-react';
+import { Loader2, PlusCircle, Edit, Trash2, Image as ImageIcon, Link as LinkIcon, Star, Layers, Sparkles, Monitor, Quote, Users } from 'lucide-react';
 import { useFirestore, useCollection, useMemoFirebase, useDoc, errorEmitter, FirestorePermissionError } from '@/firebase';
 import { collection, query, orderBy, doc, writeBatch, getDocs, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
-import type { Testimonial, HomepageFeaturedCategory, HomepageContent } from '@/lib/types';
+import type { Testimonial, HomepageFeaturedCategory, HomepageContent, LeadershipMember } from '@/lib/types';
 import { categoryDetails } from '@/lib/category-data';
 import { categoryIconMap } from '@/lib/category-icons';
 import { defaultTestimonials } from '@/lib/homepage-data';
@@ -36,6 +36,18 @@ const testimonialSchema = z.object({
 });
 
 type TestimonialFormValues = z.infer<typeof testimonialSchema>;
+
+const leadershipSchema = z.object({
+  id: z.string().optional(),
+  name: z.string().min(1, 'Name is required'),
+  title: z.string().min(1, 'Title is required'),
+  bio: z.string().min(10, 'Bio must be at least 10 characters'),
+  imageUrl: z.string().url('Must be a valid URL'),
+  imageHint: z.string().optional(),
+  order: z.number().int(),
+});
+
+type LeadershipFormValues = z.infer<typeof leadershipSchema>;
 
 const allCategories = Object.keys(categoryDetails).sort();
 
@@ -186,6 +198,122 @@ function ImageManagerCard({
             </form>
         </Form>
     )
+}
+
+function LeadershipManager() {
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [editingMember, setEditingMember] = useState<LeadershipMember | null>(null);
+
+  const teamQuery = useMemoFirebase(() => (firestore ? query(collection(firestore, 'leadershipMembers'), orderBy('order')) : null), [firestore]);
+  const { data: teamMembers, isLoading } = useCollection<LeadershipMember>(teamQuery);
+
+  const form = useForm<LeadershipFormValues>({
+    resolver: zodResolver(leadershipSchema),
+    defaultValues: { name: '', title: '', bio: '', imageUrl: '', order: 0 }
+  });
+
+  const handleOpenDialog = (member: LeadershipMember | null = null) => {
+    setEditingMember(member);
+    if (member) {
+      form.reset(member);
+    } else {
+      form.reset({ name: '', title: '', bio: '', imageUrl: '', order: (teamMembers?.length || 0) + 1 });
+    }
+    setIsDialogOpen(true);
+  };
+
+  const handleFormSubmit = async (values: LeadershipFormValues) => {
+    if (!firestore) return;
+    setIsSubmitting(true);
+    const docId = values.id || crypto.randomUUID();
+    const docRef = doc(firestore, 'leadershipMembers', docId);
+    
+    setDoc(docRef, { ...values, id: docId }, { merge: true })
+        .then(() => {
+            toast({ title: editingMember ? 'Profile Updated' : 'Leader Added' });
+            setIsDialogOpen(false);
+        })
+        .catch(async (e) => {
+            errorEmitter.emit('permission-error', new FirestorePermissionError({
+                path: docRef.path,
+                operation: editingMember ? 'update' : 'create',
+                requestResourceData: values
+            }));
+        })
+        .finally(() => setIsSubmitting(false));
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!firestore || !confirm('Permanently remove this leader?')) return;
+    const docRef = doc(firestore, 'leadershipMembers', id);
+    deleteDoc(docRef)
+        .then(() => toast({ title: 'Profile Purged' }))
+        .catch(async (e) => {
+            errorEmitter.emit('permission-error', new FirestorePermissionError({
+                path: docRef.path,
+                operation: 'delete'
+            }));
+        });
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h3 className="text-lg font-black uppercase italic">Executive Management</h3>
+        <Button onClick={() => handleOpenDialog()} size="sm" className="font-bold uppercase tracking-widest text-[10px]">
+            <PlusCircle className="mr-2 h-3.5 w-3.5" /> Add Member
+        </Button>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {teamMembers?.map(member => (
+            <Card key={member.id} className="overflow-hidden border-none shadow-lg bg-card/50">
+                <div className="relative aspect-square">
+                    <Image src={member.imageUrl} alt={member.name} fill className="object-cover grayscale hover:grayscale-0 transition-all duration-500" />
+                </div>
+                <CardHeader className="pb-2">
+                    <CardTitle className="text-base font-bold">{member.name}</CardTitle>
+                    <CardDescription className="text-[10px] font-black uppercase text-primary tracking-widest">{member.title}</CardDescription>
+                </CardHeader>
+                <CardFooter className="bg-muted/10 p-2 justify-end gap-2">
+                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleOpenDialog(member)}><Edit className="h-3.5 w-3.5" /></Button>
+                    <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => handleDelete(member.id)}><Trash2 className="h-3.5 w-3.5" /></Button>
+                </CardFooter>
+            </Card>
+        ))}
+      </div>
+
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Executive Profile</DialogTitle></DialogHeader>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <FormField control={form.control} name="name" render={({ field }) => (
+                    <FormItem><FormLabel className="text-[10px] font-bold uppercase">Name</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+                )} />
+                <FormField control={form.control} name="title" render={({ field }) => (
+                    <FormItem><FormLabel className="text-[10px] font-bold uppercase">Title</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+                )} />
+              </div>
+              <FormField control={form.control} name="bio" render={({ field }) => (
+                <FormItem><FormLabel className="text-[10px] font-bold uppercase">Bio</FormLabel><FormControl><Textarea {...field} /></FormControl></FormItem>
+              )} />
+              <FormField control={form.control} name="imageUrl" render={({ field }) => (
+                <FormItem><FormLabel className="text-[10px] font-bold uppercase">Portrait URL</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+              )} />
+              <FormField control={form.control} name="order" render={({ field }) => (
+                <FormItem><FormLabel className="text-[10px] font-bold uppercase">Display Order</FormLabel><FormControl><Input type="number" {...field} onChange={e => field.onChange(parseInt(e.target.value))} /></FormControl></FormItem>
+              )} />
+              <DialogFooter><Button type="submit" disabled={isSubmitting}>Save Profile</Button></DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
 }
 
 function TestimonialsManager() {
@@ -487,14 +615,17 @@ function FeaturedCategoriesManager() {
 export function HomepageEditor() {
   return (
     <Tabs defaultValue="assets" className="space-y-8">
-        <TabsList className="grid grid-cols-3 w-full max-w-2xl h-12 bg-card/50 border border-white/5 p-1 rounded-2xl backdrop-blur-xl">
-            <TabsTrigger value="assets" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg shadow-primary/20">
+        <TabsList className="grid grid-cols-4 w-full max-w-3xl h-12 bg-card/50 border border-white/5 p-1 rounded-2xl backdrop-blur-xl">
+            <TabsTrigger value="assets" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <ImageIcon className="mr-2 h-3.5 w-3.5" /> Brand Assets
             </TabsTrigger>
-            <TabsTrigger value="testimonials" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg shadow-primary/20">
+            <TabsTrigger value="leadership" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <Users className="mr-2 h-3.5 w-3.5" /> Executive Team
+            </TabsTrigger>
+            <TabsTrigger value="testimonials" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <Star className="mr-2 h-3.5 w-3.5" /> Social Proof
             </TabsTrigger>
-            <TabsTrigger value="categories" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg shadow-primary/20">
+            <TabsTrigger value="categories" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <LayoutTemplate className="mr-2 h-3.5 w-3.5" /> Core Domains
             </TabsTrigger>
         </TabsList>
@@ -545,6 +676,15 @@ export function HomepageEditor() {
                         defaultImageUrl="https://picsum.photos/seed/loginpage/1470/800"
                         defaultImageHint="secure login"
                     />
+                </CardContent>
+            </Card>
+        </TabsContent>
+
+        <TabsContent value="leadership" className="mt-0">
+            <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
+                <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
+                <CardContent className="p-8">
+                    <LeadershipManager />
                 </CardContent>
             </Card>
         </TabsContent>

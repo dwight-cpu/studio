@@ -1,3 +1,4 @@
+
 import { z } from 'genkit';
 
 export type User = {
@@ -53,6 +54,16 @@ export type Testimonial = {
   imageHint: string;
   testimonial: string;
   createdAt?: any;
+};
+
+export type LeadershipMember = {
+  id: string;
+  name: string;
+  title: string;
+  bio: string;
+  imageUrl: string;
+  imageHint: string;
+  order: number;
 };
 
 export type HomepageFeaturedCategory = {
