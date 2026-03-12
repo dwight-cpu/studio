@@ -22,7 +22,7 @@ import {
   XAxis,
   YAxis,
   CartesianGrid,
-  Tooltip,
+  Tooltip as RechartsTooltip,
   Legend,
   ResponsiveContainer,
   LineChart,
@@ -134,7 +134,7 @@ function UserDashboard({ user }: { user: FirebaseUser | null }) {
        </div>
 
       <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
-        <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1.5 w-full" />
+        <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
         <CardHeader className="pb-4 px-8 pt-8">
           <CardTitle className="text-xl font-black uppercase tracking-widest flex items-center gap-2">
             <Activity className="h-5 w-5 text-primary" />
@@ -393,7 +393,7 @@ function AdminDashboard({ user }: { user: FirebaseUser | null }) {
                                 <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.05} />
                                 <XAxis dataKey="month" stroke="hsl(var(--muted-foreground))" fontSize={13} tickLine={false} axisLine={false} />
                                 <YAxis stroke="hsl(var(--muted-foreground))" fontSize={13} tickLine={false} axisLine={false} tickFormatter={(value) => `$${value/1000}k`} />
-                                <Tooltip cursor={{fill: 'hsl(var(--accent))'}} contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '12px', fontSize: '14px', fontWeight: 'bold' }} formatter={(value: number) => `$${value.toLocaleString()}`} />
+                                <RechartsTooltip cursor={{fill: 'hsl(var(--accent))'}} contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '12px', fontSize: '14px', fontWeight: 'bold' }} formatter={(value: number) => `$${value.toLocaleString()}`} />
                                 <Bar dataKey="revenue" radius={[4, 4, 0, 0]}>
                                     {revenueChartData.map((entry, index) => (
                                         <Cell key={`cell-${index}`} fill={pleasingPalette[index % pleasingPalette.length]} />
@@ -416,7 +416,7 @@ function AdminDashboard({ user }: { user: FirebaseUser | null }) {
                                 <CartesianGrid strokeDasharray="3 3" horizontal={false} opacity={0.05} />
                                 <XAxis type="number" stroke="hsl(var(--muted-foreground))" fontSize={13} tickLine={false} axisLine={false} tickFormatter={(value) => `$${value/1000}k`} />
                                 <YAxis type="category" dataKey="category" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} width={160} />
-                                <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '12px', fontSize: '14px', fontWeight: 'bold' }} formatter={(value: number) => `$${value.toLocaleString()}`} />
+                                <RechartsTooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '12px', fontSize: '14px', fontWeight: 'bold' }} formatter={(value: number) => `$${value.toLocaleString()}`} />
                                 <Bar dataKey="revenue" radius={[0, 4, 4, 0]} fill="hsl(var(--primary))">
                                     {categoryChartData.map((entry, index) => (
                                         <Cell key={`cell-domain-${index}`} fill={index % 2 === 0 ? pleasingPalette[0] : pleasingPalette[1]} />

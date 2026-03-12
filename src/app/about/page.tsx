@@ -1,8 +1,7 @@
-
 'use client';
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Award, Target, Handshake, Users, ShieldCheck, Cpu, ArrowRight, Linkedin, Twitter, Edit } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -163,11 +162,11 @@ export default function AboutPage() {
                 { label: "Global Partners", value: "1,000+", icon: Handshake, color: "text-chart-2" },
                 { label: "Success Stories", value: "500+", icon: Users, color: "text-chart-4" },
             ].map((stat) => {
-                const Icon = stat.icon;
+                const StatIcon = stat.icon;
                 return (
                     <Card key={stat.label} className="text-center py-8 bg-card/30 border-white/5">
                         <CardContent className="space-y-2">
-                            <Icon className={cn("h-10 w-10 mx-auto mb-2", stat.color)} />
+                            <StatIcon className={cn("h-10 w-10 mx-auto mb-2", stat.color)} />
                             <div className="text-3xl font-black font-headline italic">{stat.value}</div>
                             <div className="text-xs font-bold uppercase tracking-widest text-muted-foreground/60">{stat.label}</div>
                         </CardContent>
