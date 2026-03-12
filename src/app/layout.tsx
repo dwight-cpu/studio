@@ -23,6 +23,15 @@ const sourceSerif = Source_Serif_4({
 export const metadata: Metadata = {
   title: 'Letnix IT Marketplace',
   description: 'A dedicated marketplace for IT technology service sales.',
+  manifest: '/manifest.json',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'Letnix',
+  },
+  formatDetection: {
+    telephone: false,
+  },
 };
 
 export const viewport: Viewport = {
@@ -30,6 +39,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
+  themeColor: '#3b82f6',
 };
 
 export default function RootLayout({
@@ -39,6 +49,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning className={`${poppins.variable} ${sourceSerif.variable}`}>
+      <head>
+        <link rel="apple-touch-icon" href="https://picsum.photos/seed/letnix-icon/180/180" />
+      </head>
       <body className="font-body antialiased">
         <FirebaseClientProvider>
           <LanguageProvider>

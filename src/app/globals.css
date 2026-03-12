@@ -77,9 +77,16 @@
 @layer base {
   * {
     @apply border-border;
+    -webkit-tap-highlight-color: transparent;
   }
+  
+  html, body {
+    @apply h-full overflow-x-hidden;
+    overscroll-behavior-y: none;
+  }
+
   body {
-    @apply bg-background text-foreground overflow-x-hidden;
+    @apply bg-background text-foreground;
     /* Native App Safe Areas */
     padding-top: env(safe-area-inset-top);
     padding-bottom: env(safe-area-inset-bottom);
@@ -87,6 +94,12 @@
   
   :focus-visible {
     @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-background;
+  }
+
+  /* Disable selection on nav elements for native feel */
+  nav, button, .no-select {
+    user-select: none;
+    -webkit-user-select: none;
   }
 }
 
@@ -97,4 +110,9 @@
 
 .mobile-nav-active svg {
   @apply text-primary fill-primary/10 !important;
+}
+
+/* Smooth Scrolling */
+.scroll-touch {
+  -webkit-overflow-scrolling: touch;
 }
