@@ -12,8 +12,8 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ShoppingCart, Search, Star, ArrowRight, Sparkles, Filter, SlidersHorizontal, ChevronDown, CheckCircle2, LayoutGrid, List, Info, X, Loader2 } from 'lucide-react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { ShoppingCart, Search, Star, ArrowRight, Sparkles, Filter, SlidersHorizontal, ChevronDown, CheckCircle2, LayoutGrid, List, Info, X, Loader2, PanelsTopLeft } from 'lucide-react';
+import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { useCart, type CartItem } from "@/context/cart-context";
 import { allGeneratedServices, getCompanyLogoUrl, slugify } from "@/lib/providers";
 import { Input } from "@/components/ui/input";
@@ -198,8 +198,16 @@ function FilterSidebar({
     return (
         <div className="space-y-8">
             <div>
-                <h3 className="text-xs font-black uppercase tracking-[0.3em] mb-5 flex items-center gap-2 text-primary">
-                    <Filter className="h-4 w-4" aria-hidden="true" /> Domain
+                <h3 className="text-xs font-black uppercase tracking-[0.3em] mb-5 flex items-center justify-between text-primary">
+                    <span className="flex items-center gap-2"><Filter className="h-4 w-4" /> Domain</span>
+                    {selectedCategory !== 'all' && (
+                        <button 
+                            onClick={() => onCategoryChange('all')}
+                            className="text-[9px] font-black text-muted-foreground hover:text-primary transition-colors border-b border-muted-foreground/30 hover:border-primary"
+                        >
+                            RESET
+                        </button>
+                    )}
                 </h3>
                 <Select value={selectedCategory || 'all'} onValueChange={onCategoryChange}>
                     <SelectTrigger className="w-full h-11 font-bold text-xs uppercase tracking-widest border-border bg-white shadow-sm" aria-label="Select Infrastructure Domain">
@@ -282,6 +290,7 @@ function FilterSidebar({
 function CommercePageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const pathname = usePathname();
   const { toast } = useToast();
   const { language } = useLanguage();
   const t = translations[language];
@@ -295,17 +304,29 @@ function CommercePageContent() {
   const [sortBy, setSortBy] = useState('rating-desc');
   const [selectedServices, setSelectedServices] = useState<Service[]>([]);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [isSidebarVisible, setIsSidebarVisible] = useState(true);
 
   const dynamicTaxonomyQuery = useMemoFirebase(() => (firestore ? collection(firestore, 'dynamicCategories') : null), [firestore]);
   const { data: dynamicTaxonomy } = useCollection<{ name: string, companies: string | string[] }>(dynamicTaxonomyQuery);
 
   useEffect(() => {
       const cat = searchParams.get('category');
-      if (cat) setSelectedCategory(cat);
+      setSelectedCategory(cat || 'all');
       
       const query = searchParams.get('q');
       if (query) setSearchTerm(query);
   }, [searchParams]);
+
+  const handleCategoryChange = (val: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (val === 'all') {
+      params.delete('category');
+    } else {
+      params.set('category', val);
+    }
+    router.push(`${pathname}?${params.toString()}`);
+    setSelectedCategory(val);
+  };
 
   const combinedCatalog = useMemo(() => {
     let baseServices = [...allGeneratedServices];
@@ -355,32 +376,40 @@ function CommercePageContent() {
     let final = combinedCatalog;
 
     if (debouncedSearchTerm) {
-        const query = debouncedSearchTerm.toLowerCase();
-        const tokens = query.split(/\s+/).filter(t => t.length > 1);
+        const queryStr = debouncedSearchTerm.toLowerCase();
+        const tokens = queryStr.split(/\s+/).filter(t => t.length > 1);
         const noiseWords = ['solution', 'service', 'services', 'provider', 'enterprise', 'grade', 'next-gen', 'platform'];
         
-        let results = combinedCatalog.map(service => {
+        let scoredResults = combinedCatalog.map(service => {
             let score = 0;
             const title = service.title.toLowerCase();
             const category = service.category.toLowerCase();
             const seller = service.seller.name.toLowerCase();
             const keywords = service.keywords.map(k => k.toLowerCase());
             
-            if (category === query) score += 100;
-            else if (category.includes(query)) score += 40;
+            // Exact word boundary matching for high precision
+            const wordRegex = (word: string) => new RegExp(`\\b${word}\\b`, 'i');
+
+            if (category === queryStr) score += 1000; // Major boost for exact category
+            else if (category.includes(queryStr)) score += 200;
 
             tokens.forEach(token => {
                 const isNoise = noiseWords.includes(token);
-                const tokenRegex = new RegExp(`\\b${token}\\b`, 'i');
-                if (category.includes(token)) score += isNoise ? 5 : 20;
-                if (tokenRegex.test(title)) score += isNoise ? 10 : 30;
-                if (keywords.some(k => k.includes(token))) score += isNoise ? 5 : 25;
-                if (seller.includes(token)) score += 5;
+                if (isNoise) return;
+
+                const regex = wordRegex(token);
+                if (regex.test(category)) score += 500;
+                if (regex.test(title)) score += 300;
+                if (keywords.some(k => regex.test(k))) score += 400; // Strong keyword match
+                if (regex.test(seller)) score += 100;
+                
+                // Partial matches gain much less weight to prevent unrelated surface results
+                if (title.includes(token) && !regex.test(title)) score += 10;
             });
             return { service, searchScore: score };
         });
 
-        final = results.filter(item => item.searchScore > 0).sort((a, b) => b.searchScore - a.searchScore).map(i => i.service);
+        final = scoredResults.filter(item => item.searchScore > 0).sort((a, b) => b.searchScore - a.searchScore).map(i => i.service);
     }
 
     if (selectedCategory && selectedCategory !== 'all') {
@@ -426,7 +455,7 @@ function CommercePageContent() {
     <div className="flex flex-col gap-8 pb-24 md:pb-32">
         <BackButton />
         
-        {/* Marketplace Hero - Optimized for Screen Scaling */}
+        {/* Marketplace Hero */}
         <Card className="overflow-hidden bg-white border-border shadow-lg relative border-2 rounded-[2rem]">
             <div className="grid grid-cols-1 md:grid-cols-12 relative z-10">
                 <div className="p-8 md:p-12 lg:p-16 md:col-span-7 flex flex-col justify-center">
@@ -516,7 +545,7 @@ function CommercePageContent() {
                                     <FilterSidebar 
                                         categories={uniqueCategories}
                                         selectedCategory={selectedCategory}
-                                        onCategoryChange={setSelectedCategory}
+                                        onCategoryChange={handleCategoryChange}
                                         priceRange={priceRange}
                                         onPriceChange={setPriceRange}
                                         minRating={minRating}
@@ -532,76 +561,103 @@ function CommercePageContent() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-            <aside className="hidden lg:block lg:col-span-3 space-y-8 sticky top-[180px]">
-                <Card className="p-8 border-border border-2 shadow-xl bg-white rounded-2xl">
-                    <FilterSidebar 
-                        categories={uniqueCategories}
-                        selectedCategory={selectedCategory}
-                        onCategoryChange={setSelectedCategory}
-                        priceRange={priceRange}
-                        onPriceChange={setPriceRange}
-                        minRating={minRating}
-                        onRatingChange={setMinRating}
-                        totalCount={combinedCatalog.length}
-                    />
-                </Card>
-                
-                <Card className="p-8 bg-primary text-primary-foreground border-none shadow-2xl relative overflow-hidden rounded-2xl">
-                    <div className="absolute -bottom-6 -right-6 opacity-10" aria-hidden="true">
-                        <Sparkles className="h-32 w-32" />
-                    </div>
-                    <div className="flex items-center gap-3 mb-4 relative z-10">
-                        <Sparkles className="h-6 w-6" aria-hidden="true" />
-                        <h4 className="font-black text-xs uppercase tracking-[0.2em]">Discovery Engine</h4>
-                    </div>
-                    <p className="text-sm text-primary-foreground/90 mb-8 font-bold leading-relaxed relative z-10">Can&apos;t find what you need? Let our guided assistant build your scope.</p>
-                    <Button asChild variant="secondary" className="w-full font-black uppercase tracking-widest text-[11px] h-12 shadow-xl relative z-10 rounded-xl">
-                        <Link href="/match">Launch Assistant</Link>
-                    </Button>
-                </Card>
-            </aside>
+            {/* Desktop Sidebar */}
+            <AnimatePresence mode="popLayout">
+                {isSidebarVisible && (
+                    <motion.aside 
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -20 }}
+                        className="hidden lg:block lg:col-span-3 space-y-8 sticky top-[180px]"
+                    >
+                        <Card className="p-8 border-border border-2 shadow-xl bg-white rounded-2xl">
+                            <FilterSidebar 
+                                categories={uniqueCategories}
+                                selectedCategory={selectedCategory}
+                                onCategoryChange={handleCategoryChange}
+                                priceRange={priceRange}
+                                onPriceChange={setPriceRange}
+                                minRating={minRating}
+                                onRatingChange={setMinRating}
+                                totalCount={combinedCatalog.length}
+                            />
+                        </Card>
+                        
+                        <Card className="p-8 bg-primary text-primary-foreground border-none shadow-2xl relative overflow-hidden rounded-2xl">
+                            <div className="absolute -bottom-6 -right-6 opacity-10" aria-hidden="true">
+                                <Sparkles className="h-32 w-32" />
+                            </div>
+                            <div className="flex items-center gap-3 mb-4 relative z-10">
+                                <Sparkles className="h-6 w-6" aria-hidden="true" />
+                                <h4 className="font-black text-xs uppercase tracking-[0.2em]">Discovery Engine</h4>
+                            </div>
+                            <p className="text-sm text-primary-foreground/90 mb-8 font-bold leading-relaxed relative z-10">Can&apos;t find what you need? Let our guided assistant build your scope.</p>
+                            <Button asChild variant="secondary" className="w-full font-black uppercase tracking-widest text-[11px] h-12 shadow-xl relative z-10 rounded-xl">
+                                <Link href="/match">Launch Assistant</Link>
+                            </Button>
+                        </Card>
+                    </motion.aside>
+                )}
+            </AnimatePresence>
 
-            <main className="lg:col-span-9 space-y-8">
+            <main className={cn(
+                "transition-all duration-500 space-y-8",
+                isSidebarVisible ? "lg:col-span-9" : "lg:col-span-12"
+            )}>
                 <AdvertisementCard />
 
-                <div className="flex items-center justify-between px-2">
-                    <div className="flex items-center gap-4">
-                        <h2 className="text-base md:text-2xl font-black font-headline uppercase italic tracking-tight text-foreground">{t.marketplace.availableSolutions} ({filteredServices.length})</h2>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between px-2 gap-4">
+                    <div className="flex items-center gap-4 flex-wrap">
+                        <h2 className="text-base md:text-2xl font-black font-headline uppercase italic tracking-tight text-foreground">
+                            {t.marketplace.availableSolutions} ({filteredServices.length})
+                        </h2>
                         {selectedCategory !== 'all' && (
-                            <Badge variant="secondary" className="gap-2 px-4 h-8 cursor-pointer text-xs font-black uppercase tracking-widest bg-primary/10 text-primary hover:bg-primary/20 transition-colors rounded-xl" onClick={() => setSelectedCategory('all')} role="button" aria-label={`Remove ${selectedCategory} filter`}>
+                            <Badge variant="secondary" className="gap-2 px-4 h-8 cursor-pointer text-xs font-black uppercase tracking-widest bg-primary/10 text-primary hover:bg-primary/20 transition-colors rounded-xl" onClick={() => handleCategoryChange('all')} role="button" aria-label={`Remove ${selectedCategory} filter`}>
                                 {selectedCategory} <X className="h-3 w-3" />
                             </Badge>
                         )}
                     </div>
-                    <div className="hidden sm:flex items-center gap-1.5 border-2 rounded-2xl p-1.5 bg-muted/20 border-border" role="group" aria-label="View Mode Toggle">
+                    <div className="flex items-center gap-3">
                         <Button 
-                            variant="ghost" 
-                            size="icon" 
-                            className={cn("h-10 w-10 rounded-xl transition-all", viewMode === 'grid' ? "bg-white shadow-md text-primary" : "opacity-40")}
-                            onClick={() => setViewMode('grid')}
-                            aria-label="Switch to Grid View"
-                            aria-pressed={viewMode === 'grid'}
+                            variant="outline" 
+                            size="sm" 
+                            onClick={() => setIsSidebarVisible(!isSidebarVisible)}
+                            className="hidden lg:flex h-10 px-4 font-black uppercase tracking-widest text-[10px] gap-2 border-border rounded-xl"
                         >
-                            <LayoutGrid className="h-5 w-5" />
+                            <PanelsTopLeft className="h-4 w-4" />
+                            {isSidebarVisible ? "Hide Filters" : "Show Filters"}
                         </Button>
-                        <Button 
-                            variant="ghost" 
-                            size="icon" 
-                            className={cn("h-10 w-10 rounded-xl transition-all", viewMode === 'list' ? "bg-white shadow-md text-primary" : "opacity-40")}
-                            onClick={() => setViewMode('list')}
-                            aria-label="Switch to List View"
-                            aria-pressed={viewMode === 'list'}
-                        >
-                            <List className="h-5 w-5" />
-                        </Button>
+                        <div className="flex items-center gap-1.5 border-2 rounded-2xl p-1.5 bg-muted/20 border-border" role="group" aria-label="View Mode Toggle">
+                            <Button 
+                                variant="ghost" 
+                                size="icon" 
+                                className={cn("h-10 w-10 rounded-xl transition-all", viewMode === 'grid' ? "bg-white shadow-md text-primary" : "opacity-40")}
+                                onClick={() => setViewMode('grid')}
+                                aria-label="Switch to Grid View"
+                                aria-pressed={viewMode === 'grid'}
+                            >
+                                <LayoutGrid className="h-5 w-5" />
+                            </Button>
+                            <Button 
+                                variant="ghost" 
+                                size="icon" 
+                                className={cn("h-10 w-10 rounded-xl transition-all", viewMode === 'list' ? "bg-white shadow-md text-primary" : "opacity-40")}
+                                onClick={() => setViewMode('list')}
+                                aria-label="Switch to List View"
+                                aria-pressed={viewMode === 'list'}
+                            >
+                                <List className="h-5 w-5" />
+                            </Button>
+                        </div>
                     </div>
                 </div>
 
                 {filteredServices.length > 0 ? (
                     <div className="space-y-12">
                         <div className={cn(
+                            "grid gap-8 transition-all duration-500",
                             viewMode === 'grid' 
-                                ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-8"
+                                ? (isSidebarVisible ? "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3" : "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4")
                                 : "flex flex-col gap-6"
                         )}>
                             <AnimatePresence mode="popLayout">
@@ -655,7 +711,7 @@ function CommercePageContent() {
                             <p className="text-xs font-black uppercase tracking-[0.3em] text-muted-foreground/60">Suggested Infrastructure Domains</p>
                             <div className="flex flex-wrap justify-center gap-3">
                                 {suggestedCategories.map(cat => (
-                                    <Button key={cat} variant="outline" size="sm" className="h-11 px-6 rounded-full text-xs font-black uppercase tracking-widest bg-white border-2 hover:bg-muted" onClick={() => setSelectedCategory(cat)}>
+                                    <Button key={cat} variant="outline" size="sm" className="h-11 px-6 rounded-full text-xs font-black uppercase tracking-widest bg-white border-2 hover:bg-muted" onClick={() => handleCategoryChange(cat)}>
                                         {cat}
                                     </Button>
                                 ))}
@@ -663,7 +719,7 @@ function CommercePageContent() {
                             <Separator className="my-8" />
                             <Button variant="outline" className="w-full font-black uppercase tracking-[0.2em] text-xs h-14 px-10 border-2 bg-white rounded-xl" onClick={() => {
                                 setSearchTerm('');
-                                setSelectedCategory('all');
+                                handleCategoryChange('all');
                                 setPriceRange([0, 10000]);
                                 setMinRating(0);
                             }}>
