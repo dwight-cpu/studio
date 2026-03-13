@@ -240,7 +240,7 @@ export const translations = {
       }
     },
     howItWorks: {
-      title: "Your Path to Enterprise Deployment",
+      title: "Your Path to Enterprise Deployment - Start Here",
       step1Title: "1. Define Technical Scope",
       step1Desc: "Map your specific infrastructure goals and requirements.",
       step2Title: "2. AI-Powered Matching",
@@ -499,7 +499,7 @@ export const translations = {
       }
     },
     howItWorks: {
-      title: "Su ruta hacia el despliegue empresarial",
+      title: "Su ruta hacia el despliegue empresarial - Empiece Aquí",
       step1Title: "1. Definir Alcance Técnico",
       step1Desc: "Mapee sus objetivos y requisitos de infraestructura específicos.",
       step2Title: "2. Emparejamiento por IA",
@@ -756,7 +756,7 @@ export const translations = {
       }
     },
     howItWorks: {
-      title: "Votre parcours vers le déploiment en entreprise",
+      title: "Votre parcours vers le déploiment en entreprise - Commencez Ici",
       step1Title: "1. Besoins",
       step1Desc: "Définissez vos objectifs.",
       step2Title: "2. Match",
@@ -1008,12 +1008,12 @@ export const translations = {
         desc: "Perfekte Übereinstimmung."
       },
       transparency: {
-        title: "Transparenz",
+        title: "Transparence",
         desc: "Klare Preise und Bedingungen."
       }
     },
     howItWorks: {
-      title: "Ihr Weg zur Bereitstellung im Unternehmen",
+      title: "Ihr Weg zur Bereitstellung im Unternehmen - Hier Starten",
       step1Title: "1. Analyse",
       step1Desc: "Anforderungen definieren.",
       step2Title: "2. Match",
@@ -1270,7 +1270,7 @@ export const translations = {
       }
     },
     howItWorks: {
-      title: "企業導入への道筋",
+      title: "企業導入への道筋 - ここから開始",
       step1Title: "1. 要件定義",
       step1Desc: "技術目標を定義します。",
       step2Title: "2. スマートマッチ",
@@ -1527,7 +1527,7 @@ export const translations = {
       }
     },
     howItWorks: {
-      title: "您的企业部署之路",
+      title: "您的企业部署之路 - 从这里开始",
       step1Title: "1. 确定技术需求",
       step1Desc: "使用我们的工具定义技术目标。",
       step2Title: "2. 智能匹配",
