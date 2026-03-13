@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Badge, type BadgeProps } from "@/components/ui/badge";
@@ -21,12 +22,12 @@ export function RoleBadge({ role, className, ...props }: RoleBadgeProps) {
             <Badge 
                 variant="outline" 
                 className={cn(
-                    "font-black uppercase tracking-widest text-[10px] gap-1 px-3 h-7 border-destructive/30 bg-destructive/5 text-destructive", 
+                    "font-black uppercase tracking-widest text-xs gap-1.5 px-4 h-8 border-destructive/30 bg-destructive/5 text-destructive", 
                     className
                 )} 
                 {...props}
             >
-                <AlertCircle className="h-3.5 w-3.5" />
+                <AlertCircle className="h-4 w-4" />
                 No Role
             </Badge>
         );
@@ -36,7 +37,7 @@ export function RoleBadge({ role, className, ...props }: RoleBadgeProps) {
         <Badge
             variant="outline"
             className={cn(
-                "font-black uppercase tracking-widest text-[10px] h-7 px-4", 
+                "font-black uppercase tracking-widest text-xs h-8 px-5", 
                 roleStyles[role], 
                 className
             )}

@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -100,26 +101,26 @@ function SummaryPageContent() {
   if (!isClient) {
     return (
       <div className="flex h-[80vh] w-full items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin" />
+        <Loader2 className="h-10 w-10 animate-spin" />
       </div>
     );
   }
 
   if (cartItems.length === 0) {
     return (
-        <div className="flex flex-col gap-8 max-w-2xl mx-auto text-center py-24">
-            <div className="bg-muted/20 p-8 rounded-full w-fit mx-auto ring-8 ring-muted/5 mb-4">
-                <ShoppingCart className="h-12 w-12 text-muted-foreground opacity-30" aria-hidden="true" />
+        <div className="flex flex-col gap-10 max-w-2xl mx-auto text-center py-32">
+            <div className="bg-muted/20 p-10 rounded-full w-fit mx-auto ring-8 ring-muted/5 mb-6">
+                <ShoppingCart className="h-16 w-16 text-muted-foreground opacity-30" aria-hidden="true" />
             </div>
-            <h1 className="text-3xl font-black font-headline uppercase italic tracking-tight">{t.cart.emptyTitle}</h1>
-            <p className="text-muted-foreground font-medium max-w-xs mx-auto leading-relaxed">
+            <h1 className="text-4xl font-black font-headline uppercase italic tracking-tighter">{t.cart.emptyTitle}</h1>
+            <p className="text-lg text-muted-foreground font-bold max-w-sm mx-auto leading-relaxed uppercase tracking-widest">
                 {t.cart.emptyDesc}
             </p>
-            <div className="flex justify-center gap-4 pt-4">
-                <Button onClick={() => router.push('/commerce')} size="lg" className="font-black uppercase tracking-widest text-xs h-14 px-8 shadow-lg shadow-primary/20">
+            <div className="flex flex-col sm:flex-row justify-center gap-5 pt-6">
+                <Button onClick={() => router.push('/commerce')} size="lg" className="font-black uppercase tracking-widest text-xs h-16 px-10 shadow-2xl shadow-primary/20 rounded-xl">
                     {t.buttons.browseMarketplace}
                 </Button>
-                <Button onClick={() => router.push('/match')} variant="outline" size="lg" className="font-black uppercase tracking-widest text-xs h-14 px-8">
+                <Button onClick={() => router.push('/match')} variant="outline" size="lg" className="font-black uppercase tracking-widest text-xs h-16 px-10 border-2 rounded-xl">
                     {t.buttons.smartMatchAI}
                 </Button>
             </div>
@@ -131,65 +132,65 @@ function SummaryPageContent() {
 
   return (
     <>
-      <div className="flex flex-col gap-8 max-w-6xl mx-auto">
+      <div className="flex flex-col gap-10 max-w-6xl mx-auto pb-32">
         <BackButton />
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="flex items-center gap-4">
-                <div className="bg-primary/10 p-3 rounded-xl shadow-inner">
-                    <FileText className="h-8 w-8 text-primary" aria-hidden="true" />
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-8">
+            <div className="flex items-center gap-6">
+                <div className="bg-primary/10 p-4 rounded-2xl shadow-inner border border-primary/20">
+                    <ShoppingCart className="h-10 w-10 text-primary" aria-hidden="true" />
                 </div>
                 <div>
-                    <h1 className="text-3xl font-black font-headline tracking-tight uppercase italic leading-none">{t.cart.title}</h1>
-                    <p className="text-muted-foreground text-sm font-medium mt-1">
+                    <h1 className="text-4xl font-black font-headline tracking-tight uppercase italic leading-none">{t.cart.title}</h1>
+                    <p className="text-muted-foreground text-base font-bold mt-2 uppercase tracking-wide">
                         {t.cart.subtitle}
                     </p>
                 </div>
             </div>
-            <div className="flex items-center gap-3">
-                <Badge variant="outline" className="h-9 px-4 font-black uppercase text-[9px] tracking-[0.2em] border-primary/20 bg-primary/5 text-primary gap-2">
-                    <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            <div className="flex items-center gap-4">
+                <Badge variant="outline" className="h-11 px-6 font-black uppercase text-xs tracking-[0.2em] border-primary/30 bg-primary/5 text-primary gap-3 rounded-xl shadow-sm">
+                    <ShieldCheck className="h-5 w-5" aria-hidden="true" />
                     256-Bit Cryptographic Sync
                 </Badge>
             </div>
         </div>
 
-        <Card className="border-none shadow-xl bg-card/30 backdrop-blur-md overflow-hidden">
-            <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
-            <CardHeader className="pb-4">
-                <CardTitle className="text-lg font-black uppercase tracking-widest">{t.cart.inventory}</CardTitle>
-                <CardDescription className="font-medium">
+        <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-xl overflow-hidden rounded-[2rem]">
+            <div className="bg-gradient-to-r from-primary/20 via-transparent to-transparent h-1.5 w-full" />
+            <CardHeader className="pb-6 px-10 pt-10">
+                <CardTitle className="text-xl font-black uppercase tracking-widest">{t.cart.inventory}</CardTitle>
+                <CardDescription className="font-bold text-sm text-muted-foreground mt-1">
                   Reviewing {cartItems.length} core technology components for ledger anchoring.
                 </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="px-6">
                 <div className="overflow-x-auto">
                     <Table>
-                    <TableHeader>
-                        <TableRow className="hover:bg-transparent border-white/5">
-                        <TableHead className="w-[100px] text-[10px] font-black uppercase tracking-widest">{t.cart.table.asset}</TableHead>
-                        <TableHead className="text-[10px] font-black uppercase tracking-widest">{t.cart.table.identity}</TableHead>
-                        <TableHead className="w-[120px] text-[10px] font-black uppercase tracking-widest">{t.cart.table.scale}</TableHead>
-                        <TableHead className="w-[120px] text-right text-[10px] font-black uppercase tracking-widest">{t.cart.table.unitVal}</TableHead>
-                        <TableHead className="text-right text-[10px] font-black uppercase tracking-widest">{t.cart.table.lineTotal}</TableHead>
-                        <TableHead className="w-[50px]"><span className="sr-only">Actions</span></TableHead>
+                    <TableHeader className="bg-muted/10">
+                        <TableRow className="hover:bg-transparent border-white/10 h-14">
+                        <TableHead className="w-[120px] px-6 text-xs font-black uppercase tracking-widest text-muted-foreground/80">{t.cart.table.asset}</TableHead>
+                        <TableHead className="text-xs font-black uppercase tracking-widest text-muted-foreground/80">{t.cart.table.identity}</TableHead>
+                        <TableHead className="w-[140px] text-xs font-black uppercase tracking-widest text-muted-foreground/80">{t.cart.table.scale}</TableHead>
+                        <TableHead className="w-[140px] text-right text-xs font-black uppercase tracking-widest text-muted-foreground/80">{t.cart.table.unitVal}</TableHead>
+                        <TableHead className="text-right px-6 text-xs font-black uppercase tracking-widest text-muted-foreground/80">{t.cart.table.lineTotal}</TableHead>
+                        <TableHead className="w-[60px]"><span className="sr-only">Actions</span></TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         {cartItems.map((item) => (
-                        <TableRow key={item.id} className="border-white/5 hover:bg-white/[0.02]">
-                            <TableCell>
+                        <TableRow key={item.id} className="border-white/5 hover:bg-white/[0.03] transition-colors h-24">
+                            <TableCell className="px-6">
                                 <BrandIdentity name={item.provider} logoPath={item.logoPath} logoUrl={`https://logo.clearbit.com/${item.provider.toLowerCase().replace(/\s+/g, '')}.com`} size="sm" />
                             </TableCell>
                             <TableCell>
-                                <p className="font-black text-sm uppercase tracking-tight">{item.name}</p>
-                                <p className="text-[10px] font-bold text-primary/70 uppercase tracking-widest mt-0.5">{item.provider}</p>
+                                <p className="font-black text-base uppercase tracking-tight leading-tight">{item.name}</p>
+                                <p className="text-xs font-bold text-primary/80 uppercase tracking-widest mt-1">{item.provider}</p>
                             </TableCell>
                             <TableCell>
                             <Input 
                                 type="number" 
                                 min="1"
                                 value={item.quantity} 
-                                className="w-20 h-9 bg-card/50 border-none font-bold text-xs ring-1 ring-white/10" 
+                                className="w-24 h-11 bg-card/50 border-none font-black text-sm ring-2 ring-white/10 text-center rounded-xl" 
                                 onChange={(e) => updateQuantity(item.id, parseInt(e.target.value, 10) || 1)}
                                 aria-label={`Quantity for ${item.name}`}
                             />
@@ -198,7 +199,7 @@ function SummaryPageContent() {
                             <Input
                                 type="text"
                                 value={item.price}
-                                className="w-24 text-right h-9 bg-card/50 border-none font-bold text-xs ring-1 ring-white/10"
+                                className="w-28 text-right h-11 bg-card/50 border-none font-black text-sm ring-2 ring-white/10 rounded-xl"
                                 onChange={(e) => updatePrice(item.id, e.target.value)}
                                 onBlur={(e) => handlePriceBlur(item.id, e.target.value)}
                                 placeholder="0.00"
@@ -206,13 +207,13 @@ function SummaryPageContent() {
                                 aria-label={`Unit price for ${item.name}`}
                             />
                             </TableCell>
-                            <TableCell className="text-right font-mono font-black text-sm">
+                            <TableCell className="text-right px-6 font-mono font-black text-lg">
                                 <span className="sr-only">Total: </span>
                                 ${((Number(item.price) || 0) * item.quantity).toLocaleString()}
                             </TableCell>
                             <TableCell>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-destructive/10 hover:text-destructive" onClick={() => removeFromCart(item.id)} aria-label={`Remove ${item.name} from procurement session`}>
-                                <Trash2 className="h-4 w-4" />
+                            <Button variant="ghost" size="icon" className="h-10 w-10 hover:bg-destructive/10 hover:text-destructive rounded-xl" onClick={() => removeFromCart(item.id)} aria-label={`Remove ${item.name} from procurement session`}>
+                                <Trash2 className="h-5 w-5" />
                             </Button>
                             </TableCell>
                         </TableRow>
@@ -223,24 +224,24 @@ function SummaryPageContent() {
             </CardContent>
         </Card>
 
-        <div className="grid md:grid-cols-2 gap-8">
-            <Card className="border-none shadow-xl bg-card/30">
-                <CardHeader>
-                    <CardTitle className="text-lg font-black uppercase tracking-widest">{t.cart.financial.title}</CardTitle>
+        <div className="grid md:grid-cols-2 gap-10">
+            <Card className="border-none shadow-2xl bg-card/30 rounded-[2rem]">
+                <CardHeader className="px-10 pt-10">
+                    <CardTitle className="text-xl font-black uppercase tracking-widest">{t.cart.financial.title}</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                    <div className="flex justify-between text-sm font-medium">
-                        <span className="text-muted-foreground uppercase tracking-wider">{t.cart.financial.subtotal}</span>
-                        <span className="font-mono font-bold">${subtotal.toLocaleString()}</span>
+                <CardContent className="space-y-6 px-10 pb-10">
+                    <div className="flex justify-between text-base font-bold">
+                        <span className="text-muted-foreground uppercase tracking-widest">{t.cart.financial.subtotal}</span>
+                        <span className="font-mono font-black">${subtotal.toLocaleString()}</span>
                     </div>
-                    <div className="flex justify-between text-sm font-medium">
-                        <span className="text-muted-foreground uppercase tracking-wider">{t.cart.financial.tax}</span>
-                        <span className="font-mono font-bold">${tax.toLocaleString()}</span>
+                    <div className="flex justify-between text-base font-bold">
+                        <span className="text-muted-foreground uppercase tracking-widest">{t.cart.financial.tax}</span>
+                        <span className="font-mono font-black">${tax.toLocaleString()}</span>
                     </div>
-                    <Separator className="bg-white/5" />
-                    <div className="flex justify-between items-end">
-                        <span className="text-xs font-black uppercase tracking-[0.2em] text-primary">{t.cart.financial.total}</span>
-                        <span className="text-3xl font-black tracking-tight" role="status" aria-label={`Grand Total: ${finalTotal.toLocaleString()}`}>
+                    <Separator className="bg-white/10" />
+                    <div className="flex justify-between items-end pt-2">
+                        <span className="text-xs font-black uppercase tracking-[0.3em] text-primary">{t.cart.financial.total}</span>
+                        <span className="text-4xl font-black tracking-tighter leading-none" role="status" aria-label={`Grand Total: ${finalTotal.toLocaleString()}`}>
                             ${finalTotal.toLocaleString()}
                         </span>
                     </div>
@@ -248,83 +249,83 @@ function SummaryPageContent() {
             </Card>
 
              {step === 'review' ? (
-                <Card className="border-none shadow-xl bg-card/30">
-                    <CardHeader>
-                        <CardTitle className="text-lg font-black uppercase tracking-widest">{t.cart.logic.title}</CardTitle>
-                        <CardDescription className="font-medium text-xs">{t.cart.logic.subtitle}</CardDescription>
+                <Card className="border-none shadow-2xl bg-card/30 rounded-[2rem]">
+                    <CardHeader className="px-10 pt-10">
+                        <CardTitle className="text-xl font-black uppercase tracking-widest">{t.cart.logic.title}</CardTitle>
+                        <CardDescription className="font-bold text-sm text-muted-foreground/60">{t.cart.logic.subtitle}</CardDescription>
                     </CardHeader>
-                    <CardContent>
-                        <RadioGroup value={nextAction} onValueChange={setNextAction} className="grid grid-cols-1 gap-3" aria-label="Commitment Options">
+                    <CardContent className="px-10">
+                        <RadioGroup value={nextAction} onValueChange={setNextAction} className="grid grid-cols-1 gap-4" aria-label="Commitment Options">
                             <Label 
                                 htmlFor="finalize" 
                                 className={cn(
-                                    "flex items-center space-x-3 p-4 rounded-xl border-2 transition-all cursor-pointer",
-                                    nextAction === 'finalize' ? "bg-primary/10 border-primary" : "bg-card/50 border-transparent hover:border-white/10"
+                                    "flex items-center space-x-5 p-6 rounded-2xl border-2 transition-all cursor-pointer",
+                                    nextAction === 'finalize' ? "bg-primary/10 border-primary shadow-lg shadow-primary/10" : "bg-card/50 border-transparent hover:border-white/10"
                                 )}
                             >
                                 <RadioGroupItem value="finalize" id="finalize" className="sr-only" />
-                                <Lock className={cn("h-5 w-5", nextAction === 'finalize' ? "text-primary" : "text-muted-foreground")} aria-hidden="true" />
-                                <div className="flex flex-col">
-                                    <span className="font-black text-xs uppercase tracking-widest">Finalize & Anchor</span>
-                                    <span className="text-[10px] text-muted-foreground font-medium">Generate 256-bit hash and register to ecosystem ledger.</span>
+                                <Lock className={cn("h-6 w-6", nextAction === 'finalize' ? "text-primary" : "text-muted-foreground")} aria-hidden="true" />
+                                <div className="flex flex-col gap-1">
+                                    <span className="font-black text-sm uppercase tracking-widest">Finalize & Anchor</span>
+                                    <span className="text-xs text-muted-foreground/80 font-bold uppercase tracking-tight">Generate 256-bit hash and register to ecosystem ledger.</span>
                                 </div>
                             </Label>
                             <Label 
                                 htmlFor="return" 
                                 className={cn(
-                                    "flex items-center space-x-3 p-4 rounded-xl border-2 transition-all cursor-pointer",
-                                    nextAction === 'return' ? "bg-muted/50 border-muted-foreground/30" : "bg-card/50 border-transparent hover:border-white/10"
+                                    "flex items-center space-x-5 p-6 rounded-2xl border-2 transition-all cursor-pointer",
+                                    nextAction === 'return' ? "bg-muted/50 border-muted-foreground/30 shadow-md" : "bg-card/50 border-transparent hover:border-white/10"
                                 )}
                             >
                                 <RadioGroupItem value="return" id="return" className="sr-only" />
-                                <ShoppingCart className={cn("h-5 w-5", nextAction === 'return' ? "text-primary" : "text-muted-foreground")} aria-hidden="true" />
-                                <div className="flex flex-col">
-                                    <span className="font-black text-xs uppercase tracking-widest">{t.cart.logic.expand}</span>
-                                    <span className="text-[10px] text-muted-foreground font-medium">{t.cart.logic.expandDesc}</span>
+                                <ShoppingCart className={cn("h-6 w-6", nextAction === 'return' ? "text-primary" : "text-muted-foreground")} aria-hidden="true" />
+                                <div className="flex flex-col gap-1">
+                                    <span className="font-black text-sm uppercase tracking-widest">{t.cart.logic.expand}</span>
+                                    <span className="text-xs text-muted-foreground/80 font-bold uppercase tracking-tight">{t.cart.logic.expandDesc}</span>
                                 </div>
                             </Label>
                         </RadioGroup>
                     </CardContent>
-                    <CardFooter>
-                        <Button className="w-full h-14 font-black uppercase tracking-widest text-xs shadow-lg shadow-primary/20" onClick={handleContinue}>
+                    <CardFooter className="px-10 pb-10 pt-6">
+                        <Button className="w-full h-16 font-black uppercase tracking-[0.15em] text-xs shadow-2xl shadow-primary/30 rounded-2xl" onClick={handleContinue}>
                         {user ? t.cart.logic.process : t.cart.logic.loginToContinue}
                         </Button>
                     </CardFooter>
                 </Card>
             ) : (
-                 <Card className="border-none shadow-xl bg-card/30">
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2 font-black uppercase tracking-widest text-lg">
-                            <ShieldCheck className="h-5 w-5 text-primary" aria-hidden="true" /> 
+                 <Card className="border-none shadow-2xl bg-card/30 rounded-[2rem]">
+                    <CardHeader className="px-10 pt-10">
+                        <CardTitle className="flex items-center gap-3 font-black uppercase tracking-widest text-xl">
+                            <ShieldCheck className="h-6 w-6 text-primary" aria-hidden="true" /> 
                             Security Verification
                         </CardTitle>
-                        <CardDescription className="font-medium text-xs">Verify your corporate identity to finalize the immutable procurement record.</CardDescription>
+                        <CardDescription className="font-bold text-sm text-muted-foreground/60">Verify your corporate identity to finalize the immutable procurement record.</CardDescription>
                     </CardHeader>
-                    <CardContent className="space-y-4">
+                    <CardContent className="space-y-6 px-10 pb-6">
                         <div className="space-y-2">
-                            <Label htmlFor="card-name" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Authorized Signatory Name</Label>
-                            <Input id="card-name" placeholder="Full Professional Name" className="bg-card/50 border-none h-11 ring-1 ring-white/10 font-bold" />
+                            <Label htmlFor="card-name" className="text-xs font-black uppercase tracking-widest text-muted-foreground">Authorized Signatory Name</Label>
+                            <Input id="card-name" placeholder="Full Professional Name" className="bg-card/50 border-none h-12 ring-2 ring-white/10 font-bold rounded-xl" />
                         </div>
                          <div className="space-y-2">
-                            <Label htmlFor="card-number" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{t.cart.payment.cardId}</Label>
-                            <Input id="card-number" placeholder="XXXX XXXX XXXX XXXX" className="bg-card/50 border-none h-11 ring-1 ring-white/10 font-mono font-bold" />
+                            <Label htmlFor="card-number" className="text-xs font-black uppercase tracking-widest text-muted-foreground">{t.cart.payment.cardId}</Label>
+                            <Input id="card-number" placeholder="XXXX XXXX XXXX XXXX" className="bg-card/50 border-none h-12 ring-2 ring-white/10 font-mono font-black rounded-xl" />
                         </div>
-                         <div className="grid grid-cols-2 gap-4">
+                         <div className="grid grid-cols-2 gap-6">
                              <div className="space-y-2">
-                                <Label htmlFor="expiry" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{t.cart.payment.validThrough}</Label>
-                                <Input id="expiry" placeholder="MM/YY" className="bg-card/50 border-none h-11 ring-1 ring-white/10 font-bold" />
+                                <Label htmlFor="expiry" className="text-xs font-black uppercase tracking-widest text-muted-foreground">{t.cart.payment.validThrough}</Label>
+                                <Input id="expiry" placeholder="MM/YY" className="bg-card/50 border-none h-12 ring-2 ring-white/10 font-black rounded-xl" />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="cvc" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{t.cart.payment.authCode}</Label>
-                                <Input id="cvc" placeholder="XXX" className="bg-card/50 border-none h-11 ring-1 ring-white/10 font-bold" />
+                                <Label htmlFor="cvc" className="text-xs font-black uppercase tracking-widest text-muted-foreground">{t.cart.payment.authCode}</Label>
+                                <Input id="cvc" placeholder="XXX" className="bg-card/50 border-none h-12 ring-2 ring-white/10 font-black rounded-xl" />
                             </div>
                         </div>
                     </CardContent>
-                    <CardFooter className="flex-col gap-3">
-                        <Button className="w-full h-14 font-black uppercase tracking-widest text-xs shadow-lg shadow-primary/20" onClick={handlePaymentSubmit}>
-                           <Database className="mr-2 h-4 w-4" aria-hidden="true" /> {t.cart.payment.finalize}
+                    <CardFooter className="flex-col gap-4 px-10 pb-10 pt-4">
+                        <Button className="w-full h-16 font-black uppercase tracking-[0.15em] text-xs shadow-2xl shadow-primary/30 rounded-2xl" onClick={handlePaymentSubmit}>
+                           <Database className="mr-3 h-5 w-5" aria-hidden="true" /> {t.cart.payment.finalize}
                         </Button>
-                         <Button variant="ghost" className="w-full font-bold uppercase tracking-widest text-[10px]" onClick={() => setStep('review')}>
+                         <Button variant="ghost" className="w-full font-black uppercase tracking-widest text-xs h-12 hover:bg-white/5" onClick={() => setStep('review')}>
                            {t.common.back}
                         </Button>
                     </CardFooter>
@@ -347,7 +348,7 @@ function SummaryPageContent() {
 
 export default function SummaryPage() {
     return (
-        <React.Suspense fallback={<div className="flex h-screen items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>}>
+        <React.Suspense fallback={<div className="flex h-screen items-center justify-center"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>}>
             <SummaryPageContent />
         </React.Suspense>
     )

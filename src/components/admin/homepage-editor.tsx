@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, PlusCircle, Edit, Trash2, Image as ImageIcon, Link as LinkIcon, Star, Layers, Sparkles, Monitor, Quote, Users, LayoutTemplate } from 'lucide-react';
+import { Loader2, PlusCircle, Edit, Trash2, Image as ImageIcon, Link as LinkIcon, Star, Layers, Sparkles, Monitor, Quote, Users, LayoutTemplate, Building, Network } from 'lucide-react';
 import { useFirestore, useCollection, useMemoFirebase, useDoc, errorEmitter, FirestorePermissionError } from '@/firebase';
 import { collection, query, orderBy, doc, writeBatch, getDocs, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
 import type { Testimonial, HomepageFeaturedCategory, HomepageContent, LeadershipMember } from '@/lib/types';
@@ -48,6 +48,14 @@ const leadershipSchema = z.object({
 });
 
 type LeadershipFormValues = z.infer<typeof leadershipSchema>;
+
+const taxonomySchema = z.object({
+    id: z.string().optional(),
+    name: z.string().min(2, "Category name is required."),
+    companies: z.string().min(2, "Provide at least one example company."),
+});
+
+type TaxonomyFormValues = z.infer<typeof taxonomySchema>;
 
 const allCategories = Object.keys(categoryDetails).sort();
 
@@ -132,7 +140,7 @@ function ImageManagerCard({
                         <div className="flex justify-between items-start">
                             <div>
                                 <CardTitle className="text-base font-bold uppercase tracking-tight">{title}</CardTitle>
-                                <CardDescription className="text-[10px] font-black uppercase text-primary/60 tracking-widest mt-1">Context: {context}</CardDescription>
+                                <CardDescription className="text-xs font-black uppercase text-primary/60 tracking-widest mt-1">Context: {context}</CardDescription>
                             </div>
                             <Monitor className="h-4 w-4 text-muted-foreground opacity-20" />
                         </div>
@@ -147,11 +155,11 @@ function ImageManagerCard({
                                 ) : (
                                     <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
                                         <ImageIcon className="h-8 w-8 opacity-20" />
-                                        <span className="text-[10px] font-bold uppercase tracking-widest mt-2">Zero Asset Detected</span>
+                                        <span className="text-xs font-bold uppercase tracking-widest mt-2">Zero Asset Detected</span>
                                     </div>
                                 )}
                                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                    <Badge variant="secondary" className="font-black uppercase text-[9px] tracking-widest">Active Preview</Badge>
+                                    <Badge variant="secondary" className="font-black uppercase text-xs tracking-widest">Active Preview</Badge>
                                 </div>
                             </div>
                         )}
@@ -162,16 +170,16 @@ function ImageManagerCard({
                                 name="imageUrl"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Source URL</FormLabel>
+                                        <FormLabel className="text-xs font-black uppercase tracking-widest text-muted-foreground">Source URL</FormLabel>
                                         <FormControl>
                                             <div className="relative">
-                                                <Input placeholder="https://..." className="h-9 text-xs pr-8" {...field} />
+                                                <Input placeholder="https://..." className="h-10 text-sm pr-8" {...field} />
                                                 <a href="https://unsplash.com/s/photos/technology" target="_blank" rel="noopener noreferrer" className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors">
-                                                    <LinkIcon className="h-3 w-3" />
+                                                    <LinkIcon className="h-4 w-4" />
                                                 </a>
                                             </div>
                                         </FormControl>
-                                        <FormMessage className="text-[10px]" />
+                                        <FormMessage className="text-xs" />
                                     </FormItem>
                                 )}
                             />
@@ -180,17 +188,17 @@ function ImageManagerCard({
                                 name="imageHint"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">SEO/AI Semantic Hint</FormLabel>
-                                        <FormControl><Input placeholder="e.g. data center" className="h-9 text-xs" {...field} /></FormControl>
-                                        <FormMessage className="text-[10px]" />
+                                        <FormLabel className="text-xs font-black uppercase tracking-widest text-muted-foreground">SEO/AI Semantic Hint</FormLabel>
+                                        <FormControl><Input placeholder="e.g. data center" className="h-10 text-sm" {...field} /></FormControl>
+                                        <FormMessage className="text-xs" />
                                     </FormItem>
                                 )}
                             />
                         </div>
                     </CardContent>
                     <CardFooter className="bg-muted/10 p-4">
-                         <Button type="submit" disabled={isSubmitting} size="sm" className="w-full font-black uppercase tracking-widest text-[10px] h-9">
-                            {isSubmitting ? <Loader2 className="mr-2 h-3 w-3 animate-spin" /> : <Sparkles className="mr-2 h-3 w-3" />}
+                         <Button type="submit" disabled={isSubmitting} size="sm" className="w-full font-black uppercase tracking-widest text-xs h-10">
+                            {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
                             Apply Global Update
                         </Button>
                     </CardFooter>
@@ -262,9 +270,9 @@ function LeadershipManager() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-black uppercase italic">Executive Management</h3>
-        <Button onClick={() => handleOpenDialog()} size="sm" className="font-bold uppercase tracking-widest text-[10px]">
-            <PlusCircle className="mr-2 h-3.5 w-3.5" /> Add Member
+        <h3 className="text-xl font-black uppercase italic">Executive Management</h3>
+        <Button onClick={() => handleOpenDialog()} size="sm" className="font-bold uppercase tracking-widest text-xs h-10">
+            <PlusCircle className="mr-2 h-4 w-4" /> Add Member
         </Button>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -275,11 +283,11 @@ function LeadershipManager() {
                 </div>
                 <CardHeader className="pb-2">
                     <CardTitle className="text-base font-bold">{member.name}</CardTitle>
-                    <CardDescription className="text-[10px] font-black uppercase text-primary tracking-widest">{member.title}</CardDescription>
+                    <CardDescription className="text-xs font-black uppercase text-primary tracking-widest">{member.title}</CardDescription>
                 </CardHeader>
                 <CardFooter className="bg-muted/10 p-2 justify-end gap-2">
-                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleOpenDialog(member)}><Edit className="h-3.5 w-3.5" /></Button>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => handleDelete(member.id)}><Trash2 className="h-3.5 w-3.5" /></Button>
+                    <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => handleOpenDialog(member)}><Edit className="h-4 w-4" /></Button>
+                    <Button variant="ghost" size="icon" className="h-9 w-9 text-destructive" onClick={() => handleDelete(member.id)}><Trash2 className="h-4 w-4" /></Button>
                 </CardFooter>
             </Card>
         ))}
@@ -287,33 +295,139 @@ function LeadershipManager() {
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Executive Profile</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle className="uppercase italic font-black">Executive Profile</DialogTitle></DialogHeader>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <FormField control={form.control} name="name" render={({ field }) => (
-                    <FormItem><FormLabel className="text-[10px] font-bold uppercase">Name</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+                    <FormItem><FormLabel className="text-xs font-bold uppercase">Name</FormLabel><FormControl><Input className="h-11" {...field} /></FormControl></FormItem>
                 )} />
                 <FormField control={form.control} name="title" render={({ field }) => (
-                    <FormItem><FormLabel className="text-[10px] font-bold uppercase">Title</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+                    <FormItem><FormLabel className="text-xs font-bold uppercase">Title</FormLabel><FormControl><Input className="h-11" {...field} /></FormControl></FormItem>
                 )} />
               </div>
               <FormField control={form.control} name="bio" render={({ field }) => (
-                <FormItem><FormLabel className="text-[10px] font-bold uppercase">Bio</FormLabel><FormControl><Textarea {...field} /></FormControl></FormItem>
+                <FormItem><FormLabel className="text-xs font-bold uppercase">Bio</FormLabel><FormControl><Textarea className="min-h-[100px]" {...field} /></FormControl></FormItem>
               )} />
               <FormField control={form.control} name="imageUrl" render={({ field }) => (
-                <FormItem><FormLabel className="text-[10px] font-bold uppercase">Portrait URL</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+                <FormItem><FormLabel className="text-xs font-bold uppercase">Portrait URL</FormLabel><FormControl><Input className="h-11" {...field} /></FormControl></FormItem>
               )} />
               <FormField control={form.control} name="order" render={({ field }) => (
-                <FormItem><FormLabel className="text-[10px] font-bold uppercase">Display Order</FormLabel><FormControl><Input type="number" {...field} onChange={e => field.onChange(parseInt(e.target.value))} /></FormControl></FormItem>
+                <FormItem><FormLabel className="text-xs font-bold uppercase">Display Order</FormLabel><FormControl><Input className="h-11" type="number" {...field} onChange={e => field.onChange(parseInt(e.target.value))} /></FormControl></FormItem>
               )} />
-              <DialogFooter><Button type="submit" disabled={isSubmitting}>Save Profile</Button></DialogFooter>
+              <DialogFooter><Button type="submit" disabled={isSubmitting} className="font-bold uppercase tracking-widest">Save Profile</Button></DialogFooter>
             </form>
           </Form>
         </DialogContent>
       </Dialog>
     </div>
   );
+}
+
+function TaxonomyManager() {
+    const firestore = useFirestore();
+    const { toast } = useToast();
+    const [isDialogOpen, setIsDialogOpen] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
+    const taxonomyQuery = useMemoFirebase(() => (firestore ? collection(firestore, 'dynamicCategories') : null), [firestore]);
+    const { data: dynamicCats, isLoading } = useCollection<TaxonomyFormValues>(taxonomyQuery);
+
+    const form = useForm<TaxonomyFormValues>({
+        resolver: zodResolver(taxonomySchema),
+        defaultValues: { name: '', companies: '' }
+    });
+
+    const handleFormSubmit = async (values: TaxonomyFormValues) => {
+        if (!firestore) return;
+        setIsSubmitting(true);
+        const docId = values.id || values.name.toLowerCase().replace(/\s+/g, '-');
+        const docRef = doc(firestore, 'dynamicCategories', docId);
+        
+        setDoc(docRef, { ...values, id: docId, createdAt: serverTimestamp() }, { merge: true })
+            .then(() => {
+                toast({ title: 'Marketplace Updated', description: `Category "${values.name}" is now live.` });
+                setIsDialogOpen(false);
+                form.reset();
+            })
+            .catch(async (e) => {
+                errorEmitter.emit('permission-error', new FirestorePermissionError({
+                    path: docRef.path,
+                    operation: 'write',
+                    requestResourceData: values
+                }));
+            })
+            .finally(() => setIsSubmitting(false));
+    };
+
+    const handleDelete = async (id: string) => {
+        if (!firestore || !confirm('Permanently remove this category and its associated listings?')) return;
+        const docRef = doc(firestore, 'dynamicCategories', id);
+        deleteDoc(docRef).then(() => toast({ title: 'Taxonomy Purged' }));
+    };
+
+    return (
+        <div className="space-y-8">
+            <div className="flex items-center justify-between border-b border-white/5 pb-6">
+                <div>
+                    <h3 className="text-xl font-black uppercase italic tracking-tighter">Marketplace Taxonomy</h3>
+                    <p className="text-sm text-muted-foreground font-medium">Dynamically add new infrastructure domains and technology partners.</p>
+                </div>
+                <Button onClick={() => setIsDialogOpen(true)} size="sm" className="font-black uppercase tracking-widest text-xs h-11 px-8 shadow-lg shadow-primary/20">
+                    <PlusCircle className="mr-2 h-4 w-4" /> Add New Category
+                </Button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {dynamicCats?.map(cat => (
+                    <Card key={cat.id} className="bg-card/50 border-white/5 shadow-xl">
+                        <CardHeader className="pb-2">
+                            <CardTitle className="text-lg font-bold uppercase italic text-primary">{cat.name}</CardTitle>
+                            <CardDescription className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">Active in Marketplace</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <div className="bg-muted/30 p-3 rounded-xl">
+                                <p className="text-[10px] font-black uppercase text-muted-foreground/40 mb-2">Partner Examples</p>
+                                <p className="text-xs font-bold leading-relaxed">{cat.companies}</p>
+                            </div>
+                        </CardContent>
+                        <CardFooter className="bg-muted/10 p-3 justify-end">
+                            <Button variant="ghost" size="icon" className="h-9 w-9 text-destructive" onClick={() => handleDelete(cat.id!)}><Trash2 className="h-4 w-4" /></Button>
+                        </CardFooter>
+                    </Card>
+                ))}
+            </div>
+
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle className="uppercase italic font-black text-xl">Inject Marketplace Domain</DialogTitle>
+                        <DialogDescription className="font-medium text-xs">Define a new technical category and the providers that anchor it.</DialogDescription>
+                    </DialogHeader>
+                    <Form {...form}>
+                        <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-6 pt-4">
+                            <FormField control={form.control} name="name" render={({ field }) => (
+                                <FormItem><FormLabel className="text-xs font-bold uppercase tracking-widest">Domain Name</FormLabel><FormControl><Input placeholder="e.g. SASE Security" className="h-12" {...field} /></FormControl><FormMessage /></FormItem>
+                            )} />
+                            <FormField control={form.control} name="companies" render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel className="text-xs font-bold uppercase tracking-widest">Example Partners</FormLabel>
+                                    <FormControl><Textarea placeholder="Comma separated list (e.g. Cisco, Zscaler, Fortinet)" className="min-h-[100px] resize-none p-4" {...field} /></FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )} />
+                            <DialogFooter className="pt-4">
+                                <Button type="submit" disabled={isSubmitting} className="w-full h-12 font-black uppercase tracking-widest">
+                                    {isSubmitting ? <Loader2 className="animate-spin h-4 w-4 mr-2" /> : <Network className="h-4 w-4 mr-2" />}
+                                    Synchronize Taxonomy
+                                </Button>
+                            </DialogFooter>
+                        </form>
+                    </Form>
+                </DialogContent>
+            </Dialog>
+        </div>
+    );
 }
 
 function TestimonialsManager() {
@@ -403,11 +517,11 @@ function TestimonialsManager() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-            <h3 className="text-lg font-black uppercase italic tracking-tight">Social Proof Hub</h3>
-            <p className="text-xs text-muted-foreground font-medium">Manage verified customer narratives and testimonials.</p>
+            <h3 className="text-xl font-black uppercase italic tracking-tight">Social Proof Hub</h3>
+            <p className="text-sm text-muted-foreground font-medium">Manage verified customer narratives and testimonials.</p>
         </div>
-        <Button onClick={() => handleOpenDialog()} size="sm" className="font-black uppercase tracking-widest text-[10px] h-9">
-            <PlusCircle className="mr-2 h-3.5 w-3.5" /> 
+        <Button onClick={() => handleOpenDialog()} size="sm" className="font-black uppercase tracking-widest text-xs h-11 px-8 shadow-lg shadow-primary/20">
+            <PlusCircle className="mr-2 h-4 w-4" /> 
             Add New Story
         </Button>
       </div>
@@ -420,25 +534,25 @@ function TestimonialsManager() {
                 <Card key={t.id || t.name} className="overflow-hidden border-none shadow-lg bg-card/50 flex flex-col">
                   <CardHeader className="pb-4">
                     <div className="flex items-center gap-3">
-                        <div className="relative h-10 w-10 rounded-full overflow-hidden border-2 border-primary/20 bg-muted">
+                        <div className="relative h-12 w-12 rounded-full overflow-hidden border-2 border-primary/20 bg-muted">
                             <Image src={t.avatar} alt={t.name} fill className="object-cover" />
                         </div>
                         <div className="min-w-0">
                             <p className="font-bold text-sm truncate leading-tight">{t.name}</p>
-                            <p className="text-[9px] font-black uppercase text-primary/70 tracking-widest truncate">{t.title}</p>
+                            <p className="text-xs font-black uppercase text-primary/70 tracking-widest truncate">{t.title}</p>
                         </div>
                     </div>
                   </CardHeader>
                   <CardContent className="flex-grow pt-0">
-                    <div className="bg-muted/20 p-3 rounded-xl relative">
-                        <Quote className="h-3 w-3 text-primary/20 absolute top-2 left-2" />
-                        <p className="text-xs text-muted-foreground italic line-clamp-4 pl-4">&quot;{t.testimonial}&quot;</p>
+                    <div className="bg-muted/20 p-4 rounded-xl relative">
+                        <Quote className="h-4 w-4 text-primary/20 absolute top-2 left-2" />
+                        <p className="text-sm text-muted-foreground italic line-clamp-4 pl-4">&quot;{t.testimonial}&quot;</p>
                     </div>
                   </CardContent>
                   <CardFooter className="bg-muted/10 p-3 flex justify-end gap-2">
-                    <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-primary/10 hover:text-primary" onClick={() => handleOpenDialog(t)}><Edit className="h-3.5 w-3.5" /></Button>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-destructive/10 hover:text-destructive" onClick={() => handleDelete(t.id)} disabled={isDeleting === t.id}>
-                      {isDeleting === t.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+                    <Button variant="ghost" size="icon" className="h-9 w-9 hover:bg-primary/10 hover:text-primary" onClick={() => handleOpenDialog(t)}><Edit className="h-4 w-4" /></Button>
+                    <Button variant="ghost" size="icon" className="h-9 w-9 hover:bg-destructive/10 hover:text-destructive" onClick={() => handleDelete(t.id)} disabled={isDeleting === t.id}>
+                      {isDeleting === t.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                     </Button>
                   </CardFooter>
                 </Card>
@@ -449,28 +563,28 @@ function TestimonialsManager() {
        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-xl font-black uppercase italic tracking-tight">{editingTestimonial ? 'Update' : 'Capture'} success Story</DialogTitle>
-            <DialogDescription className="font-medium">Define the customer persona and their specific feedback narrative.</DialogDescription>
+            <DialogTitle className="text-xl font-black uppercase italic tracking-tight">{editingTestimonial ? 'Update' : 'Capture'} Success Story</DialogTitle>
+            <DialogDescription className="font-medium text-xs">Define the customer persona and their specific feedback narrative.</DialogDescription>
           </DialogHeader>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-5 pt-4">
               <div className="grid grid-cols-2 gap-4">
                 <FormField control={form.control} name="name" render={({ field }) => (
-                    <FormItem><FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Author Name</FormLabel><FormControl><Input placeholder="Alex Ray" className="h-10 text-sm" {...field} /></FormControl><FormMessage /></FormItem>
+                    <FormItem><FormLabel className="text-xs font-black uppercase tracking-widest text-muted-foreground">Author Name</FormLabel><FormControl><Input placeholder="Alex Ray" className="h-11 text-sm" {...field} /></FormControl><FormMessage /></FormItem>
                 )} />
                 <FormField control={form.control} name="title" render={({ field }) => (
-                    <FormItem><FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Professional Title</FormLabel><FormControl><Input placeholder="CTO, TechCorp" className="h-10 text-sm" {...field} /></FormControl><FormMessage /></FormItem>
+                    <FormItem><FormLabel className="text-xs font-black uppercase tracking-widest text-muted-foreground">Professional Title</FormLabel><FormControl><Input placeholder="CTO, TechCorp" className="h-11 text-sm" {...field} /></FormControl><FormMessage /></FormItem>
                 )} />
               </div>
               <FormField control={form.control} name="testimonial" render={({ field }) => (
-                <FormItem><FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">The Narrative</FormLabel><FormControl><Textarea placeholder="How did Letnix help their business?" className="min-h-[120px] text-sm resize-none" {...field} /></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel className="text-xs font-black uppercase tracking-widest text-muted-foreground">The Narrative</FormLabel><FormControl><Textarea placeholder="How did Letnix help their business?" className="min-h-[140px] text-sm resize-none" {...field} /></FormControl><FormMessage /></FormItem>
               )} />
               <FormField control={form.control} name="avatar" render={({ field }) => (
-                <FormItem><FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Avatar Identity URL</FormLabel><FormControl><Input placeholder="https://..." className="h-10 text-sm" {...field} /></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel className="text-xs font-black uppercase tracking-widest text-muted-foreground">Avatar Identity URL</FormLabel><FormControl><Input placeholder="https://..." className="h-11 text-sm" {...field} /></FormControl><FormMessage /></FormItem>
               )} />
               <DialogFooter className="pt-4">
-                <DialogClose asChild><Button type="button" variant="ghost" className="font-bold uppercase tracking-widest text-[10px]">Cancel</Button></DialogClose>
-                <Button type="submit" disabled={isSubmitting} className="font-black uppercase tracking-widest text-[10px] px-8 h-11">
+                <DialogClose asChild><Button type="button" variant="ghost" className="font-bold uppercase tracking-widest text-xs h-11">Cancel</Button></DialogClose>
+                <Button type="submit" disabled={isSubmitting} className="font-black uppercase tracking-widest text-xs px-8 h-11 shadow-lg shadow-primary/20">
                     {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
                     Confirm Publication
                 </Button>
@@ -566,15 +680,15 @@ function FeaturedCategoriesManager() {
     <div className="space-y-8">
         <div className="flex items-center justify-between border-b border-white/5 pb-6">
             <div>
-                <h3 className="text-xl font-black uppercase italic tracking-tighter">Strategic Domains</h3>
+                <h3 className="text-xl font-black uppercase italic tracking-tighter">Strategic Spotlight</h3>
                 <p className="text-sm text-muted-foreground font-medium">Select exactly 6 high-traffic categories to spotlight on the landing page.</p>
             </div>
             <div className="flex items-center gap-4">
                 <div className="flex items-center gap-2 bg-muted/20 px-4 py-2 rounded-xl border border-white/5 shadow-inner">
-                    <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Allocation:</span>
-                    <span className={cn("text-sm font-black", selectedCategories.size === 6 ? "text-primary" : "text-chart-2")}>{selectedCategories.size} / 6</span>
+                    <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">Allocation:</span>
+                    <span className={cn("text-base font-black", selectedCategories.size === 6 ? "text-primary" : "text-chart-2")}>{selectedCategories.size} / 6</span>
                 </div>
-                <Button onClick={handleSaveChanges} disabled={isSubmitting || selectedCategories.size === 0} className="font-black uppercase tracking-widest text-[10px] h-11 px-8 shadow-lg shadow-primary/20">
+                <Button onClick={handleSaveChanges} disabled={isSubmitting || selectedCategories.size === 0} className="font-black uppercase tracking-widest text-xs h-11 px-8 shadow-lg shadow-primary/20">
                     {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Layers className="mr-2 h-4 w-4" />}
                     Sync Landing Page
                 </Button>
@@ -600,7 +714,7 @@ function FeaturedCategoriesManager() {
                                 onCheckedChange={(checked) => handleCategoryToggle(name, !!checked)}
                                 className="pointer-events-none"
                             />
-                            <label htmlFor={`cat-${name}`} className="text-xs font-bold uppercase tracking-wider cursor-pointer select-none truncate">
+                            <label htmlFor={`cat-${name}`} className="text-sm font-bold uppercase tracking-wider cursor-pointer select-none truncate">
                                 {name}
                             </label>
                         </CardContent>
@@ -615,18 +729,21 @@ function FeaturedCategoriesManager() {
 export function HomepageEditor() {
   return (
     <Tabs defaultValue="assets" className="space-y-8">
-        <TabsList className="grid grid-cols-4 w-full max-w-3xl h-12 bg-card/50 border border-white/5 p-1 rounded-2xl backdrop-blur-xl">
-            <TabsTrigger value="assets" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                <ImageIcon className="mr-2 h-3.5 w-3.5" /> Brand Assets
+        <TabsList className="grid grid-cols-5 w-full max-w-4xl h-12 bg-card/50 border border-white/5 p-1 rounded-2xl backdrop-blur-xl">
+            <TabsTrigger value="assets" className="rounded-xl font-black uppercase text-xs tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <ImageIcon className="mr-2 h-4 w-4" /> Brand
             </TabsTrigger>
-            <TabsTrigger value="leadership" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                <Users className="mr-2 h-3.5 w-3.5" /> Executive Team
+            <TabsTrigger value="leadership" className="rounded-xl font-black uppercase text-xs tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <Users className="mr-2 h-4 w-4" /> Team
             </TabsTrigger>
-            <TabsTrigger value="testimonials" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                <Star className="mr-2 h-3.5 w-3.5" /> Social Proof
+            <TabsTrigger value="testimonials" className="rounded-xl font-black uppercase text-xs tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <Star className="mr-2 h-4 w-4" /> Social
             </TabsTrigger>
-            <TabsTrigger value="categories" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                <LayoutTemplate className="mr-2 h-3.5 w-3.5" /> Core Domains
+            <TabsTrigger value="categories" className="rounded-xl font-black uppercase text-xs tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <LayoutTemplate className="mr-2 h-4 w-4" /> Spotlight
+            </TabsTrigger>
+            <TabsTrigger value="taxonomy" className="rounded-xl font-black uppercase text-xs tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <Network className="mr-2 h-4 w-4" /> Taxonomy
             </TabsTrigger>
         </TabsList>
 
@@ -634,11 +751,11 @@ export function HomepageEditor() {
             <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
                 <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
                 <CardHeader className="p-8 pb-4">
-                    <CardTitle className="text-xl font-black uppercase italic tracking-tighter flex items-center gap-2">
-                        <ImageIcon className="h-5 w-5 text-primary" />
+                    <CardTitle className="text-2xl font-black uppercase italic tracking-tighter flex items-center gap-2">
+                        <ImageIcon className="h-6 w-6 text-primary" />
                         Global Visibility Assets
                     </CardTitle>
-                    <CardDescription className="font-medium">Define the primary high-fidelity imagery used across the platform's core conversion funnels.</CardDescription>
+                    <CardDescription className="font-medium text-sm">Define the primary high-fidelity imagery used across the platform's core conversion funnels.</CardDescription>
                 </CardHeader>
                 <CardContent className="p-8 grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                     <ImageManagerCard 
@@ -703,6 +820,15 @@ export function HomepageEditor() {
                 <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
                 <CardContent className="p-8">
                     <FeaturedCategoriesManager />
+                </CardContent>
+            </Card>
+        </TabsContent>
+
+        <TabsContent value="taxonomy" className="mt-0">
+            <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
+                <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
+                <CardContent className="p-8">
+                    <TaxonomyManager />
                 </CardContent>
             </Card>
         </TabsContent>

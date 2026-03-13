@@ -32,7 +32,7 @@ export const translations = {
       orders: "My Orders",
       messages: "Messages",
       documents: "Documents",
-      portfolio: "Portfolio",
+      portfolio: "Shopping Cart",
       login: "Login",
       join: "Join",
       logout: "Log Out",
@@ -120,7 +120,7 @@ export const translations = {
         submit: "Publish Review"
       },
       procurementProfile: {
-        title: "Procurement Profile",
+        title: "Shopping Cart Profile",
         contractUnit: "Contract Unit",
         guarantee: "Performance Guarantee",
         billing: "Transparent Global Billing",
@@ -141,9 +141,9 @@ export const translations = {
       noActivity: "Repository Empty"
     },
     cart: {
-      title: "Procurement Summary",
+      title: "Shopping Cart Summary",
       subtitle: "Review selected infrastructure and finalize your service profile.",
-      emptyTitle: "Cart Repository Empty",
+      emptyTitle: "Shopping Cart Empty",
       emptyDesc: "Your procurement session has no active assets. Discover industry-leading technology services in the marketplace.",
       inventory: "Selected Inventory",
       table: {
@@ -290,7 +290,7 @@ export const translations = {
       orders: "Mis Pedidos",
       messages: "Mensajes",
       documents: "Documentos",
-      portfolio: "Portafolio",
+      portfolio: "Carrito",
       login: "Acceder",
       join: "Unirse",
       logout: "Cerrar Sesión",
@@ -378,7 +378,7 @@ export const translations = {
         submit: "Publicar Reseña"
       },
       procurementProfile: {
-        title: "Perfil de Adquisición",
+        title: "Perfil del Carrito",
         contractUnit: "Unidad de Contrato",
         guarantee: "Garantía de Rendimiento",
         billing: "Facturación Global Transparente",
@@ -399,7 +399,7 @@ export const translations = {
       noActivity: "Repositorio Vacío"
     },
     cart: {
-      title: "Resumen de Adquisición",
+      title: "Resumen del Carrito",
       subtitle: "Revise la infraestructura seleccionada y finalice su perfil de servicio.",
       emptyTitle: "Carrito Vacío",
       emptyDesc: "Su sesión de adquisiciones no tiene activos. Descubra servicios líderes en el mercado.",
@@ -548,7 +548,7 @@ export const translations = {
       orders: "Commandes",
       messages: "Messages",
       documents: "Documents",
-      portfolio: "Portfolio",
+      portfolio: "Panier",
       login: "Connexion",
       join: "S'inscrire",
       logout: "Déconnexion",
@@ -636,7 +636,7 @@ export const translations = {
         submit: "Publier"
       },
       procurementProfile: {
-        title: "Profil d'Approvisionnement",
+        title: "Profil du Panier",
         contractUnit: "Unité de Contrat",
         guarantee: "Garantie de Performance",
         billing: "Facturation Transparente",
@@ -657,7 +657,7 @@ export const translations = {
       noActivity: "Aucune Activité"
     },
     cart: {
-      title: "Résumé de la Commande",
+      title: "Résumé du Panier",
       subtitle: "Vérifiez vos choix et finalisez votre profil.",
       emptyTitle: "Panier Vide",
       emptyDesc: "Votre panier est actuellement vide.",
@@ -753,7 +753,7 @@ export const translations = {
       }
     },
     howItWorks: {
-      title: "Votre parcours vers le déploiement en entreprise",
+      title: "Votre parcours vers le déploiment en entreprise",
       step1Title: "1. Besoins",
       step1Desc: "Définissez vos objectifs.",
       step2Title: "2. Match",
@@ -804,7 +804,7 @@ export const translations = {
       orders: "Aufträge",
       messages: "Nachrichten",
       documents: "Dokumente",
-      portfolio: "Portfolio",
+      portfolio: "Warenkorb",
       login: "Anmelden",
       join: "Registrieren",
       logout: "Abmelden",
@@ -892,7 +892,7 @@ export const translations = {
         submit: "Veröffentlichen"
       },
       procurementProfile: {
-        title: "Beschaffungsprofil",
+        title: "Warenkorbprofil",
         contractUnit: "Vertragseinheit",
         guarantee: "Leistungsgarantie",
         billing: "Transparente Abrechnung",
@@ -913,7 +913,7 @@ export const translations = {
       noActivity: "Keine Daten"
     },
     cart: {
-      title: "Bestellübersicht",
+      title: "Warenkorbübersicht",
       subtitle: "Überprüfen Sie Ihre Auswahl.",
       emptyTitle: "Warenkorb leer",
       emptyDesc: "Keine Artikel in der Liste.",
@@ -1060,7 +1060,7 @@ export const translations = {
       orders: "注文履歴",
       messages: "メッセージ",
       documents: "ドキュメント",
-      portfolio: "ポートフォリオ",
+      portfolio: "ショッピングカート",
       login: "ログイン",
       join: "参加する",
       logout: "ログアウト",
@@ -1148,7 +1148,7 @@ export const translations = {
         submit: "レビューを公開"
       },
       procurementProfile: {
-        title: "調達プロファイル",
+        title: "カートプロファイル",
         contractUnit: "契約単位",
         guarantee: "パフォーマンス保証",
         billing: "透明なグローバル請求",
@@ -1316,7 +1316,7 @@ export const translations = {
       orders: "我的订单",
       messages: "消息中心",
       documents: "文档管理",
-      portfolio: "作品集",
+      portfolio: "购物车",
       login: "登录",
       join: "加入我们",
       logout: "退出登录",
@@ -1404,7 +1404,7 @@ export const translations = {
         submit: "发布评论"
       },
       procurementProfile: {
-        title: "采购详情",
+        title: "购物车详情",
         contractUnit: "合约单位",
         guarantee: "性能保证",
         billing: "透明的全球账单",
@@ -1425,7 +1425,7 @@ export const translations = {
       noActivity: "暂无记录"
     },
     cart: {
-      title: "采购摘要",
+      title: "购物车摘要",
       subtitle: "查看选定的基础设施并确定服务详情。",
       emptyTitle: "购物车为空",
       emptyDesc: "您的采购会话中没有活动资产。请在市场中发现服务。",
