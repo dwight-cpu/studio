@@ -174,10 +174,10 @@ export const translations = {
         title: "Identity Verification",
         subtitle: "Simulated secure billing validation for the procurement record.",
         signatory: "Authorized Signatory",
-        cardId: "Corporate Validation ID",
+        cardId: "Credit Card Number",
         validThrough: "Valid Through",
         authCode: "Auth Code",
-        finalize: "Finalize Dispatch"
+        finalize: "Finalize Order"
       }
     },
     showcase: {
@@ -433,10 +433,10 @@ export const translations = {
         title: "Verificación de Identidad",
         subtitle: "Validación de facturación segura simulada.",
         signatory: "Firmatario Autorizado",
-        cardId: "ID de Validación Corporativa",
+        cardId: "Número de Tarjeta",
         validThrough: "Válido Hasta",
         authCode: "Código de Autorización",
-        finalize: "Finalizar Despacho"
+        finalize: "Finalizar Pedido"
       }
     },
     showcase: {
@@ -692,10 +692,10 @@ export const translations = {
         title: "Vérification d'Identité",
         subtitle: "Validation sécurisée de la facturation.",
         signatory: "Signataire Autorisé",
-        cardId: "ID de Carte Corporate",
+        cardId: "Numéro de Carte",
         validThrough: "Válide Jusqu'à",
         authCode: "Code Sécu",
-        finalize: "Finaliser"
+        finalize: "Finaliser la Commande"
       }
     },
     showcase: {
@@ -949,10 +949,10 @@ export const translations = {
         title: "Identitätsprüfung",
         subtitle: "Gesicherte Abrechnungsdaten.",
         signatory: "Bevollmächtigter",
-        cardId: "Firmen-ID",
+        cardId: "Kreditkartennummer",
         validThrough: "Gültig bis",
         authCode: "Prüfziffer",
-        finalize: "Abschließen"
+        finalize: "Bestellung abschließen"
       }
     },
     showcase: {
@@ -1206,10 +1206,10 @@ export const translations = {
         title: "本人確認",
         subtitle: "調達記録のためのシミュレーションされたセキュア請求検証。",
         signatory: "権限のある署名者",
-        cardId: "法人検証ID",
+        cardId: "クレジットカード番号",
         validThrough: "有効期限",
         authCode: "認証コード",
-        finalize: "派遣を確定する"
+        finalize: "注文を確定する"
       }
     },
     showcase: {
@@ -1463,10 +1463,10 @@ export const translations = {
         title: "身份验证",
         subtitle: "模拟安全账单验证以进行采购记录。",
         signatory: "授权签字人",
-        cardId: "企业验证 ID",
+        cardId: "信用卡号",
         validThrough: "有效期至",
         authCode: "验证码",
-        finalize: "确定派发"
+        finalize: "确定订单"
       }
     },
     showcase: {

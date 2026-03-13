@@ -1,7 +1,6 @@
 'use client';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -177,11 +176,27 @@ export default function HomePage() {
                     {t.hero.subheadline}
                 </p>
 
-                {/* Enhanced Operational Guide - Moved above buttons */}
+                {/* Enhanced Operational Guide - Buttons moved above icons */}
                 <div className="py-6 space-y-8 border-t border-border/50">
                     <h2 className="text-xs font-black uppercase tracking-[0.2em] text-primary/70 flex items-center gap-2">
                         <ArrowRight className="h-3.5 w-3.5" /> {t.howItWorks.title}
                     </h2>
+
+                    {/* Primary CTA Buttons - Positioned directly below roadmap title */}
+                    <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
+                        <Button asChild size="lg" className="h-14 px-8 text-base font-bold shadow-lg shadow-primary/20 w-full sm:w-auto">
+                            <Link href="/commerce">
+                                {t.buttons.getStarted} <ArrowRight className="ml-2 h-4 w-4" />
+                            </Link>
+                        </Button>
+                        <Button asChild variant="outline" size="lg" className="h-14 px-8 text-base font-bold border-2 bg-white w-full sm:w-auto shadow-sm">
+                            <Link href="/match">
+                                {t.buttons.smartMatch}
+                            </Link>
+                        </Button>
+                    </div>
+
+                    {/* Roadmap Icons Section - Moved below buttons */}
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
                         {howItWorksSteps.map((step, i) => (
                             <div key={i} className="flex flex-col gap-4">
@@ -195,19 +210,6 @@ export default function HomePage() {
                             </div>
                         ))}
                     </div>
-                </div>
-
-                <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
-                    <Button asChild size="lg" className="h-14 px-8 text-base font-bold shadow-lg shadow-primary/20 w-full sm:w-auto">
-                        <Link href="/commerce">
-                            {t.buttons.getStarted} <ArrowRight className="ml-2 h-5 w-5" />
-                        </Link>
-                    </Button>
-                    <Button asChild variant="outline" size="lg" className="h-14 px-8 text-base font-bold border-2 bg-white w-full sm:w-auto shadow-sm">
-                        <Link href="/match">
-                            {t.buttons.smartMatch}
-                        </Link>
-                    </Button>
                 </div>
                 
                 <div className="flex flex-wrap items-center gap-4 pt-2 sm:pt-4">
