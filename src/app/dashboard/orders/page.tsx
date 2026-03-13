@@ -16,11 +16,10 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { allTransactions, currentUser } from '@/lib/data';
+import { allTransactions } from '@/lib/data';
 import type { Transaction } from '@/lib/types';
 import { ShoppingCart, LogIn, Loader2, FileText, Search, ExternalLink, MessageSquare, Database, ShieldCheck } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
-import { format } from 'date-fns';
 import { useUser } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -45,14 +44,15 @@ export default function MyOrdersPage() {
   }, []);
 
   const userTransactions = useMemo(() => {
+      if (!user) return [];
       return allTransactions
-        .filter(t => t.buyer.id === currentUser.id || t.service.seller.id === currentUser.id)
+        .filter(t => t.buyer.id === user.uid || t.service.seller.id === user.uid)
         .filter(t => 
             t.service.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
             t.service.seller.name.toLowerCase().includes(searchTerm.toLowerCase())
         )
         .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-  }, [searchTerm]);
+  }, [user, searchTerm]);
 
   if (isUserLoading || !isClient) {
     return (
@@ -138,7 +138,7 @@ export default function MyOrdersPage() {
             <div className="overflow-x-auto">
                 <Table className="min-w-[800px] sm:min-w-full">
                     <TableHeader>
-                    <TableRow className="hover:bg-transparent border-white/5">
+                    <TableRow className="hover:bg-transparent border-white/5 h-14">
                         <TableHead className="px-4 sm:px-8 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">Service Identity</TableHead>
                         <TableHead className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">Ecosystem Partner</TableHead>
                         <TableHead className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">Ledger ID (256-Bit)</TableHead>
@@ -149,10 +149,10 @@ export default function MyOrdersPage() {
                     </TableHeader>
                     <TableBody>
                     {userTransactions.length > 0 ? userTransactions.map((transaction: Transaction) => {
-                        const partner = transaction.buyer.id === currentUser.id ? transaction.service.seller : transaction.buyer;
+                        const partner = transaction.buyer.id === user.uid ? transaction.service.seller : transaction.buyer;
                         const mockHash = transaction.ledgerHash || `a${transaction.id.length}f${Math.random().toString(16).substring(2, 10)}...`;
                         return (
-                        <TableRow key={transaction.id} className="group border-white/5 hover:bg-white/[0.02] transition-colors">
+                        <TableRow key={transaction.id} className="group border-white/5 hover:bg-white/[0.02] transition-colors h-20">
                             <TableCell className="px-4 sm:px-8">
                                 <div className="font-black text-sm group-hover:text-primary transition-colors">{transaction.service.title}</div>
                                 <div className="text-[9px] font-mono font-bold text-muted-foreground opacity-60 mt-0.5">TXN_{transaction.id.split('-')[1].toUpperCase()}</div>
@@ -186,7 +186,7 @@ export default function MyOrdersPage() {
                                     {transaction.status}
                                 </Badge>
                             </TableCell>
-                            <TableCell className="text-right font-mono font-black text-sm">
+                            <TableCell className="text-right font-mono font-black text-sm sm:text-base">
                                 ${transaction.amount.toLocaleString()}
                             </TableCell>
                             <TableCell className="pr-4 sm:pr-8">

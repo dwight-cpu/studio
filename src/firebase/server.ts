@@ -1,17 +1,17 @@
-import { initializeApp, getApps, getApp, App, cert } from 'firebase-admin/app';
-import { firebaseConfig } from '@/firebase/config';
+import { initializeApp, getApps, getApp, App } from 'firebase-admin/app';
 
-// This function initializes the Firebase Admin SDK for server-side operations.
+/**
+ * Initializes the Firebase Admin SDK for server-side operations.
+ * This is used in Server Actions to perform administrative tasks like
+ * user management and database overrides.
+ */
 export function initializeFirebase(): { firebaseApp: App } {
   // Check if an app is already initialized to prevent re-initialization errors.
   if (!getApps().length) {
-    // Explicitly providing the project ID and storage bucket to remove ambiguity.
-    // In many cloud environments, passing no arguments works, but for explicit
-    // authentication stability, we provide the config details.
-    const firebaseApp = initializeApp({
-        projectId: firebaseConfig.projectId,
-        storageBucket: firebaseConfig.storageBucket,
-    });
+    // We initialize without explicit arguments. This allows the SDK to automatically
+    // detect credentials and project ID from the environment (Application Default Credentials).
+    // This is the most reliable method for server-side execution in managed environments.
+    const firebaseApp = initializeApp();
     return { firebaseApp };
   }
   // If already initialized, return the existing app instance.
