@@ -70,19 +70,21 @@ export function BrandIdentity({
     if (hasError || noUrl) {
         const getFontSizeClass = () => {
             const length = initials.length;
-            if (size === 'xs') return 'text-[6px]';
+            if (size === 'xs') return length > 2 ? 'text-[5px]' : 'text-[8px]';
             if (size === 'sm') {
-                if (length > 10) return 'text-[6px] tracking-tighter';
+                if (length > 15) return 'text-[5px] tracking-tighter';
+                if (length > 10) return 'text-[7px] tracking-tighter';
                 if (length > 7) return 'text-[8px] tracking-tight';
                 return 'text-[10px]';
             }
             if (size === 'md') {
+                if (length > 15) return 'text-[7px] tracking-tighter';
                 if (length > 12) return 'text-[9px] tracking-tighter';
                 if (length > 8) return 'text-[11px] tracking-tight';
-                return 'text-[12px]';
+                return 'text-[13px]';
             }
-            if (size === 'lg') return 'text-[16px]';
-            if (size === 'xl') return 'text-[20px]';
+            if (size === 'lg') return length > 12 ? 'text-[12px]' : 'text-[16px]';
+            if (size === 'xl') return length > 12 ? 'text-[16px]' : 'text-[20px]';
             if (size === 'custom') {
                 if (length > 15) return 'text-[10px] tracking-tighter';
                 if (length > 10) return 'text-[12px] tracking-tight';
@@ -94,7 +96,7 @@ export function BrandIdentity({
         return (
             <div 
                 className={cn(
-                    "flex items-center justify-center rounded-lg border font-black text-white text-center uppercase p-1 leading-none shadow-lg ring-1 ring-inset ring-white/10 overflow-hidden shrink-0", 
+                    "flex items-center justify-center rounded-lg border font-black text-white text-center uppercase p-1.5 leading-none shadow-lg ring-1 ring-inset ring-white/10 overflow-hidden shrink-0", 
                     sizeMap[size],
                     getFontSizeClass(),
                     className,
@@ -104,7 +106,7 @@ export function BrandIdentity({
                 role="img"
                 aria-label={`${name} corporate identity`}
             >
-                <span className="drop-shadow-md break-all">{initials}</span>
+                <span className="drop-shadow-md break-all px-0.5">{initials}</span>
             </div>
         );
     }
@@ -126,7 +128,7 @@ export function BrandIdentity({
                 alt={`${name} professional logo`} 
                 fill
                 className={cn(
-                    "object-contain p-1 transition-all duration-500",
+                    "object-contain p-1.5 transition-all duration-500",
                     grayscale ? "filter grayscale group-hover:grayscale-0" : "",
                     !isImageLoaded ? "opacity-0 scale-95" : "opacity-100 scale-100"
                 )} 

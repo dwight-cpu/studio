@@ -167,7 +167,7 @@ export default function ServiceDetailPage() {
                 <Badge className="bg-primary hover:bg-primary text-[10px] font-bold uppercase tracking-[0.2em] px-4 h-7 border-none shadow-xl">
                     {service.category}
                 </Badge>
-                <h1 className="text-3xl md:text-5xl font-black font-headline tracking-tight text-white uppercase italic leading-none drop-shadow-2xl">
+                <h1 className="text-3xl md:text-5xl font-black font-headline tracking-tight text-white uppercase italic leading-tight drop-shadow-2xl break-words">
                     {service.title}
                 </h1>
             </div>
@@ -214,7 +214,7 @@ export default function ServiceDetailPage() {
           {otherServicesFromSeller.length > 0 && (
               <div className="space-y-8 pt-8">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-white/5 pb-6 gap-4">
-                      <h2 className="text-2xl font-black font-headline uppercase italic tracking-tight">{t.serviceDetail.ecosystem}: {service.seller.name}</h2>
+                      <h2 className="text-2xl font-black font-headline uppercase italic tracking-tight break-words">{t.serviceDetail.ecosystem}: {service.seller.name}</h2>
                       <Button asChild variant="outline" className="h-10 px-6 font-bold uppercase tracking-widest text-[10px] border-primary/20 text-primary hover:bg-primary/5">
                           <Link href={`/commerce?q=${encodeURIComponent(service.seller.name)}`}>{t.common.viewAll} <ArrowRight className="ml-2 h-3.5 w-3.5" /></Link>
                       </Button>
@@ -302,8 +302,10 @@ export default function ServiceDetailPage() {
             <CardContent className="space-y-8">
               <div className="flex items-center gap-5">
                 <BrandIdentity name={service.seller.name} logoPath={service.logoPath} logoUrl={service.logoUrl} size="md" className="h-20 w-28 rounded-xl shadow-2xl ring-1 ring-white/5 group-hover:scale-105 transition-transform duration-500" />
-                <div className="min-w-0">
-                  <p className="font-black text-2xl uppercase italic tracking-tighter leading-tight group-hover:text-primary transition-colors">{service.seller.name}</p>
+                <div className="min-w-0 flex-1">
+                  <p className="font-black text-xl uppercase italic tracking-tighter leading-tight group-hover:text-primary transition-colors break-words">
+                    {service.seller.name}
+                  </p>
                   <div className="flex items-center gap-2 mt-2">
                     <ShieldCheck className="h-3.5 w-3.5 text-primary" />
                     <p className="text-[10px] font-bold text-primary uppercase tracking-widest">Verified Pro Seller</p>
@@ -324,12 +326,12 @@ export default function ServiceDetailPage() {
               <CardTitle className="text-[10px] font-bold uppercase tracking-[0.3em]">{t.serviceDetail.procurementProfile.title}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-8 p-8">
-              <div className="flex items-end justify-between">
-                <div className="space-y-1">
+              <div className="flex items-end justify-between gap-4">
+                <div className="space-y-1 min-w-0">
                     <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{t.serviceDetail.procurementProfile.contractUnit}</span>
-                    <p className="text-[10px] font-black text-primary uppercase tracking-widest">{t.comparison.per} {service.priceModel}</p>
+                    <p className="text-[10px] font-black text-primary uppercase tracking-widest truncate">{t.comparison.per} {service.priceModel}</p>
                 </div>
-                <div className="text-right">
+                <div className="text-right shrink-0">
                     <div className="text-4xl font-black tracking-tighter leading-none">
                         {service.price > 0 ? `$${service.price.toLocaleString()}` : t.marketplace.contactSales.split(' ')[1]}
                     </div>
@@ -346,7 +348,7 @@ export default function ServiceDetailPage() {
                   ].map((item, i) => (
                       <li key={i} className="flex items-center gap-4 text-[11px] font-bold uppercase tracking-wider text-muted-foreground/90">
                           <item.icon className="w-4 h-4 text-primary shrink-0"/>
-                          {item.text}
+                          <span className="line-clamp-2">{item.text}</span>
                       </li>
                   ))}
               </ul>

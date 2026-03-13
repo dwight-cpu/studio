@@ -61,7 +61,7 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
                         <div className="space-y-1 min-w-0 flex-1">
                             <Badge variant="outline" className="text-xs uppercase tracking-wider h-6 bg-muted/50 border-border text-primary font-bold">{service.category}</Badge>
                             <Link href={`/services/${id}`} className="block pt-1">
-                                <CardTitle className="text-lg font-bold line-clamp-2 group-hover:text-primary transition-colors min-h-[48px] leading-tight text-foreground">
+                                <CardTitle className="text-lg font-bold line-clamp-2 group-hover:text-primary transition-colors min-h-[48px] leading-tight text-foreground break-words">
                                     {title}
                                 </CardTitle>
                             </Link>
@@ -81,7 +81,7 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
                         {features.slice(0, 3).map((feature, idx) => (
                             <div key={idx} className="flex items-start gap-2.5 text-sm text-muted-foreground/90 font-medium" role="listitem">
                                 <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 shrink-0" aria-hidden="true" />
-                                <span className="line-clamp-1">{feature}</span>
+                                <span className="line-clamp-1 break-all">{feature}</span>
                             </div>
                         ))}
                     </div>
@@ -146,9 +146,9 @@ function ServiceRow({ service, onSelect, isSelected, selectionDisabled }: { serv
                         </div>
                     </div>
                     <Link href={`/services/${id}`} className="block">
-                        <h3 className="font-bold text-lg hover:text-primary transition-colors truncate text-foreground">{title}</h3>
+                        <h3 className="font-bold text-lg hover:text-primary transition-colors truncate text-foreground break-words">{title}</h3>
                     </Link>
-                    <p className="text-xs font-bold uppercase tracking-widest mt-1 text-muted-foreground">Provider: {seller.name}</p>
+                    <p className="text-xs font-bold uppercase tracking-widest mt-1 text-muted-foreground break-words">Provider: {seller.name}</p>
                 </div>
                 <div className="flex flex-col items-center sm:items-end sm:px-8 min-w-[140px]">
                     {price > 0 ? (
@@ -670,43 +670,4 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
       />
     </div>
   );
-}
-
-const XSmall = () => (
-    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M1 1L9 9M1 9L9 1" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-    </svg>
-)
-
-export default function ECommercePage() {
-    const slugify = (str: string) => str.toLowerCase().replace(/\s+/g, '-').replace(/\(|\)/g, '').replace(/&/g, 'and');
-    const configuratorCategories = Object.keys(configuratorData).sort().map(name => ({
-        name: name,
-        slug: slugify(name),
-    }));
-
-    return (
-        <Suspense fallback={<div className="flex h-screen items-center justify-center"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>}>
-            <CommercePageContent configuratorCategories={configuratorCategories} />
-        </Suspense>
-    )
-}
-
-function Loader2(props: any) {
-    return (
-        <svg
-            {...props}
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-        >
-            <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-        </svg>
-    )
 }
