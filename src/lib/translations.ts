@@ -20,7 +20,8 @@ export const translations = {
       provider: "Provider",
       category: "Category",
       price: "Price",
-      rating: "Rating"
+      rating: "Rating",
+      disclaimer: "Disclaimer: All pricing displayed is for budgetary and estimation purposes only. Listed rates do not constitute a binding offer. Final pricing is subject to technical requirement verification and formal contract issuance by the provider."
     },
     nav: {
       home: "Home",
@@ -278,7 +279,8 @@ export const translations = {
       provider: "Proveedor",
       category: "Categoría",
       price: "Precio",
-      rating: "Calificación"
+      rating: "Calificación",
+      disclaimer: "Descargo de responsabilidad: Todos los precios mostrados son solo para fines presupuestarios y de estimación. Las tarifas enumeradas no constituyen una oferta vinculante. El precio final está sujeto a la verificación de los requisitos técnicos y a la emisión de un contrato formal por parte del proveedor."
     },
     nav: {
       home: "Inicio",
@@ -451,7 +453,7 @@ export const translations = {
     about: {
       title: "Nuestra Historia",
       headlineStart: "Cerramos la brecha entre la",
-      headlineHighlight: "Estrategia",
+      headlineHighlight: "Esfuerzo",
       headlineEnd: "y la Tecnología.",
       missionTitle: "Nuestra Misión",
       missionText: "Simplificar las decisiones tecnológicas complejas para empresas globales mientras se fortalece la seguridad.",
@@ -536,7 +538,8 @@ export const translations = {
       provider: "Fournisseur",
       category: "Catégorie",
       price: "Prix",
-      rating: "Note"
+      rating: "Note",
+      disclaimer: "Avertissement : Tous les prix affichés sont donnés à titre indicatif et budgétaire uniquement. Les tarifs indiqués ne constituent pas une offre ferme. Le prix final est soumis à la vérification technique et à l'émission d'un contrat formel."
     },
     nav: {
       home: "Accueil",
@@ -690,7 +693,7 @@ export const translations = {
         subtitle: "Validation sécurisée de la facturation.",
         signatory: "Signataire Autorisé",
         cardId: "ID de Carte Corporate",
-        validThrough: "Expire le",
+        validThrough: "Válide Jusqu'à",
         authCode: "Code Sécu",
         finalize: "Finaliser"
       }
@@ -792,7 +795,8 @@ export const translations = {
       provider: "Anbieter",
       category: "Kategorie",
       price: "Preis",
-      rating: "Bewertung"
+      rating: "Bewertung",
+      disclaimer: "Haftungsausschluss: Alle angezeigten Preise dienen nur zu Budget- und Schätzungszwecken. Die aufgeführten Sätze stellen kein verbindliches Angebot dar. Die endgültige Preisgestaltung unterliegt der technischen Prüfung und der formellen Vertragserteilung."
     },
     nav: {
       home: "Startseite",
@@ -1048,7 +1052,8 @@ export const translations = {
       provider: "プロバイダー",
       category: "カテゴリー",
       price: "価格",
-      rating: "評価"
+      rating: "評価",
+      disclaimer: "免責事項：表示されている価格はすべて予算および見積もり目的のみのものです。記載されている料金は拘束力のあるオファーを構成するものではありません。最終的な価格は、技術要件の確認およびプロバイダーによる正式な契約発行の対象となります。"
     },
     nav: {
       home: "ホーム",
@@ -1304,7 +1309,8 @@ export const translations = {
       provider: "供应商",
       category: "类别",
       price: "价格",
-      rating: "评分"
+      rating: "评分",
+      disclaimer: "免责声明：显示的所有价格仅用于预算和估算目的。所列价格不构成具有约束力的报价。最终定价取决于技术要求的验证和供应商正式发布的合同。"
     },
     nav: {
       home: "首页",

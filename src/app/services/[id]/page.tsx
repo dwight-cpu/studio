@@ -8,7 +8,7 @@ import { notFound, useParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Star, Briefcase, DollarSign, MessageSquare, Send, ArrowRight, LayoutGrid, CheckCircle2, Loader2, ShieldCheck } from "lucide-react";
+import { Star, Briefcase, DollarSign, MessageSquare, Send, ArrowRight, LayoutGrid, CheckCircle2, Loader2, ShieldCheck, Info } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { BackButton } from "@/components/back-button";
 import type { Service, Review } from '@/lib/types';
@@ -25,7 +25,7 @@ import { translations } from '@/lib/translations';
 const mockReviews: Review[] = [
     { id: 'rev1', author: 'Alex R.', avatarUrl: 'https://picsum.photos/seed/alex/100/100', rating: 5, comment: 'Exceptional service and seamless integration. The team was knowledgeable and supportive throughout the entire process. Highly recommend!', date: '2023-11-01' },
     { id: 'rev2', author: 'Samantha B.', avatarUrl: 'https://picsum.photos/seed/samantha/100/100', rating: 4, comment: 'Very happy with the outcome. The solution improved our performance significantly. There were some minor delays in the initial phase, but the team communicated well.', date: '2023-10-22' },
-    { id: 'rev3', author: 'David C.', avatarUrl: 'https://picsum.photos/seed/david/100/100', rating: 5, comment: 'A truly professional and top-tier provider. They delivered exactly what was promised, on time and on budget. Will definitely work with them again.', date: '2023-09-15' },
+    { id: 'rev3', author: 'David C.', authorAvatarUrl: 'https://picsum.photos/seed/david/100/100', rating: 5, comment: 'A truly professional and top-tier provider. They delivered exactly what was promised, on time and on budget. Will definitely work with them again.', date: '2023-09-15' },
 ];
 
 function StarRating({ rating, onRatingChange, readOnly = false }: { rating: number, onRatingChange?: (newRating: number) => void, readOnly?: boolean }) {
@@ -366,6 +366,13 @@ export default function ServiceDetailPage() {
                     </Link>
                   </Button>
                 )}
+              </div>
+              
+              <div className="pt-4 border-t border-white/5">
+                <div className="flex items-start gap-3 text-[10px] text-muted-foreground leading-relaxed font-medium italic">
+                    <Info className="h-3 w-3 mt-0.5 shrink-0" />
+                    <span>{t.common.disclaimer}</span>
+                </div>
               </div>
             </CardContent>
             <CardFooter className="bg-muted/30 p-6 justify-center">

@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -12,7 +11,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { BackButton } from '@/components/back-button';
-import { FileText, ShoppingCart, Trash2, CreditCard, Lock, Loader2, ImageIcon, Search, ShieldCheck, Database } from 'lucide-react';
+import { FileText, ShoppingCart, Trash2, CreditCard, Lock, Loader2, ImageIcon, Search, ShieldCheck, Database, Info } from 'lucide-react';
 import { useUser } from '@/firebase';
 import { sendServiceRequestEmail } from '@/app/actions/send-request-email';
 import { useCart } from '@/context/cart-context';
@@ -225,11 +224,11 @@ function SummaryPageContent() {
         </Card>
 
         <div className="grid md:grid-cols-2 gap-10">
-            <Card className="border-none shadow-2xl bg-card/30 rounded-[2rem]">
+            <Card className="border-none shadow-2xl bg-card/30 rounded-[2rem] flex flex-col">
                 <CardHeader className="px-10 pt-10">
                     <CardTitle className="text-xl font-black uppercase tracking-widest">{t.cart.financial.title}</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-6 px-10 pb-10">
+                <CardContent className="space-y-6 px-10 pb-6 flex-grow">
                     <div className="flex justify-between text-base font-bold">
                         <span className="text-muted-foreground uppercase tracking-widest">{t.cart.financial.subtotal}</span>
                         <span className="font-mono font-black">${subtotal.toLocaleString()}</span>
@@ -246,6 +245,14 @@ function SummaryPageContent() {
                         </span>
                     </div>
                 </CardContent>
+                <CardFooter className="px-10 pb-10">
+                    <div className="flex items-start gap-3 bg-primary/5 p-4 rounded-xl border border-primary/10">
+                        <Info className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                        <p className="text-[10px] font-semibold text-muted-foreground leading-relaxed italic">
+                            {t.common.disclaimer}
+                        </p>
+                    </div>
+                </CardFooter>
             </Card>
 
              {step === 'review' ? (

@@ -12,7 +12,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ShoppingCart, Search, Star, ArrowRight, Sparkles, Filter, SlidersHorizontal, ChevronDown, CheckCircle2, LayoutGrid, List } from 'lucide-react';
+import { ShoppingCart, Search, Star, ArrowRight, Sparkles, Filter, SlidersHorizontal, ChevronDown, CheckCircle2, LayoutGrid, List, Info } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCart, type CartItem } from "@/context/cart-context";
 import { allGeneratedServices, getCompanyLogoUrl, slugify } from "@/lib/providers";
@@ -392,7 +392,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
         switch (sortBy) {
             case 'price-asc': return a.price - b.price;
             case 'price-desc': return b.price - a.price;
-            case 'rating-desc': return b.rating - a.rating || b.reviews - a.reviews;
+            case 'rating-desc': return a.rating - b.rating || b.reviews - a.reviews;
             case 'reviews-desc': return b.reviews - a.reviews;
             default: return 0;
         }
@@ -448,7 +448,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="start" className="w-[320px] max-h-[400px] overflow-y-auto shadow-2xl p-2 rounded-2xl">
-                                <DropdownMenuLabel className="text-xs uppercase font-black tracking-[0.2em] text-muted-foreground/60 px-3 py-3">{t.marketplace.quickJump}</DropdownMenuLabel>
+                                <DropdownMenuLabel className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60 px-3 py-3">{t.marketplace.quickJump}</DropdownMenuLabel>
                                 <DropdownMenuSeparator />
                                 {configuratorCategories.map(({ name, slug }) => (
                                     <DropdownMenuItem key={name} asChild className="text-sm font-bold uppercase tracking-wider h-11 px-3 rounded-xl cursor-pointer">
@@ -557,7 +557,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
 
                 <div className="flex items-center justify-between px-2">
                     <div className="flex items-center gap-4">
-                        <h2 className="text-base md:text-2xl font-black font-headline uppercase italic tracking-tight text-foreground">Available Solutions ({filteredServices.length})</h2>
+                        <h2 className="text-base md:text-2xl font-black font-headline uppercase italic tracking-tight text-foreground">{t.marketplace.availableSolutions} ({filteredServices.length})</h2>
                         {selectedCategory !== 'all' && (
                             <Badge variant="secondary" className="gap-2 px-4 h-8 cursor-pointer text-xs font-black uppercase tracking-widest bg-primary/10 text-primary hover:bg-primary/20 transition-colors rounded-xl" onClick={() => setSelectedCategory('all')} role="button" aria-label={`Remove ${selectedCategory} filter`}>
                                 {selectedCategory} <XSmall />
@@ -589,33 +589,46 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                 </div>
 
                 {filteredServices.length > 0 ? (
-                    <div className={cn(
-                        viewMode === 'grid' 
-                            ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-8"
-                            : "flex flex-col gap-6"
-                    )}>
-                        <AnimatePresence mode="popLayout">
-                            {filteredServices.map((service) => {
-                                const isSelected = selectedServices.some(s => s.id === service.id);
-                                return viewMode === 'grid' ? (
-                                    <ServiceCard 
-                                        key={service.id} 
-                                        service={service} 
-                                        onSelect={() => handleSelectService(service)}
-                                        isSelected={isSelected}
-                                        selectionDisabled={selectedServices.length >= 4}
-                                    />
-                                ) : (
-                                    <ServiceRow 
-                                        key={service.id} 
-                                        service={service} 
-                                        onSelect={() => handleSelectService(service)}
-                                        isSelected={isSelected}
-                                        selectionDisabled={selectedServices.length >= 4}
-                                    />
-                                );
-                            })}
-                        </AnimatePresence>
+                    <div className="space-y-12">
+                        <div className={cn(
+                            viewMode === 'grid' 
+                                ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-8"
+                                : "flex flex-col gap-6"
+                        )}>
+                            <AnimatePresence mode="popLayout">
+                                {filteredServices.map((service) => {
+                                    const isSelected = selectedServices.some(s => s.id === service.id);
+                                    return viewMode === 'grid' ? (
+                                        <ServiceCard 
+                                            key={service.id} 
+                                            service={service} 
+                                            onSelect={() => handleSelectService(service)}
+                                            isSelected={isSelected}
+                                            selectionDisabled={selectedServices.length >= 4}
+                                        />
+                                    ) : (
+                                        <ServiceRow 
+                                            key={service.id} 
+                                            service={service} 
+                                            onSelect={() => handleSelectService(service)}
+                                            isSelected={isSelected}
+                                            selectionDisabled={selectedServices.length >= 4}
+                                        />
+                                    );
+                                })}
+                            </AnimatePresence>
+                        </div>
+                        
+                        <Card className="bg-primary/5 border-2 border-primary/10 p-6 rounded-3xl">
+                            <div className="flex items-start gap-4">
+                                <div className="bg-primary/10 p-3 rounded-2xl shrink-0">
+                                    <Info className="h-6 w-6 text-primary" />
+                                </div>
+                                <p className="text-xs font-semibold text-muted-foreground leading-relaxed">
+                                    {t.common.disclaimer}
+                                </p>
+                            </div>
+                        </Card>
                     </div>
                 ) : (
                     <Card className="flex flex-col items-center justify-center p-12 md:p-32 text-center border-dashed border-4 bg-muted/10 border-border rounded-[3rem]">
