@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo, Suspense, useEffect } from 'react';
@@ -349,11 +350,11 @@ function CategoryPageContent() {
                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-[300px] max-h-[400px] overflow-y-auto rounded-xl">
-                                <DropdownMenuLabel className="text-[10px] uppercase font-bold tracking-[0.3em] text-muted-foreground">Jump Domain Showcase</DropdownMenuLabel>
+                                <DropdownMenuLabel className="text-[10px] uppercase font-bold tracking-[0.3em] text-muted-foreground">Select Domain for Configuration</DropdownMenuLabel>
                                 <DropdownMenuSeparator />
                                 {configuratorCategories.map(({ name, slug }) => (
                                     <DropdownMenuItem key={name} asChild className="text-xs font-bold uppercase tracking-wider py-3">
-                                        <Link href={`/demos/category/${slug}`}>{name}</Link>
+                                        <Link href={`/configure/${slug}`}>{name}</Link>
                                     </DropdownMenuItem>
                                 ))}
                             </DropdownMenuContent>

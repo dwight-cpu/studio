@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -141,11 +142,11 @@ export default function DemosPage() {
                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="start" className="w-[300px] max-h-[400px] overflow-y-auto">
-                                <DropdownMenuLabel className="text-[10px] uppercase font-bold tracking-[0.3em] text-muted-foreground">Quick Jump Domain</DropdownMenuLabel>
+                                <DropdownMenuLabel className="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground">Quick Jump Domain</DropdownMenuLabel>
                                 <DropdownMenuSeparator />
                                 {configuratorCategories.map(({ name, slug }) => (
                                     <DropdownMenuItem key={name} asChild className="text-xs font-bold uppercase tracking-wider py-2.5">
-                                        <Link href={`/demos/category/${slug}`}>{name}</Link>
+                                        <Link href={`/configure/${slug}`}>{name}</Link>
                                     </DropdownMenuItem>
                                 ))}
                             </DropdownMenuContent>

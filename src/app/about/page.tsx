@@ -3,7 +3,7 @@
 
 import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Award, Target, ShieldCheck, Cpu, ArrowRight, Linkedin, Twitter } from 'lucide-react';
+import { Award, Target, ShieldCheck, Cpu, ArrowRight, Linkedin, Twitter, Handshake } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useFirestore, useDoc, useMemoFirebase, useCollection } from '@/firebase';
