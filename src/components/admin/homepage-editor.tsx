@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, PlusCircle, Edit, Trash2, Image as ImageIcon, Link as LinkIcon, Star, Layers, Sparkles, Monitor, Quote, Users, LayoutTemplate, Building, Network, X, ArrowRight, Download } from 'lucide-react';
+import { Loader2, PlusCircle, Edit, Trash2, Image as ImageIcon, Link as LinkIcon, Star, Layers, Sparkles, Monitor, Quote, Users, LayoutTemplate, Building, Network, X, ArrowRight, Download, BadgeCheck, Info } from 'lucide-react';
 import { useFirestore, useCollection, useMemoFirebase, useDoc, errorEmitter, FirestorePermissionError } from '@/firebase';
 import { collection, query, orderBy, doc, writeBatch, getDocs, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
 import type { Testimonial, HomepageFeaturedCategory, HomepageContent, LeadershipMember } from '@/lib/types';
@@ -333,14 +333,14 @@ function TaxonomyManager() {
     const [companyInput, setCompanyInput] = useState('');
 
     const taxonomyQuery = useMemoFirebase(() => (firestore ? collection(firestore, 'dynamicCategories') : null), [firestore]);
-    const { data: dynamicCats, isLoading } = useCollection<TaxonomyFormValues>(taxonomyQuery);
+    const { data: dynamicCats } = useCollection<TaxonomyFormValues>(taxonomyQuery);
 
     const form = useForm<TaxonomyFormValues>({
         resolver: zodResolver(taxonomySchema),
         defaultValues: { name: '', companies: [] }
     });
 
-    const companies = form.watch('companies') || [];
+    const currentFormCompanies = form.watch('companies') || [];
 
     const handleAddCompany = (e?: React.KeyboardEvent) => {
         if (e && e.key !== 'Enter') return;
@@ -349,44 +349,59 @@ function TaxonomyManager() {
         const val = companyInput.trim();
         if (!val) return;
         
-        if (companies.includes(val)) {
+        if (currentFormCompanies.includes(val)) {
             toast({ variant: 'destructive', title: 'Duplicate Entry', description: `${val} is already in the list.` });
             return;
         }
 
-        form.setValue('companies', [...companies, val]);
+        form.setValue('companies', [...currentFormCompanies, val]);
         setCompanyInput('');
     };
 
     const handleRemoveCompany = (name: string) => {
-        form.setValue('companies', companies.filter(c => c !== name));
+        form.setValue('companies', currentFormCompanies.filter(c => c !== name));
     };
 
-    const handleImportStatic = (categoryName: string) => {
-        const staticList = rawProviderData[categoryName] || [];
-        form.setValue('name', categoryName);
-        form.setValue('companies', staticList);
+    const handleEditCategory = (categoryName: string, isDynamic: boolean) => {
+        if (isDynamic) {
+            const dynamicEntry = dynamicCats?.find(c => c.name === categoryName);
+            if (dynamicEntry) {
+                const companyList = typeof dynamicEntry.companies === 'string' 
+                    ? dynamicEntry.companies.split(',').map(c => c.trim()) 
+                    : dynamicEntry.companies;
+                form.reset({
+                    id: dynamicEntry.id,
+                    name: dynamicEntry.name,
+                    companies: companyList
+                });
+            }
+        } else {
+            // Import from static
+            const staticList = rawProviderData[categoryName] || [];
+            form.reset({
+                name: categoryName,
+                companies: staticList
+            });
+        }
         setIsDialogOpen(true);
     };
 
     const handleFormSubmit = async (values: TaxonomyFormValues) => {
         if (!firestore) return;
         setIsSubmitting(true);
-        const docId = values.id || values.name.toLowerCase().replace(/\s+/g, '-');
+        const docId = values.id || values.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
         const docRef = doc(firestore, 'dynamicCategories', docId);
         
-        // Convert array to comma-separated string for persistence if needed, 
-        // but keeping as array is better for the UI. The schema uses array.
         const dataToSave = {
             ...values,
             id: docId,
-            companies: values.companies.join(', '), // Keeping it as a string in DB for compatibility with previous version
+            companies: values.companies.join(', '), 
             createdAt: serverTimestamp()
         };
 
         setDoc(docRef, dataToSave, { merge: true })
             .then(() => {
-                toast({ title: 'Marketplace Updated', description: `Category "${values.name}" is now live with ${values.companies.length} partners.` });
+                toast({ title: 'Marketplace Updated', description: `Category "${values.name}" synchronized with ${values.companies.length} partners.` });
                 setIsDialogOpen(false);
                 form.reset();
             })
@@ -400,134 +415,148 @@ function TaxonomyManager() {
             .finally(() => setIsSubmitting(false));
     };
 
-    const handleDelete = async (id: string) => {
-        if (!firestore || !confirm('Permanently remove this category override?')) return;
+    const handleDeleteOverride = async (id: string) => {
+        if (!firestore || !confirm('Permanently remove this category override? The category will revert to standard platform defaults.')) return;
         const docRef = doc(firestore, 'dynamicCategories', id);
         deleteDoc(docRef).then(() => toast({ title: 'Taxonomy Override Purged' }));
     };
+
+    // Build unified list of categories
+    const unifiedCategories = useMemo(() => {
+        const dynamicNames = new Set(dynamicCats?.map(c => c.name) || []);
+        const categories = allCategories.map(name => ({
+            name,
+            isManaged: dynamicNames.has(name),
+            isStandard: true,
+            id: dynamicCats?.find(c => c.name === name)?.id
+        }));
+
+        // Add any purely custom categories that aren't in the static list
+        const staticNames = new Set(allCategories);
+        dynamicCats?.forEach(dc => {
+            if (!staticNames.has(dc.name)) {
+                categories.push({
+                    name: dc.name,
+                    isManaged: true,
+                    isStandard: false,
+                    id: dc.id
+                });
+            }
+        });
+
+        return categories.sort((a, b) => a.name.localeCompare(b.name));
+    }, [dynamicCats]);
 
     return (
         <div className="space-y-10">
             <div className="flex flex-col md:flex-row md:items-center justify-between border-b border-white/5 pb-8 gap-6">
                 <div className="space-y-1">
                     <h3 className="text-2xl font-black uppercase italic tracking-tighter">Marketplace Taxonomy</h3>
-                    <p className="text-sm text-muted-foreground font-medium">Manage infrastructure domains and individual technology partners.</p>
+                    <p className="text-sm text-muted-foreground font-medium">Manage infrastructure domains and individual technology partners across new and existing categories.</p>
                 </div>
-                <div className="flex flex-wrap gap-3">
-                    <Dialog>
-                        <DialogTrigger asChild>
-                            <Button variant="outline" className="font-black uppercase tracking-widest text-[11px] h-11 px-6 border-white/10">
-                                <Download className="mr-2 h-4 w-4" /> Import Standard Domain
-                            </Button>
-                        </DialogTrigger>
-                        <DialogContent className="max-w-2xl">
-                            <DialogHeader>
-                                <DialogTitle className="uppercase italic font-black">Import Domain Index</DialogTitle>
-                                <DialogDescription>Select a standard domain to unlock its provider list for individual management.</DialogDescription>
-                            </DialogHeader>
-                            <ScrollArea className="h-[400px] mt-4 pr-4">
-                                <div className="grid grid-cols-2 gap-2">
-                                    {allCategories.map(cat => (
-                                        <Button 
-                                            key={cat} 
-                                            variant="ghost" 
-                                            className="justify-start text-xs font-bold uppercase h-10 px-4 hover:bg-primary/10 hover:text-primary rounded-lg"
-                                            onClick={() => handleImportStatic(cat)}
-                                        >
-                                            {cat}
-                                        </Button>
-                                    ))}
-                                </div>
-                            </ScrollArea>
-                        </DialogContent>
-                    </Dialog>
-                    <Button onClick={() => { form.reset({ name: '', companies: [] }); setIsDialogOpen(true); }} className="font-black uppercase tracking-widest text-[11px] h-11 px-8 shadow-lg shadow-primary/20">
-                        <PlusCircle className="mr-2 h-4 w-4" /> Create New Domain
-                    </Button>
-                </div>
+                <Button onClick={() => { form.reset({ name: '', companies: [] }); setIsDialogOpen(true); }} className="font-black uppercase tracking-widest text-[11px] h-11 px-8 shadow-lg shadow-primary/20">
+                    <PlusCircle className="mr-2 h-4 w-4" /> Create New Domain
+                </Button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {dynamicCats?.map(cat => {
-                    const companyList = typeof cat.companies === 'string' ? cat.companies.split(',').map(c => c.trim()) : cat.companies;
-                    return (
-                        <Card key={cat.id} className="bg-card/50 border-white/5 shadow-xl flex flex-col group">
-                            <CardHeader className="pb-4">
-                                <CardTitle className="text-lg font-bold uppercase italic text-primary">{cat.name}</CardTitle>
-                                <CardDescription className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/60 flex items-center gap-2">
-                                    <Network className="h-3 w-3" /> Managed Ecosystem
-                                </CardDescription>
-                            </CardHeader>
-                            <CardContent className="flex-grow space-y-4">
-                                <div className="flex flex-wrap gap-1.5">
-                                    {companyList.slice(0, 12).map((comp, idx) => (
-                                        <Badge key={idx} variant="secondary" className="bg-muted/30 text-[10px] uppercase font-bold px-2 py-0.5 border-white/5">{comp}</Badge>
-                                    ))}
-                                    {companyList.length > 12 && (
-                                        <Badge variant="outline" className="text-[10px] uppercase font-bold">+{companyList.length - 12} More</Badge>
-                                    )}
-                                </div>
-                            </CardContent>
-                            <CardFooter className="bg-muted/10 p-3 justify-end gap-2">
-                                <Button variant="ghost" size="icon" className="h-9 w-9 hover:bg-primary/10 hover:text-primary" onClick={() => {
-                                    form.reset({
-                                        id: cat.id,
-                                        name: cat.name,
-                                        companies: companyList
-                                    });
-                                    setIsDialogOpen(true);
-                                }}><Edit className="h-4 w-4" /></Button>
-                                <Button variant="ghost" size="icon" className="h-9 w-9 text-destructive hover:bg-destructive/10" onClick={() => handleDelete(cat.id!)}><Trash2 className="h-4 w-4" /></Button>
-                            </CardFooter>
-                        </Card>
-                    );
-                })}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {unifiedCategories.map(cat => (
+                    <Card key={cat.name} className={cn(
+                        "bg-card/50 border-white/5 shadow-xl flex flex-col group transition-all duration-300",
+                        cat.isManaged ? "ring-1 ring-primary/20 border-primary/10" : ""
+                    )}>
+                        <CardHeader className="pb-4">
+                            <div className="flex items-start justify-between">
+                                <CardTitle className="text-base font-bold uppercase italic text-foreground group-hover:text-primary transition-colors leading-tight break-words">{cat.name}</CardTitle>
+                                {cat.isManaged ? (
+                                    <Badge variant="default" className="bg-primary text-[8px] font-black uppercase tracking-widest h-5 px-2">Managed</Badge>
+                                ) : (
+                                    <Badge variant="outline" className="text-[8px] font-black uppercase tracking-widest h-5 px-2 opacity-40">Standard</Badge>
+                                )}
+                            </div>
+                        </CardHeader>
+                        <CardContent className="flex-grow pt-0">
+                            <div className="flex items-center gap-2 text-[10px] font-bold uppercase text-muted-foreground/60 tracking-wider">
+                                <Users className="h-3 w-3" />
+                                {cat.isManaged 
+                                    ? `${(typeof dynamicCats?.find(d => d.name === cat.name)?.companies === 'string' ? dynamicCats?.find(d => d.name === cat.name)?.companies.split(',') : dynamicCats?.find(d => d.name === cat.name)?.companies)?.length || 0} active partners`
+                                    : `${rawProviderData[cat.name]?.length || 0} default partners`
+                                }
+                            </div>
+                        </CardContent>
+                        <CardFooter className="bg-muted/10 p-2 justify-end gap-1">
+                            <Button variant="ghost" size="sm" className="h-8 px-3 font-black uppercase text-[9px] tracking-widest hover:bg-primary/10 hover:text-primary" onClick={() => handleEditCategory(cat.name, cat.isManaged)}>
+                                <Edit className="mr-1.5 h-3 w-3" /> Manage Partners
+                            </Button>
+                            {cat.isManaged && (
+                                <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:bg-destructive/10" onClick={() => handleDeleteOverride(cat.id!)}>
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                </Button>
+                            )}
+                        </CardFooter>
+                    </Card>
+                ))}
             </div>
 
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                <DialogContent className="max-w-2xl">
+                <DialogContent className="max-w-2xl overflow-hidden rounded-[2rem] border-none shadow-2xl">
                     <DialogHeader>
-                        <DialogTitle className="uppercase italic font-black text-xl">Manage Domain Ecosystem</DialogTitle>
-                        <DialogDescription className="font-medium text-xs">Precisely add or remove technology partners from this domain.</DialogDescription>
+                        <DialogTitle className="uppercase italic font-black text-2xl">Ecosystem Configuration</DialogTitle>
+                        <DialogDescription className="font-medium text-xs">Precisely add or delete technology partners from the <strong>{form.watch('name') || 'new domain'}</strong> registry.</DialogDescription>
                     </DialogHeader>
                     <Form {...form}>
                         <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-8 pt-6">
                             <FormField control={form.control} name="name" render={({ field }) => (
-                                <FormItem><FormLabel className="text-xs font-black uppercase tracking-widest text-muted-foreground">Domain Title</FormLabel><FormControl><Input placeholder="e.g. SASE Security" className="h-12 text-base font-bold" {...field} /></FormControl><FormMessage /></FormItem>
+                                <FormItem>
+                                    <FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Domain Label</FormLabel>
+                                    <FormControl><Input placeholder="e.g. Cybersecurity Audit" className="h-12 text-base font-bold bg-muted/20 border-none ring-1 ring-white/10" {...field} /></FormControl>
+                                    <FormMessage />
+                                </FormItem>
                             )} />
                             
                             <div className="space-y-4">
-                                <FormLabel className="text-xs font-black uppercase tracking-widest text-muted-foreground">Active Partner List ({companies.length})</FormLabel>
+                                <FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground flex items-center justify-between">
+                                    <span>Active Partner Ledger ({currentFormCompanies.length})</span>
+                                    <span className="text-primary/60 italic font-medium lowercase tracking-normal">Type and press enter to register a partner</span>
+                                </FormLabel>
                                 <div className="flex gap-2">
                                     <Input 
-                                        placeholder="Add company name..." 
-                                        className="h-12" 
+                                        placeholder="Identity name (e.g. Cisco)..." 
+                                        className="h-12 bg-white ring-1 ring-border" 
                                         value={companyInput} 
                                         onChange={(e) => setCompanyInput(e.target.value)}
                                         onKeyDown={handleAddCompany}
                                     />
-                                    <Button type="button" variant="secondary" onClick={() => handleAddCompany()} className="h-12 px-6 font-bold">Add</Button>
+                                    <Button type="button" variant="secondary" onClick={() => handleAddCompany()} className="h-12 px-6 font-bold uppercase text-[11px] tracking-widest">Register</Button>
                                 </div>
-                                <ScrollArea className="h-48 border rounded-xl bg-muted/20 p-4">
-                                    <div className="flex flex-wrap gap-2">
-                                        {companies.map(name => (
-                                            <Badge key={name} className="h-8 px-3 gap-2 font-bold bg-white text-foreground border-border shadow-sm">
-                                                {name}
-                                                <button type="button" onClick={() => handleRemoveCompany(name)} className="hover:text-destructive"><X className="h-3 w-3" /></button>
+                                <ScrollArea className="h-64 border rounded-2xl bg-muted/10 p-6">
+                                    <div className="flex flex-wrap gap-3">
+                                        {currentFormCompanies.map(name => (
+                                            <Badge key={name} className="h-9 px-4 gap-2.5 font-bold bg-white text-foreground border-border shadow-sm hover:shadow-md transition-all whitespace-normal break-words max-w-full">
+                                                <span className="text-xs leading-none">{name}</span>
+                                                <button type="button" onClick={() => handleRemoveCompany(name)} className="hover:text-destructive shrink-0 transition-colors p-0.5">
+                                                    <X className="h-3 w-3" />
+                                                </button>
                                             </Badge>
                                         ))}
-                                        {companies.length === 0 && (
-                                            <div className="flex items-center justify-center h-full w-full opacity-20 italic text-sm py-12">No partners added yet...</div>
+                                        {currentFormCompanies.length === 0 && (
+                                            <div className="flex flex-col items-center justify-center h-full w-full opacity-20 py-12 text-center">
+                                                <Network className="h-12 w-12 mb-4" />
+                                                <p className="italic text-sm">Ledger is empty. Register your first ecosystem partner above.</p>
+                                            </div>
                                         )}
                                     </div>
                                 </ScrollArea>
                             </div>
 
-                            <DialogFooter className="pt-4 gap-3">
-                                <Button type="submit" disabled={isSubmitting} className="w-full h-14 font-black uppercase tracking-widest text-xs shadow-xl shadow-primary/20">
-                                    {isSubmitting ? <Loader2 className="animate-spin h-5 w-5 mr-3" /> : <Network className="h-5 w-5 mr-3" />}
-                                    Sync Marketplace Records
-                                </Button>
+                            <DialogFooter className="pt-4 pb-2">
+                                <div className="flex flex-col w-full gap-4">
+                                    <Button type="submit" disabled={isSubmitting} className="w-full h-14 font-black uppercase tracking-widest text-xs shadow-xl shadow-primary/20">
+                                        {isSubmitting ? <Loader2 className="animate-spin h-5 w-5 mr-3" /> : <BadgeCheck className="h-5 w-5 mr-3" />}
+                                        Sync Global Marketplace Records
+                                    </Button>
+                                    <p className="text-[10px] text-center text-muted-foreground font-medium italic">Changes will be propagated to the search index and AI consultant immediately.</p>
+                                </div>
                             </DialogFooter>
                         </form>
                     </Form>
