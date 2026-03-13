@@ -61,6 +61,11 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    match /dynamicCategories/{categoryId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     match /leadershipMembers/{memberId} {
       allow read: if true;
       allow write: if isAdmin();

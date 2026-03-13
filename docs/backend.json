@@ -59,6 +59,18 @@
         "keywords"
       ]
     },
+    "DynamicCategory": {
+      "title": "DynamicCategory",
+      "type": "object",
+      "description": "An administrative override for marketplace categories and their associated partners.",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "companies": { "type": "string", "description": "Comma-separated list of technology partners." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "companies"]
+    },
     "ServiceRequest": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "ServiceRequest",
@@ -501,6 +513,17 @@
           "description": "Stores public information about partner companies, including logo paths.",
           "params": [
             { "name": "companyId", "description": "The unique identifier for the company." }
+          ]
+        }
+      },
+      {
+        "path": "/dynamicCategories/{categoryId}",
+        "definition": {
+          "entityName": "DynamicCategory",
+          "schema": { "$ref": "#/backend/entities/DynamicCategory" },
+          "description": "Stores administrative overrides for marketplace categories and their associated partners.",
+          "params": [
+            { "name": "categoryId", "description": "The unique identifier for the category override." }
           ]
         }
       },
