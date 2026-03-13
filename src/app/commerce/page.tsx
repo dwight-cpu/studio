@@ -12,7 +12,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ShoppingCart, Search, Star, ArrowRight, Sparkles, Filter, SlidersHorizontal, ChevronDown, CheckCircle2, LayoutGrid, List, Info, X, Loader2, PanelsTopLeft, Layers } from 'lucide-react';
+import { ShoppingCart, Search, Star, ArrowRight, Sparkles, Filter, SlidersHorizontal, ChevronDown, CheckCircle2, LayoutGrid, List, Info, X, Loader2, PanelsTopLeft, Layers, ChevronsUpDown, ChevronsDownUp } from 'lucide-react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { useCart, type CartItem } from "@/context/cart-context";
 import { allGeneratedServices, getCompanyLogoUrl, slugify } from "@/lib/providers";
@@ -168,7 +168,7 @@ function ServiceRow({ service, onSelect, isSelected, selectionDisabled }: { serv
                         <CartControls item={cartItem} size="sm" className="w-full h-11 font-bold uppercase text-xs tracking-widest" />
                     </div>
                     <div className="flex flex-col items-center gap-1.5">
-                        <Checkbox checked={isSelected} onValueChange={onSelect} disabled={selectionDisabled && !isSelected} id={`row-comp-${id}`} aria-label={`Compare ${title}`} />
+                        <Checkbox checked={isSelected} onCheckedChange={onSelect} disabled={selectionDisabled && !isSelected} id={`row-comp-${id}`} aria-label={`Compare ${title}`} />
                         <label htmlFor={`row-comp-${id}`} className="text-[11px] uppercase font-black text-muted-foreground tracking-widest">Compare</label>
                     </div>
                 </div>
@@ -305,6 +305,7 @@ export default function CommercePage() {
   const [sortBy, setSortBy] = useState('rating-desc');
   const [selectedServices, setSelectedServices] = useState<Service[]>([]);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [expandedCategories, setExpandedCategories] = useState<string[]>([]);
 
   const dynamicTaxonomyQuery = useMemoFirebase(() => (firestore ? collection(firestore, 'dynamicCategories') : null), [firestore]);
   const { data: dynamicTaxonomy } = useCollection<{ name: string, companies: string | string[] }>(dynamicTaxonomyQuery);
@@ -451,8 +452,21 @@ export default function CommercePage() {
         if (!groups[s.category]) groups[s.category] = [];
         groups[s.category].push(s);
     });
-    return Object.entries(groups).sort((a, b) => a[0].localeCompare(b[0]));
+    const sortedEntries = Object.entries(groups).sort((a, b) => a[0].localeCompare(b[0]));
+    
+    // Default expanded state should include all categories initially
+    setExpandedCategories(sortedEntries.map(([name]) => name));
+    
+    return sortedEntries;
   }, [filteredServices]);
+
+  const handleExpandAll = () => {
+    setExpandedCategories(groupedServices.map(([name]) => name));
+  };
+
+  const handleCollapseAll = () => {
+    setExpandedCategories([]);
+  };
 
   const handleSelectService = (service: Service) => {
     const isSelected = selectedServices.some(s => s.id === service.id);
@@ -618,15 +632,38 @@ export default function CommercePage() {
                 <AdvertisementCard />
 
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between px-2 gap-4">
-                    <div className="flex items-center gap-4 flex-wrap">
-                        <h2 className="text-base md:text-2xl font-black font-headline uppercase italic tracking-tight text-foreground">
-                            {t.marketplace.availableSolutions} ({filteredServices.length})
-                        </h2>
-                        {selectedCategory !== 'all' && (
-                            <Badge variant="secondary" className="gap-2 px-4 h-8 cursor-pointer text-xs font-black uppercase tracking-widest bg-primary/10 text-primary hover:bg-primary/20 transition-colors rounded-xl" onClick={() => handleCategoryChange('all')} role="button" aria-label={`Remove ${selectedCategory} filter`}>
-                                {selectedCategory} <X className="h-3 w-3" />
-                            </Badge>
-                        )}
+                    <div className="flex flex-col gap-2">
+                        <div className="flex items-center gap-4 flex-wrap">
+                            <h2 className="text-base md:text-2xl font-black font-headline uppercase italic tracking-tight text-foreground">
+                                {t.marketplace.availableSolutions} ({filteredServices.length})
+                            </h2>
+                            {selectedCategory !== 'all' && (
+                                <Badge variant="secondary" className="gap-2 px-4 h-8 cursor-pointer text-xs font-black uppercase tracking-widest bg-primary/10 text-primary hover:bg-primary/20 transition-colors rounded-xl" onClick={() => handleCategoryChange('all')} role="button" aria-label={`Remove ${selectedCategory} filter`}>
+                                    {selectedCategory} <X className="h-3 w-3" />
+                                </Badge>
+                            )}
+                        </div>
+                        {/* Expand/Collapse All Controls */}
+                        <div className="flex items-center gap-3">
+                            <Button 
+                                variant="ghost" 
+                                size="sm" 
+                                className="h-8 px-3 text-[10px] font-black uppercase tracking-[0.2em] text-primary hover:bg-primary/5 rounded-lg border border-primary/10"
+                                onClick={handleExpandAll}
+                            >
+                                <ChevronsUpDown className="mr-1.5 h-3.5 w-3.5" />
+                                Expand All
+                            </Button>
+                            <Button 
+                                variant="ghost" 
+                                size="sm" 
+                                className="h-8 px-3 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground hover:bg-muted rounded-lg border border-border"
+                                onClick={handleCollapseAll}
+                            >
+                                <ChevronsDownUp className="mr-1.5 h-3.5 w-3.5" />
+                                Collapse All
+                            </Button>
+                        </div>
                     </div>
                     <div className="flex items-center gap-1.5 border-2 rounded-2xl p-1.5 bg-muted/20 border-border" role="group" aria-label="View Mode Toggle">
                         <Button 
@@ -655,7 +692,12 @@ export default function CommercePage() {
                 {filteredServices.length > 0 ? (
                     <div className="space-y-12">
                         {/* Collapsible Service Categories Section */}
-                        <Accordion type="multiple" defaultValue={groupedServices.map(g => g[0])} className="w-full space-y-6">
+                        <Accordion 
+                            type="multiple" 
+                            value={expandedCategories} 
+                            onValueChange={setExpandedCategories}
+                            className="w-full space-y-6"
+                        >
                             {groupedServices.map(([category, services]) => (
                                 <AccordionItem key={category} value={category} className="border-none">
                                     <AccordionTrigger className="hover:no-underline py-4 px-6 bg-muted/30 rounded-2xl border-2 border-border group data-[state=open]:rounded-b-none transition-all">
