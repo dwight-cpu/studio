@@ -12,7 +12,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ShoppingCart, Search, Star, ArrowRight, Sparkles, Filter, SlidersHorizontal, ChevronDown, CheckCircle2, LayoutGrid, List, Info, X, Loader2, PanelsTopLeft } from 'lucide-react';
+import { ShoppingCart, Search, Star, ArrowRight, Sparkles, Filter, SlidersHorizontal, ChevronDown, CheckCircle2, LayoutGrid, List, Info, X, Loader2, PanelsTopLeft, Layers } from 'lucide-react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { useCart, type CartItem } from "@/context/cart-context";
 import { allGeneratedServices, getCompanyLogoUrl, slugify } from "@/lib/providers";
@@ -39,6 +39,7 @@ import { useLanguage } from "@/context/language-context";
 import { translations } from "@/lib/translations";
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection } from "firebase/firestore";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { service: Service; onSelect: () => void; isSelected: boolean; selectionDisabled: boolean; }) {
     const { seller, title, price, priceModel, id, logoPath, logoUrl, rating, reviews, features } = service;
@@ -380,6 +381,14 @@ function CommercePageContent() {
         const tokens = queryStr.split(/\s+/).filter(t => t.length > 1);
         const noiseWords = ['solution', 'service', 'services', 'provider', 'enterprise', 'grade', 'next-gen', 'platform'];
         
+        // Technical Synonyms for broader matching (e.g., VoIP -> Desk Phones)
+        const synonyms: Record<string, string[]> = {
+            'voip': ['desk phones', 'managed pbx', 'ucaas', 'voip solutions'],
+            'security': ['firewall', 'mdr', 'xdr', 'cloud security services (sse)', 'managed security services'],
+            'internet': ['broadband', 'internet access', 'internet aggregators', 'sd-wan'],
+            'storage': ['neo cloud providers', 'cloud hosting services (iaas & paas)', 'data center services'],
+        };
+
         let scoredResults = combinedCatalog.map(service => {
             let score = 0;
             const title = service.title.toLowerCase();
@@ -390,7 +399,7 @@ function CommercePageContent() {
             // Exact word boundary matching for high precision
             const wordRegex = (word: string) => new RegExp(`\\b${word}\\b`, 'i');
 
-            if (category === queryStr) score += 1000; // Major boost for exact category
+            if (category === queryStr) score += 1000;
             else if (category.includes(queryStr)) score += 200;
 
             tokens.forEach(token => {
@@ -400,10 +409,16 @@ function CommercePageContent() {
                 const regex = wordRegex(token);
                 if (regex.test(category)) score += 500;
                 if (regex.test(title)) score += 300;
-                if (keywords.some(k => regex.test(k))) score += 400; // Strong keyword match
+                if (keywords.some(k => regex.test(k))) score += 400; 
                 if (regex.test(seller)) score += 100;
                 
-                // Partial matches gain much less weight to prevent unrelated surface results
+                // Synonym matching
+                if (synonyms[token]) {
+                    if (synonyms[token].some(syn => category.includes(syn))) {
+                        score += 450; 
+                    }
+                }
+
                 if (title.includes(token) && !regex.test(title)) score += 10;
             });
             return { service, searchScore: score };
@@ -430,6 +445,15 @@ function CommercePageContent() {
 
     return final;
   }, [combinedCatalog, debouncedSearchTerm, selectedCategory, priceRange, minRating, sortBy]);
+
+  const groupedServices = useMemo(() => {
+    const groups: Record<string, Service[]> = {};
+    filteredServices.forEach(s => {
+        if (!groups[s.category]) groups[s.category] = [];
+        groups[s.category].push(s);
+    });
+    return Object.entries(groups).sort((a, b) => a[0].localeCompare(b[0]));
+  }, [filteredServices]);
 
   const handleSelectService = (service: Service) => {
     const isSelected = selectedServices.some(s => s.id === service.id);
@@ -625,7 +649,7 @@ function CommercePageContent() {
                             className="hidden lg:flex h-10 px-4 font-black uppercase tracking-widest text-[10px] gap-2 border-border rounded-xl"
                         >
                             <PanelsTopLeft className="h-4 w-4" />
-                            {isSidebarVisible ? "Hide Filters" : "Show Filters"}
+                            {isSidebarVisible ? "Collapse Filters" : "Show Filters"}
                         </Button>
                         <div className="flex items-center gap-1.5 border-2 rounded-2xl p-1.5 bg-muted/20 border-border" role="group" aria-label="View Mode Toggle">
                             <Button 
@@ -654,35 +678,54 @@ function CommercePageContent() {
 
                 {filteredServices.length > 0 ? (
                     <div className="space-y-12">
-                        <div className={cn(
-                            "grid gap-8 transition-all duration-500",
-                            viewMode === 'grid' 
-                                ? (isSidebarVisible ? "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3" : "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4")
-                                : "flex flex-col gap-6"
-                        )}>
-                            <AnimatePresence mode="popLayout">
-                                {filteredServices.map((service) => {
-                                    const isSelected = selectedServices.some(s => s.id === service.id);
-                                    return viewMode === 'grid' ? (
-                                        <ServiceCard 
-                                            key={service.id} 
-                                            service={service} 
-                                            onSelect={() => handleSelectService(service)}
-                                            isSelected={isSelected}
-                                            selectionDisabled={selectedServices.length >= 4}
-                                        />
-                                    ) : (
-                                        <ServiceRow 
-                                            key={service.id} 
-                                            service={service} 
-                                            onSelect={() => handleSelectService(service)}
-                                            isSelected={isSelected}
-                                            selectionDisabled={selectedServices.length >= 4}
-                                        />
-                                    );
-                                })}
-                            </AnimatePresence>
-                        </div>
+                        <Accordion type="multiple" defaultValue={groupedServices.map(g => g[0])} className="w-full space-y-6">
+                            {groupedServices.map(([category, services]) => (
+                                <AccordionItem key={category} value={category} className="border-none">
+                                    <AccordionTrigger className="hover:no-underline py-4 px-6 bg-muted/30 rounded-2xl border-2 border-border group data-[state=open]:rounded-b-none transition-all">
+                                        <div className="flex items-center gap-4">
+                                            <div className="bg-primary/10 p-2 rounded-xl">
+                                                <Layers className="h-5 w-5 text-primary" />
+                                            </div>
+                                            <div className="text-left">
+                                                <h3 className="text-lg font-black uppercase italic tracking-tight">{category}</h3>
+                                                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{services.length} Vetted Solutions</p>
+                                            </div>
+                                        </div>
+                                    </AccordionTrigger>
+                                    <AccordionContent className="p-6 bg-card/20 rounded-b-2xl border-x-2 border-b-2 border-border">
+                                        <div className={cn(
+                                            "grid gap-8",
+                                            viewMode === 'grid' 
+                                                ? (isSidebarVisible ? "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3" : "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4")
+                                                : "flex flex-col gap-6"
+                                        )}>
+                                            <AnimatePresence mode="popLayout">
+                                                {services.map((service) => {
+                                                    const isSelected = selectedServices.some(s => s.id === service.id);
+                                                    return viewMode === 'grid' ? (
+                                                        <ServiceCard 
+                                                            key={service.id} 
+                                                            service={service} 
+                                                            onSelect={() => handleSelectService(service)}
+                                                            isSelected={isSelected}
+                                                            selectionDisabled={selectedServices.length >= 4}
+                                                        />
+                                                    ) : (
+                                                        <ServiceRow 
+                                                            key={service.id} 
+                                                            service={service} 
+                                                            onSelect={() => handleSelectService(service)}
+                                                            isSelected={isSelected}
+                                                            selectionDisabled={selectedServices.length >= 4}
+                                                        />
+                                                    );
+                                                })}
+                                            </AnimatePresence>
+                                        </div>
+                                    </AccordionContent>
+                                </AccordionItem>
+                            ))}
+                        </Accordion>
                         
                         <Card className="bg-primary/5 border-2 border-primary/10 p-6 rounded-3xl">
                             <div className="flex items-start gap-4">
