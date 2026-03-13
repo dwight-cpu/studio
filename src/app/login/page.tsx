@@ -182,7 +182,7 @@ export default function LoginPage() {
                     <FormItem>
                       <div className="flex items-center justify-between">
                         <FormLabel className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Password</FormLabel>
-                        <Link href="/forgot-password" tabindex={-1} className="text-[10px] font-bold text-primary uppercase tracking-widest hover:underline underline-offset-4">
+                        <Link href="/forgot-password" tabIndex={-1} className="text-[10px] font-bold text-primary uppercase tracking-widest hover:underline underline-offset-4">
                             Recovery
                         </Link>
                       </div>
