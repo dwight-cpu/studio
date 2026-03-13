@@ -57,23 +57,25 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
         <motion.div layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="h-full">
             <Card className="flex flex-col h-full overflow-hidden transition-all duration-300 hover:shadow-xl hover:border-primary/40 border-border group bg-white">
                 <CardHeader className="p-5 space-y-3">
-                    <div className="flex justify-between items-start gap-2">
-                        <div className="space-y-1 min-w-0 flex-1">
-                            <Badge variant="outline" className="text-xs uppercase tracking-wider h-6 bg-muted/50 border-border text-primary font-bold">{service.category}</Badge>
-                            <Link href={`/services/${id}`} className="block pt-1">
-                                <CardTitle className="text-lg font-bold line-clamp-2 group-hover:text-primary transition-colors min-h-[48px] leading-tight text-foreground break-words">
+                    <div className="flex justify-between items-start gap-3">
+                        <div className="space-y-2 min-w-0 flex-1">
+                            <Badge variant="outline" className="text-[10px] h-auto py-1 px-2.5 leading-tight uppercase tracking-wider bg-muted/50 border-border text-primary font-bold inline-flex">
+                                {service.category}
+                            </Badge>
+                            <Link href={`/services/${id}`} className="block">
+                                <CardTitle className="text-lg font-bold line-clamp-2 group-hover:text-primary transition-colors min-h-[3rem] leading-tight text-foreground break-words">
                                     {title}
                                 </CardTitle>
                             </Link>
                         </div>
-                        <BrandIdentity name={seller.name} logoPath={logoPath} logoUrl={logoUrl} size="sm" />
+                        <BrandIdentity name={seller.name} logoPath={logoPath} logoUrl={logoUrl} size="sm" className="mt-1 shrink-0" />
                     </div>
                     <div className="flex items-center gap-2 text-sm">
                         <div className="flex items-center bg-primary/10 px-2 py-0.5 rounded text-primary font-bold" role="status" aria-label={`${rating} stars from ${reviews} reviews`}>
                             <Star className="w-4 h-4 fill-primary mr-1" aria-hidden="true" />
                             {rating.toFixed(1)}
                         </div>
-                        <span className="text-muted-foreground font-semibold">({reviews} reviews)</span>
+                        <span className="text-muted-foreground font-semibold">({reviews})</span>
                     </div>
                 </CardHeader>
                 <CardContent className="p-5 pt-0 flex-grow space-y-4">
@@ -139,7 +141,7 @@ function ServiceRow({ service, onSelect, isSelected, selectionDisabled }: { serv
                 <BrandIdentity name={seller.name} logoPath={logoPath} logoUrl={logoUrl} size="md" className="w-24" />
                 <div className="flex-grow min-w-0 text-center sm:text-left">
                     <div className="flex flex-wrap justify-center sm:justify-start items-center gap-3 mb-1.5">
-                        <Badge variant="outline" className="text-xs uppercase h-6 font-bold border-border text-primary">{service.category}</Badge>
+                        <Badge variant="outline" className="text-xs uppercase h-auto py-1 font-bold border-border text-primary">{service.category}</Badge>
                         <div className="flex items-center text-sm font-bold text-primary" role="status">
                             <Star className="w-4 h-4 fill-primary mr-1" aria-hidden="true" />
                             {rating.toFixed(1)}

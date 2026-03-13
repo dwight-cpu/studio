@@ -19,7 +19,7 @@ interface BrandIdentityProps {
 
 const sizeMap = {
     xs: 'h-6 w-6',
-    sm: 'h-10 w-14',
+    sm: 'h-10 w-10 md:h-10 md:w-14',
     md: 'h-16 w-24',
     lg: 'h-24 w-32',
     xl: 'h-32 w-48',
@@ -47,7 +47,7 @@ export function BrandIdentity({
     // Prioritize Storage URL, then provided logoUrl (Clearbit/External)
     const finalUrl = storageUrl || logoUrl;
 
-    const initials = useMemo(() => getBrandInitials(name), [name]);
+    const initials = useMemo(() => getBrandInitials(name, size === 'sm' ? 8 : 20), [name, size]);
     const brandGradient = useMemo(() => getBrandColor(name), [name]);
 
     // Handle cache-first detection to prevent spinner flicker
@@ -61,7 +61,7 @@ export function BrandIdentity({
 
     if (isStorageLoading && !isImageLoaded) {
         return (
-            <div className={cn("rounded-lg bg-muted/10 border flex items-center justify-center", sizeMap[size], className)} aria-hidden="true">
+            <div className={cn("rounded-lg bg-muted/10 border flex items-center justify-center shrink-0", sizeMap[size], className)} aria-hidden="true">
                 <Loader2 className="h-4 w-4 animate-spin text-primary/20" />
             </div>
         );
@@ -72,10 +72,9 @@ export function BrandIdentity({
             const length = initials.length;
             if (size === 'xs') return length > 2 ? 'text-[5px]' : 'text-[8px]';
             if (size === 'sm') {
-                if (length > 15) return 'text-[5px] tracking-tighter';
-                if (length > 10) return 'text-[7px] tracking-tighter';
-                if (length > 7) return 'text-[8px] tracking-tight';
-                return 'text-[10px]';
+                if (length > 10) return 'text-[5px] tracking-tighter';
+                if (length > 6) return 'text-[7px] tracking-tight';
+                return 'text-[9px]';
             }
             if (size === 'md') {
                 if (length > 15) return 'text-[7px] tracking-tighter';
@@ -96,7 +95,7 @@ export function BrandIdentity({
         return (
             <div 
                 className={cn(
-                    "flex items-center justify-center rounded-lg border font-black text-white text-center uppercase p-1.5 leading-none shadow-lg ring-1 ring-inset ring-white/10 overflow-hidden shrink-0", 
+                    "flex items-center justify-center rounded-lg border font-black text-white text-center uppercase p-1 leading-none shadow-lg ring-1 ring-inset ring-white/10 overflow-hidden shrink-0", 
                     sizeMap[size],
                     getFontSizeClass(),
                     className,
