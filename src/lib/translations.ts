@@ -167,8 +167,8 @@ export const translations = {
         executeDesc: "Proceed to secure verification and provider dispatch.",
         expand: "Expand Scope",
         expandDesc: "Return to ecosystem to source additional capabilities.",
-        process: "Process Commitment",
-        loginToContinue: "Initialize Session to Continue"
+        process: "Checkout",
+        loginToContinue: "Checkout"
       },
       payment: {
         title: "Identity Verification",
@@ -426,8 +426,8 @@ export const translations = {
         executeDesc: "Proceder a la verificación segura y despacho del proveedor.",
         expand: "Explorar Más",
         expandDesc: "Volver al ecosistema para buscar capacidades adicionales.",
-        process: "Procesar Compromiso",
-        loginToContinue: "Iniciar Sesión para Continuar"
+        process: "Finalizar Compra",
+        loginToContinue: "Finalizar Compra"
       },
       payment: {
         title: "Verificación de Identidad",
@@ -685,8 +685,8 @@ export const translations = {
         executeDesc: "Procéder à la vérification finale.",
         expand: "Continuer",
         expandDesc: "Retourner au marché pour d'autres besoins.",
-        process: "Valider la Commande",
-        loginToContinue: "Se connecter pour continuer"
+        process: "Commander",
+        loginToContinue: "Commander"
       },
       payment: {
         title: "Vérification d'Identité",
@@ -743,7 +743,7 @@ export const translations = {
       title: "L'Avantage Letnix",
       subtitle: "Qualité et performance au service des entreprises.",
       vetted: {
-        title: "Experts Vétérans",
+        title: "Vétérans Experts",
         desc: "Fournisseurs rigoureusement sélectionnés."
       },
       matching: {
@@ -942,8 +942,8 @@ export const translations = {
         executeDesc: "Zur finalen Verifizierung.",
         expand: "Weiter einkaufen",
         expandDesc: "Zurück zum Marktplatz.",
-        process: "Bestellung abschließen",
-        loginToContinue: "Anmelden zum Fortfahren"
+        process: "Kasse",
+        loginToContinue: "Kasse"
       },
       payment: {
         title: "Identitätsprüfung",
@@ -1199,8 +1199,8 @@ export const translations = {
         executeDesc: "セキュアな検証とプロバイダーの派遣に進みます。",
         expand: "範囲を拡大",
         expandDesc: "エコシステムに戻り、追加の機能を探します。",
-        process: "確定処理へ進む",
-        loginToContinue: "続行するにはログインしてください"
+        process: "チェックアウト",
+        loginToContinue: "チェックアウト"
       },
       payment: {
         title: "本人確認",
@@ -1456,8 +1456,8 @@ export const translations = {
         executeDesc: "进行安全验证和供应商派发。",
         expand: "寻找更多",
         expandDesc: "返回生态系统寻找更多功能。",
-        process: "处理确定项",
-        loginToContinue: "登录以继续"
+        process: "结账",
+        loginToContinue: "结账"
       },
       payment: {
         title: "身份验证",
