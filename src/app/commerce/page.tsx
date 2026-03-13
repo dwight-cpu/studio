@@ -310,7 +310,6 @@ function CommercePageContent() {
     
     if (!dynamicTaxonomy || dynamicTaxonomy.length === 0) return baseServices;
 
-    // Filter out static services for categories that have dynamic overrides
     const dynamicNames = new Set(dynamicTaxonomy.map(cat => cat.name));
     baseServices = baseServices.filter(s => !dynamicNames.has(s.category));
 
@@ -425,14 +424,17 @@ function CommercePageContent() {
     <div className="flex flex-col gap-8 pb-24 md:pb-32">
         <BackButton />
         
+        {/* Marketplace Hero - Optimized for Screen Scaling */}
         <Card className="overflow-hidden bg-white border-border shadow-lg relative border-2 rounded-[2rem]">
-            <div className="grid md:grid-cols-2 relative z-10">
-                <div className="p-8 md:p-16 flex flex-col justify-center">
+            <div className="grid grid-cols-1 md:grid-cols-12 relative z-10">
+                <div className="p-8 md:p-12 lg:p-16 md:col-span-7 flex flex-col justify-center">
                     <div className="flex items-center gap-5 mb-6">
                         <div className="bg-primary/10 p-5 rounded-3xl border border-primary/20 shadow-inner">
                             <ShoppingCart className="h-12 w-12 text-primary" aria-hidden="true" />
                         </div>
-                        <h1 className="text-3xl md:text-5xl font-black font-headline tracking-tight uppercase italic text-foreground">{t.marketplace.title}</h1>
+                        <h1 className="text-3xl md:text-4xl lg:text-5xl font-black font-headline tracking-tight uppercase italic text-foreground leading-tight">
+                            {t.marketplace.title}
+                        </h1>
                     </div>
                     <p className="text-foreground/80 text-base md:text-lg max-w-md mb-10 leading-relaxed font-semibold">
                         {t.marketplace.subtitle}
@@ -464,7 +466,7 @@ function CommercePageContent() {
                         </DropdownMenu>
                     </div>
                 </div>
-                <div className="relative h-48 md:h-full w-full opacity-40 md:opacity-100 border-l-2 border-border">
+                <div className="relative h-48 md:h-full w-full md:col-span-5 opacity-40 md:opacity-100 md:border-l-2 border-border">
                     <Image src="https://images.unsplash.com/photo-1556740738-b6a63e27c4df?q=80&w=1470&auto=format&fit=crop" alt="Marketplace technical environment" fill className="object-cover" data-ai-hint="IT background" />
                     <div className="absolute inset-0 bg-gradient-to-r from-white md:from-transparent to-transparent" />
                 </div>
@@ -640,9 +642,11 @@ function CommercePageContent() {
                         <div className="bg-muted p-10 rounded-full mb-10 ring-8 ring-muted/5">
                             <Search className="h-14 w-14 md:h-20 md:w-24 text-muted-foreground opacity-30" aria-hidden="true" />
                         </div>
-                        <h3 className="text-2xl md:text-4xl font-black font-headline uppercase italic tracking-tighter text-foreground">{t.marketplace.noResults.split('.')[0]}</h3>
+                        <h3 className="text-2xl md:text-4xl font-black font-headline uppercase italic tracking-tighter text-foreground">
+                            {t.marketplace.noResults.includes('.') ? t.marketplace.noResults.split('.')[0] : t.marketplace.noResults}
+                        </h3>
                         <p className="text-base text-muted-foreground max-w-sm mt-5 font-bold uppercase tracking-widest leading-relaxed mb-12">
-                            {t.marketplace.noResults.split('.')[1] || "Try adjusting your search or filters."}
+                            {t.marketplace.noResults.includes('.') ? t.marketplace.noResults.split('.')[1] : "Try adjusting your search or filters."}
                         </p>
                         
                         <div className="space-y-6 w-full max-w-lg">
