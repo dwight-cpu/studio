@@ -12,7 +12,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ShoppingCart, Search, Star, ArrowRight, Sparkles, Filter, SlidersHorizontal, ChevronDown, CheckCircle2, LayoutGrid, List, Info } from 'lucide-react';
+import { ShoppingCart, Search, Star, ArrowRight, Sparkles, Filter, SlidersHorizontal, ChevronDown, CheckCircle2, LayoutGrid, List, Info, X } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCart, type CartItem } from "@/context/cart-context";
 import { allGeneratedServices, getCompanyLogoUrl, slugify } from "@/lib/providers";
@@ -277,7 +277,7 @@ function FilterSidebar({
     );
 }
 
-function CommercePageContent({ configuratorCategories }: { configuratorCategories: { name: string, slug: string }[] }) {
+function CommercePageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { toast } = useToast();
@@ -413,6 +413,11 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
         setSelectedServices([...selectedServices, service]);
     }
   };
+
+  const configuratorCategories = useMemo(() => Object.keys(configuratorData).sort().map(name => ({
+      name: name,
+      slug: slugify(name),
+  })), []);
 
   const suggestedCategories = uniqueCategories.filter(c => c !== 'all').slice(0, 4);
 
@@ -560,7 +565,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                         <h2 className="text-base md:text-2xl font-black font-headline uppercase italic tracking-tight text-foreground">{t.marketplace.availableSolutions} ({filteredServices.length})</h2>
                         {selectedCategory !== 'all' && (
                             <Badge variant="secondary" className="gap-2 px-4 h-8 cursor-pointer text-xs font-black uppercase tracking-widest bg-primary/10 text-primary hover:bg-primary/20 transition-colors rounded-xl" onClick={() => setSelectedCategory('all')} role="button" aria-label={`Remove ${selectedCategory} filter`}>
-                                {selectedCategory} <XSmall />
+                                {selectedCategory} <X className="h-3 w-3" />
                             </Badge>
                         )}
                     </div>
@@ -637,7 +642,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                         </div>
                         <h3 className="text-2xl md:text-4xl font-black font-headline uppercase italic tracking-tighter text-foreground">{t.marketplace.noResults.split('.')[0]}</h3>
                         <p className="text-base text-muted-foreground max-w-sm mt-5 font-bold uppercase tracking-widest leading-relaxed mb-12">
-                            {t.marketplace.noResults.split('.')[1]}
+                            {t.marketplace.noResults.split('.')[1] || "Try adjusting your search or filters."}
                         </p>
                         
                         <div className="space-y-6 w-full max-w-lg">
@@ -670,4 +675,35 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
       />
     </div>
   );
+}
+
+export default function CommercePage() {
+    return (
+        <Suspense fallback={
+          <div className="flex h-[80vh] w-full items-center justify-center">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        }>
+            <CommercePageContent />
+        </Suspense>
+    );
+}
+
+function Loader2(props: any) {
+    return (
+        <svg
+            {...props}
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+        >
+            <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+        </svg>
+    )
 }
