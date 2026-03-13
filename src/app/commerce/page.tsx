@@ -168,7 +168,7 @@ function ServiceRow({ service, onSelect, isSelected, selectionDisabled }: { serv
                         <CartControls item={cartItem} size="sm" className="w-full h-11 font-bold uppercase text-xs tracking-widest" />
                     </div>
                     <div className="flex flex-col items-center gap-1.5">
-                        <Checkbox checked={isSelected} onCheckedChange={onSelect} disabled={selectionDisabled && !isSelected} id={`row-comp-${id}`} aria-label={`Compare ${title}`} />
+                        <Checkbox checked={isSelected} onValueChange={onSelect} disabled={selectionDisabled && !isSelected} id={`row-comp-${id}`} aria-label={`Compare ${title}`} />
                         <label htmlFor={`row-comp-${id}`} className="text-[11px] uppercase font-black text-muted-foreground tracking-widest">Compare</label>
                     </div>
                 </div>
@@ -288,7 +288,7 @@ function FilterSidebar({
     );
 }
 
-function CommercePageContent() {
+export default function CommercePage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const pathname = usePathname();
@@ -305,7 +305,6 @@ function CommercePageContent() {
   const [sortBy, setSortBy] = useState('rating-desc');
   const [selectedServices, setSelectedServices] = useState<Service[]>([]);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
-  const [isSidebarVisible, setIsSidebarVisible] = useState(true);
 
   const dynamicTaxonomyQuery = useMemoFirebase(() => (firestore ? collection(firestore, 'dynamicCategories') : null), [firestore]);
   const { data: dynamicTaxonomy } = useCollection<{ name: string, companies: string | string[] }>(dynamicTaxonomyQuery);
@@ -585,49 +584,37 @@ function CommercePageContent() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-            {/* Desktop Sidebar */}
-            <AnimatePresence mode="popLayout">
-                {isSidebarVisible && (
-                    <motion.aside 
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: -20 }}
-                        className="hidden lg:block lg:col-span-3 space-y-8 sticky top-[180px]"
-                    >
-                        <Card className="p-8 border-border border-2 shadow-xl bg-white rounded-2xl">
-                            <FilterSidebar 
-                                categories={uniqueCategories}
-                                selectedCategory={selectedCategory}
-                                onCategoryChange={handleCategoryChange}
-                                priceRange={priceRange}
-                                onPriceChange={setPriceRange}
-                                minRating={minRating}
-                                onRatingChange={setMinRating}
-                                totalCount={combinedCatalog.length}
-                            />
-                        </Card>
-                        
-                        <Card className="p-8 bg-primary text-primary-foreground border-none shadow-2xl relative overflow-hidden rounded-2xl">
-                            <div className="absolute -bottom-6 -right-6 opacity-10" aria-hidden="true">
-                                <Sparkles className="h-32 w-32" />
-                            </div>
-                            <div className="flex items-center gap-3 mb-4 relative z-10">
-                                <Sparkles className="h-6 w-6" aria-hidden="true" />
-                                <h4 className="font-black text-xs uppercase tracking-[0.2em]">Discovery Engine</h4>
-                            </div>
-                            <p className="text-sm text-primary-foreground/90 mb-8 font-bold leading-relaxed relative z-10">Can&apos;t find what you need? Let our guided assistant build your scope.</p>
-                            <Button asChild variant="secondary" className="w-full font-black uppercase tracking-widest text-[11px] h-12 shadow-xl relative z-10 rounded-xl">
-                                <Link href="/match">Launch Assistant</Link>
-                            </Button>
-                        </Card>
-                    </motion.aside>
-                )}
-            </AnimatePresence>
+            {/* Desktop Sidebar - Now fixed and not collapsible as per request */}
+            <aside className="hidden lg:block lg:col-span-3 space-y-8 sticky top-[180px]">
+                <Card className="p-8 border-border border-2 shadow-xl bg-white rounded-2xl">
+                    <FilterSidebar 
+                        categories={uniqueCategories}
+                        selectedCategory={selectedCategory}
+                        onCategoryChange={handleCategoryChange}
+                        priceRange={priceRange}
+                        onPriceChange={setPriceRange}
+                        minRating={minRating}
+                        onRatingChange={setMinRating}
+                        totalCount={combinedCatalog.length}
+                    />
+                </Card>
+                
+                <Card className="p-8 bg-primary text-primary-foreground border-none shadow-2xl relative overflow-hidden rounded-2xl">
+                    <div className="absolute -bottom-6 -right-6 opacity-10" aria-hidden="true">
+                        <Sparkles className="h-32 w-32" />
+                    </div>
+                    <div className="flex items-center gap-3 mb-4 relative z-10">
+                        <Sparkles className="h-6 w-6" aria-hidden="true" />
+                        <h4 className="font-black text-xs uppercase tracking-[0.2em]">Discovery Engine</h4>
+                    </div>
+                    <p className="text-sm text-primary-foreground/90 mb-8 font-bold leading-relaxed relative z-10">Can&apos;t find what you need? Let our guided assistant build your scope.</p>
+                    <Button asChild variant="secondary" className="w-full font-black uppercase tracking-widest text-[11px] h-12 shadow-xl relative z-10 rounded-xl">
+                        <Link href="/match">Launch Assistant</Link>
+                    </Button>
+                </Card>
+            </aside>
 
-            <main className={cn(
-                "transition-all duration-500 space-y-8",
-                isSidebarVisible ? "lg:col-span-9" : "lg:col-span-12"
-            )}>
+            <main className="lg:col-span-9 space-y-8">
                 <AdvertisementCard />
 
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between px-2 gap-4">
@@ -641,43 +628,33 @@ function CommercePageContent() {
                             </Badge>
                         )}
                     </div>
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-1.5 border-2 rounded-2xl p-1.5 bg-muted/20 border-border" role="group" aria-label="View Mode Toggle">
                         <Button 
-                            variant="outline" 
-                            size="sm" 
-                            onClick={() => setIsSidebarVisible(!isSidebarVisible)}
-                            className="hidden lg:flex h-10 px-4 font-black uppercase tracking-widest text-[10px] gap-2 border-border rounded-xl"
+                            variant="ghost" 
+                            size="icon" 
+                            className={cn("h-10 w-10 rounded-xl transition-all", viewMode === 'grid' ? "bg-white shadow-md text-primary" : "opacity-40")}
+                            onClick={() => setViewMode('grid')}
+                            aria-label="Switch to Grid View"
+                            aria-pressed={viewMode === 'grid'}
                         >
-                            <PanelsTopLeft className="h-4 w-4" />
-                            {isSidebarVisible ? "Collapse Filters" : "Show Filters"}
+                            <LayoutGrid className="h-5 w-5" />
                         </Button>
-                        <div className="flex items-center gap-1.5 border-2 rounded-2xl p-1.5 bg-muted/20 border-border" role="group" aria-label="View Mode Toggle">
-                            <Button 
-                                variant="ghost" 
-                                size="icon" 
-                                className={cn("h-10 w-10 rounded-xl transition-all", viewMode === 'grid' ? "bg-white shadow-md text-primary" : "opacity-40")}
-                                onClick={() => setViewMode('grid')}
-                                aria-label="Switch to Grid View"
-                                aria-pressed={viewMode === 'grid'}
-                            >
-                                <LayoutGrid className="h-5 w-5" />
-                            </Button>
-                            <Button 
-                                variant="ghost" 
-                                size="icon" 
-                                className={cn("h-10 w-10 rounded-xl transition-all", viewMode === 'list' ? "bg-white shadow-md text-primary" : "opacity-40")}
-                                onClick={() => setViewMode('list')}
-                                aria-label="Switch to List View"
-                                aria-pressed={viewMode === 'list'}
-                            >
-                                <List className="h-5 w-5" />
-                            </Button>
-                        </div>
+                        <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className={cn("h-10 w-10 rounded-xl transition-all", viewMode === 'list' ? "bg-white shadow-md text-primary" : "opacity-40")}
+                            onClick={() => setViewMode('list')}
+                            aria-label="Switch to List View"
+                            aria-pressed={viewMode === 'list'}
+                        >
+                            <List className="h-5 w-5" />
+                        </Button>
                     </div>
                 </div>
 
                 {filteredServices.length > 0 ? (
                     <div className="space-y-12">
+                        {/* Collapsible Service Categories Section */}
                         <Accordion type="multiple" defaultValue={groupedServices.map(g => g[0])} className="w-full space-y-6">
                             {groupedServices.map(([category, services]) => (
                                 <AccordionItem key={category} value={category} className="border-none">
@@ -696,7 +673,7 @@ function CommercePageContent() {
                                         <div className={cn(
                                             "grid gap-8",
                                             viewMode === 'grid' 
-                                                ? (isSidebarVisible ? "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3" : "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4")
+                                                ? "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3" 
                                                 : "flex flex-col gap-6"
                                         )}>
                                             <AnimatePresence mode="popLayout">
@@ -780,16 +757,4 @@ function CommercePageContent() {
       />
     </div>
   );
-}
-
-export default function CommercePage() {
-    return (
-        <Suspense fallback={
-          <div className="flex h-[80vh] w-full items-center justify-center">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          </div>
-        }>
-            <CommercePageContent />
-        </Suspense>
-    );
 }
