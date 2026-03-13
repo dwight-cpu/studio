@@ -97,7 +97,7 @@ const getCategoryHint = (category: string) => {
     return category.split(' ')[0].toLowerCase().replace(/[^a-z]/g, '');
 }
 
-const rawProviderData: Record<string, string[]> = {
+export const rawProviderData: Record<string, string[]> = {
     "Accounting Firms": ["Deloitte", "PwC", "Ernst & Young (EY)", "KPMG", "BDO", "Grant Thornton", "RSM US", "Baker Tilly", "Crowe", "Moss Adams"],
     "AI & Machine Learning Services": ["Google Cloud AI", "Microsoft Azure AI", "AWS SageMaker", "IBM Watson", "DataRobot", "H2O.ai", "Scale AI", "OpenAI Enterprise", "Databricks", "Anthropic"],
     "Audio Visual": ["AVI-SPL", "Diversified", "Crestron", "Extron", "Biamp", "Logitech Business", "Poly", "Zoom Rooms", "Microsoft Teams Rooms", "Q-SYS"],
@@ -138,7 +138,6 @@ const rawProviderData: Record<string, string[]> = {
     "POTS Solutions": ["Granite EPIK", "MetTel POTS Transformation", "AireSpring POTS Replacement", "TPx POTS Link", "BCM One POTS Over LTE", "DataRemote", "Ooma AirDial", "Hypercore POTS Alternative", "MetTel POTS Link", "Lumen POTS Replacement"],
     "SD-WAN": ["Cisco SD-WAN", "VMware VeloCloud", "Fortinet Secure SD-WAN", "Palo Alto Prisma SD-WAN", "HPE Aruba EdgeConnect", "Versa Networks", "Aryaka", "Windstream SD-WAN", "Lumen SD-WAN", "Masergy SD-WAN"],
     "Security Professional Services": ["Mandiant (Google Cloud)", "CrowdStrike Services", "Palo Alto Unit 42", "Secureworks Consulting", "GuidePoint Security", "Optiv Advisory", "NCC Group", "Rapid7 Services", "Kroll", "Verizon Professional Services"],
-    "Security Professional Services": ["Mandiant (Google Cloud)", "CrowdStrike Services", "Palo Alto Unit 42", "Secureworks Consulting", "GuidePoint Security", "Optiv Advisory", "NCC Group", "Rapid7 Services", "Kroll", "Verizon Professional Services"],
     "Server Hardware": ["Dell PowerEdge", "HPE ProLiant", "Lenovo ThinkSystem", "Cisco UCS", "IBM Power Systems", "Supermicro", "Oracle Sun Servers", "Inspur", "Huawei FusionServer", "ASUS Servers"],
     "Structured Cabling": ["Black Box", "Corning", "Panduit", "Belden", "CommScope", "Legrand", "Leviton", "Siemon", "Nexans", "Nexans Cabling Solutions"],
     "Telecom Expense Management": ["Tangoe", "Calero-MDSL", "Cass Information Systems", "Sakon", "Brightfin", "OneVizion", "G2 Strategies", "Tellasoft", "vCom Solutions", "MobilityCentral"],
@@ -173,8 +172,6 @@ export const allGeneratedServices: Service[] = Object.entries(rawProviderData)
 
                 const description = `A ${descriptor.toLowerCase()} ${categoryName} platform from ${providerName}, engineered for global scale and mission-critical reliability. This solution focuses on ${primaryKeyword.toLowerCase()} and ${secondaryKeyword.toLowerCase()}, integrating seamlessly with your existing enterprise stack.`;
 
-                // Assign Deterministic Demos and Trials
-                // First check mapping, then fallback to a provider-safe YouTube link
                 const verifiedDemo = demoMapping[providerName] || demoMapping[Object.keys(demoMapping).find(k => providerName.includes(k)) || ''];
                 
                 return {

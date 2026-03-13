@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo, Suspense, useEffect } from "react";
@@ -149,7 +148,7 @@ function ServiceRow({ service, onSelect, isSelected, selectionDisabled }: { serv
                     <Link href={`/services/${id}`} className="block">
                         <h3 className="font-bold text-lg hover:text-primary transition-colors truncate text-foreground">{title}</h3>
                     </Link>
-                    <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest mt-1">Provider: {seller.name}</p>
+                    <p className="text-xs font-bold uppercase tracking-widest mt-1 text-muted-foreground">Provider: {seller.name}</p>
                 </div>
                 <div className="flex flex-col items-center sm:items-end sm:px-8 min-w-[140px]">
                     {price > 0 ? (
@@ -167,7 +166,7 @@ function ServiceRow({ service, onSelect, isSelected, selectionDisabled }: { serv
                     </div>
                     <div className="flex flex-col items-center gap-1.5">
                         <Checkbox checked={isSelected} onCheckedChange={onSelect} disabled={selectionDisabled && !isSelected} id={`row-comp-${id}`} aria-label={`Compare ${title}`} />
-                        <label htmlFor={`row-comp-${id}`} className="text-[10px] uppercase font-black text-muted-foreground tracking-widest">Compare</label>
+                        <label htmlFor={`row-comp-${id}`} className="text-[11px] uppercase font-black text-muted-foreground tracking-widest">Compare</label>
                     </div>
                 </div>
             </CardContent>
@@ -194,9 +193,6 @@ function FilterSidebar({
     onRatingChange: (val: number) => void;
     totalCount: number;
 }) {
-    const { language } = useLanguage();
-    const t = translations[language];
-
     return (
         <div className="space-y-8">
             <div>
@@ -298,9 +294,8 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
   const [selectedServices, setSelectedServices] = useState<Service[]>([]);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
 
-  // Fetch Dynamic Categories from Firestore
   const dynamicTaxonomyQuery = useMemoFirebase(() => (firestore ? collection(firestore, 'dynamicCategories') : null), [firestore]);
-  const { data: dynamicTaxonomy } = useCollection<{ name: string, companies: string }>(dynamicTaxonomyQuery);
+  const { data: dynamicTaxonomy } = useCollection<{ name: string, companies: string | string[] }>(dynamicTaxonomyQuery);
 
   useEffect(() => {
       const cat = searchParams.get('category');
@@ -310,13 +305,20 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
       if (query) setSearchTerm(query);
   }, [searchParams]);
 
-  // Combine static and dynamic services
   const combinedCatalog = useMemo(() => {
-    const staticServices = allGeneratedServices;
-    if (!dynamicTaxonomy || dynamicTaxonomy.length === 0) return staticServices;
+    let baseServices = [...allGeneratedServices];
+    
+    if (!dynamicTaxonomy || dynamicTaxonomy.length === 0) return baseServices;
+
+    // Filter out static services for categories that have dynamic overrides
+    const dynamicNames = new Set(dynamicTaxonomy.map(cat => cat.name));
+    baseServices = baseServices.filter(s => !dynamicNames.has(s.category));
 
     const dynamicServices = dynamicTaxonomy.flatMap(cat => {
-        const companyList = cat.companies.split(',').map(c => c.trim()).filter(c => c.length > 0);
+        const companyList = Array.isArray(cat.companies) 
+            ? cat.companies 
+            : cat.companies.split(',').map(c => c.trim()).filter(c => c.length > 0);
+
         return companyList.map((companyName, index) => {
             const id = `dynamic-${slugify(cat.name)}-${slugify(companyName)}`;
             const logoUrl = getCompanyLogoUrl(companyName);
@@ -343,7 +345,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
         });
     });
 
-    return [...staticServices, ...dynamicServices];
+    return [...baseServices, ...dynamicServices];
   }, [dynamicTaxonomy]);
 
   const uniqueCategories = useMemo(() => ['all', ...Array.from(new Set(combinedCatalog.map(s => s.category)))].sort(), [combinedCatalog]);
@@ -544,7 +546,7 @@ function CommercePageContent({ configuratorCategories }: { configuratorCategorie
                         <h4 className="font-black text-xs uppercase tracking-[0.2em]">Discovery Engine</h4>
                     </div>
                     <p className="text-sm text-primary-foreground/90 mb-8 font-bold leading-relaxed relative z-10">Can&apos;t find what you need? Let our guided assistant build your scope.</p>
-                    <Button asChild variant="secondary" className="w-full font-black uppercase tracking-widest text-[10px] h-12 shadow-xl relative z-10 rounded-xl">
+                    <Button asChild variant="secondary" className="w-full font-black uppercase tracking-widest text-[11px] h-12 shadow-xl relative z-10 rounded-xl">
                         <Link href="/match">Launch Assistant</Link>
                     </Button>
                 </Card>
