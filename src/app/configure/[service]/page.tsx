@@ -1,4 +1,3 @@
-
 import { Sparkles, AlertCircle } from 'lucide-react';
 import { ServiceConfiguratorWizard } from '@/components/service-configurator-wizard';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -23,8 +22,9 @@ const slugify = (str: string) => {
 };
 
 
-export default async function ConfigureServicePage({ params }: { params: { service: string } }) {
-  const serviceNameSlug = params.service;
+export default async function ConfigureServicePage({ params }: { params: Promise<{ service: string }> }) {
+  const resolvedParams = await params;
+  const serviceNameSlug = resolvedParams.service;
 
   // Find the correct key in the JSON file by matching the slug
   const configKey = Object.keys(configuratorData).find(
@@ -62,7 +62,7 @@ export default async function ConfigureServicePage({ params }: { params: { servi
             <AlertCircle className="h-4 w-4" />
             <AlertTitle>Not Found</AlertTitle>
             <AlertDescription>
-                A configurator for the service &quot;{params.service}&quot; could not be found.
+                A configurator for the service &quot;{serviceNameSlug}&quot; could not be found.
             </AlertDescription>
         </Alert>
       )}
