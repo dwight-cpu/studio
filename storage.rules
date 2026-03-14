@@ -1,12 +1,10 @@
-
 rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
     
     /**
-     * Optimized admin check for storage.
-     * Relying on token claims and the master UID to prevent cross-service lookup latency.
+     * Standard Admin Check.
      */
     function isAdmin() {
       return request.auth != null && (
@@ -15,43 +13,36 @@ service firebase.storage {
       );
     }
 
-    // --- User-Specific Files ---
-    // Standard users have full access to their own folder based on UID.
-    match /users/{userId}/{path=**} {
+    // --- User-Specific Storage ---
+    // Grants full access to files within a user's own UID folder.
+    match /users/{userId}/{allPaths=**} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
 
     // --- Resume Storage ---
-    // Applicants can write to their folder; Admins can read for review.
-    match /resumes/{userId}/{path=**} {
+    // Applicants can write; Admins can read.
+    match /resumes/{userId}/{allPaths=**} {
       allow write: if request.auth != null && request.auth.uid == userId;
       allow read: if (request.auth != null && request.auth.uid == userId) || isAdmin();
     }
 
-    // --- Corporate Identity Assets ---
-    match /companies/{path=**} {
+    // --- Corporate Identity & Public Assets ---
+    match /companies/{allPaths=**} {
       allow read: if true;
       allow write: if isAdmin();
     }
 
-    match /leadership/{path=**} {
+    match /leadership/{allPaths=**} {
       allow read: if true;
       allow write: if isAdmin();
     }
     
-    // --- Public/Shared Files ---
-    match /public_files/{path=**} {
+    match /public_files/{allPaths=**} {
       allow read: if true;
       allow write: if isAdmin();
     }
     
-    match /shared_files/{path=**} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    // --- Dynamic Content & Ad Creative ---
-    match /dynamic_content/{path=**} {
+    match /dynamic_content/{allPaths=**} {
       allow read: if true;
       allow write: if isAdmin();
     }

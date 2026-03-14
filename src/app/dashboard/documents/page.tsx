@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useRef } from 'react';
@@ -7,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
-import { FileText, Download, Trash2, LogIn, Loader2, UploadCloud, ShieldCheck, AlertCircle, RefreshCcw, CheckCircle2, Globe } from 'lucide-react';
+import { FileText, Download, Trash2, LogIn, Loader2, UploadCloud, ShieldCheck, AlertCircle, CheckCircle2, Globe } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useUser, useFirestore, useStorage, useMemoFirebase } from '@/firebase';
 import { ref, uploadBytesResumable, getDownloadURL, deleteObject, type UploadTaskSnapshot } from 'firebase/storage';
@@ -16,7 +15,6 @@ import Link from 'next/link';
 import { useCollection } from '@/firebase/firestore/use-collection';
 import type { Document } from '@/lib/types';
 import { format } from 'date-fns';
-import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
 const MAX_MB = 20;
@@ -64,7 +62,7 @@ export default function DocumentsPage() {
 
   const handleUpload = async () => {
     if (!selectedFile || !storage || !user || !firestore) {
-      toast({ variant: 'destructive', title: 'Service Error', description: 'Identity or storage service unavailable. Refresh your session.'});
+      toast({ variant: 'destructive', title: 'Service Error', description: 'Identity or storage service unavailable.'});
       return;
     }
 
@@ -74,7 +72,6 @@ export default function DocumentsPage() {
     try {
         const uploadId = crypto.randomUUID();
         const cleanName = safeFileName(selectedFile.name);
-        // Path matches simple logic in storage.rules: /users/{uid}/...
         const storagePath = `users/${user.uid}/documents/${uploadId}/${cleanName}`;
         const storageRef = ref(storage, storagePath);
 
@@ -83,16 +80,26 @@ export default function DocumentsPage() {
         uploadTask.on('state_changed',
           (snapshot: UploadTaskSnapshot) => {
             const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-            // Ensure we don't stay at exactly 0 if data has moved
-            setUploadProgress(Math.max(progress, 1));
+            // Provide immediate visual feedback that data is flowing
+            setUploadProgress(Math.max(Math.round(progress), 1));
           },
           (error) => {
-            console.error("Storage upload failure:", error);
-            let msg = "Cloud storage rejected the payload.";
-            if (error.code === 'storage/unauthorized') msg = "Permissions denied. Your session may have expired.";
-            toast({ variant: 'destructive', title: 'Registry Sync Failed', description: msg });
+            console.error("Firebase Storage Error:", error);
             setIsUploading(false);
             setUploadProgress(null);
+            
+            let message = "Network error during transfer.";
+            if (error.code === 'storage/unauthorized') {
+                message = "Access Denied: Please refresh your session and try again.";
+            } else if (error.code === 'storage/quota-exceeded') {
+                message = "Storage quota reached for this environment.";
+            }
+            
+            toast({
+                variant: 'destructive',
+                title: 'Transfer Stalled',
+                description: message
+            });
           },
           async () => {
             try {
@@ -112,10 +119,10 @@ export default function DocumentsPage() {
                 };
 
                 await setDoc(docRef, dataToSave);
-                toast({ title: 'Secure Registry Updated', description: `${selectedFile.name} successfully anchored.` });
+                toast({ title: 'Registry Updated', description: `${selectedFile.name} successfully anchored.` });
             } catch (e) {
-                console.error("Metadata sync failed:", e);
-                toast({ variant: 'destructive', title: 'Metadata Sync Error', description: "File anchored but ledger entry failed." });
+                console.error("Ledger Sync Failure:", e);
+                toast({ variant: 'destructive', title: 'Ledger Error', description: "File uploaded but database entry failed." });
             } finally {
                 setIsUploading(false);
                 setUploadProgress(null);
@@ -125,7 +132,8 @@ export default function DocumentsPage() {
           }
         );
     } catch (err: any) {
-        toast({ variant: 'destructive', title: 'Process Error', description: err.message });
+        console.error("Process Initialization Error:", err);
+        toast({ variant: 'destructive', title: 'Initialization Error', description: err.message });
         setIsUploading(false);
         setUploadProgress(null);
     }
@@ -195,7 +203,7 @@ export default function DocumentsPage() {
         {/* System Readiness Diagnostic */}
         <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {[
-                { label: "Identity Sync", status: user ? "Active" : "Waiting", icon: ShieldCheck, color: "text-green-500", bg: "bg-green-500/5" },
+                { label: "Identity Sync", status: "Active", icon: ShieldCheck, color: "text-green-500", bg: "bg-green-500/5" },
                 { label: "Cloud Storage", status: storage ? "Active" : "Offline", icon: Globe, color: "text-blue-500", bg: "bg-blue-500/5" },
                 { label: "Ledger Protocol", status: profile?.role || "Verified", icon: CheckCircle2, color: "text-indigo-500", bg: "bg-indigo-500/5" }
             ].map(sys => (
@@ -229,7 +237,7 @@ export default function DocumentsPage() {
                             "flex-1 h-12 flex items-center px-4 rounded-xl border border-white/10 bg-muted/20 cursor-pointer hover:bg-muted/30 transition-colors",
                             selectedFile ? "border-primary/30" : ""
                         )}
-                        onClick={() => fileInputRef.current?.click()}
+                        onClick={() => !isUploading && fileInputRef.current?.click()}
                     >
                         <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground truncate">
                             {selectedFile ? selectedFile.name : "Select technical document..."}
@@ -244,7 +252,7 @@ export default function DocumentsPage() {
                     <div className="space-y-2">
                         <Progress value={uploadProgress} className="h-1.5" />
                         <p className="text-[10px] font-black uppercase tracking-widest text-primary text-center">
-                            {Math.round(uploadProgress)}% Verified & Encrypted
+                            {uploadProgress}% Verified & Encrypted
                         </p>
                     </div>
                 )}

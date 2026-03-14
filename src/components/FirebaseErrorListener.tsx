@@ -32,7 +32,7 @@ export function FirebaseErrorListener() {
       ];
 
       const isPublicRead = (method === 'get' || method === 'list') && 
-                          silentPublicCollections.some(col => path.includes(collection));
+                          silentPublicCollections.some(col => path.includes(col));
 
       if (isPublicRead) {
         // Log to console for background monitoring but do not show UI toast
