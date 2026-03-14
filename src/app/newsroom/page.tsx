@@ -4,11 +4,11 @@ import { useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { BackButton } from '@/components/back-button';
-import { Newspaper, Megaphone, Calendar, ArrowRight, Download, Link as LinkIcon, Share2, Search, Loader2 } from 'lucide-react';
+import { Newspaper, Megaphone, Calendar, ArrowRight, Download, Link as LinkIcon, Edit } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
-import { useFirestore, useCollection, useMemoFirebase, useDoc } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, useDoc, useUser } from '@/firebase';
 import { collection, query, orderBy, doc } from 'firebase/firestore';
 import type { PressRelease, HomepageContent } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -33,7 +33,9 @@ const defaultReleases: PressRelease[] = [
 ];
 
 export default function NewsroomPage() {
+  const { user, profile } = useUser();
   const firestore = useFirestore();
+  const isUserAdmin = user && !user.isAnonymous && (profile?.role === 'Admin' || user.email === 'dwight@volicron.com');
 
   // Fetch Newsroom Header Content
   const headerQuery = useMemoFirebase(() => (firestore ? doc(firestore, 'homepageContent', 'newsroomHeader') : null), [firestore]);
@@ -137,8 +139,20 @@ export default function NewsroomPage() {
                     <p className="text-sm font-bold">press@letnix.com</p>
                     <p className="text-xs opacity-60 mt-1">Typical response time: 2 hours</p>
                 </CardContent>
-            </aside>
+            </Card>
+        </aside>
       </div>
+
+      {isUserAdmin && (
+        <div className="fixed bottom-4 right-4 md:right-24 z-50">
+            <Button asChild size="icon" className="h-12 w-12 rounded-full shadow-2xl border-2 bg-white">
+                <Link href="/dashboard/admin/homepage">
+                    <Edit className="h-5 w-5 text-primary" />
+                    <span className="sr-only">Edit News</span>
+                </Link>
+            </Button>
+        </div>
+      )}
     </div>
   );
 }

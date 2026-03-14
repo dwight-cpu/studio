@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -7,13 +6,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, PlusCircle, Edit, Trash2, Image as ImageIcon, Link as LinkIcon, Star, Layers, Sparkles, Monitor, Quote, Users, LayoutTemplate, Building, Network, X, ArrowRight, Download, BadgeCheck, Info, Briefcase, Newspaper, PieChart, Calendar, FileText, Type } from 'lucide-react';
+import { Loader2, PlusCircle, Edit, Trash2, Image as ImageIcon, Link as LinkIcon, Star, Layers, Sparkles, Monitor, Quote, Users, Network, X, BadgeCheck, Type, Briefcase, Newspaper, PieChart, FileText } from 'lucide-react';
 import { useFirestore, useCollection, useMemoFirebase, useDoc, errorEmitter, FirestorePermissionError } from '@/firebase';
 import { collection, query, orderBy, doc, writeBatch, getDocs, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
 import type { Testimonial, HomepageFeaturedCategory, HomepageContent, LeadershipMember, JobOpening, PressRelease, InvestorReport } from '@/lib/types';
@@ -123,7 +122,7 @@ function ContentManagerCard({
     const [isSubmitting, setIsSubmitting] = useState(false);
     
     const contentDoc = useMemoFirebase(() => firestore ? doc(firestore, 'homepageContent', contentId) : null, [firestore, contentId]);
-    const { data: contentData, isLoading } = useDoc<HomepageContent>(contentDoc);
+    const { data: contentData } = useDoc<HomepageContent>(contentDoc);
 
     const form = useForm<HomepageContentFormValues>({
         resolver: zodResolver(homepageContentSchema),
@@ -364,7 +363,7 @@ function LeadershipManager() {
   const [editingMember, setEditingMember] = useState<LeadershipMember | null>(null);
 
   const teamQuery = useMemoFirebase(() => (firestore ? query(collection(firestore, 'leadershipMembers'), orderBy('order')) : null), [firestore]);
-  const { data: teamMembers, isLoading } = useCollection<LeadershipMember>(teamQuery);
+  const { data: teamMembers } = useCollection<LeadershipMember>(teamQuery);
 
   const form = useForm<LeadershipFormValues>({
     resolver: zodResolver(leadershipSchema),
@@ -480,7 +479,7 @@ function JobManager() {
   const [editingJob, setEditingJob] = useState<JobOpening | null>(null);
 
   const jobsQuery = useMemoFirebase(() => (firestore ? query(collection(firestore, 'jobOpenings'), orderBy('createdAt', 'desc')) : null), [firestore]);
-  const { data: jobs, isLoading } = useCollection<JobOpening>(jobsQuery);
+  const { data: jobs } = useCollection<JobOpening>(jobsQuery);
 
   const form = useForm<JobOpeningFormValues>({
     resolver: zodResolver(jobOpeningSchema),
@@ -517,7 +516,15 @@ function JobManager() {
 
   const handleDelete = async (id: string) => {
     if (!firestore || !confirm('Permanently remove this opening?')) return;
-    deleteDoc(doc(firestore, 'jobOpenings', id)).then(() => toast({ title: 'Opening Removed' }));
+    const docRef = doc(firestore, 'jobOpenings', id);
+    deleteDoc(docRef)
+        .then(() => toast({ title: 'Opening Removed' }))
+        .catch((e) => {
+            errorEmitter.emit('permission-error', new FirestorePermissionError({
+                path: docRef.path,
+                operation: 'delete'
+            }));
+        });
   };
 
   return (
@@ -603,7 +610,7 @@ function NewsroomManager() {
   const [editingRelease, setEditingRelease] = useState<PressRelease | null>(null);
 
   const newsQuery = useMemoFirebase(() => (firestore ? query(collection(firestore, 'pressReleases'), orderBy('createdAt', 'desc')) : null), [firestore]);
-  const { data: news, isLoading } = useCollection<PressRelease>(newsQuery);
+  const { data: news } = useCollection<PressRelease>(newsQuery);
 
   const form = useForm<PressReleaseFormValues>({
     resolver: zodResolver(pressReleaseSchema),
@@ -640,7 +647,15 @@ function NewsroomManager() {
 
   const handleDelete = async (id: string) => {
     if (!firestore || !confirm('Permanently remove this announcement?')) return;
-    deleteDoc(doc(firestore, 'pressReleases', id)).then(() => toast({ title: 'Article Purged' }));
+    const docRef = doc(firestore, 'pressReleases', id);
+    deleteDoc(docRef)
+        .then(() => toast({ title: 'Article Purged' }))
+        .catch((e) => {
+            errorEmitter.emit('permission-error', new FirestorePermissionError({
+                path: docRef.path,
+                operation: 'delete'
+            }));
+        });
   };
 
   return (
@@ -723,7 +738,7 @@ function InvestorManager() {
   const [editingReport, setEditingReport] = useState<InvestorReport | null>(null);
 
   const reportsQuery = useMemoFirebase(() => (firestore ? query(collection(firestore, 'investorReports'), orderBy('date', 'desc')) : null), [firestore]);
-  const { data: reports, isLoading } = useCollection<InvestorReport>(reportsQuery);
+  const { data: reports } = useCollection<InvestorReport>(reportsQuery);
 
   const form = useForm<InvestorReportFormValues>({
     resolver: zodResolver(investorReportSchema),
@@ -760,7 +775,15 @@ function InvestorManager() {
 
   const handleDelete = async (id: string) => {
     if (!firestore || !confirm('Permanently purge this financial record?')) return;
-    deleteDoc(doc(firestore, 'investorReports', id)).then(() => toast({ title: 'Record Purged' }));
+    const docRef = doc(firestore, 'investorReports', id);
+    deleteDoc(docRef)
+        .then(() => toast({ title: 'Record Purged' }))
+        .catch((e) => {
+            errorEmitter.emit('permission-error', new FirestorePermissionError({
+                path: docRef.path,
+                operation: 'delete'
+            }));
+        });
   };
 
   return (
@@ -882,7 +905,6 @@ function TaxonomyManager() {
                 });
             }
         } else {
-            // Import from static
             const staticList = rawProviderData[categoryName] || [];
             form.reset({
                 name: categoryName,
@@ -927,7 +949,6 @@ function TaxonomyManager() {
         deleteDoc(docRef).then(() => toast({ title: 'Taxonomy Override Purged' }));
     };
 
-    // Build unified list of categories
     const unifiedCategories = useMemo(() => {
         const dynamicNames = new Set(dynamicCats?.map(c => c.name) || []);
         const categories = allCategories.map(name => ({
@@ -937,7 +958,6 @@ function TaxonomyManager() {
             id: dynamicCats?.find(c => c.name === name)?.id
         }));
 
-        // Add any purely custom categories that aren't in the static list
         const staticNames = new Set(allCategories);
         dynamicCats?.forEach(dc => {
             if (!staticNames.has(dc.name)) {
@@ -1244,7 +1264,7 @@ function FeaturedCategoriesManager() {
   const [selectedCategories, setSelectedCategories] = useState<Set<string>>(new Set());
 
   const categoriesQuery = useMemoFirebase(() => (firestore ? query(collection(firestore, 'homepageFeaturedCategories')) : null), [firestore]);
-  const { data: featuredCategoriesFromDB, isLoading } = useCollection<HomepageFeaturedCategory>(categoriesQuery);
+  const { data: featuredCategoriesFromDB } = useCollection<HomepageFeaturedCategory>(categoriesQuery);
 
   useEffect(() => {
     if (featuredCategoriesFromDB) {

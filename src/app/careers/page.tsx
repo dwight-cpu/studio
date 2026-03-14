@@ -1,11 +1,10 @@
-
 'use client';
 
 import { useState, useMemo, useRef } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { BackButton } from '@/components/back-button';
-import { Rocket, Zap, Globe, Heart, ArrowRight, CheckCircle2, Sparkles, Loader2, FileText, Search, Filter, ShieldCheck, Cpu, Handshake, Users, UploadCloud, Link as LinkIcon, AlertCircle } from 'lucide-react';
+import { Rocket, Zap, Globe, Heart, ArrowRight, CheckCircle2, Loader2, FileText, Search, Filter, ShieldCheck, Users, UploadCloud, Link as LinkIcon, Edit } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useFirestore, useCollection, useMemoFirebase, useUser, useDoc, useStorage } from '@/firebase';
@@ -21,7 +20,7 @@ import { submitJobApplication } from '@/app/actions/career-actions';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { cn } from '@/lib/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -73,7 +72,6 @@ function ApplyDialog({ job }: { job: JobOpening }) {
         const file = event.target.files?.[0];
         if (!file || !storage || !user) return;
 
-        // Validation
         if (file.size > 10 * 1024 * 1024) {
             toast({ variant: 'destructive', title: 'File Too Large', description: 'Resume must be under 10MB.' });
             return;
@@ -226,11 +224,13 @@ const benefits = [
 ];
 
 export default function CareersPage() {
+  const { user, profile } = useUser();
   const firestore = useFirestore();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedDept, setSelectedDept] = useState('all');
   
-  // Fetch Careers Header Content
+  const isUserAdmin = user && !user.isAnonymous && (profile?.role === 'Admin' || user.email === 'dwight@volicron.com');
+
   const headerQuery = useMemoFirebase(() => (firestore ? doc(firestore, 'homepageContent', 'careersHeader') : null), [firestore]);
   const { data: headerData } = useDoc<HomepageContent>(headerQuery);
 
@@ -401,7 +401,7 @@ export default function CareersPage() {
                                             </h4>
                                             <div className="prose prose-sm prose-invert max-w-none">
                                                 <p className="text-muted-foreground text-base leading-relaxed font-medium">
-                                                    {job.description || "As a key member of the Letnix team, you will contribute to the growth and refinement of our global IT marketplace. We are looking for high-performance individuals committed to technical excellence and professional integrity."}
+                                                    {job.description || "As a key member of the Letnix team, you will contribute to the growth and refinement of our global IT marketplace."}
                                                 </p>
                                             </div>
                                         </div>
@@ -444,7 +444,7 @@ export default function CareersPage() {
 
       {/* Footer CTA */}
       <section className="bg-primary p-12 md:p-24 rounded-[3rem] shadow-2xl relative overflow-hidden">
-          <div className="absolute top-0 right-0 p-12 opacity-10"><Cpu className="h-64 w-64 text-white" /></div>
+          <div className="absolute top-0 right-0 p-12 opacity-10"><Users className="h-64 w-64 text-white" /></div>
           <div className="relative z-10 max-w-3xl space-y-8">
               <h2 className="text-4xl md:text-6xl font-black text-white uppercase italic tracking-tighter leading-none">Don't see the right role?</h2>
               <p className="text-white/80 text-xl font-medium leading-relaxed">We are always scouting for elite talent in technology architecture, enterprise sales, and AI engineering. Reach out directly to join our talent database.</p>
@@ -458,6 +458,17 @@ export default function CareersPage() {
               </div>
           </div>
       </section>
+
+      {isUserAdmin && (
+        <div className="fixed bottom-4 right-4 md:right-24 z-50">
+            <Button asChild size="icon" className="h-12 w-12 rounded-full shadow-2xl border-2 bg-white">
+                <Link href="/dashboard/admin/homepage">
+                    <Edit className="h-5 w-5 text-primary" />
+                    <span className="sr-only">Edit Careers</span>
+                </Link>
+            </Button>
+        </div>
+      )}
     </div>
   );
 }

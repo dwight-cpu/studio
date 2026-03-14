@@ -4,12 +4,12 @@ import { useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { BackButton } from '@/components/back-button';
-import { TrendingUp, ShieldCheck, FileText, Download, PieChart, Users, ArrowRight, Loader2 } from 'lucide-react';
-import { motion } from 'framer-motion';
-import { useFirestore, useCollection, useMemoFirebase, useDoc } from '@/firebase';
+import { TrendingUp, ShieldCheck, FileText, Download, PieChart, Users, ArrowRight, Edit } from 'lucide-react';
+import { useFirestore, useCollection, useMemoFirebase, useDoc, useUser } from '@/firebase';
 import { collection, query, orderBy, doc } from 'firebase/firestore';
 import type { InvestorReport, HomepageContent } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
+import Link from 'next/link';
 
 const defaultReports: InvestorReport[] = [
     { id: '1', title: "2024 Q3 Earnings Report", date: "Oct 15, 2024", type: "Earnings", downloadUrl: "#", size: "1.2 MB" },
@@ -17,7 +17,9 @@ const defaultReports: InvestorReport[] = [
 ];
 
 export default function InvestorRelationsPage() {
+  const { user, profile } = useUser();
   const firestore = useFirestore();
+  const isUserAdmin = user && !user.isAnonymous && (profile?.role === 'Admin' || user.email === 'dwight@volicron.com');
 
   // Fetch Investor Header Content
   const headerQuery = useMemoFirebase(() => (firestore ? doc(firestore, 'homepageContent', 'investorsHeader') : null), [firestore]);
@@ -137,7 +139,7 @@ export default function InvestorRelationsPage() {
             
             <Card className="bg-card/50 border-white/5">
                 <CardHeader>
-                    <CardTitle className="text-xs font-black uppercase tracking-widest">Shareholder Portal</CardTitle>
+                    <CardTitle className="text-xs font-black uppercase tracking-[0.2em]">Shareholder Portal</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <p className="text-xs text-muted-foreground font-medium leading-relaxed mb-6">Access secure voting, document archives, and direct shareholder communication tools.</p>
@@ -148,6 +150,17 @@ export default function InvestorRelationsPage() {
             </Card>
         </div>
       </div>
+
+      {isUserAdmin && (
+        <div className="fixed bottom-4 right-4 md:right-24 z-50">
+            <Button asChild size="icon" className="h-12 w-12 rounded-full shadow-2xl border-2 bg-white">
+                <Link href="/dashboard/admin/homepage">
+                    <Edit className="h-5 w-5 text-primary" />
+                    <span className="sr-only">Edit Investors</span>
+                </Link>
+            </Button>
+        </div>
+      )}
     </div>
   );
 }
@@ -157,5 +170,5 @@ function Badge({ children, variant, className }: any) {
         outline: "border-border text-muted-foreground bg-transparent",
         default: "border-transparent bg-primary text-primary-foreground"
     };
-    return <div className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors ${variants[variant || 'default']} ${className}`}>{children}</div>
+    return <div className={cn("inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors", variants[variant || 'default'], className)}>{children}</div>
 }
