@@ -1,4 +1,3 @@
-
 'use server';
 
 import { revalidatePath } from 'next/cache';
@@ -8,52 +7,15 @@ import { getAuth as getAuthAdmin } from 'firebase-admin/auth';
 import { z } from 'zod';
 
 const roleSchema = z.enum(['Admin', 'Seller', 'Buyer', 'Support']);
-const inviteUserSchema = z.object({
-  email: z.string().email(),
-  role: roleSchema,
-});
 
 /**
- * Provisions an authorized invitation in the ledger.
- * This bypasses direct Auth creation which can fail due to token issues.
- * The invited user will get their role automatically when they register.
+ * Placeholder for legacy invitation logic.
+ * Note: Invitations are now managed via client-side Firestore for better performance and reliability.
  */
 export async function inviteUser(formData: { email: string; role: string }) {
-  try {
-    const { email, role } = inviteUserSchema.parse(formData);
-    
-    initializeFirebaseAdmin();
-    const firestore = getFirestoreAdmin();
-
-    // Check if user already exists in profiles
-    const existingUserSnap = await firestore.collection('users').where('email', '==', email).limit(1).get();
-    if (!existingUserSnap.empty) {
-        return { success: false, error: 'A professional profile with this email already exists.' };
-    }
-
-    // Record the invitation intent in the ledger
-    const invitationId = email.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    const invitationRef = firestore.collection('invitations').doc(invitationId);
-    
-    const invitationData = {
-        id: invitationId,
-        email: email.toLowerCase(),
-        role: role,
-        status: 'pending',
-        createdAt: new Date(),
-    };
-
-    await invitationRef.set(invitationData, { merge: true });
-    
-    revalidatePath('/dashboard/admin/users');
-    return { success: true, message: `Invitation for ${email} anchored to ledger as ${role}.` };
-
-  } catch (error: any) {
-    console.error("Error issuing invitation:", error);
-    return { success: false, error: error.message || 'Failed to anchor invitation to ledger.' };
-  }
+    console.log("Legacy invitation action called. Redirecting to client-side logic.");
+    return { success: false, error: 'Legacy action deprecated. Use client-side invitation logic.' };
 }
-
 
 export async function updateUserRole(userId: string, role: string) {
     try {
