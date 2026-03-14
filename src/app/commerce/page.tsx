@@ -318,17 +318,6 @@ export default function CommercePage() {
       if (query) setSearchTerm(query);
   }, [searchParams]);
 
-  const handleCategoryChange = (val: string) => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (val === 'all') {
-      params.delete('category');
-    } else {
-      params.set('category', val);
-    }
-    router.push(`${pathname}?${params.toString()}`);
-    setSelectedCategory(val);
-  };
-
   const combinedCatalog = useMemo(() => {
     let baseServices = [...allGeneratedServices];
     
@@ -452,13 +441,13 @@ export default function CommercePage() {
         if (!groups[s.category]) groups[s.category] = [];
         groups[s.category].push(s);
     });
-    const sortedEntries = Object.entries(groups).sort((a, b) => a[0].localeCompare(b[0]));
-    
-    // Default expanded state should include all categories initially
-    setExpandedCategories(sortedEntries.map(([name]) => name));
-    
-    return sortedEntries;
+    return Object.entries(groups).sort((a, b) => a[0].localeCompare(b[0]));
   }, [filteredServices]);
+
+  // Sync expandedCategories with groupedServices in a side-effect, not during render
+  useEffect(() => {
+    setExpandedCategories(groupedServices.map(([name]) => name));
+  }, [groupedServices]);
 
   const handleExpandAll = () => {
     setExpandedCategories(groupedServices.map(([name]) => name));
@@ -765,7 +754,7 @@ export default function CommercePage() {
                         <h3 className="text-2xl md:text-4xl font-black font-headline uppercase italic tracking-tighter text-foreground">
                             {t.marketplace.noResults.includes('.') ? t.marketplace.noResults.split('.')[0] : t.marketplace.noResults}
                         </h3>
-                        <p className="text-base text-muted-foreground max-w-sm mt-5 font-bold uppercase tracking-widest leading-relaxed mb-12">
+                        <p className="text-base text-muted-foreground max-sm mt-5 font-bold uppercase tracking-widest leading-relaxed mb-12">
                             {t.marketplace.noResults.includes('.') ? t.marketplace.noResults.split('.')[1] : "Try adjusting your search or filters."}
                         </p>
                         

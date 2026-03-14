@@ -150,7 +150,10 @@ export default function MyOrdersPage() {
                     <TableBody>
                     {userTransactions.length > 0 ? userTransactions.map((transaction: Transaction) => {
                         const partner = transaction.buyer.id === user.uid ? transaction.service.seller : transaction.buyer;
-                        const mockHash = transaction.ledgerHash || `a${transaction.id.length}f${Math.random().toString(16).substring(2, 10)}...`;
+                        // Use deterministic hash based on ID instead of Math.random to prevent hydration mismatch
+                        const deterministicSuffix = transaction.id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0).toString(16);
+                        const mockHash = transaction.ledgerHash || `a${transaction.id.length}f${deterministicSuffix}0000...`;
+                        
                         return (
                         <TableRow key={transaction.id} className="group border-white/5 hover:bg-white/[0.02] transition-colors h-20">
                             <TableCell className="px-4 sm:px-8">

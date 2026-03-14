@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy } from "firebase/firestore";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -86,6 +86,16 @@ function AdActions({ ad }: { ad: Advertisement }) {
 }
 
 function PerformanceSparkline({ color }: { color: string }) {
+    const [isMounted, setIsMounted] = useState(false);
+    
+    useEffect(() => {
+        setIsMounted(true);
+    }, []);
+
+    if (!isMounted) {
+        return <div className="h-8 w-24 bg-muted/10 rounded animate-pulse" />;
+    }
+
     return (
         <div className="h-8 w-24">
             <ResponsiveContainer width="100%" height="100%">
