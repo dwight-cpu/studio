@@ -44,12 +44,14 @@
         "applicantUid": { "type": "string" },
         "name": { "type": "string" },
         "email": { "type": "string" },
+        "resumeSource": { "type": "string", "enum": ["file", "link"] },
         "resumeUrl": { "type": "string" },
+        "resumeStoragePath": { "type": "string" },
         "coverLetter": { "type": "string" },
         "status": { "type": "string", "enum": ["pending", "reviewed", "rejected", "accepted"] },
         "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["id", "jobId", "applicantUid", "name", "email", "status", "createdAt"]
+      "required": ["id", "jobId", "applicantUid", "name", "email", "resumeSource", "status", "createdAt"]
     },
     "Conversation": {
       "title": "Conversation",

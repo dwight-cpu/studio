@@ -1,3 +1,4 @@
+
 'use server';
 
 import { revalidatePath } from 'next/cache';
@@ -11,7 +12,9 @@ const applicationSchema = z.object({
   applicantUid: z.string(),
   name: z.string().min(2, 'Name is required'),
   email: z.string().email('Valid email is required'),
-  resumeUrl: z.string().url('Valid resume link required'),
+  resumeSource: z.enum(['file', 'link']),
+  resumeUrl: z.string().optional(),
+  resumeStoragePath: z.string().optional(),
   coverLetter: z.string().min(10, 'Cover letter must be at least 10 characters'),
 });
 

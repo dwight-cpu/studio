@@ -1,3 +1,4 @@
+
 'use client';
 import { useState, useEffect, useMemo } from 'react';
 import {
@@ -18,7 +19,7 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Activity, MessageSquare, DollarSign, Loader2, Clock, TrendingUp, ShoppingCart, UserPlus, FileText, CheckCircle2 } from 'lucide-react';
+import { Activity, MessageSquare, DollarSign, Loader2, Clock, TrendingUp, ShoppingCart, UserPlus, FileText, CheckCircle2, Download, ExternalLink } from 'lucide-react';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, limit } from 'firebase/firestore';
 import Link from 'next/link';
@@ -187,7 +188,7 @@ function AdminDashboard({ user }: { user: FirebaseUser | null }) {
                                 <TableRow className="border-white/5 bg-muted/10 h-12">
                                     <TableHead className="px-8 text-[9px] font-black uppercase tracking-widest">Candidate</TableHead>
                                     <TableHead className="text-[9px] font-black uppercase tracking-widest">Target Role</TableHead>
-                                    <TableHead className="text-right px-8 text-[9px] font-black uppercase tracking-widest">Action</TableHead>
+                                    <TableHead className="text-right px-8 text-[9px] font-black uppercase tracking-widest">Resume</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -200,7 +201,13 @@ function AdminDashboard({ user }: { user: FirebaseUser | null }) {
                                         <TableCell className="text-xs font-black uppercase text-primary/80">{app.jobTitle}</TableCell>
                                         <TableCell className="text-right px-8">
                                             <Button size="sm" variant="ghost" className="h-8 font-black text-[9px] uppercase tracking-widest" asChild>
-                                                <Link href={app.resumeUrl} target="_blank">View Resume</Link>
+                                                <Link href={app.resumeUrl || '#'} target="_blank">
+                                                    {app.resumeSource === 'file' ? (
+                                                        <><Download className="mr-1.5 h-3 w-3" /> Download</>
+                                                    ) : (
+                                                        <><ExternalLink className="mr-1.5 h-3 w-3" /> View Profile</>
+                                                    )}
+                                                </Link>
                                             </Button>
                                         </TableCell>
                                     </TableRow>

@@ -124,6 +124,21 @@ export type Advertisement = {
   createdAt: any; // Firestore Timestamp
 };
 
+export type JobApplication = {
+  id: string;
+  jobId: string;
+  jobTitle: string;
+  applicantUid: string;
+  name: string;
+  email: string;
+  resumeSource: 'file' | 'link';
+  resumeUrl?: string;
+  resumeStoragePath?: string;
+  coverLetter?: string;
+  status: 'pending' | 'reviewed' | 'rejected' | 'accepted';
+  createdAt: any;
+};
+
 export type ServiceCategory = 
   | 'SD-WAN'
   | 'Data Center Services'

@@ -1,14 +1,16 @@
+
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { BackButton } from '@/components/back-button';
-import { Rocket, Zap, Globe, Heart, ArrowRight, CheckCircle2, Sparkles, Loader2, FileText, Search, Filter, ShieldCheck, Cpu, Handshake, Users } from 'lucide-react';
+import { Rocket, Zap, Globe, Heart, ArrowRight, CheckCircle2, Sparkles, Loader2, FileText, Search, Filter, ShieldCheck, Cpu, Handshake, Users, UploadCloud, Link as LinkIcon, AlertCircle } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useFirestore, useCollection, useMemoFirebase, useUser, useDoc } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, useUser, useDoc, useStorage } from '@/firebase';
 import { collection, query, orderBy, doc } from 'firebase/firestore';
+import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 import type { JobOpening, HomepageContent } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
@@ -24,31 +26,82 @@ import { cn } from '@/lib/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Progress } from '@/components/ui/progress';
 
 const applicationSchema = z.object({
   name: z.string().min(2, 'Name is required'),
   email: z.string().email('Valid email is required'),
-  resumeUrl: z.string().url('Please provide a link to your resume (Drive, Dropbox, etc.)'),
+  resumeSource: z.enum(['file', 'link']),
+  resumeUrl: z.string().optional(),
+  resumeStoragePath: z.string().optional(),
   coverLetter: z.string().min(10, 'Cover letter must be at least 10 characters'),
+}).refine(data => {
+    if (data.resumeSource === 'link') return !!data.resumeUrl && data.resumeUrl.length > 0;
+    if (data.resumeSource === 'file') return !!data.resumeStoragePath && data.resumeStoragePath.length > 0;
+    return false;
+}, {
+    message: "Resume asset is required.",
+    path: ["resumeSource"]
 });
 
 type ApplicationValues = z.infer<typeof applicationSchema>;
 
 function ApplyDialog({ job }: { job: JobOpening }) {
     const { user } = useUser();
+    const storage = useStorage();
     const { toast } = useToast();
     const [isOpen, setIsOpen] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+    const [resumeSource, setResumeSource] = useState<'file' | 'link'>('file');
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
     const form = useForm<ApplicationValues>({
         resolver: zodResolver(applicationSchema),
         defaultValues: {
             name: user?.displayName || '',
             email: user?.email || '',
+            resumeSource: 'file',
             resumeUrl: '',
+            resumeStoragePath: '',
             coverLetter: '',
         }
     });
+
+    const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (!file || !storage || !user) return;
+
+        // Validation
+        if (file.size > 10 * 1024 * 1024) {
+            toast({ variant: 'destructive', title: 'File Too Large', description: 'Resume must be under 10MB.' });
+            return;
+        }
+
+        const storagePath = `resumes/${user.uid}/${crypto.randomUUID()}-${file.name}`;
+        const storageRef = ref(storage, storagePath);
+        const uploadTask = uploadBytesResumable(storageRef, file);
+
+        uploadTask.on('state_changed',
+            (snapshot) => {
+                const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+                setUploadProgress(progress);
+            },
+            (error) => {
+                console.error("Upload error:", error);
+                toast({ variant: 'destructive', title: 'Upload Failed', description: error.message });
+                setUploadProgress(null);
+            },
+            async () => {
+                const downloadUrl = await getDownloadURL(uploadTask.snapshot.ref);
+                form.setValue('resumeUrl', downloadUrl);
+                form.setValue('resumeStoragePath', storagePath);
+                setUploadProgress(null);
+                toast({ title: 'Resume Anchored', description: 'Document successfully registered to deployment stream.' });
+            }
+        );
+    };
 
     const onSubmit = async (values: ApplicationValues) => {
         if (!user) {
@@ -80,7 +133,7 @@ function ApplyDialog({ job }: { job: JobOpening }) {
                     Apply for this Role
                 </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-md rounded-3xl">
+            <DialogContent className="sm:max-w-md rounded-3xl overflow-hidden">
                 <DialogHeader>
                     <DialogTitle className="font-black uppercase italic tracking-tight text-2xl">Apply: {job.title}</DialogTitle>
                     <DialogDescription className="font-bold text-[10px] uppercase tracking-widest text-primary/60">
@@ -89,20 +142,71 @@ function ApplyDialog({ job }: { job: JobOpening }) {
                 </DialogHeader>
                 <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4">
-                        <FormField control={form.control} name="name" render={({ field }) => (
-                            <FormItem><FormLabel className="text-[10px] font-black uppercase">Full Name</FormLabel><FormControl><Input placeholder="Jane Doe" {...field} /></FormControl><FormMessage /></FormItem>
-                        )} />
-                        <FormField control={form.control} name="email" render={({ field }) => (
-                            <FormItem><FormLabel className="text-[10px] font-black uppercase">Professional Email</FormLabel><FormControl><Input type="email" placeholder="jane@company.com" {...field} /></FormControl><FormMessage /></FormItem>
-                        )} />
-                        <FormField control={form.control} name="resumeUrl" render={({ field }) => (
-                            <FormItem><FormLabel className="text-[10px] font-black uppercase">Resume Link (PDF/LinkedIn)</FormLabel><FormControl><Input placeholder="https://..." {...field} /></FormControl><FormMessage /></FormItem>
-                        )} />
+                        <div className="grid grid-cols-2 gap-4">
+                            <FormField control={form.control} name="name" render={({ field }) => (
+                                <FormItem><FormLabel className="text-[10px] font-black uppercase">Full Name</FormLabel><FormControl><Input placeholder="Jane Doe" {...field} /></FormControl><FormMessage /></FormItem>
+                            )} />
+                            <FormField control={form.control} name="email" render={({ field }) => (
+                                <FormItem><FormLabel className="text-[10px] font-black uppercase">Email</FormLabel><FormControl><Input type="email" placeholder="jane@company.com" {...field} /></FormControl><FormMessage /></FormItem>
+                            )} />
+                        </div>
+
+                        <div className="space-y-3">
+                            <FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Resume Specification</FormLabel>
+                            <Tabs value={resumeSource} onValueChange={(v) => { setResumeSource(v as 'file' | 'link'); form.setValue('resumeSource', v as 'file' | 'link'); }} className="w-full">
+                                <TabsList className="grid grid-cols-2 w-full mb-4 bg-muted/20 rounded-xl p-1">
+                                    <TabsTrigger value="file" className="rounded-lg font-bold text-[10px] uppercase tracking-wider h-9"><UploadCloud className="mr-2 h-3.5 w-3.5" /> Hard Drive</TabsTrigger>
+                                    <TabsTrigger value="link" className="rounded-lg font-bold text-[10px] uppercase tracking-wider h-9"><LinkIcon className="mr-2 h-3.5 w-3.5" /> LinkedIn/Cloud</TabsTrigger>
+                                </TabsList>
+                                <TabsContent value="file" className="mt-0">
+                                    <div className={cn(
+                                        "relative border-2 border-dashed rounded-2xl p-6 transition-all flex flex-col items-center justify-center gap-3",
+                                        form.watch('resumeStoragePath') ? "bg-primary/5 border-primary/30" : "bg-muted/5 border-white/10"
+                                    )}>
+                                        <Input type="file" ref={fileInputRef} onChange={handleFileUpload} className="hidden" accept=".pdf,.doc,.docx" />
+                                        {uploadProgress !== null ? (
+                                            <div className="w-full space-y-2">
+                                                <Progress value={uploadProgress} className="h-1.5" />
+                                                <p className="text-[9px] font-black uppercase text-center text-primary">Synchronizing: {Math.round(uploadProgress)}%</p>
+                                            </div>
+                                        ) : form.watch('resumeStoragePath') ? (
+                                            <>
+                                                <div className="bg-primary/10 p-2 rounded-lg"><FileText className="h-6 w-6 text-primary" /></div>
+                                                <p className="text-[10px] font-bold text-primary uppercase">Resume Attached Successfully</p>
+                                                <Button type="button" variant="ghost" size="sm" onClick={() => fileInputRef.current?.click()} className="text-[9px] font-black uppercase text-muted-foreground hover:bg-white/5">Replace File</Button>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <UploadCloud className="h-8 w-8 text-muted-foreground/30" />
+                                                <p className="text-[10px] font-bold text-muted-foreground uppercase text-center">Drag & drop or browse for PDF/DOCX</p>
+                                                <Button type="button" variant="outline" size="sm" onClick={() => fileInputRef.current?.click()} className="text-[10px] font-black uppercase tracking-widest border-primary/20 text-primary">Select from hard drive</Button>
+                                            </>
+                                        )}
+                                    </div>
+                                </TabsContent>
+                                <TabsContent value="link" className="mt-0">
+                                    <FormField control={form.control} name="resumeUrl" render={({ field }) => (
+                                        <FormItem>
+                                            <FormControl>
+                                                <div className="relative">
+                                                    <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary opacity-50" />
+                                                    <Input placeholder="https://linkedin.com/in/yourprofile" className="pl-10 h-12 bg-muted/20 border-none ring-1 ring-white/10" {...field} />
+                                                </div>
+                                            </FormControl>
+                                            <FormDescription className="text-[9px] font-bold uppercase tracking-widest pt-1">Provide a link to your LinkedIn profile or a public Dropbox/Drive file.</FormDescription>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )} />
+                                </TabsContent>
+                            </Tabs>
+                        </div>
+
                         <FormField control={form.control} name="coverLetter" render={({ field }) => (
-                            <FormItem><FormLabel className="text-[10px] font-black uppercase">Statement of Interest</FormLabel><FormControl><Textarea placeholder="Why Letnix?" className="min-h-[100px] resize-none" {...field} /></FormControl><FormMessage /></FormItem>
+                            <FormItem><FormLabel className="text-[10px] font-black uppercase">Statement of Interest</FormLabel><FormControl><Textarea placeholder="Why Letnix?" className="min-h-[80px] resize-none" {...field} /></FormControl><FormMessage /></FormItem>
                         )} />
+                        
                         <DialogFooter className="pt-4">
-                            <Button type="submit" disabled={isSubmitting} className="w-full font-black uppercase tracking-widest text-xs h-14 shadow-xl shadow-primary/20">
+                            <Button type="submit" disabled={isSubmitting || !!uploadProgress} className="w-full font-black uppercase tracking-widest text-xs h-14 shadow-xl shadow-primary/20">
                                 {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Rocket className="mr-2 h-4 w-4" />}
                                 Submit to Registry
                             </Button>
