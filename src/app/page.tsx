@@ -101,21 +101,24 @@ export default function HomePage() {
         title: t.howItWorks.step1Title,
         description: t.howItWorks.step1Desc,
         iconColor: "text-blue-600",
-        iconBg: "bg-blue-50"
+        iconBg: "bg-blue-50",
+        href: "/match"
     },
     {
         icon: Sparkles,
         title: t.howItWorks.step2Title,
         description: t.howItWorks.step2Desc,
         iconColor: "text-indigo-600",
-        iconBg: "bg-indigo-50"
+        iconBg: "bg-indigo-50",
+        href: "/match"
     },
     {
         icon: Handshake,
         title: t.howItWorks.step3Title,
         description: t.howItWorks.step3Desc,
         iconColor: "text-cyan-600",
-        iconBg: "bg-cyan-50"
+        iconBg: "bg-cyan-50",
+        href: "/commerce"
     }
   ], [t]);
 
@@ -196,18 +199,22 @@ export default function HomePage() {
                         </Button>
                     </div>
 
-                    {/* Roadmap Icons Section - Moved below buttons */}
+                    {/* Roadmap Icons Section - Now Interactive */}
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
                         {howItWorksSteps.map((step, i) => (
-                            <div key={i} className="flex flex-col gap-4">
-                                <div className={cn("w-14 h-14 rounded-2xl flex items-center justify-center border-2", step.iconBg, step.iconColor, "border-white shadow-sm ring-1 ring-black/5 shrink-0")}>
-                                    <step.icon className="h-7 w-7" />
+                            <Link key={i} href={step.href} className="flex flex-col gap-4 group/step hover:translate-y-[-2px] transition-all duration-300">
+                                <div className={cn(
+                                    "w-14 h-14 rounded-2xl flex items-center justify-center border-2", 
+                                    step.iconBg, step.iconColor, 
+                                    "border-white shadow-sm ring-1 ring-black/5 shrink-0 group-hover/step:border-primary/20 group-hover/step:shadow-md transition-all"
+                                )}>
+                                    <step.icon className="h-7 w-7 group-hover/step:scale-110 transition-transform" />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <p className="text-sm font-black uppercase leading-tight tracking-tight text-foreground">{step.title.split('. ')[1]}</p>
+                                    <p className="text-sm font-black uppercase leading-tight tracking-tight text-foreground group-hover/step:text-primary transition-colors">{step.title.split('. ')[1]}</p>
                                     <p className="text-xs text-muted-foreground font-medium leading-relaxed">{step.description}</p>
                                 </div>
-                            </div>
+                            </Link>
                         ))}
                     </div>
                 </div>

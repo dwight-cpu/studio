@@ -8,7 +8,7 @@ import { useToast } from '@/hooks/use-toast';
 /**
  * Listens for globally emitted 'permission-error' events.
  * Displays a non-intrusive toast instead of throwing a disruptive full-page error.
- * Includes de-duplication logic to prevent error spam from recurring listeners.
+ * Includes de-duplication and strategic silence for public metadata collections.
  */
 export function FirebaseErrorListener() {
   const { toast } = useToast();
@@ -18,6 +18,27 @@ export function FirebaseErrorListener() {
     const handleError = (error: FirestorePermissionError) => {
       const now = Date.now();
       const path = error.request.path;
+      const method = error.request.method;
+
+      // Silence-list for public collections that have robust local fallbacks.
+      // Failing to read these shouldn't disrupt the end-user experience.
+      const silentPublicCollections = [
+        'homepageFeaturedCategories',
+        'homepageContent',
+        'testimonials',
+        'leadershipMembers',
+        'companies',
+        'sharedFiles'
+      ];
+
+      const isPublicRead = (method === 'get' || method === 'list') && 
+                          silentPublicCollections.some(col => path.includes(collection));
+
+      if (isPublicRead) {
+        // Log to console for background monitoring but do not show UI toast
+        console.info("Silenced public metadata sync error:", path);
+        return;
+      }
 
       // Prevent spam: Don't show the same error for the same path more than once every 10 seconds
       if (
