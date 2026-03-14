@@ -33,7 +33,9 @@ import {
   Newspaper, 
   PieChart, 
   FileText,
-  LayoutTemplate 
+  LayoutTemplate,
+  CheckCircle2,
+  Database
 } from 'lucide-react';
 import { useFirestore, useCollection, useMemoFirebase, useDoc, errorEmitter, FirestorePermissionError } from '@/firebase';
 import { collection, query, orderBy, doc, writeBatch, getDocs, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
@@ -440,7 +442,7 @@ function LeadershipManager() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h3 className="text-xl font-black uppercase italic">Executive Management</h3>
-        <Button onClick={() => handleOpenDialog()} size="sm" className="font-bold uppercase tracking-widest text-[11px] h-10 px-6">
+        <Button onClick={() => handleOpenDialog()} size="sm" className="font-bold uppercase tracking-widest text-[11px] h-10 px-6 shadow-lg shadow-primary/20">
             <PlusCircle className="mr-2 h-4 w-4" /> Add Member
         </Button>
       </div>
@@ -455,8 +457,8 @@ function LeadershipManager() {
                     <CardDescription className="text-xs font-black uppercase text-primary tracking-widest">{member.title}</CardDescription>
                 </CardHeader>
                 <CardFooter className="bg-muted/10 p-2 justify-end gap-2">
-                    <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => handleOpenDialog(member)}><Edit className="h-4 w-4" /></Button>
-                    <Button variant="ghost" size="icon" className="h-9 w-9 text-destructive" onClick={() => handleDelete(member.id)}><Trash2 className="h-4 w-4" /></Button>
+                    <Button variant="ghost" size="icon" className="h-9 w-9 hover:bg-primary/10" onClick={() => handleOpenDialog(member)}><Edit className="h-4 w-4" /></Button>
+                    <Button variant="ghost" size="icon" className="h-9 w-9 text-destructive hover:bg-destructive/10" onClick={() => handleDelete(member.id)}><Trash2 className="h-4 w-4" /></Button>
                 </CardFooter>
             </Card>
         ))}
@@ -501,7 +503,7 @@ function JobManager() {
   const [editingJob, setEditingJob] = useState<JobOpening | null>(null);
 
   const jobsQuery = useMemoFirebase(() => (firestore ? query(collection(firestore, 'jobOpenings'), orderBy('createdAt', 'desc')) : null), [firestore]);
-  const { data: jobs } = useCollection<JobOpening>(jobsQuery);
+  const { data: jobs, isLoading } = useCollection<JobOpening>(jobsQuery);
 
   const form = useForm<JobOpeningFormValues>({
     resolver: zodResolver(jobOpeningSchema),
@@ -523,7 +525,7 @@ function JobManager() {
     
     setDoc(docRef, { ...values, id: docId, createdAt: serverTimestamp() }, { merge: true })
         .then(() => {
-            toast({ title: job ? 'Position Updated' : 'Job Published' });
+            toast({ title: editingJob ? 'Position Updated' : 'Job Published' });
             setIsDialogOpen(false);
         })
         .catch(async (e) => {
@@ -549,61 +551,99 @@ function JobManager() {
         });
   };
 
+  const seedSampleJobs = async () => {
+      if (!firestore) return;
+      setIsSubmitting(true);
+      const batch = writeBatch(firestore);
+      const sampleData = [
+          { title: "Senior Infrastructure Architect", department: "Engineering", location: "Remote", type: "Full-time", description: "Design next-gen enterprise IT procurement engines." },
+          { title: "Enterprise Account Executive", department: "Sales", location: "New York, NY", type: "Full-time", description: "Scale global marketplace revenue streams." },
+          { title: "Technical Support Specialist", department: "Support", location: "London, UK", type: "Contract", description: "Provide expert-level assistance to ecosystem buyers." }
+      ];
+
+      sampleData.forEach(job => {
+          const docRef = doc(collection(firestore, 'jobOpenings'));
+          batch.set(docRef, { ...job, id: docRef.id, createdAt: serverTimestamp() });
+      });
+
+      await batch.commit()
+        .then(() => toast({ title: 'Sample Roles Seeded', description: '3 professional roles added to the registry.' }))
+        .finally(() => setIsSubmitting(false));
+  };
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h3 className="text-xl font-black uppercase italic">Career Opportunities</h3>
-        <Button onClick={() => handleOpenDialog()} size="sm" className="font-bold uppercase tracking-widest text-[11px] h-10 px-6">
-            <PlusCircle className="mr-2 h-4 w-4" /> Post Opening
-        </Button>
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+            <h3 className="text-xl font-black uppercase italic tracking-tight">Career Opportunities</h3>
+            <p className="text-sm text-muted-foreground font-medium">Manage the global recruitment registry.</p>
+        </div>
+        <div className="flex items-center gap-3">
+            <Button variant="outline" onClick={seedSampleJobs} disabled={isSubmitting} className="h-10 px-6 font-bold uppercase tracking-widest text-[10px] border-primary/20 text-primary">
+                {isSubmitting ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> : <Database className="mr-2 h-3.5 w-3.5" />}
+                Seed Samples
+            </Button>
+            <Button onClick={() => handleOpenDialog()} size="sm" className="font-bold uppercase tracking-widest text-[11px] h-10 px-6 shadow-lg shadow-primary/20">
+                <PlusCircle className="mr-2 h-4 w-4" /> Post Opening
+            </Button>
+        </div>
       </div>
       <div className="grid gap-4">
-        {jobs?.map(job => (
-            <Card key={job.id} className="bg-card/50 border-white/5 shadow-xl group">
-                <CardContent className="p-6 flex flex-col sm:flex-row items-center justify-between gap-6">
-                    <div className="flex-1">
-                        <h4 className="text-lg font-bold uppercase tracking-tight">{job.title}</h4>
-                        <div className="flex gap-3 text-[10px] font-black uppercase tracking-widest text-muted-foreground mt-1">
-                            <span>{job.department}</span>
-                            <span className="opacity-30">•</span>
-                            <span>{job.location}</span>
-                            <span className="opacity-30">•</span>
-                            <span className="text-primary">{job.type}</span>
+        {isLoading ? (
+            [...Array(2)].map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-2xl" />)
+        ) : jobs && jobs.length > 0 ? (
+            jobs.map(job => (
+                <Card key={job.id} className="bg-card/50 border-white/5 shadow-xl group hover:border-primary/20 transition-all">
+                    <CardContent className="p-6 flex flex-col sm:flex-row items-center justify-between gap-6">
+                        <div className="flex-1 min-w-0">
+                            <h4 className="text-lg font-bold uppercase tracking-tight truncate">{job.title}</h4>
+                            <div className="flex gap-3 text-[10px] font-black uppercase tracking-widest text-muted-foreground mt-1">
+                                <span>{job.department}</span>
+                                <span className="opacity-30">•</span>
+                                <span>{job.location}</span>
+                                <span className="opacity-30">•</span>
+                                <span className="text-primary">{job.type}</span>
+                            </div>
                         </div>
-                        {job.description && (
-                            <p className="text-xs text-muted-foreground mt-3 line-clamp-2 italic font-medium">"{job.description}"</p>
-                        )}
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Button variant="ghost" size="icon" onClick={() => handleOpenDialog(job)}><Edit className="h-4 w-4" /></Button>
-                        <Button variant="ghost" size="icon" className="text-destructive" onClick={() => handleDelete(job.id)}><Trash2 className="h-4 w-4" /></Button>
-                    </div>
-                </CardContent>
-            </Card>
-        ))}
+                        <div className="flex items-center gap-2 bg-muted/20 p-1.5 rounded-xl border border-white/5">
+                            <Button variant="ghost" size="icon" className="h-9 w-9 hover:bg-primary/10 hover:text-primary" onClick={() => handleOpenDialog(job)}>
+                                <Edit className="h-4 w-4" />
+                            </Button>
+                            <Button variant="ghost" size="icon" className="h-9 w-9 text-destructive hover:bg-destructive/10" onClick={() => handleDelete(job.id)}>
+                                <Trash2 className="h-4 w-4" />
+                            </Button>
+                        </div>
+                    </CardContent>
+                </Card>
+            ))
+        ) : (
+            <div className="py-12 text-center bg-muted/10 rounded-3xl border border-dashed border-white/10">
+                <p className="text-xs font-bold uppercase text-muted-foreground/40">Zero alignment found in registry. Seed samples to begin testing.</p>
+            </div>
+        )}
       </div>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="max-w-xl">
+        <DialogContent className="max-w-xl rounded-3xl">
           <DialogHeader><DialogTitle className="uppercase italic font-black">Position Details</DialogTitle></DialogHeader>
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-4">
+            <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-4 pt-4">
               <FormField control={form.control} name="title" render={({ field }) => (
-                  <FormItem><FormLabel className="text-xs font-bold uppercase">Role Title</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+                  <FormItem><FormLabel className="text-xs font-bold uppercase">Role Title</FormLabel><FormControl><Input className="h-12 bg-muted/20 border-none ring-1 ring-white/10" {...field} /></FormControl></FormItem>
               )} />
               <div className="grid grid-cols-2 gap-4">
                 <FormField control={form.control} name="department" render={({ field }) => (
-                    <FormItem><FormLabel className="text-xs font-bold uppercase">Department</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+                    <FormItem><FormLabel className="text-xs font-bold uppercase">Department</FormLabel><FormControl><Input className="h-12 bg-muted/20 border-none ring-1 ring-white/10" {...field} /></FormControl></FormItem>
                 )} />
                 <FormField control={form.control} name="location" render={({ field }) => (
-                    <FormItem><FormLabel className="text-xs font-bold uppercase">Location</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+                    <FormItem><FormLabel className="text-xs font-bold uppercase">Location</FormLabel><FormControl><Input className="h-12 bg-muted/20 border-none ring-1 ring-white/10" {...field} /></FormControl></FormItem>
                 )} />
               </div>
               <FormField control={form.control} name="type" render={({ field }) => (
                 <FormItem>
                     <FormLabel className="text-xs font-bold uppercase">Employment Type</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                        <FormControl><SelectTrigger className="h-12 bg-muted/20 border-none ring-1 ring-white/10"><SelectValue /></SelectTrigger></FormControl>
                         <SelectContent>
                             <SelectItem value="Full-time">Full-time</SelectItem>
                             <SelectItem value="Part-time">Part-time</SelectItem>
@@ -613,9 +653,9 @@ function JobManager() {
                 </FormItem>
               )} />
               <FormField control={form.control} name="description" render={({ field }) => (
-                <FormItem><FormLabel className="text-xs font-bold uppercase">Job Description / Responsibilities</FormLabel><FormControl><Textarea className="min-h-[120px]" {...field} /></FormControl></FormItem>
+                <FormItem><FormLabel className="text-xs font-bold uppercase">Job Description / Responsibilities</FormLabel><FormControl><Textarea className="min-h-[120px] bg-muted/20 border-none ring-1 ring-white/10" {...field} /></FormControl></FormItem>
               )} />
-              <DialogFooter><Button type="submit" disabled={isSubmitting} className="font-bold uppercase tracking-widest text-[11px] h-11 px-8">Sync Record</Button></DialogFooter>
+              <DialogFooter className="pt-4"><Button type="submit" disabled={isSubmitting} className="w-full font-black uppercase tracking-widest text-[11px] h-14 shadow-xl shadow-primary/20">Sync Record</Button></DialogFooter>
             </form>
           </Form>
         </DialogContent>
@@ -632,7 +672,7 @@ function NewsroomManager() {
   const [editingRelease, setEditingRelease] = useState<PressRelease | null>(null);
 
   const newsQuery = useMemoFirebase(() => (firestore ? query(collection(firestore, 'pressReleases'), orderBy('createdAt', 'desc')) : null), [firestore]);
-  const { data: news } = useCollection<PressRelease>(newsQuery);
+  const { data: news, isLoading } = useCollection<PressRelease>(newsQuery);
 
   const form = useForm<PressReleaseFormValues>({
     resolver: zodResolver(pressReleaseSchema),
@@ -680,17 +720,43 @@ function NewsroomManager() {
         });
   };
 
+  const seedSampleNews = async () => {
+      if (!firestore) return;
+      setIsSubmitting(true);
+      const batch = writeBatch(firestore);
+      const sampleNews = [
+          { title: "Letnix Announces $50M Series B Funding", category: "Corporate", excerpt: "Accelerating the AI procurement engine for global markets.", imageUrl: "https://picsum.photos/seed/news1/600/400", date: "2024-11-12" },
+          { title: "Strategic Partnership with Cisco Meraki", category: "Partnership", excerpt: "Simplifying edge infrastructure sourcing for enterprises.", imageUrl: "https://picsum.photos/seed/news2/600/400", date: "2024-10-28" }
+      ];
+
+      sampleNews.forEach(article => {
+          const docRef = doc(collection(firestore, 'pressReleases'));
+          batch.set(docRef, { ...article, id: docRef.id, createdAt: serverTimestamp() });
+      });
+
+      await batch.commit()
+        .then(() => toast({ title: 'News Samples Seeded' }))
+        .finally(() => setIsSubmitting(false));
+  };
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
         <h3 className="text-xl font-black uppercase italic">Global Newsroom</h3>
-        <Button onClick={() => handleOpenDialog()} size="sm" className="font-bold uppercase tracking-widest text-[11px] h-10 px-6">
-            <PlusCircle className="mr-2 h-4 w-4" /> New Release
-        </Button>
+        <div className="flex items-center gap-3">
+            <Button variant="outline" onClick={seedSampleNews} disabled={isSubmitting} className="h-10 px-6 font-bold uppercase tracking-widest text-[10px] border-primary/20 text-primary">
+                Seed News
+            </Button>
+            <Button onClick={() => handleOpenDialog()} size="sm" className="font-bold uppercase tracking-widest text-[11px] h-10 px-6 shadow-lg shadow-primary/20">
+                <PlusCircle className="mr-2 h-4 w-4" /> New Release
+            </Button>
+        </div>
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {news?.map(release => (
-            <Card key={release.id} className="overflow-hidden border-none shadow-lg bg-card/50 group">
+        {isLoading ? (
+            [...Array(2)].map((_, i) => <Skeleton key={i} className="h-32 w-full rounded-2xl" />)
+        ) : news?.map(release => (
+            <Card key={release.id} className="overflow-hidden border-none shadow-lg bg-card/50 group hover:border-primary/20 transition-all">
                 <div className="grid sm:grid-cols-3">
                     <div className="relative aspect-video sm:aspect-auto">
                         <Image src={release.imageUrl} alt={release.title} fill className="object-cover grayscale group-hover:grayscale-0 transition-all duration-500" />
@@ -701,9 +767,9 @@ function NewsroomManager() {
                             <span className="text-[9px] font-bold text-muted-foreground">{release.date}</span>
                         </div>
                         <h4 className="text-sm font-bold uppercase leading-tight line-clamp-2">{release.title}</h4>
-                        <div className="flex justify-end gap-1 pt-2">
-                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleOpenDialog(release)}><Edit className="h-3.5 w-3.5" /></Button>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => handleDelete(release.id)}><Trash2 className="h-3.5 w-3.5" /></Button>
+                        <div className="flex justify-end gap-1 pt-2 bg-muted/10 rounded-lg">
+                            <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-primary/10 hover:text-primary" onClick={() => handleOpenDialog(release)}><Edit className="h-3.5 w-3.5" /></Button>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:bg-destructive/10" onClick={() => handleDelete(release.id)}><Trash2 className="h-3.5 w-3.5" /></Button>
                         </div>
                     </div>
                 </div>
@@ -712,22 +778,22 @@ function NewsroomManager() {
       </div>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-lg rounded-3xl">
           <DialogHeader><DialogTitle className="uppercase italic font-black">Release Editor</DialogTitle></DialogHeader>
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-4">
+            <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-4 pt-4">
               <FormField control={form.control} name="title" render={({ field }) => (
-                  <FormItem><FormLabel className="text-xs font-bold uppercase">Headline</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+                  <FormItem><FormLabel className="text-xs font-bold uppercase">Headline</FormLabel><FormControl><Input className="h-12 bg-muted/20 border-none ring-1 ring-white/10" {...field} /></FormControl></FormItem>
               )} />
               <div className="grid grid-cols-2 gap-4">
                 <FormField control={form.control} name="date" render={({ field }) => (
-                    <FormItem><FormLabel className="text-xs font-bold uppercase">Date</FormLabel><FormControl><Input type="date" {...field} /></FormControl></FormItem>
+                    <FormItem><FormLabel className="text-xs font-bold uppercase">Date</FormLabel><FormControl><Input type="date" className="h-12 bg-muted/20 border-none ring-1 ring-white/10" {...field} /></FormControl></FormItem>
                 )} />
                 <FormField control={form.control} name="category" render={({ field }) => (
                     <FormItem>
                         <FormLabel className="text-xs font-bold uppercase">Category</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                            <FormControl><SelectTrigger className="h-12 bg-muted/20 border-none ring-1 ring-white/10"><SelectValue /></SelectTrigger></FormControl>
                             <SelectContent>
                                 <SelectItem value="Corporate">Corporate</SelectItem>
                                 <SelectItem value="Partnership">Partnership</SelectItem>
@@ -738,12 +804,12 @@ function NewsroomManager() {
                 )} />
               </div>
               <FormField control={form.control} name="excerpt" render={({ field }) => (
-                <FormItem><FormLabel className="text-xs font-bold uppercase">Narrative Excerpt</FormLabel><FormControl><Textarea className="min-h-[80px]" {...field} /></FormControl></FormItem>
+                <FormItem><FormLabel className="text-xs font-bold uppercase">Narrative Excerpt</FormLabel><FormControl><Textarea className="min-h-[80px] bg-muted/20 border-none ring-1 ring-white/10" {...field} /></FormControl></FormItem>
               )} />
               <FormField control={form.control} name="imageUrl" render={({ field }) => (
-                <FormItem><FormLabel className="text-xs font-bold uppercase">Cover Image URL</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+                <FormItem><FormLabel className="text-xs font-bold uppercase">Cover Image URL</FormLabel><FormControl><Input className="h-12 bg-muted/20 border-none ring-1 ring-white/10" {...field} /></FormControl></FormItem>
               )} />
-              <DialogFooter><Button type="submit" disabled={isSubmitting} className="font-bold uppercase tracking-widest text-[11px] h-11 px-8">Dispatch News</Button></DialogFooter>
+              <DialogFooter className="pt-4"><Button type="submit" disabled={isSubmitting} className="w-full font-black uppercase tracking-widest text-[11px] h-14 shadow-xl shadow-primary/20">Dispatch News</Button></DialogFooter>
             </form>
           </Form>
         </DialogContent>
@@ -760,7 +826,7 @@ function InvestorManager() {
   const [editingReport, setEditingReport] = useState<InvestorReport | null>(null);
 
   const reportsQuery = useMemoFirebase(() => (firestore ? query(collection(firestore, 'investorReports'), orderBy('date', 'desc')) : null), [firestore]);
-  const { data: reports } = useCollection<InvestorReport>(reportsQuery);
+  const { data: reports, isLoading } = useCollection<InvestorReport>(reportsQuery);
 
   const form = useForm<InvestorReportFormValues>({
     resolver: zodResolver(investorReportSchema),
@@ -812,45 +878,47 @@ function InvestorManager() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h3 className="text-xl font-black uppercase italic">Investor Repository</h3>
-        <Button onClick={() => handleOpenDialog()} size="sm" className="font-bold uppercase tracking-widest text-[11px] h-10 px-6">
+        <Button onClick={() => handleOpenDialog()} size="sm" className="font-bold uppercase tracking-widest text-[11px] h-10 px-6 shadow-lg shadow-primary/20">
             <PlusCircle className="mr-2 h-4 w-4" /> Add Report
         </Button>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {reports?.map(report => (
+        {isLoading ? (
+            [...Array(2)].map((_, i) => <Skeleton key={i} className="h-20 w-full rounded-2xl" />)
+        ) : reports?.map(report => (
             <Card key={report.id} className="bg-muted/20 border-white/5 shadow-md flex items-center justify-between p-4 group hover:border-primary/20 transition-all">
                 <div className="flex items-center gap-4">
                     <div className="bg-primary/10 p-2 rounded-lg"><FileText className="h-5 w-5 text-primary" /></div>
-                    <div>
+                    <div className="min-w-0">
                         <p className="text-sm font-bold uppercase leading-tight truncate max-w-[200px]">{report.title}</p>
                         <p className="text-[9px] font-black uppercase text-muted-foreground tracking-widest mt-1">{report.type} • {report.date}</p>
                     </div>
                 </div>
-                <div className="flex items-center gap-1">
-                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleOpenDialog(report)}><Edit className="h-3.5 w-3.5" /></Button>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => handleDelete(report.id)}><Trash2 className="h-3.5 w-3.5" /></Button>
+                <div className="flex items-center gap-1 bg-muted/20 p-1 rounded-lg">
+                    <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-primary/10" onClick={() => handleOpenDialog(report)}><Edit className="h-3.5 w-3.5" /></Button>
+                    <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:bg-destructive/10" onClick={() => handleDelete(report.id)}><Trash2 className="h-3.5 w-3.5" /></Button>
                 </div>
             </Card>
         ))}
       </div>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent>
+        <DialogContent className="max-w-md rounded-3xl">
           <DialogHeader><DialogTitle className="uppercase italic font-black">Financial Asset Editor</DialogTitle></DialogHeader>
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-4">
+            <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-4 pt-4">
               <FormField control={form.control} name="title" render={({ field }) => (
-                  <FormItem><FormLabel className="text-xs font-bold uppercase">Report Title</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+                  <FormItem><FormLabel className="text-xs font-bold uppercase">Report Title</FormLabel><FormControl><Input className="h-12 bg-muted/20 border-none ring-1 ring-white/10" {...field} /></FormControl></FormItem>
               )} />
               <div className="grid grid-cols-2 gap-4">
                 <FormField control={form.control} name="date" render={({ field }) => (
-                    <FormItem><FormLabel className="text-xs font-bold uppercase">Display Date</FormLabel><FormControl><Input placeholder="e.g. Oct 15, 2024" {...field} /></FormControl></FormItem>
+                    <FormItem><FormLabel className="text-xs font-bold uppercase">Display Date</FormLabel><FormControl><Input placeholder="e.g. Oct 15, 2024" className="h-12 bg-muted/20 border-none ring-1 ring-white/10" {...field} /></FormControl></FormItem>
                 )} />
                 <FormField control={form.control} name="type" render={({ field }) => (
                     <FormItem>
                         <FormLabel className="text-xs font-bold uppercase">Asset Type</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                            <FormControl><SelectTrigger className="h-12 bg-muted/20 border-none ring-1 ring-white/10"><SelectValue /></SelectTrigger></FormControl>
                             <SelectContent>
                                 <SelectItem value="Earnings">Earnings</SelectItem>
                                 <SelectItem value="Annual Report">Annual Report</SelectItem>
@@ -862,12 +930,12 @@ function InvestorManager() {
                 )} />
               </div>
               <FormField control={form.control} name="downloadUrl" render={({ field }) => (
-                <FormItem><FormLabel className="text-xs font-bold uppercase">Secure Asset URL</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+                <FormItem><FormLabel className="text-xs font-bold uppercase">Secure Asset URL</FormLabel><FormControl><Input className="h-12 bg-muted/20 border-none ring-1 ring-white/10" {...field} /></FormControl></FormItem>
               )} />
               <FormField control={form.control} name="size" render={({ field }) => (
-                <FormItem><FormLabel className="text-xs font-bold uppercase">Byte Scale (e.g. 1.2 MB)</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+                <FormItem><FormLabel className="text-xs font-bold uppercase">Byte Scale (e.g. 1.2 MB)</FormLabel><FormControl><Input className="h-12 bg-muted/20 border-none ring-1 ring-white/10" {...field} /></FormControl></FormItem>
               )} />
-              <DialogFooter><Button type="submit" disabled={isSubmitting} className="font-bold uppercase tracking-widest text-[11px] h-11 px-8">Anchor to Repository</Button></DialogFooter>
+              <DialogFooter className="pt-4"><Button type="submit" disabled={isSubmitting} className="w-full font-black uppercase tracking-widest text-[11px] h-14 shadow-xl shadow-primary/20">Anchor to Repository</Button></DialogFooter>
             </form>
           </Form>
         </DialogContent>
@@ -1000,7 +1068,7 @@ function TaxonomyManager() {
             <div className="flex flex-col md:flex-row md:items-center justify-between border-b border-white/5 pb-8 gap-6">
                 <div className="space-y-1">
                     <h3 className="text-2xl font-black uppercase italic tracking-tighter">Marketplace Taxonomy</h3>
-                    <p className="text-sm text-muted-foreground font-medium">Manage infrastructure domains and individual technology partners across new and existing categories.</p>
+                    <p className="text-sm text-muted-foreground font-medium">Manage infrastructure domains and individual technology partners.</p>
                 </div>
                 <Button onClick={() => { form.reset({ name: '', companies: [] }); setIsDialogOpen(true); }} className="font-black uppercase tracking-widest text-[11px] h-11 px-8 shadow-lg shadow-primary/20">
                     <PlusCircle className="mr-2 h-4 w-4" /> Create New Domain
@@ -1034,7 +1102,7 @@ function TaxonomyManager() {
                         </CardContent>
                         <CardFooter className="bg-muted/10 p-2 justify-end gap-1">
                             <Button variant="ghost" size="sm" className="h-8 px-3 font-black uppercase text-[9px] tracking-widest hover:bg-primary/10 hover:text-primary" onClick={() => handleEditCategory(cat.name, cat.isManaged)}>
-                                <Edit className="mr-1.5 h-3 w-3" /> Manage Partners
+                                <Edit className="mr-1.5 h-3 w-3" /> Manage
                             </Button>
                             {cat.isManaged && (
                                 <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:bg-destructive/10" onClick={() => handleDeleteOverride(cat.id!)}>
@@ -1090,7 +1158,7 @@ function TaxonomyManager() {
                                         {currentFormCompanies.length === 0 && (
                                             <div className="flex flex-col items-center justify-center h-full w-full opacity-20 py-12 text-center">
                                                 <Network className="h-12 w-12 mb-4" />
-                                                <p className="italic text-sm">Ledger is empty. Register your first ecosystem partner above.</p>
+                                                <p className="italic text-sm">Ledger is empty.</p>
                                             </div>
                                         )}
                                     </div>
@@ -1103,7 +1171,6 @@ function TaxonomyManager() {
                                         {isSubmitting ? <Loader2 className="animate-spin h-5 w-5 mr-3" /> : <BadgeCheck className="h-5 w-5 mr-3" />}
                                         Sync Global Marketplace Records
                                     </Button>
-                                    <p className="text-[10px] text-center text-muted-foreground font-medium italic">Changes will be propagated to the search index and AI consultant immediately.</p>
                                 </div>
                             </DialogFooter>
                         </form>
@@ -1200,7 +1267,7 @@ function TestimonialsManager() {
       <div className="flex items-center justify-between">
         <div>
             <h3 className="text-xl font-black uppercase italic tracking-tight">Social Proof Hub</h3>
-            <p className="text-sm text-muted-foreground font-medium">Manage verified customer narratives and testimonials.</p>
+            <p className="text-sm text-muted-foreground font-medium">Manage customer narratives.</p>
         </div>
         <Button onClick={() => handleOpenDialog()} size="sm" className="font-black uppercase tracking-widest text-[11px] h-11 px-8 shadow-lg shadow-primary/20">
             <PlusCircle className="mr-2 h-4 w-4" /> 
@@ -1213,7 +1280,7 @@ function TestimonialsManager() {
               [...Array(3)].map((_, i) => <Skeleton key={i} className="h-48 w-full rounded-2xl" />)
           ) : (
               testimonials.map(t => (
-                <Card key={t.id || t.name} className="overflow-hidden border-none shadow-lg bg-card/50 flex flex-col">
+                <Card key={t.id || t.name} className="overflow-hidden border-none shadow-lg bg-card/50 flex flex-col hover:border-primary/20 transition-all">
                   <CardHeader className="pb-4">
                     <div className="flex items-center gap-3">
                         <div className="relative h-12 w-12 rounded-full overflow-hidden border-2 border-primary/20 bg-muted">
@@ -1231,9 +1298,9 @@ function TestimonialsManager() {
                         <p className="text-sm text-muted-foreground italic line-clamp-4 pl-4">&quot;{t.testimonial}&quot;</p>
                     </div>
                   </CardContent>
-                  <CardFooter className="bg-muted/10 p-3 flex justify-end gap-2">
-                    <Button variant="ghost" size="icon" className="h-9 w-9 hover:bg-primary/10 hover:text-primary" onClick={() => handleOpenDialog(t)}><Edit className="h-4 w-4" /></Button>
-                    <Button variant="ghost" size="icon" className="h-9 w-9 hover:bg-destructive/10 hover:text-destructive" onClick={() => handleDelete(t.id)} disabled={isDeleting === t.id}>
+                  <CardFooter className="bg-muted/10 p-2 justify-end gap-1">
+                    <Button variant="ghost" size="icon" className="h-9 w-9 hover:bg-primary/10" onClick={() => handleOpenDialog(t)}><Edit className="h-4 w-4" /></Button>
+                    <Button variant="ghost" size="icon" className="h-9 w-9 text-destructive hover:bg-destructive/10" onClick={() => handleDelete(t.id)} disabled={isDeleting === t.id}>
                       {isDeleting === t.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                     </Button>
                   </CardFooter>
@@ -1243,31 +1310,28 @@ function TestimonialsManager() {
       </div>
 
        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-md rounded-3xl">
           <DialogHeader>
             <DialogTitle className="text-xl font-black uppercase italic tracking-tight">{editingTestimonial ? 'Update' : 'Capture'} Success Story</DialogTitle>
-            <DialogDescription className="font-medium text-xs">Define the customer persona and their specific feedback narrative.</DialogDescription>
           </DialogHeader>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-5 pt-4">
               <div className="grid grid-cols-2 gap-4">
                 <FormField control={form.control} name="name" render={({ field }) => (
-                    <FormItem><FormLabel className="text-xs font-black uppercase tracking-widest text-muted-foreground">Author Name</FormLabel><FormControl><Input placeholder="Alex Ray" className="h-11 text-sm" {...field} /></FormControl><FormMessage /></FormItem>
+                    <FormItem><FormLabel className="text-xs font-black uppercase tracking-widest text-muted-foreground">Author Name</FormLabel><FormControl><Input placeholder="Alex Ray" className="h-11 bg-muted/20 border-none ring-1 ring-white/10" {...field} /></FormControl><FormMessage /></FormItem>
                 )} />
                 <FormField control={form.control} name="title" render={({ field }) => (
-                    <FormItem><FormLabel className="text-xs font-black uppercase tracking-widest text-muted-foreground">Professional Title</FormLabel><FormControl><Input placeholder="CTO, TechCorp" className="h-11 text-sm" {...field} /></FormControl><FormMessage /></FormItem>
+                    <FormItem><FormLabel className="text-xs font-black uppercase tracking-widest text-muted-foreground">Professional Title</FormLabel><FormControl><Input placeholder="CTO, TechCorp" className="h-11 bg-muted/20 border-none ring-1 ring-white/10" {...field} /></FormControl><FormMessage /></FormItem>
                 )} />
               </div>
               <FormField control={form.control} name="testimonial" render={({ field }) => (
-                <FormItem><FormLabel className="text-xs font-black uppercase tracking-widest text-muted-foreground">The Narrative</FormLabel><FormControl><Textarea placeholder="How did Letnix help their business?" className="min-h-[140px] text-sm resize-none" {...field} /></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel className="text-xs font-black uppercase tracking-widest text-muted-foreground">The Narrative</FormLabel><FormControl><Textarea placeholder="How did Letnix help?" className="min-h-[140px] bg-muted/20 border-none ring-1 ring-white/10" {...field} /></FormControl><FormMessage /></FormItem>
               )} />
               <FormField control={form.control} name="avatar" render={({ field }) => (
-                <FormItem><FormLabel className="text-xs font-black uppercase tracking-widest text-muted-foreground">Avatar Identity URL</FormLabel><FormControl><Input placeholder="https://..." className="h-11 text-sm" {...field} /></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel className="text-xs font-black uppercase tracking-widest text-muted-foreground">Avatar Identity URL</FormLabel><FormControl><Input className="h-11 bg-muted/20 border-none ring-1 ring-white/10" {...field} /></FormControl><FormMessage /></FormItem>
               )} />
               <DialogFooter className="pt-4">
-                <DialogClose asChild><Button type="button" variant="ghost" className="font-bold uppercase tracking-widest text-xs h-11">Cancel</Button></DialogClose>
-                <Button type="submit" disabled={isSubmitting} className="font-black uppercase tracking-widest text-xs px-8 h-11 shadow-lg shadow-primary/20">
-                    {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                <Button type="submit" disabled={isSubmitting} className="w-full font-black uppercase tracking-widest text-xs px-8 h-14 shadow-xl shadow-primary/20">
                     Confirm Publication
                 </Button>
               </DialogFooter>
@@ -1300,7 +1364,7 @@ function FeaturedCategoriesManager() {
         const newSelection = new Set(prev);
         if (checked) {
             if (newSelection.size >= 6) {
-                toast({ variant: 'destructive', title: 'Selection Overload', description: 'The homepage layout is optimized for a maximum of 6 featured categories.' });
+                toast({ variant: 'destructive', title: 'Selection Overload', description: 'Maximum 6 categories.' });
                 return prev;
             }
             newSelection.add(categoryName);
@@ -1312,10 +1376,7 @@ function FeaturedCategoriesManager() {
   }
 
   const handleSaveChanges = async () => {
-    if (!firestore) {
-        toast({ variant: 'destructive', title: 'Connection Failure', description: 'Database service unavailable.' });
-        return;
-    }
+    if (!firestore) return;
     setIsSubmitting(true);
     
     const findIcon = (categoryName: string) => {
@@ -1332,27 +1393,18 @@ function FeaturedCategoriesManager() {
         const collectionRef = collection(firestore, 'homepageFeaturedCategories');
 
         const snapshot = await getDocs(collectionRef);
-        snapshot.docs.forEach(doc => {
-            batch.delete(doc.ref);
-        });
+        snapshot.docs.forEach(doc => batch.delete(doc.ref));
 
         Array.from(selectedCategories).forEach((name, index) => {
             const docId = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
             const docRef = doc(collectionRef, docId);
-            batch.set(docRef, {
-                name: name,
-                icon: findIcon(name),
-                order: index,
-                color: colors[index % colors.length]
-            });
+            batch.set(docRef, { name, icon: findIcon(name), order: index, color: colors[index % colors.length] });
         });
         
         await batch.commit();
-        toast({ title: 'Taxonomy Synchronized', description: 'Featured homepage domains updated successfully.' });
-
+        toast({ title: 'Taxonomy Synchronized' });
     } catch (error: any) {
-        console.error("Error saving featured categories:", error);
-        toast({ variant: 'destructive', title: 'Sync Failed', description: error.message || 'Check your permissions.' });
+        toast({ variant: 'destructive', title: 'Sync Failed', description: error.message });
     } finally {
         setIsSubmitting(false);
     }
@@ -1363,42 +1415,22 @@ function FeaturedCategoriesManager() {
         <div className="flex items-center justify-between border-b border-white/5 pb-6">
             <div>
                 <h3 className="text-xl font-black uppercase italic tracking-tighter">Strategic Spotlight</h3>
-                <p className="text-sm text-muted-foreground font-medium">Select exactly 6 high-traffic categories to spotlight on the landing page.</p>
+                <p className="text-sm text-muted-foreground font-medium">Select up to 6 categories for the landing page.</p>
             </div>
-            <div className="flex items-center gap-4">
-                <div className="flex items-center gap-2 bg-muted/20 px-4 py-2 rounded-xl border border-white/5 shadow-inner">
-                    <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">Allocation:</span>
-                    <span className={cn("text-base font-black", selectedCategories.size === 6 ? "text-primary" : "text-chart-2")}>{selectedCategories.size} / 6</span>
-                </div>
-                <Button onClick={handleSaveChanges} disabled={isSubmitting || selectedCategories.size === 0} className="font-black uppercase tracking-widest text-[11px] h-11 px-8 shadow-lg shadow-primary/20">
-                    {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Layers className="mr-2 h-4 w-4" />}
-                    Sync Landing Page
-                </Button>
-            </div>
+            <Button onClick={handleSaveChanges} disabled={isSubmitting || selectedCategories.size === 0} className="font-black uppercase tracking-widest text-[11px] h-11 px-8 shadow-lg shadow-primary/20">
+                {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Layers className="mr-2 h-4 w-4" />}
+                Sync Landing Page
+            </Button>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
             {allCategories.map(name => {
                 const isSelected = selectedCategories.has(name);
                 return (
-                    <Card 
-                        key={name} 
-                        className={cn(
-                            "cursor-pointer transition-all duration-300 border-2",
-                            isSelected ? "bg-primary/10 border-primary shadow-lg shadow-primary/10" : "bg-card/30 border-transparent hover:bg-card/50"
-                        )}
-                        onClick={() => handleCategoryToggle(name, !isSelected)}
-                    >
+                    <Card key={name} className={cn("cursor-pointer border-2", isSelected ? "bg-primary/10 border-primary shadow-lg" : "bg-card/30 border-transparent")} onClick={() => handleCategoryToggle(name, !isSelected)}>
                         <CardContent className="p-4 flex items-center gap-3">
-                            <Checkbox 
-                                id={`cat-${name}`}
-                                checked={isSelected}
-                                onCheckedChange={(checked) => handleCategoryToggle(name, !!checked)}
-                                className="pointer-events-none"
-                            />
-                            <label htmlFor={`cat-${name}`} className="text-xs font-bold uppercase tracking-wider cursor-pointer select-none truncate">
-                                {name}
-                            </label>
+                            <Checkbox checked={isSelected} onCheckedChange={(checked) => handleCategoryToggle(name, !!checked)} className="pointer-events-none" />
+                            <label className="text-xs font-bold uppercase truncate">{name}</label>
                         </CardContent>
                     </Card>
                 )
@@ -1411,183 +1443,68 @@ function FeaturedCategoriesManager() {
 export function HomepageEditor() {
   return (
     <Tabs defaultValue="global" className="space-y-8">
-        <TabsList className="grid grid-cols-4 sm:grid-cols-9 w-full max-w-6xl h-auto sm:h-12 bg-card/50 border border-white/5 p-1 rounded-2xl backdrop-blur-xl">
-            <TabsTrigger value="global" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                <Type className="mr-1.5 h-3 w-3" /> Global Identity
-            </TabsTrigger>
-            <TabsTrigger value="assets" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                <ImageIcon className="mr-1.5 h-3 w-3" /> Brand
-            </TabsTrigger>
-            <TabsTrigger value="leadership" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                <Users className="mr-1.5 h-3 w-3" /> Team
-            </TabsTrigger>
-            <TabsTrigger value="testimonials" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                <Star className="mr-1.5 h-3 w-3" /> Social
-            </TabsTrigger>
-            <TabsTrigger value="categories" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                <LayoutTemplate className="mr-1.5 h-3 w-3" /> Spotlight
-            </TabsTrigger>
-            <TabsTrigger value="taxonomy" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                <Network className="mr-1.5 h-3 w-3" /> Domains
-            </TabsTrigger>
-            <TabsTrigger value="careers" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                <Briefcase className="mr-1.5 h-3 w-3" /> Careers
-            </TabsTrigger>
-            <TabsTrigger value="newsroom" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                <Newspaper className="mr-1.5 h-3 w-3" /> News
-            </TabsTrigger>
-            <TabsTrigger value="investors" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                <PieChart className="mr-1.5 h-3 w-3" /> Invest
-            </TabsTrigger>
+        <TabsList className="grid grid-cols-4 sm:grid-cols-9 w-full h-auto sm:h-12 bg-card/50 border border-white/5 p-1 rounded-2xl">
+            <TabsTrigger value="global" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><Type className="mr-1.5 h-3 w-3" /> Global</TabsTrigger>
+            <TabsTrigger value="assets" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><ImageIcon className="mr-1.5 h-3 w-3" /> Brand</TabsTrigger>
+            <TabsTrigger value="leadership" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><Users className="mr-1.5 h-3 w-3" /> Team</TabsTrigger>
+            <TabsTrigger value="testimonials" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><Star className="mr-1.5 h-3 w-3" /> Social</TabsTrigger>
+            <TabsTrigger value="categories" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><LayoutTemplate className="mr-1.5 h-3 w-3" /> Spotlight</TabsTrigger>
+            <TabsTrigger value="taxonomy" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><Network className="mr-1.5 h-3 w-3" /> Domains</TabsTrigger>
+            <TabsTrigger value="careers" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><Briefcase className="mr-1.5 h-3 w-3" /> Careers</TabsTrigger>
+            <TabsTrigger value="newsroom" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><Newspaper className="mr-1.5 h-3 w-3" /> News</TabsTrigger>
+            <TabsTrigger value="investors" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><PieChart className="mr-1.5 h-3 w-3" /> Invest</TabsTrigger>
         </TabsList>
 
         <TabsContent value="global" className="mt-0">
             <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
-                <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
                 <CardHeader className="p-8 pb-4">
-                    <CardTitle className="text-2xl font-black uppercase italic tracking-tighter flex items-center gap-2">
-                        <Type className="h-6 w-6 text-primary" />
-                        Page Identity Management
-                    </CardTitle>
-                    <CardDescription className="font-medium text-sm">Customize the headlines and descriptions for core corporate pages across the ecosystem.</CardDescription>
+                    <CardTitle className="text-2xl font-black uppercase italic flex items-center gap-2"><Type className="h-6 w-6 text-primary" /> Global Identity</CardTitle>
                 </CardHeader>
                 <CardContent className="p-8 grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    <ContentManagerCard 
-                        contentId="careersHeader"
-                        title="Careers Identity"
-                        context="Recruitment Pipeline"
-                        defaultHeadline="Build the Future of Procurement."
-                        defaultSubheadline="We are a team of visionaries, engineers, and strategists redefining how the world sources enterprise technology."
-                    />
-                    <ContentManagerCard 
-                        contentId="newsroomHeader"
-                        title="Newsroom Identity"
-                        context="Public Relations"
-                        defaultHeadline="Newsroom"
-                        defaultSubheadline="The latest corporate announcements, media assets, and vision from the global Letnix ecosystem."
-                    />
-                    <ContentManagerCard 
-                        contentId="investorsHeader"
-                        title="Investors Identity"
-                        context="Shareholder Relations"
-                        defaultHeadline="Investor Relations"
-                        defaultSubheadline="Governing the intelligence that connects the global IT ecosystem through transparency and excellence."
-                    />
+                    <ContentManagerCard contentId="careersHeader" title="Careers" context="Recruitment" defaultHeadline="Build the Future of Procurement." defaultSubheadline="We are a team of visionaries redefining enterprise technology sourcing." />
+                    <ContentManagerCard contentId="newsroomHeader" title="Newsroom" context="PR" defaultHeadline="Newsroom" defaultSubheadline="The latest announcements from the Letnix ecosystem." />
+                    <ContentManagerCard contentId="investorsHeader" title="Investors" context="Shareholders" defaultHeadline="Investor Relations" defaultSubheadline="Governing global IT intelligence through transparency." />
                 </CardContent>
             </Card>
         </TabsContent>
 
         <TabsContent value="assets" className="mt-0">
             <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
-                <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
-                <CardHeader className="p-8 pb-4">
-                    <CardTitle className="text-2xl font-black uppercase italic tracking-tighter flex items-center gap-2">
-                        <ImageIcon className="h-6 w-6 text-primary" />
-                        Global Visibility Assets
-                    </CardTitle>
-                    <CardDescription className="font-medium text-sm">Define the primary high-fidelity imagery used across the platform's core conversion funnels.</CardDescription>
-                </CardHeader>
+                <CardHeader className="p-8 pb-4"><CardTitle className="text-2xl font-black uppercase italic flex items-center gap-2"><ImageIcon className="h-6 w-6 text-primary" /> Visibility Assets</CardTitle></CardHeader>
                 <CardContent className="p-8 grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    <ImageManagerCard 
-                        contentId="heroImage"
-                        title="Primary Hero"
-                        context="Landing Page Entry"
-                        defaultImageUrl="https://images.unsplash.com/photo-1556740738-b6a63e27c4df?q=80&w=1470&auto=format&fit=crop"
-                        defaultImageHint="IT services marketplace"
-                    />
-                    <ImageManagerCard 
-                        contentId="partnerCtaImage"
-                        title="Partner Drive"
-                        context="Vendor Onboarding CTA"
-                        defaultImageUrl="https://images.unsplash.com/photo-1521791136064-7986c2920216?q=80&w=1470&auto=format&fit=crop"
-                        defaultImageHint="business partnership meeting"
-                    />
-                    <ImageManagerCard 
-                        contentId="aboutUsHeroImage"
-                        title="Mission Vision"
-                        context="About Us Page Identity"
-                        defaultImageUrl="https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=800&auto=format&fit=crop"
-                        defaultImageHint="team meeting"
-                    />
-                    <ImageManagerCard 
-                        contentId="listingsCreateHeroImage"
-                        title="Seller Gateway"
-                        context="Listing Creation Workspace"
-                        defaultImageUrl="https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=1470&auto=format&fit=crop"
-                        defaultImageHint="business handshake"
-                    />
-                    <ImageManagerCard 
-                        contentId="loginPageHeroImage"
-                        title="Secure Auth"
-                        context="Login Page Identity"
-                        defaultImageUrl="https://picsum.photos/seed/loginpage/1470/800"
-                        defaultImageHint="secure login"
-                    />
+                    <ImageManagerCard contentId="heroImage" title="Landing Hero" context="Entry" defaultImageUrl="https://picsum.photos/seed/hero/1470/800" defaultImageHint="marketplace" />
+                    <ImageManagerCard contentId="partnerCtaImage" title="Partner Drive" context="Onboarding" defaultImageUrl="https://picsum.photos/seed/partner/1470/800" defaultImageHint="meeting" />
+                    <ImageManagerCard contentId="loginPageHeroImage" title="Secure Auth" context="Login" defaultImageUrl="https://picsum.photos/seed/login/1470/800" defaultImageHint="security" />
                 </CardContent>
             </Card>
         </TabsContent>
 
         <TabsContent value="leadership" className="mt-0">
-            <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
-                <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
-                <CardContent className="p-8">
-                    <LeadershipManager />
-                </CardContent>
-            </Card>
+            <Card className="border-none shadow-2xl bg-card/30 p-8"><LeadershipManager /></Card>
         </TabsContent>
 
         <TabsContent value="testimonials" className="mt-0">
-            <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
-                <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
-                <CardContent className="p-8">
-                    <TestimonialsManager />
-                </CardContent>
-            </Card>
+            <Card className="border-none shadow-2xl bg-card/30 p-8"><TestimonialsManager /></Card>
         </TabsContent>
 
         <TabsContent value="categories" className="mt-0">
-            <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
-                <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
-                <CardContent className="p-8">
-                    <FeaturedCategoriesManager />
-                </CardContent>
-            </Card>
+            <Card className="border-none shadow-2xl bg-card/30 p-8"><FeaturedCategoriesManager /></Card>
         </TabsContent>
 
         <TabsContent value="taxonomy" className="mt-0">
-            <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
-                <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
-                <CardContent className="p-8">
-                    <TaxonomyManager />
-                </CardContent>
-            </Card>
+            <Card className="border-none shadow-2xl bg-card/30 p-8"><TaxonomyManager /></Card>
         </TabsContent>
 
         <TabsContent value="careers" className="mt-0">
-            <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
-                <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
-                <CardContent className="p-8">
-                    <JobManager />
-                </CardContent>
-            </Card>
+            <Card className="border-none shadow-2xl bg-card/30 p-8"><JobManager /></Card>
         </TabsContent>
 
         <TabsContent value="newsroom" className="mt-0">
-            <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
-                <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
-                <CardContent className="p-8">
-                    <NewsroomManager />
-                </CardContent>
-            </Card>
+            <Card className="border-none shadow-2xl bg-card/30 p-8"><NewsroomManager /></Card>
         </TabsContent>
 
         <TabsContent value="investors" className="mt-0">
-            <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
-                <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
-                <CardContent className="p-8">
-                    <InvestorManager />
-                </CardContent>
-            </Card>
+            <Card className="border-none shadow-2xl bg-card/30 p-8"><InvestorManager /></Card>
         </TabsContent>
     </Tabs>
   );

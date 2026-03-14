@@ -46,6 +46,37 @@ const applicationSchema = z.object({
 
 type ApplicationValues = z.infer<typeof applicationSchema>;
 
+// Sample jobs for testing the workflow
+const sampleJobs: JobOpening[] = [
+    {
+        id: 'sample-1',
+        title: "Senior Infrastructure Architect",
+        department: "Engineering",
+        location: "Remote (Global)",
+        type: "Full-time",
+        description: "We are seeking a visionary architect to lead the design of our next-gen IT procurement engine. You will be responsible for scaling our distributed systems and integrating multi-cloud infrastructure solutions.",
+        createdAt: new Date()
+    },
+    {
+        id: 'sample-2',
+        title: "Enterprise Account Executive",
+        department: "Sales",
+        location: "New York, NY",
+        type: "Full-time",
+        description: "Drive growth by connecting Fortune 500 decision-makers with the Letnix ecosystem. You should have a proven track record in high-stakes technology sales and a deep understanding of the SaaS procurement landscape.",
+        createdAt: new Date()
+    },
+    {
+        id: 'sample-3',
+        title: "Technical Support Specialist",
+        department: "Support",
+        location: "London, UK",
+        type: "Contract",
+        description: "Provide white-glove technical assistance to our enterprise buyers. You will troubleshoot platform integrations, manage service requests, and ensure a seamless post-purchase experience.",
+        createdAt: new Date()
+    }
+];
+
 function ApplyDialog({ job }: { job: JobOpening }) {
     const { user } = useUser();
     const storage = useStorage();
@@ -235,10 +266,16 @@ export default function CareersPage() {
   const { data: headerData } = useDoc<HomepageContent>(headerQuery);
 
   const jobsQuery = useMemoFirebase(() => (firestore ? query(collection(firestore, 'jobOpenings'), orderBy('createdAt', 'desc')) : null), [firestore]);
-  const { data: jobs, isLoading } = useCollection<JobOpening>(jobsQuery);
+  const { data: jobsFromDB, isLoading } = useCollection<JobOpening>(jobsQuery);
+
+  const jobs = useMemo(() => {
+      if (isLoading) return [];
+      // Use sample jobs as fallback if DB is empty to allow workflow testing
+      if (!jobsFromDB || jobsFromDB.length === 0) return sampleJobs;
+      return jobsFromDB;
+  }, [jobsFromDB, isLoading]);
 
   const filteredJobs = useMemo(() => {
-      if (!jobs) return [];
       return jobs.filter(job => {
           const matchesSearch = job.title.toLowerCase().includes(searchTerm.toLowerCase()) || (job.location && job.location.toLowerCase().includes(searchTerm.toLowerCase()));
           const matchesDept = selectedDept === 'all' || job.department === selectedDept;
@@ -247,7 +284,6 @@ export default function CareersPage() {
   }, [jobs, searchTerm, selectedDept]);
 
   const departments = useMemo(() => {
-      if (!jobs) return ['all'];
       const depts = new Set(jobs.map(j => j.department));
       return ['all', ...Array.from(depts)];
   }, [jobs]);
