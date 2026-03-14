@@ -5,11 +5,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Input } from '@/components/ui/input';
-import { Progress } from '@/components/ui/progress';
-import { FileText, Download, Trash2, LogIn, Loader2, UploadCloud, ShieldCheck, AlertCircle, CheckCircle2, Globe } from 'lucide-react';
+import { FileText, Download, Trash2, LogIn, Loader2, UploadCloud, ShieldCheck, CheckCircle2, Globe, AlertCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useUser, useFirestore, useStorage, useMemoFirebase } from '@/firebase';
-import { ref, uploadBytesResumable, getDownloadURL, deleteObject, type UploadTaskSnapshot } from 'firebase/storage';
+import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
 import { doc, setDoc, collection, serverTimestamp, deleteDoc } from 'firebase/firestore';
 import Link from 'next/link';
 import { useCollection } from '@/firebase/firestore/use-collection';
@@ -32,7 +31,6 @@ export default function DocumentsPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [isUploading, setIsUploading] = useState(false);
 
   // --- Data Fetching ---
@@ -62,86 +60,59 @@ export default function DocumentsPage() {
 
   const handleUpload = async () => {
     if (!selectedFile || !storage || !user || !firestore) {
-      toast({ variant: 'destructive', title: 'Service Error', description: 'Identity or storage service unavailable.'});
+      toast({ variant: 'destructive', title: 'Service Error', description: 'System not ready.'});
       return;
     }
 
     setIsUploading(true);
-    setUploadProgress(0);
 
     try {
         const uploadId = crypto.randomUUID();
         const cleanName = safeFileName(selectedFile.name);
+        // Simplified path for testing
         const storagePath = `users/${user.uid}/documents/${uploadId}/${cleanName}`;
         const storageRef = ref(storage, storagePath);
 
-        const uploadTask = uploadBytesResumable(storageRef, selectedFile, { contentType: selectedFile.type });
+        // Using atomic uploadBytes for maximum reliability in restricted environments
+        const snapshot = await uploadBytes(storageRef, selectedFile, { 
+            contentType: selectedFile.type,
+            customMetadata: { owner: user.uid }
+        });
 
-        uploadTask.on('state_changed',
-          (snapshot: UploadTaskSnapshot) => {
-            const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-            // Provide immediate visual feedback that data is flowing
-            setUploadProgress(Math.max(Math.round(progress), 1));
-          },
-          (error) => {
-            console.error("Firebase Storage Error:", error);
-            setIsUploading(false);
-            setUploadProgress(null);
-            
-            let message = "Network error during transfer.";
-            if (error.code === 'storage/unauthorized') {
-                message = "Access Denied: Please refresh your session and try again.";
-            } else if (error.code === 'storage/quota-exceeded') {
-                message = "Storage quota reached for this environment.";
-            }
-            
-            toast({
-                variant: 'destructive',
-                title: 'Transfer Stalled',
-                description: message
-            });
-          },
-          async () => {
-            try {
-                const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-                const docRef = doc(firestore, "users", user.uid, "documents", uploadId);
-                
-                const dataToSave = {
-                    uploadId,
-                    ownerUid: user.uid,
-                    storagePath,
-                    downloadURL,
-                    originalName: selectedFile.name,
-                    fileName: cleanName,
-                    contentType: selectedFile.type,
-                    sizeBytes: selectedFile.size,
-                    createdAt: serverTimestamp(),
-                };
+        const downloadURL = await getDownloadURL(snapshot.ref);
+        const docRef = doc(firestore, "users", user.uid, "documents", uploadId);
+        
+        const dataToSave = {
+            uploadId,
+            ownerUid: user.uid,
+            storagePath,
+            downloadURL,
+            originalName: selectedFile.name,
+            fileName: cleanName,
+            contentType: selectedFile.type,
+            sizeBytes: selectedFile.size,
+            createdAt: serverTimestamp(),
+        };
 
-                await setDoc(docRef, dataToSave);
-                toast({ title: 'Registry Updated', description: `${selectedFile.name} successfully anchored.` });
-            } catch (e) {
-                console.error("Ledger Sync Failure:", e);
-                toast({ variant: 'destructive', title: 'Ledger Error', description: "File uploaded but database entry failed." });
-            } finally {
-                setIsUploading(false);
-                setUploadProgress(null);
-                setSelectedFile(null);
-                if (fileInputRef.current) fileInputRef.current.value = '';
-            }
-          }
-        );
+        await setDoc(docRef, dataToSave);
+        toast({ title: 'Success', description: `${selectedFile.name} anchored to ledger.` });
+        setSelectedFile(null);
+        if (fileInputRef.current) fileInputRef.current.value = '';
     } catch (err: any) {
-        console.error("Process Initialization Error:", err);
-        toast({ variant: 'destructive', title: 'Initialization Error', description: err.message });
+        console.error("Upload process failed:", err);
+        toast({ 
+            variant: 'destructive', 
+            title: 'Upload Stalled', 
+            description: err.message || "The cloud service rejected the transfer." 
+        });
+    } finally {
         setIsUploading(false);
-        setUploadProgress(null);
     }
   };
 
   const handleDelete = async (document: Document) => {
     if (!firestore || !storage || !user) return;
-    if (!confirm(`Permanently remove "${document.originalName}" from the ecosystem?`)) return;
+    if (!confirm(`Permanently remove "${document.originalName}"?`)) return;
     
     const fileRef = ref(storage, document.storagePath);
     try {
@@ -152,7 +123,7 @@ export default function DocumentsPage() {
 
     const docRef = doc(firestore, 'users', user.uid, 'documents', document.id);
     await deleteDoc(docRef);
-    toast({ title: 'Record Purged', description: 'Technical asset removed from portfolio.' });
+    toast({ title: 'Record Purged' });
   };
 
   if (isUserLoading) return <div className="flex h-64 items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
@@ -162,14 +133,14 @@ export default function DocumentsPage() {
       <div className="flex flex-col gap-8 max-md mx-auto items-center text-center py-24">
           <Card className="w-full">
             <CardHeader>
-              <div className="mx-auto bg-muted rounded-full p-4 w-fit ring-8 ring-muted/5">
+              <div className="mx-auto bg-muted rounded-full p-4 w-fit">
                 <LogIn className="h-8 w-8 text-muted-foreground opacity-50" />
               </div>
               <CardTitle className="mt-6 font-black uppercase italic">Identity Required</CardTitle>
               <CardDescription>Authenticate to access your secure technical portfolio.</CardDescription>
             </CardHeader>
             <CardContent>
-              <Button asChild className="w-full h-12 font-black uppercase tracking-widest text-xs shadow-lg">
+              <Button asChild className="w-full h-12 font-black uppercase tracking-widest text-xs">
                 <Link href="/login">Initialize Session</Link>
               </Button>
             </CardContent>
@@ -189,22 +160,21 @@ export default function DocumentsPage() {
   return (
     <div className="flex flex-col gap-8 max-w-6xl mx-auto">
         <div className="flex items-center gap-4">
-            <div className="bg-primary/10 p-3 rounded-xl shadow-inner">
+            <div className="bg-primary/10 p-3 rounded-xl">
                 <FileText className="h-8 w-8 text-primary" />
             </div>
             <div>
-                <h1 className="text-3xl font-black font-headline uppercase italic leading-none">Technical Portfolio</h1>
-                <p className="text-muted-foreground text-sm font-medium mt-1 uppercase tracking-wider">
+                <h1 className="text-3xl font-black font-headline uppercase italic">Technical Portfolio</h1>
+                <p className="text-muted-foreground text-sm font-medium mt-1">
                     Secure lifecycle management for specifications and contracts.
                 </p>
             </div>
         </div>
 
-        {/* System Readiness Diagnostic */}
         <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {[
                 { label: "Identity Sync", status: "Active", icon: ShieldCheck, color: "text-green-500", bg: "bg-green-500/5" },
-                { label: "Cloud Storage", status: storage ? "Active" : "Offline", icon: Globe, color: "text-blue-500", bg: "bg-blue-500/5" },
+                { label: "Cloud Storage", status: storage ? "Connected" : "Disconnected", icon: Globe, color: storage ? "text-blue-500" : "text-destructive", bg: "bg-blue-500/5" },
                 { label: "Ledger Protocol", status: profile?.role || "Verified", icon: CheckCircle2, color: "text-indigo-500", bg: "bg-indigo-500/5" }
             ].map(sys => (
                 <div key={sys.label} className={cn("p-4 rounded-2xl border border-white/5 flex items-center justify-between", sys.bg)}>
@@ -218,10 +188,9 @@ export default function DocumentsPage() {
         </section>
 
          <Card className="border-none shadow-xl bg-card/30 overflow-hidden">
-            <div className="bg-primary h-1 w-full opacity-10" />
             <CardHeader>
                 <CardTitle className="text-lg font-black uppercase tracking-widest">Register New Specification</CardTitle>
-                <CardDescription className="font-medium">Supported formats: PDF, DOCX, PNG, JPG. Max scale: {MAX_MB}MB.</CardDescription>
+                <CardDescription>Max scale: {MAX_MB}MB. Atomic cloud anchoring active.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
                 <input 
@@ -229,31 +198,25 @@ export default function DocumentsPage() {
                     ref={fileInputRef} 
                     onChange={handleFileChange} 
                     className="hidden" 
-                    id="doc-upload-input"
                 />
                 <div className="flex flex-col sm:flex-row gap-4 items-center">
                     <div 
-                        className={cn(
-                            "flex-1 h-12 flex items-center px-4 rounded-xl border border-white/10 bg-muted/20 cursor-pointer hover:bg-muted/30 transition-colors",
-                            selectedFile ? "border-primary/30" : ""
-                        )}
+                        className="flex-1 h-12 flex items-center px-4 rounded-xl border border-white/10 bg-muted/20 cursor-pointer"
                         onClick={() => !isUploading && fileInputRef.current?.click()}
                     >
                         <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground truncate">
-                            {selectedFile ? selectedFile.name : "Select technical document..."}
+                            {selectedFile ? selectedFile.name : "Select file..."}
                         </span>
                     </div>
                     <Button onClick={handleUpload} disabled={!selectedFile || isUploading} className="h-12 px-8 font-black uppercase tracking-widest text-xs shadow-lg w-full sm:w-auto">
                         {isUploading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <UploadCloud className="mr-2 h-4 w-4" />}
-                        {isUploading ? 'Registering...' : 'Anchor to Storage'}
+                        {isUploading ? 'Anchoring...' : 'Register Asset'}
                     </Button>
                 </div>
-                {isUploading && uploadProgress !== null && (
-                    <div className="space-y-2">
-                        <Progress value={uploadProgress} className="h-1.5" />
-                        <p className="text-[10px] font-black uppercase tracking-widest text-primary text-center">
-                            {uploadProgress}% Verified & Encrypted
-                        </p>
+                {isUploading && (
+                    <div className="flex items-center justify-center gap-2 py-2">
+                        <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                        <span className="text-[10px] font-black uppercase tracking-widest text-primary animate-pulse">Transferring to secure vault...</span>
                     </div>
                 )}
             </CardContent>
@@ -262,39 +225,37 @@ export default function DocumentsPage() {
         <Card className="border-none shadow-xl bg-card/30">
             <CardHeader>
                 <CardTitle className="text-lg font-black uppercase tracking-widest">Portfolio Index</CardTitle>
-                <CardDescription className="font-medium">
-                    {isLoadingFiles ? 'Synchronizing with ledger...' : `Displaying ${uploadedFiles?.length || 0} secure technical assets.`}
+                <CardDescription>
+                    {isLoadingFiles ? 'Syncing...' : `${uploadedFiles?.length || 0} secure technical assets.`}
                 </CardDescription>
             </CardHeader>
             <CardContent>
                 <div className="overflow-x-auto">
                 <Table>
                     <TableHeader>
-                        <TableRow className="hover:bg-transparent border-white/5">
+                        <TableRow className="border-white/5">
                             <TableHead className="text-[10px] font-black uppercase tracking-widest">Asset Name</TableHead>
                             <TableHead className="text-[10px] font-black uppercase tracking-widest">Byte Scale</TableHead>
-                            <TableHead className="text-[10px] font-black uppercase tracking-widest">Registration Date</TableHead>
                             <TableHead className="text-right text-[10px] font-black uppercase tracking-widest">Actions</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         {!isLoadingFiles && uploadedFiles && uploadedFiles.length > 0 ? (
                             uploadedFiles.map((file) => (
-                                <TableRow key={file.id} className="border-white/5 hover:bg-white/[0.02] transition-colors h-20">
+                                <TableRow key={file.id} className="border-white/5 hover:bg-white/[0.02] h-20">
                                     <TableCell className="font-bold text-sm flex items-center gap-3">
-                                        <div className="bg-primary/5 p-2 rounded-lg"><FileText className="h-4 w-4 text-primary" /></div>
+                                        <FileText className="h-4 w-4 text-primary" />
                                         {file.originalName}
                                     </TableCell>
                                     <TableCell className="font-mono text-xs opacity-60">{formatBytes(file.sizeBytes)}</TableCell>
-                                    <TableCell className="text-xs font-semibold opacity-60">{file.createdAt ? format(file.createdAt.toDate(), 'PP') : 'Ledger Sync Pending'}</TableCell>
                                     <TableCell className="text-right">
                                         <div className="flex justify-end gap-2">
-                                            <Button variant="ghost" size="icon" className="h-9 w-9 rounded-lg hover:bg-primary/10 hover:text-primary" asChild>
-                                                <a href={file.downloadURL} target="_blank" rel="noopener noreferrer" title="Secure Download">
+                                            <Button variant="ghost" size="icon" className="h-9 w-9" asChild>
+                                                <a href={file.downloadURL} target="_blank" rel="noopener noreferrer">
                                                     <Download className="h-4 w-4" />
                                                 </a>
                                             </Button>
-                                            <Button variant="ghost" size="icon" className="h-9 w-9 rounded-lg hover:bg-destructive/10 hover:text-destructive" onClick={() => handleDelete(file)} title="Purge Record">
+                                            <Button variant="ghost" size="icon" className="h-9 w-9 text-destructive" onClick={() => handleDelete(file)}>
                                                 <Trash2 className="h-4 w-4" />
                                             </Button>
                                         </div>
@@ -302,19 +263,11 @@ export default function DocumentsPage() {
                                 </TableRow>
                             ))
                         ) : isLoadingFiles ? (
-                            <TableRow><TableCell colSpan={4} className="h-48 text-center"><Loader2 className="h-12 w-12 animate-spin mx-auto opacity-20" /></TableCell></TableRow>
+                            <TableRow><TableCell colSpan={3} className="h-48 text-center"><Loader2 className="h-12 w-12 animate-spin mx-auto opacity-20" /></TableCell></TableRow>
                         ) : (
                           <TableRow>
-                            <TableCell colSpan={4} className="h-80 text-center">
-                                <div className="flex flex-col items-center gap-6 py-12 opacity-30">
-                                    <div className="bg-muted p-8 rounded-full ring-8 ring-muted/5">
-                                        <UploadCloud className="h-12 w-12" />
-                                    </div>
-                                    <div className="space-y-1">
-                                        <h3 className="text-xl font-black uppercase italic">Portfolio Empty</h3>
-                                        <p className="text-xs font-bold uppercase tracking-widest">Anchor your first technical asset to the cloud registry.</p>
-                                    </div>
-                                </div>
+                            <TableCell colSpan={3} className="h-48 text-center opacity-30">
+                                <p className="text-xs font-bold uppercase tracking-widest">Portfolio Empty</p>
                             </TableCell>
                           </TableRow>
                         )}

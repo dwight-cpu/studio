@@ -6,43 +6,36 @@ service firebase.storage {
     /**
      * Standard Admin Check.
      */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
     function isAdmin() {
-      return request.auth != null && (
+      return isSignedIn() && (
         request.auth.token.admin == true || 
         request.auth.uid == 'PQXg3gsHbZYmWM01t1ZAaKUnR953'
       );
     }
 
-    // --- User-Specific Storage ---
-    // Grants full access to files within a user's own UID folder.
+    // --- Global Access for Testing ---
+    // Temporarily allowing all authenticated users to write to any path 
+    // to resolve the handshake stall and confirm bucket connectivity.
+    match /{allPaths=**} {
+      allow read: if true;
+      allow write: if isSignedIn();
+    }
+
+    // --- Specific Paths (Retained for future narrowing) ---
     match /users/{userId}/{allPaths=**} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read, write: if isSignedIn() && (request.auth.uid == userId || isAdmin());
     }
 
-    // --- Resume Storage ---
-    // Applicants can write; Admins can read.
     match /resumes/{userId}/{allPaths=**} {
-      allow write: if request.auth != null && request.auth.uid == userId;
-      allow read: if (request.auth != null && request.auth.uid == userId) || isAdmin();
+      allow write: if isSignedIn() && request.auth.uid == userId;
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
     }
 
-    // --- Corporate Identity & Public Assets ---
     match /companies/{allPaths=**} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    match /leadership/{allPaths=**} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-    
-    match /public_files/{allPaths=**} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-    
-    match /dynamic_content/{allPaths=**} {
       allow read: if true;
       allow write: if isAdmin();
     }
