@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 // Fallback data if collection is empty
 const defaultTeam = [
     {
+        id: "default-ceo",
         name: "Dwight Nelson",
         title: "President and CEO",
         bio: "Dwight is a seasoned leader with extensive experience in technology sales, consulting, and entrepreneurship.",

@@ -138,20 +138,15 @@ export default function ServiceDetailPage() {
 
     if (foundService) {
       setService(foundService);
-    } else if (!isTaxonomyLoading) {
-      // Only 404 if both static and dynamic sources have been exhausted
-      if (typeof window !== 'undefined') {
-        // notFound();
-      }
     }
-  }, [params.id, dynamicTaxonomy, isTaxonomyLoading]);
+  }, [params.id, dynamicTaxonomy]);
 
   const otherServicesFromSeller = useMemo(() => {
       if (!service) return [];
       return allGeneratedServices.filter(s => s.seller.name === service.seller.name && s.id !== service.id).slice(0, 4);
   }, [service]);
 
-  if (!isClient || (!service && isTaxonomyLoading)) {
+  if (!isClient || (isTaxonomyLoading && !service)) {
     return <div className="max-w-6xl mx-auto py-12 flex justify-center"><Loader2 className="animate-spin h-8 w-8 text-primary" /></div>;
   }
 

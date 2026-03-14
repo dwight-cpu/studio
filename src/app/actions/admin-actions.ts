@@ -9,15 +9,14 @@ import { z } from 'zod';
 const roleSchema = z.enum(['Admin', 'Seller', 'Buyer', 'Support']);
 
 /**
- * Placeholder for legacy invitation logic.
- * Note: Invitations are now managed via client-side Firestore for better performance and reliability.
+ * Updates a user's role in both Firestore and Firebase Auth custom claims.
+ * Hardened to prevent the "payload must be an object" error by verifying all inputs.
  */
-export async function inviteUser(formData: { email: string; role: string }) {
-    console.log("Legacy invitation action called. Redirecting to client-side logic.");
-    return { success: false, error: 'Legacy action deprecated. Use client-side invitation logic.' };
-}
-
 export async function updateUserRole(userId: string, role: string) {
+    if (!userId) {
+        return { success: false, error: 'User identity is required for access level update.' };
+    }
+
     try {
         const validatedRole = roleSchema.parse(role);
         
@@ -26,16 +25,24 @@ export async function updateUserRole(userId: string, role: string) {
         const auth = getAuthAdmin();
 
         const userDocRef = firestore.collection('users').doc(userId);
-        // Firestore update is the primary source of truth for rules
-        await userDocRef.update({ role: validatedRole });
+        
+        // 1. Update Firestore (Primary source of truth for security rules)
+        await userDocRef.update({ 
+            role: validatedRole,
+            updatedAt: new Date() 
+        });
 
-        // Attempt Auth claim update, but don't block on it as identity services can be unstable
+        // 2. Sync Custom Claims (Secondary speed-optimization for rules)
+        // We wrap this in its own try/catch to ensure standard Firestore updates succeed
+        // even if the identity service is under heavy load.
         try {
-            const claims = validatedRole === 'Admin' ? { admin: true } : {};
-            await auth.setCustomUserClaims(userId, claims);
+            const claims = validatedRole === 'Admin' ? { admin: true } : { admin: false };
+            // Ensure claims is a plain object and not null
+            if (claims && typeof claims === 'object') {
+                await auth.setCustomUserClaims(userId, claims);
+            }
         } catch (authError) {
             console.warn("Identity Service claim sync failed (non-blocking):", authError);
-            // We continue because the Firestore role field is checked by rules as a fallback
         }
 
         revalidatePath('/dashboard/admin/users');
@@ -48,6 +55,8 @@ export async function updateUserRole(userId: string, role: string) {
 }
 
 export async function deleteUser(userId: string) {
+    if (!userId) return { success: false, error: 'Identity ID missing.' };
+
     try {
         initializeFirebaseAdmin();
         const firestore = getFirestoreAdmin();
