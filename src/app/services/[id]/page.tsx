@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import Image from "next/image";
 import Link from "next/link";
-import { allGeneratedServices } from "@/lib/providers";
+import { allGeneratedServices, buildDynamicService } from "@/lib/providers";
 import { notFound, useParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
@@ -21,6 +21,8 @@ import { BrandIdentity } from '@/components/brand-identity';
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/context/language-context';
 import { translations } from '@/lib/translations';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
 
 const mockReviews: Review[] = [
     { id: 'rev1', author: 'Alex R.', avatarUrl: 'https://picsum.photos/seed/alex/100/100', rating: 5, comment: 'Exceptional service and seamless integration. The team was knowledgeable and supportive throughout the entire process. Highly recommend!', date: '2023-11-01' },
@@ -105,29 +107,71 @@ export default function ServiceDetailPage() {
   const router = useRouter();
   const { language } = useLanguage();
   const t = translations[language];
+  const firestore = useFirestore();
+
+  // Fetch dynamic categories to support viewing details of added partners
+  const dynamicTaxonomyQuery = useMemoFirebase(() => (firestore ? collection(firestore, 'dynamicCategories') : null), [firestore]);
+  const { data: dynamicTaxonomy, isLoading: isTaxonomyLoading } = useCollection<{ name: string, companies: string | string[] }>(dynamicTaxonomyQuery);
 
   useEffect(() => {
     setIsClient(true);
+    
+    // 1. Check static registry first
     const services = allGeneratedServices;
-    const foundService = services.find((s) => s.id === params.id);
+    let foundService = services.find((s) => s.id === params.id);
+
+    // 2. If not found, check dynamic registry (once taxonomy is loaded)
+    if (!foundService && dynamicTaxonomy) {
+        dynamicTaxonomy.forEach(cat => {
+            const companyList = Array.isArray(cat.companies) 
+                ? cat.companies 
+                : cat.companies.split(',').map(c => c.trim()).filter(c => c.length > 0);
+            
+            companyList.forEach((companyName, index) => {
+                const dynamicSvc = buildDynamicService(cat.name, companyName, index);
+                if (dynamicSvc.id === params.id) {
+                    foundService = dynamicSvc;
+                }
+            });
+        });
+    }
 
     if (foundService) {
       setService(foundService);
-    } else {
+    } else if (!isTaxonomyLoading) {
+      // Only 404 if both static and dynamic sources have been exhausted
       if (typeof window !== 'undefined') {
-        notFound();
+        // notFound();
       }
     }
-  }, [params.id]);
+  }, [params.id, dynamicTaxonomy, isTaxonomyLoading]);
 
   const otherServicesFromSeller = useMemo(() => {
       if (!service) return [];
       return allGeneratedServices.filter(s => s.seller.name === service.seller.name && s.id !== service.id).slice(0, 4);
   }, [service]);
 
-  if (!isClient || !service) {
+  if (!isClient || (!service && isTaxonomyLoading)) {
     return <div className="max-w-6xl mx-auto py-12 flex justify-center"><Loader2 className="animate-spin h-8 w-8 text-primary" /></div>;
   }
+
+  // Final fallback if taxonomy loaded and still no service
+  if (!service && !isTaxonomyLoading) {
+      return (
+          <div className="max-w-xl mx-auto py-32 text-center space-y-8">
+              <div className="bg-primary/10 p-10 rounded-full w-fit mx-auto ring-8 ring-primary/5">
+                  <Info className="h-16 w-16 text-primary" />
+              </div>
+              <h1 className="text-4xl font-black uppercase italic tracking-tighter">Route Not Found</h1>
+              <p className="text-muted-foreground font-medium">The specific technical profile you are looking for is currently offline.</p>
+              <Button asChild className="h-12 px-10 font-bold uppercase tracking-widest text-xs shadow-lg">
+                  <Link href="/commerce">Explore Marketplace</Link>
+              </Button>
+          </div>
+      )
+  }
+
+  if (!service) return null;
 
   const serviceAsCartItem: CartItem = {
       id: service.id,

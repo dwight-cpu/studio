@@ -97,6 +97,49 @@ const getCategoryHint = (category: string) => {
     return category.split(' ')[0].toLowerCase().replace(/[^a-z]/g, '');
 }
 
+/**
+ * Builds a high-fidelity service object for dynamic partners added via the UI.
+ * Maps the company to core category metadata for professional descriptions.
+ */
+export function buildDynamicService(categoryName: string, companyName: string, index: number = 0): Service {
+    const id = `dynamic-${slugify(categoryName)}-${slugify(companyName)}`;
+    const logoUrl = getCompanyLogoUrl(companyName);
+    const categoryMeta = categoryDetails[categoryName];
+    
+    // Seed price and rating based on name hash for consistency
+    const hash = simpleHash(companyName);
+    const rating = 4.7 + ((hash % 4) / 10);
+    const price = 150 + (index * 50) + (hash % 100);
+
+    const description = `A premium ${categoryName} solution powered by ${companyName}, engineered for global scale and enterprise-grade reliability. This placement leverages ${companyName}'s specialized infrastructure to deliver high-performance results tailored to your organizational needs.`;
+
+    return {
+        id,
+        seller: { 
+            id: `user-${slugify(companyName)}`, 
+            name: companyName, 
+            avatarPath: logoUrl, 
+            isSeller: true, 
+            url: '#' 
+        },
+        title: `${companyName} ${categoryName} Portfolio`,
+        description: description,
+        category: categoryName as any,
+        price: price,
+        rating: parseFloat(rating.toFixed(1)),
+        reviews: 100 + (hash % 200),
+        logoPath: `companies/${slugify(companyName)}/logo.png`,
+        logoUrl: logoUrl,
+        logoHint: `logo ${companyName}`,
+        keywords: categoryMeta?.keywords?.slice(0, 3) || [categoryName, "Vetted Partner"],
+        features: categoryMeta?.features || ["Priority Support", "Enterprise SLA", "Global Availability"],
+        benefits: categoryMeta?.benefits || "Accelerate your digital transformation with this verified ecosystem partner.",
+        imageUrl: `https://picsum.photos/seed/${id}/600/400`,
+        imageHint: getCategoryHint(categoryName),
+        priceModel: "site/mo",
+    };
+}
+
 export const rawProviderData: Record<string, string[]> = {
     "Accounting Firms": ["Deloitte", "PwC", "Ernst & Young (EY)", "KPMG", "BDO", "Grant Thornton", "RSM US", "Baker Tilly", "Crowe", "Moss Adams"],
     "AI & Machine Learning Services": ["Google Cloud AI", "Microsoft Azure AI", "AWS SageMaker", "IBM Watson", "DataRobot", "H2O.ai", "Scale AI", "OpenAI Enterprise", "Databricks", "Anthropic"],

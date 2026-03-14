@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { ShoppingCart, Search, Star, ArrowRight, Sparkles, Filter, SlidersHorizontal, ChevronDown, CheckCircle2, LayoutGrid, List, Info, X, Loader2, PanelsTopLeft, Layers, ChevronsUpDown, ChevronsDownUp, Edit } from 'lucide-react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { useCart, type CartItem } from "@/context/cart-context";
-import { allGeneratedServices, getCompanyLogoUrl, slugify } from "@/lib/providers";
+import { allGeneratedServices, getCompanyLogoUrl, slugify, buildDynamicService } from "@/lib/providers";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useDebounce } from 'use-debounce';
@@ -366,30 +366,7 @@ export default function CommercePage() {
             ? cat.companies 
             : cat.companies.split(',').map(c => c.trim()).filter(c => c.length > 0);
 
-        return companyList.map((companyName, index) => {
-            const id = `dynamic-${slugify(cat.name)}-${slugify(companyName)}`;
-            const logoUrl = getCompanyLogoUrl(companyName);
-            
-            return {
-                id,
-                seller: { id: `user-${slugify(companyName)}`, name: companyName, avatarPath: logoUrl, isSeller: true, url: '#' },
-                title: `${companyName} ${cat.name} Portfolio`,
-                description: `High-fidelity ${cat.name.toLowerCase()} solutions powered by ${companyName}. This dynamic placement allows for rapid deployment and strategic alignment.`,
-                category: cat.name as any,
-                price: 150 + (index * 50),
-                rating: 4.8,
-                reviews: 120,
-                logoPath: `companies/${slugify(companyName)}/logo.png`,
-                logoUrl: logoUrl,
-                logoHint: `logo ${companyName}`,
-                keywords: [cat.name, "Custom Solution", "Vetted"],
-                features: ["Real-time Sync", "Priority Access", "Standard SLA"],
-                benefits: "Accelerate your infrastructure goals with this newly integrated ecosystem partner.",
-                imageUrl: `https://picsum.photos/seed/${id}/600/400`,
-                imageHint: "technology domain",
-                priceModel: "site/mo",
-            } as Service;
-        });
+        return companyList.map((companyName, index) => buildDynamicService(cat.name, companyName, index));
     });
 
     return [...baseServices, ...dynamicServices];
@@ -524,7 +501,7 @@ export default function CommercePage() {
                             {t.marketplace.title}
                         </h1>
                     </div>
-                    <p className="text-foreground/80 text-base md:text-lg max-w-md mb-10 leading-relaxed font-semibold">
+                    <p className="text-foreground/80 text-base md:text-lg max-md mb-10 leading-relaxed font-semibold">
                         {t.marketplace.subtitle}
                     </p>
                     <div className="flex flex-wrap gap-4">
