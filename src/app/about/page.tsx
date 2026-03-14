@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useMemo } from 'react';
@@ -31,6 +30,10 @@ export default function AboutPage() {
   const { language } = useLanguage();
   const t = translations[language];
 
+  // Fetch Page Content (Headline/Subheadline)
+  const aboutPageQuery = useMemoFirebase(() => (firestore ? doc(firestore, 'homepageContent', 'aboutPage') : null), [firestore]);
+  const { data: aboutPageData } = useDoc<HomepageContent>(aboutPageQuery);
+
   // Fetch Hero Image
   const aboutImageQuery = useMemoFirebase(() => (firestore ? doc(firestore, 'homepageContent', 'aboutUsHeroImage') : null), [firestore]);
   const { data: aboutImageData, isLoading: isLoadingAboutImage } = useDoc<HomepageContent>(aboutImageQuery);
@@ -47,6 +50,8 @@ export default function AboutPage() {
   };
 
   const aboutContent = aboutImageData || defaultAboutImage;
+  const headline = aboutPageData?.headline || t.about.headlineStart + " " + t.about.headlineHighlight + " " + t.about.headlineEnd;
+  const subheadline = aboutPageData?.subheadline || "Letnix delivers end-to-end telecommunications and security solutions through deep industry expertise and AI-driven execution.";
 
   return (
     <div className="flex flex-col gap-16 max-w-6xl mx-auto pb-24">
@@ -59,10 +64,10 @@ export default function AboutPage() {
                         {t.about.title}
                     </div>
                     <h1 className="text-4xl md:text-6xl font-black font-headline tracking-tight leading-tight text-foreground">
-                        {t.about.headlineStart} <span className="text-primary italic">{t.about.headlineHighlight}</span> {t.about.headlineEnd}
+                        {headline}
                     </h1>
                     <p className="text-lg text-muted-foreground leading-relaxed font-medium">
-                        Letnix delivers end-to-end telecommunications and security solutions through deep industry expertise and AI-driven execution.
+                        {subheadline}
                     </p>
                 </div>
                 <div className="relative h-64 lg:h-full w-full min-h-[400px]">
@@ -106,7 +111,7 @@ export default function AboutPage() {
                 <CardContent className="text-muted-foreground leading-relaxed font-medium">
                     {t.about.commitmentText}
                 </CardContent>
-            </Card>
+            </div>
         </div>
 
         {/* Executive Team */}

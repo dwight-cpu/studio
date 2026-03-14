@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useState, useTransition, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -13,7 +13,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from '@/hooks/use-toast';
 import { DollarSign, Loader2, ArrowLeft, ArrowRight, CreditCard, Lock, CheckCircle, FileText, Megaphone, Eye, Users, BarChart3, Video, Layers, Sparkles, MousePointer2, Wand2 } from 'lucide-react';
 import Link from 'next/link';
-import { useUser } from '@/firebase';
+import { useUser, useDoc, useFirestore, useMemoFirebase } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { submitAdvertisement } from '../actions/advertisement-actions';
 import Image from 'next/image';
@@ -21,6 +21,9 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
 import { motion } from 'framer-motion';
+import type { HomepageContent } from '@/lib/types';
+import { doc } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const adSchema = z.object({
   companyName: z.string().min(2, "Company name is required."),
@@ -97,6 +100,17 @@ export default function AdvertisePage() {
   const { toast } = useToast();
   const { user } = useUser();
   const router = useRouter();
+  const firestore = useFirestore();
+
+  // Dynamic Content Fetch
+  const advertisePageQuery = useMemoFirebase(() => (firestore ? doc(firestore, 'homepageContent', 'advertisePage') : null), [firestore]);
+  const { data: pageData } = useDoc<HomepageContent>(advertisePageQuery);
+
+  const heroImageQuery = useMemoFirebase(() => (firestore ? doc(firestore, 'homepageContent', 'advertiseHeroImage') : null), [firestore]);
+  const { data: heroImageData, isLoading: isLoadingHero } = useDoc<HomepageContent>(heroImageQuery);
+
+  const headline = pageData?.headline || "Advertise With Us";
+  const subheadline = pageData?.subheadline || "Connect with enterprise IT decision-makers and technology influencers across our global marketplace.";
 
   const adForm = useForm<AdFormValues>({
     resolver: zodResolver(adSchema),
@@ -153,9 +167,9 @@ export default function AdvertisePage() {
             <Megaphone className="h-3 w-3" />
             Grow Your Business
         </div>
-        <h1 className="text-4xl md:text-6xl font-black tracking-tight uppercase italic">Advertise With Us</h1>
+        <h1 className="text-4xl md:text-6xl font-black tracking-tight uppercase italic">{headline}</h1>
         <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Connect with enterprise IT decision-makers and technology influencers across our global marketplace.
+            {subheadline}
         </p>
       </div>
 
@@ -182,7 +196,9 @@ export default function AdvertisePage() {
                   >
                       <Card className="h-full overflow-hidden border-none shadow-xl bg-card/50 backdrop-blur-sm group hover:ring-2 ring-primary transition-all">
                           <div className="relative aspect-video w-full overflow-hidden">
-                              <Image src={format.imageUrl} alt={format.title} fill className="object-cover transition-transform duration-700 group-hover:scale-110" data-ai-hint={format.imageHint} />
+                              {isLoadingHero ? <Skeleton className="h-full w-full" /> : (
+                                <Image src={heroImageData?.imageUrl || format.imageUrl} alt={format.title} fill className="object-cover transition-transform duration-700 group-hover:scale-110" data-ai-hint={heroImageData?.imageHint || format.imageHint} />
+                              )}
                               <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                                   <div className="bg-primary p-3 rounded-full shadow-2xl">
                                       <Wand2 className="h-6 w-6 text-white" />
@@ -342,7 +358,7 @@ export default function AdvertisePage() {
                                         </p>
                                         <div className="pt-2">
                                             <Button variant="outline" size="sm" className="h-8 text-[10px] font-black uppercase tracking-widest border-primary/20 text-primary">
-                                                Visit Partner Site <ArrowRight className="ml-2 h-3 w-3" />
+                                                Visit Partner Site <ArrowRight className="ml-2 h-3.5 w-3.5" />
                                             </Button>
                                         </div>
                                     </div>

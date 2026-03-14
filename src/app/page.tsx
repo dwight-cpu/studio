@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Handshake, Search, Sparkles, Globe, UserPlus, ShoppingCart, Edit, Rocket, DollarSign, ShieldCheck, Zap, ArrowRight, CheckCircle2, Star, LayoutGrid } from 'lucide-react';
+import { Handshake, Search, Sparkles, Globe, UserPlus, ShoppingCart, Edit, Rocket, DollarSign, ShieldCheck, Zap, ArrowRight, CheckCircle2, Star, LayoutGrid, Briefcase, MessageSquare } from 'lucide-react';
 import { categoryIconMap } from '@/lib/category-icons';
 import { categoryDetails } from '@/lib/category-data';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -266,6 +266,48 @@ export default function HomePage() {
             </div>
         </div>
       </motion.section>
+
+      {/* Dynamic Operational Channels */}
+      <section className="grid md:grid-cols-2 gap-8 px-4">
+          <Card className="p-8 border-2 border-border shadow-xl bg-card hover:border-primary/20 transition-all group rounded-[2rem] overflow-hidden relative">
+              <div className="absolute top-0 right-0 p-8 opacity-5">
+                  <Briefcase className="h-32 w-32" />
+              </div>
+              <div className="relative z-10 space-y-6">
+                  <div className="bg-primary/10 w-16 h-16 rounded-2xl flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+                      <Briefcase className="h-8 w-8" />
+                  </div>
+                  <div className="space-y-2">
+                      <h3 className="text-2xl font-black uppercase italic tracking-tight text-foreground">{t.contact.salesInquiry}</h3>
+                      <p className="text-muted-foreground font-semibold text-sm uppercase tracking-widest leading-relaxed">
+                          {t.contact.salesInquiryDesc}
+                      </p>
+                  </div>
+                  <Button asChild className="h-14 px-8 font-black uppercase tracking-widest text-[11px] shadow-xl shadow-primary/20 rounded-xl">
+                      <Link href="/contact">Request Consultation <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                  </Button>
+              </div>
+          </Card>
+          <Card className="p-8 border-2 border-border shadow-xl bg-card hover:border-indigo-500/20 transition-all group rounded-[2rem] overflow-hidden relative">
+              <div className="absolute top-0 right-0 p-8 opacity-5">
+                  <MessageSquare className="h-32 w-32" />
+              </div>
+              <div className="relative z-10 space-y-6">
+                  <div className="bg-indigo-500/10 w-16 h-16 rounded-2xl flex items-center justify-center text-indigo-600 group-hover:scale-110 transition-transform">
+                      <MessageSquare className="h-8 w-8" />
+                  </div>
+                  <div className="space-y-2">
+                      <h3 className="text-2xl font-black uppercase italic tracking-tight text-foreground">{t.contact.techSupport}</h3>
+                      <p className="text-muted-foreground font-semibold text-sm uppercase tracking-widest leading-relaxed">
+                          {t.contact.techSupportDesc}
+                      </p>
+                  </div>
+                  <Button asChild variant="outline" className="h-14 px-8 font-black uppercase tracking-widest text-[11px] border-2 border-indigo-500/20 text-indigo-600 hover:bg-indigo-500/5 rounded-xl">
+                      <Link href="/dashboard/messages">Initialize Support Thread <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                  </Button>
+              </div>
+          </Card>
+      </section>
 
       {/* Trust Bar */}
       <section className="bg-muted/30 py-12 -mx-4 md:-mx-8 border-y-2 border-border overflow-hidden">

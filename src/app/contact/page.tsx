@@ -9,13 +9,18 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Mail, Phone, MapPin, Loader2, Linkedin, Facebook, Instagram, Twitter, Link as LinkIcon, MessageSquare, Briefcase, Globe } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { sendContactEmail } from '../actions/send-contact-email';
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/context/language-context';
 import { translations } from '@/lib/translations';
+import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import type { HomepageContent } from '@/lib/types';
+import { Skeleton } from '@/components/ui/skeleton';
+import Image from 'next/image';
 
 const formSchema = z.object({
   firstName: z.string().min(2, "First name must be at least 2 characters."),
@@ -33,6 +38,17 @@ export default function ContactPage() {
   const { toast } = useToast();
   const { language } = useLanguage();
   const t = translations[language];
+  const firestore = useFirestore();
+
+  // Dynamic Content Fetch
+  const contactPageQuery = useMemoFirebase(() => (firestore ? doc(firestore, 'homepageContent', 'contactPage') : null), [firestore]);
+  const { data: pageData } = useDoc<HomepageContent>(contactPageQuery);
+
+  const heroImageQuery = useMemoFirebase(() => (firestore ? doc(firestore, 'homepageContent', 'contactHeroImage') : null), [firestore]);
+  const { data: heroImageData, isLoading: isLoadingHero } = useDoc<HomepageContent>(heroImageQuery);
+
+  const headline = pageData?.headline || t.contact.title;
+  const subheadline = pageData?.subheadline || t.contact.subtitle;
 
   const form = useForm<ContactFormValues>({
     resolver: zodResolver(formSchema),
@@ -66,9 +82,9 @@ export default function ContactPage() {
                 <MessageSquare className="h-3 w-3" />
                 Let's Talk Technology
             </div>
-            <h1 className="text-4xl md:text-6xl font-black tracking-tight uppercase italic">{t.contact.title}</h1>
+            <h1 className="text-4xl md:text-6xl font-black tracking-tight uppercase italic">{headline}</h1>
             <p className="text-muted-foreground text-lg max-w-2xl mx-auto font-medium">
-                {t.contact.subtitle}
+                {subheadline}
             </p>
         </div>
 
@@ -76,6 +92,18 @@ export default function ContactPage() {
             {/* Contact Info & Values */}
             <div className="lg:col-span-5 space-y-8">
                 <Card className="bg-card border shadow-xl overflow-hidden">
+                    <div className="relative aspect-video w-full bg-muted">
+                        {isLoadingHero ? <Skeleton className="h-full w-full" /> : (
+                            <Image 
+                                src={heroImageData?.imageUrl || "https://images.unsplash.com/photo-1557426272-fc759fbb7a8d?q=80&w=1470&auto=format&fit=crop"} 
+                                alt="Contact Hero" 
+                                fill 
+                                className="object-cover" 
+                                data-ai-hint={heroImageData?.imageHint || "customer support"} 
+                            />
+                        )}
+                        <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
+                    </div>
                     <CardHeader className="bg-muted/30">
                         <CardTitle>Direct Channels</CardTitle>
                         <CardDescription>Reach our global headquarters directly.</CardDescription>

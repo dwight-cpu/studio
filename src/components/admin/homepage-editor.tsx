@@ -35,7 +35,10 @@ import {
   FileText,
   LayoutTemplate,
   CheckCircle2,
-  Database
+  Database,
+  MessageSquare,
+  Megaphone,
+  Mail
 } from 'lucide-react';
 import { useFirestore, useCollection, useMemoFirebase, useDoc, errorEmitter, FirestorePermissionError } from '@/firebase';
 import { collection, query, orderBy, doc, writeBatch, getDocs, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
@@ -1443,9 +1446,12 @@ function FeaturedCategoriesManager() {
 export function HomepageEditor() {
   return (
     <Tabs defaultValue="global" className="space-y-8">
-        <TabsList className="grid grid-cols-4 sm:grid-cols-9 w-full h-auto sm:h-12 bg-card/50 border border-white/5 p-1 rounded-2xl">
+        <TabsList className="grid grid-cols-4 sm:grid-cols-12 w-full h-auto sm:h-12 bg-card/50 border border-white/5 p-1 rounded-2xl">
             <TabsTrigger value="global" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><Type className="mr-1.5 h-3 w-3" /> Global</TabsTrigger>
             <TabsTrigger value="assets" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><ImageIcon className="mr-1.5 h-3 w-3" /> Brand</TabsTrigger>
+            <TabsTrigger value="about" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><Users className="mr-1.5 h-3 w-3" /> About</TabsTrigger>
+            <TabsTrigger value="advertise" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><Megaphone className="mr-1.5 h-3 w-3" /> Ad</TabsTrigger>
+            <TabsTrigger value="contact" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><Mail className="mr-1.5 h-3 w-3" /> Contact</TabsTrigger>
             <TabsTrigger value="leadership" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><Users className="mr-1.5 h-3 w-3" /> Team</TabsTrigger>
             <TabsTrigger value="testimonials" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><Star className="mr-1.5 h-3 w-3" /> Social</TabsTrigger>
             <TabsTrigger value="categories" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><LayoutTemplate className="mr-1.5 h-3 w-3" /> Spotlight</TabsTrigger>
@@ -1476,6 +1482,33 @@ export function HomepageEditor() {
                     <ImageManagerCard contentId="partnerCtaImage" title="Partner Drive" context="Onboarding" defaultImageUrl="https://picsum.photos/seed/partner/1470/800" defaultImageHint="meeting" />
                     <ImageManagerCard contentId="loginPageHeroImage" title="Secure Auth" context="Login" defaultImageUrl="https://picsum.photos/seed/login/1470/800" defaultImageHint="security" />
                 </CardContent>
+            </Card>
+        </TabsContent>
+
+        <TabsContent value="about" className="mt-0">
+            <Card className="border-none shadow-2xl bg-card/30 p-8">
+                <div className="grid md:grid-cols-2 gap-8">
+                    <ContentManagerCard contentId="aboutPage" title="About Us Copy" context="Corporate Story" defaultHeadline="We bridge the gap between Strategy and Technology." defaultSubheadline="Letnix delivers end-to-end telecommunications and security solutions through deep industry expertise and AI-driven execution." />
+                    <ImageManagerCard contentId="aboutUsHeroImage" title="About Hero Visual" context="Corporate Story" defaultImageUrl="https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=800&auto=format&fit=crop" defaultImageHint="team meeting" />
+                </div>
+            </Card>
+        </TabsContent>
+
+        <TabsContent value="advertise" className="mt-0">
+            <Card className="border-none shadow-2xl bg-card/30 p-8">
+                <div className="grid md:grid-cols-2 gap-8">
+                    <ContentManagerCard contentId="advertisePage" title="Advertise Copy" context="Partner Growth" defaultHeadline="Advertise With Us" defaultSubheadline="Connect with enterprise IT decision-makers and technology influencers across our global marketplace." />
+                    <ImageManagerCard contentId="advertiseHeroImage" title="Advertise Visual" context="Partner Growth" defaultImageUrl="https://images.unsplash.com/photo-1485827404703-89b55fcc595e?q=80&w=800&auto=format&fit=crop" defaultImageHint="future technology" />
+                </div>
+            </Card>
+        </TabsContent>
+
+        <TabsContent value="contact" className="mt-0">
+            <Card className="border-none shadow-2xl bg-card/30 p-8">
+                <div className="grid md:grid-cols-2 gap-8">
+                    <ContentManagerCard contentId="contactPage" title="Get in Touch Copy" context="Lead Intake" defaultHeadline="Get in Touch" defaultSubheadline="Whether you're looking for enterprise infrastructure or specialized compliance audits, our consultants are ready to help." />
+                    <ImageManagerCard contentId="contactHeroImage" title="Contact Visual" context="Lead Intake" defaultImageUrl="https://images.unsplash.com/photo-1557426272-fc759fbb7a8d?q=80&w=1470&auto=format&fit=crop" defaultImageHint="customer support" />
+                </div>
             </Card>
         </TabsContent>
 
