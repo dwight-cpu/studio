@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "ServiceListing": {
@@ -24,6 +25,7 @@
       "properties": {
         "id": { "type": "string" },
         "title": { "type": "string" },
+        "description": { "type": "string" },
         "department": { "type": "string" },
         "location": { "type": "string" },
         "type": { "type": "string", "enum": ["Full-time", "Part-time", "Contract"] },

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -54,6 +55,7 @@ type LeadershipFormValues = z.infer<typeof leadershipSchema>;
 const jobOpeningSchema = z.object({
   id: z.string().optional(),
   title: z.string().min(2, "Job title is required."),
+  description: z.string().optional(),
   department: z.string().min(2, "Department is required."),
   location: z.string().min(2, "Location is required."),
   type: z.enum(["Full-time", "Part-time", "Contract"]),
@@ -482,13 +484,13 @@ function JobManager() {
 
   const form = useForm<JobOpeningFormValues>({
     resolver: zodResolver(jobOpeningSchema),
-    defaultValues: { title: '', department: '', location: '', type: 'Full-time' }
+    defaultValues: { title: '', description: '', department: '', location: '', type: 'Full-time' }
   });
 
   const handleOpenDialog = (job: JobOpening | null = null) => {
     setEditingJob(job);
     if (job) form.reset(job);
-    else form.reset({ title: '', department: '', location: '', type: 'Full-time' });
+    else form.reset({ title: '', description: '', department: '', location: '', type: 'Full-time' });
     setIsDialogOpen(true);
   };
 
@@ -530,7 +532,7 @@ function JobManager() {
         {jobs?.map(job => (
             <Card key={job.id} className="bg-card/50 border-white/5 shadow-xl group">
                 <CardContent className="p-6 flex flex-col sm:flex-row items-center justify-between gap-6">
-                    <div>
+                    <div className="flex-1">
                         <h4 className="text-lg font-bold uppercase tracking-tight">{job.title}</h4>
                         <div className="flex gap-3 text-[10px] font-black uppercase tracking-widest text-muted-foreground mt-1">
                             <span>{job.department}</span>
@@ -539,6 +541,9 @@ function JobManager() {
                             <span className="opacity-30">•</span>
                             <span className="text-primary">{job.type}</span>
                         </div>
+                        {job.description && (
+                            <p className="text-xs text-muted-foreground mt-3 line-clamp-2 italic font-medium">"{job.description}"</p>
+                        )}
                     </div>
                     <div className="flex items-center gap-2">
                         <Button variant="ghost" size="icon" onClick={() => handleOpenDialog(job)}><Edit className="h-4 w-4" /></Button>
@@ -550,7 +555,7 @@ function JobManager() {
       </div>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent>
+        <DialogContent className="max-w-xl">
           <DialogHeader><DialogTitle className="uppercase italic font-black">Position Details</DialogTitle></DialogHeader>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-4">
@@ -577,6 +582,9 @@ function JobManager() {
                         </SelectContent>
                     </Select>
                 </FormItem>
+              )} />
+              <FormField control={form.control} name="description" render={({ field }) => (
+                <FormItem><FormLabel className="text-xs font-bold uppercase">Job Description / Responsibilities</FormLabel><FormControl><Textarea className="min-h-[120px]" {...field} /></FormControl></FormItem>
               )} />
               <DialogFooter><Button type="submit" disabled={isSubmitting} className="font-bold uppercase tracking-widest text-[11px] h-11 px-8">Sync Record</Button></DialogFooter>
             </form>

@@ -40,6 +40,7 @@ export type Document = {
 export type JobOpening = {
   id: string;
   title: string;
+  description?: string;
   department: string;
   location: string;
   type: 'Full-time' | 'Part-time' | 'Contract';
@@ -107,6 +108,8 @@ export type HomepageContent = {
   imageUrl: string;
   imageHint: string;
   updatedAt?: any;
+  headline?: string;
+  subheadline?: string;
 };
 
 export type Advertisement = {
@@ -203,13 +206,15 @@ export type Message = {
   id: string;
   senderId: string;
   text: string;
-  timestamp: string;
+  timestamp: any;
 };
 
 export type Conversation = {
     id: string;
-    participant: User;
-    messages: Message[];
+    participants: string[];
+    participantNames: Record<string, string>;
+    lastMessage: string;
+    updatedAt: any;
 };
 
 // Type for the new local assistant
