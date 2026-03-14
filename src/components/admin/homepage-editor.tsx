@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
+import { Progress } from '@/components/ui/progress';
 import { 
   Loader2, 
   PlusCircle, 
@@ -38,10 +39,13 @@ import {
   Database,
   MessageSquare,
   Megaphone,
-  Mail
+  Mail,
+  UploadCloud,
+  Search
 } from 'lucide-react';
-import { useFirestore, useCollection, useMemoFirebase, useDoc, errorEmitter, FirestorePermissionError } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, useDoc, errorEmitter, FirestorePermissionError, useStorage } from '@/firebase';
 import { collection, query, orderBy, doc, writeBatch, getDocs, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import type { Testimonial, HomepageFeaturedCategory, HomepageContent, LeadershipMember, JobOpening, PressRelease, InvestorReport } from '@/lib/types';
 import { categoryDetails } from '@/lib/category-data';
 import { categoryIconMap } from '@/lib/category-icons';
@@ -384,10 +388,13 @@ function ImageManagerCard({
 
 function LeadershipManager() {
   const firestore = useFirestore();
+  const storage = useStorage();
   const { toast } = useToast();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const [editingMember, setEditingMember] = useState<LeadershipMember | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const teamQuery = useMemoFirebase(() => (firestore ? query(collection(firestore, 'leadershipMembers'), orderBy('order')) : null), [firestore]);
   const { data: teamMembers } = useCollection<LeadershipMember>(teamQuery);
@@ -405,6 +412,31 @@ function LeadershipManager() {
       form.reset({ name: '', title: '', bio: '', imageUrl: '', order: (teamMembers?.length || 0) + 1 });
     }
     setIsDialogOpen(true);
+  };
+
+  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file || !storage) return;
+
+    if (!file.type.startsWith('image/')) {
+        toast({ variant: 'destructive', title: 'Invalid File', description: 'Please select an image file.' });
+        return;
+    }
+
+    setIsUploading(true);
+    const storagePath = `leadership/${crypto.randomUUID()}-${file.name}`;
+    const storageRef = ref(storage, storagePath);
+
+    try {
+        await uploadBytes(storageRef, file);
+        const downloadUrl = await getDownloadURL(storageRef);
+        form.setValue('imageUrl', downloadUrl);
+        toast({ title: 'Portrait Anchored', description: 'Visual asset registered to cloud storage.' });
+    } catch (e: any) {
+        toast({ variant: 'destructive', title: 'Upload Failed', description: e.message });
+    } finally {
+        setIsUploading(false);
+    }
   };
 
   const handleFormSubmit = async (values: LeadershipFormValues) => {
@@ -468,28 +500,78 @@ function LeadershipManager() {
       </div>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent>
-          <DialogHeader><DialogTitle className="uppercase italic font-black">Executive Profile</DialogTitle></DialogHeader>
+        <DialogContent className="max-w-xl rounded-3xl overflow-hidden border-none shadow-2xl">
+          <DialogHeader>
+            <DialogTitle className="uppercase italic font-black text-2xl">Executive Profile</DialogTitle>
+            <DialogDescription className="text-[10px] font-bold uppercase tracking-widest text-primary/60">Configure professional identity and visuals.</DialogDescription>
+          </DialogHeader>
+          
+          <input type="file" ref={fileInputRef} onChange={handleFileUpload} className="hidden" accept="image/*" />
+
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-4">
+            <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-6 pt-4">
               <div className="grid grid-cols-2 gap-4">
                 <FormField control={form.control} name="name" render={({ field }) => (
-                    <FormItem><FormLabel className="text-xs font-bold uppercase">Name</FormLabel><FormControl><Input className="h-11" {...field} /></FormControl></FormItem>
+                    <FormItem><FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Full Name</FormLabel><FormControl><Input className="h-12 bg-muted/20 border-none ring-1 ring-white/10" {...field} /></FormControl></FormItem>
                 )} />
                 <FormField control={form.control} name="title" render={({ field }) => (
-                    <FormItem><FormLabel className="text-xs font-bold uppercase">Title</FormLabel><FormControl><Input className="h-11" {...field} /></FormControl></FormItem>
+                    <FormItem><FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Corporate Title</FormLabel><FormControl><Input className="h-12 bg-muted/20 border-none ring-1 ring-white/10" {...field} /></FormControl></FormItem>
                 )} />
               </div>
               <FormField control={form.control} name="bio" render={({ field }) => (
-                <FormItem><FormLabel className="text-xs font-bold uppercase">Bio</FormLabel><FormControl><Textarea className="min-h-[100px]" {...field} /></FormControl></FormItem>
+                <FormItem><FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Professional Narrative</FormLabel><FormControl><Textarea className="min-h-[100px] bg-muted/20 border-none ring-1 ring-white/10 resize-none" {...field} /></FormControl></FormItem>
               )} />
-              <FormField control={form.control} name="imageUrl" render={({ field }) => (
-                <FormItem><FormLabel className="text-xs font-bold uppercase">Portrait URL</FormLabel><FormControl><Input className="h-11" {...field} /></FormControl></FormItem>
-              )} />
+              
+              <div className="space-y-4">
+                <FormField control={form.control} name="imageUrl" render={({ field }) => (
+                    <FormItem>
+                        <div className="flex items-center justify-between mb-1">
+                            <FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Portrait Asset URL</FormLabel>
+                            <a 
+                                href="https://unsplash.com/s/photos/professional-portrait" 
+                                target="_blank" 
+                                rel="noopener noreferrer" 
+                                className="text-[9px] font-bold text-primary flex items-center gap-1 uppercase hover:underline"
+                            >
+                                <Search className="h-3 w-3" /> Find Professional Portraits
+                            </a>
+                        </div>
+                        <div className="flex gap-2">
+                            <FormControl><Input placeholder="Paste URL from LinkedIn or Portfolios..." className="h-12 bg-muted/20 border-none ring-1 ring-white/10" {...field} /></FormControl>
+                            <Button 
+                                type="button" 
+                                variant="secondary" 
+                                className="h-12 px-6 font-bold uppercase text-[10px] tracking-widest shrink-0"
+                                onClick={() => fileInputRef.current?.click()}
+                                disabled={isUploading}
+                            >
+                                {isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <UploadCloud className="h-4 w-4 mr-2" />}
+                                Upload
+                            </Button>
+                        </div>
+                        <p className="text-[9px] text-muted-foreground font-medium italic mt-1.5 leading-relaxed">
+                            Pro-tip: For LinkedIn images, right-click the profile picture, select &quot;Copy Image Address,&quot; and paste it here.
+                        </p>
+                    </FormItem>
+                )} />
+              </div>
+
+              {isUploading && (
+                  <div className="space-y-2">
+                      <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-widest">
+                          <span className="text-primary flex items-center gap-2">
+                              <Sparkles className="h-3 w-3 animate-pulse" />
+                              Anchoring Visual to Cloud...
+                          </span>
+                      </div>
+                      <Progress value={undefined} className="h-1" />
+                  </div>
+              )}
+
               <FormField control={form.control} name="order" render={({ field }) => (
-                <FormItem><FormLabel className="text-xs font-bold uppercase">Display Order</FormLabel><FormControl><Input className="h-11" type="number" {...field} onChange={e => field.onChange(parseInt(e.target.value))} /></FormControl></FormItem>
+                <FormItem><FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Display Index (Priority)</FormLabel><FormControl><Input className="h-12 bg-muted/20 border-none ring-1 ring-white/10" type="number" {...field} onChange={e => field.onChange(parseInt(e.target.value))} /></FormControl></FormItem>
               )} />
-              <DialogFooter><Button type="submit" disabled={isSubmitting} className="font-bold uppercase tracking-widest text-[11px] h-11 px-8">Save Profile</Button></DialogFooter>
+              <DialogFooter className="pt-4"><Button type="submit" disabled={isSubmitting || isUploading} className="w-full font-black uppercase tracking-widest text-xs h-14 shadow-xl shadow-primary/20">Sync Executive Entry</Button></DialogFooter>
             </form>
           </Form>
         </DialogContent>
@@ -906,7 +988,7 @@ function InvestorManager() {
       </div>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="max-w-md rounded-3xl">
+        <DialogContent className="max-md rounded-3xl">
           <DialogHeader><DialogTitle className="uppercase italic font-black">Financial Asset Editor</DialogTitle></DialogHeader>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-4 pt-4">

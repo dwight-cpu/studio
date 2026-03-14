@@ -28,5 +28,9 @@ service firebase.storage {
     match /companies/{allPaths=**} {
       allow write: if isAdmin();
     }
+
+    match /leadership/{allPaths=**} {
+      allow write: if isAdmin();
+    }
   }
 }
