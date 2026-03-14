@@ -1,12 +1,29 @@
+
 'use client';
 
+import { useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { BackButton } from '@/components/back-button';
-import { TrendingUp, ShieldCheck, FileText, Download, PieChart, Users, ArrowRight } from 'lucide-react';
+import { TrendingUp, ShieldCheck, FileText, Download, PieChart, Users, ArrowRight, Loader2 } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, orderBy } from 'firebase/firestore';
+import type { InvestorReport } from '@/lib/types';
+import { Skeleton } from '@/components/ui/skeleton';
+
+const defaultReports: InvestorReport[] = [
+    { id: '1', title: "2024 Q3 Earnings Report", date: "Oct 15, 2024", type: "Earnings", downloadUrl: "#", size: "1.2 MB" },
+    { id: '2', title: "Annual Shareholder Deck", date: "Fiscal Year 2023", type: "Presentation", downloadUrl: "#", size: "4.5 MB" }
+];
 
 export default function InvestorRelationsPage() {
+  const firestore = useFirestore();
+  const reportsQuery = useMemoFirebase(() => (firestore ? query(collection(firestore, 'investorReports'), orderBy('date', 'desc')) : null), [firestore]);
+  const { data: reportsFromDB, isLoading } = useCollection<InvestorReport>(reportsQuery);
+
+  const reports = (reportsFromDB && reportsFromDB.length > 0) ? reportsFromDB : defaultReports;
+
   return (
     <div className="max-w-6xl mx-auto space-y-12 pb-24">
       <BackButton />
@@ -46,28 +63,29 @@ export default function InvestorRelationsPage() {
                     Financial Performance
                 </h2>
                 <div className="grid sm:grid-cols-2 gap-4">
-                    <Card className="bg-card/30 border-white/5">
-                        <CardHeader>
-                            <CardTitle className="text-sm font-bold uppercase">2024 Q3 Earnings Report</CardTitle>
-                            <CardDescription>Published Oct 15, 2024</CardDescription>
-                        </CardHeader>
-                        <CardFooter>
-                            <Button variant="outline" size="sm" className="w-full font-black text-[10px] uppercase tracking-widest border-primary/20">
-                                <Download className="mr-2 h-3.5 w-3.5" /> Download PDF
-                            </Button>
-                        </CardFooter>
-                    </Card>
-                    <Card className="bg-card/30 border-white/5">
-                        <CardHeader>
-                            <CardTitle className="text-sm font-bold uppercase">Annual Shareholder Deck</CardTitle>
-                            <CardDescription>Fiscal Year 2023</CardDescription>
-                        </CardHeader>
-                        <CardFooter>
-                            <Button variant="outline" size="sm" className="w-full font-black text-[10px] uppercase tracking-widest border-primary/20">
-                                <Download className="mr-2 h-3.5 w-3.5" /> Download Deck
-                            </Button>
-                        </CardFooter>
-                    </Card>
+                    {isLoading ? (
+                        [...Array(2)].map((_, i) => <Skeleton key={i} className="h-32 w-full rounded-2xl" />)
+                    ) : (
+                        reports.map(report => (
+                            <Card key={report.id} className="bg-card/30 border-white/5">
+                                <CardHeader>
+                                    <div className="flex justify-between items-start">
+                                        <Badge variant="outline" className="text-[8px] font-black uppercase mb-2">{report.type}</Badge>
+                                        <span className="text-[9px] font-bold text-muted-foreground uppercase">{report.size}</span>
+                                    </div>
+                                    <CardTitle className="text-sm font-bold uppercase line-clamp-1">{report.title}</CardTitle>
+                                    <CardDescription>{report.date}</CardDescription>
+                                </CardHeader>
+                                <CardFooter>
+                                    <Button variant="outline" size="sm" className="w-full font-black text-[10px] uppercase tracking-widest border-primary/20" asChild>
+                                        <a href={report.downloadUrl} target="_blank" rel="noopener noreferrer">
+                                            <Download className="mr-2 h-3.5 w-3.5" /> Download PDF
+                                        </a>
+                                    </Button>
+                                </CardFooter>
+                            </Card>
+                        ))
+                    )}
                 </div>
             </section>
 
@@ -125,4 +143,12 @@ export default function InvestorRelationsPage() {
       </div>
     </div>
   );
+}
+
+function Badge({ children, variant, className }: any) {
+    const variants: any = {
+        outline: "border-border text-muted-foreground bg-transparent",
+        default: "border-transparent bg-primary text-primary-foreground"
+    };
+    return <div className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors ${variants[variant || 'default']} ${className}`}>{children}</div>
 }

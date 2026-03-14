@@ -71,6 +71,49 @@
       },
       "required": ["id", "name", "companies"]
     },
+    "JobOpening": {
+      "title": "JobOpening",
+      "type": "object",
+      "description": "A career opportunity at Letnix.",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "department": { "type": "string" },
+        "location": { "type": "string" },
+        "type": { "type": "string", "enum": ["Full-time", "Part-time", "Contract"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "department", "location", "type"]
+    },
+    "PressRelease": {
+      "title": "PressRelease",
+      "type": "object",
+      "description": "A corporate news announcement.",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "date": { "type": "string" },
+        "category": { "type": "string", "enum": ["Corporate", "Partnership", "Award"] },
+        "excerpt": { "type": "string" },
+        "imageUrl": { "type": "string", "format": "uri" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "date", "category", "excerpt"]
+    },
+    "InvestorReport": {
+      "title": "InvestorReport",
+      "type": "object",
+      "description": "A financial report or deck for shareholders.",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "date": { "type": "string" },
+        "type": { "type": "string", "enum": ["Earnings", "Annual Report", "Fact Sheet", "Presentation"] },
+        "downloadUrl": { "type": "string", "format": "uri" },
+        "size": { "type": "string" }
+      },
+      "required": ["id", "title", "date", "type", "downloadUrl"]
+    },
     "ServiceRequest": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "ServiceRequest",
@@ -524,6 +567,39 @@
           "description": "Stores administrative overrides for marketplace categories and their associated partners.",
           "params": [
             { "name": "categoryId", "description": "The unique identifier for the category override." }
+          ]
+        }
+      },
+      {
+        "path": "/jobOpenings/{jobId}",
+        "definition": {
+          "entityName": "JobOpening",
+          "schema": { "$ref": "#/backend/entities/JobOpening" },
+          "description": "Stores job openings for the career page.",
+          "params": [
+            { "name": "jobId", "description": "The unique identifier for the job opening." }
+          ]
+        }
+      },
+      {
+        "path": "/pressReleases/{releaseId}",
+        "definition": {
+          "entityName": "PressRelease",
+          "schema": { "$ref": "#/backend/entities/PressRelease" },
+          "description": "Stores press releases for the newsroom.",
+          "params": [
+            { "name": "releaseId", "description": "The unique identifier for the press release." }
+          ]
+        }
+      },
+      {
+        "path": "/investorReports/{reportId}",
+        "definition": {
+          "entityName": "InvestorReport",
+          "schema": { "$ref": "#/backend/entities/InvestorReport" },
+          "description": "Stores financial reports for the investor relations page.",
+          "params": [
+            { "name": "reportId", "description": "The unique identifier for the investor report." }
           ]
         }
       },

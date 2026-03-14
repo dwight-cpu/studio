@@ -37,6 +37,34 @@ export type Document = {
   createdAt: any; // Firestore Timestamp
 };
 
+export type JobOpening = {
+  id: string;
+  title: string;
+  department: string;
+  location: string;
+  type: 'Full-time' | 'Part-time' | 'Contract';
+  createdAt?: any;
+};
+
+export type PressRelease = {
+  id: string;
+  title: string;
+  date: string;
+  category: 'Corporate' | 'Partnership' | 'Award';
+  excerpt: string;
+  imageUrl: string;
+  createdAt?: any;
+};
+
+export type InvestorReport = {
+  id: string;
+  title: string;
+  date: string;
+  type: 'Earnings' | 'Annual Report' | 'Fact Sheet' | 'Presentation';
+  downloadUrl: string;
+  size?: string;
+};
+
 export type Review = {
   id: string;
   author: string;

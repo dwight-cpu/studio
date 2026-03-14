@@ -1,35 +1,45 @@
+
 'use client';
 
+import { useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { BackButton } from '@/components/back-button';
-import { Newspaper, Megaphone, Calendar, ArrowRight, Download, Link as LinkIcon, Share2, Search } from 'lucide-react';
+import { Newspaper, Megaphone, Calendar, ArrowRight, Download, Link as LinkIcon, Share2, Search, Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, orderBy } from 'firebase/firestore';
+import type { PressRelease } from '@/lib/types';
+import { Skeleton } from '@/components/ui/skeleton';
 
-const pressReleases = [
+const defaultReleases: PressRelease[] = [
     {
+        id: '1',
         title: "Letnix Announces $50M Series B Funding to Accelerate AI Procurement Engine",
         date: "Nov 12, 2024",
         category: "Corporate",
-        excerpt: "The latest funding round will drive expansion into EMEA markets and further R&D into autonomous service matching."
+        excerpt: "The latest funding round will drive expansion into EMEA markets and further R&D into autonomous service matching.",
+        imageUrl: "https://picsum.photos/seed/news1/600/400"
     },
     {
+        id: '2',
         title: "Strategic Partnership with Cisco Meraki Simplifies Edge Infrastructure Sourcing",
         date: "Oct 28, 2024",
         category: "Partnership",
-        excerpt: "New integration allows enterprise buyers to instantly quote Meraki hardware through the Letnix marketplace."
-    },
-    {
-        title: "Letnix Named 'Innovation of the Year' at the 2024 Global Telecom Awards",
-        date: "Oct 05, 2024",
-        category: "Award",
-        excerpt: "Industry recognition for transforming the legacy IT procurement lifecycle through intelligent automation."
+        excerpt: "New integration allows enterprise buyers to instantly quote Meraki hardware through the Letnix marketplace.",
+        imageUrl: "https://picsum.photos/seed/news2/600/400"
     }
 ];
 
 export default function NewsroomPage() {
+  const firestore = useFirestore();
+  const newsQuery = useMemoFirebase(() => (firestore ? query(collection(firestore, 'pressReleases'), orderBy('createdAt', 'desc')) : null), [firestore]);
+  const { data: newsFromDB, isLoading } = useCollection<PressRelease>(newsQuery);
+
+  const news = (newsFromDB && newsFromDB.length > 0) ? newsFromDB : defaultReleases;
+
   return (
     <div className="max-w-6xl mx-auto space-y-12 pb-24">
       <BackButton />
@@ -51,34 +61,38 @@ export default function NewsroomPage() {
 
       <div className="grid lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-8 space-y-8">
-            {pressReleases.map((release, i) => (
-                <Card key={release.title} className="bg-card/30 border-white/5 overflow-hidden group">
-                    <div className="grid sm:grid-cols-3">
-                        <div className="relative aspect-video sm:aspect-auto sm:h-full bg-muted">
-                            <Image 
-                                src={`https://picsum.photos/seed/news${i}/600/400`} 
-                                alt={release.title} 
-                                fill 
-                                className="object-cover grayscale group-hover:grayscale-0 transition-all duration-500"
-                                data-ai-hint="news technology"
-                            />
-                        </div>
-                        <div className="sm:col-span-2 p-6 sm:p-8 space-y-4">
-                            <div className="flex items-center justify-between">
-                                <Badge variant="secondary" className="text-[9px] font-black uppercase tracking-widest px-2.5 h-5">{release.category}</Badge>
-                                <span className="text-[10px] font-bold text-muted-foreground uppercase flex items-center gap-1.5">
-                                    <Calendar className="h-3 w-3" /> {release.date}
-                                </span>
+            {isLoading ? (
+                [...Array(2)].map((_, i) => <Skeleton key={i} className="h-48 w-full rounded-2xl" />)
+            ) : (
+                news.map((release, i) => (
+                    <Card key={release.id} className="bg-card/30 border-white/5 overflow-hidden group">
+                        <div className="grid sm:grid-cols-3">
+                            <div className="relative aspect-video sm:aspect-auto sm:h-full bg-muted">
+                                <Image 
+                                    src={release.imageUrl || `https://picsum.photos/seed/news${i}/600/400`} 
+                                    alt={release.title} 
+                                    fill 
+                                    className="object-cover grayscale group-hover:grayscale-0 transition-all duration-500"
+                                    data-ai-hint="news technology"
+                                />
                             </div>
-                            <h2 className="text-xl font-black uppercase tracking-tight group-hover:text-primary transition-colors leading-tight">{release.title}</h2>
-                            <p className="text-sm text-muted-foreground font-medium leading-relaxed italic">&quot;{release.excerpt}&quot;</p>
-                            <Button variant="ghost" className="p-0 h-auto font-black uppercase tracking-widest text-[10px] text-primary hover:bg-transparent">
-                                Read Full Release <ArrowRight className="ml-2 h-3 w-3" />
-                            </Button>
+                            <div className="sm:col-span-2 p-6 sm:p-8 space-y-4">
+                                <div className="flex items-center justify-between">
+                                    <Badge variant="secondary" className="text-[9px] font-black uppercase tracking-widest px-2.5 h-5">{release.category}</Badge>
+                                    <span className="text-[10px] font-bold text-muted-foreground uppercase flex items-center gap-1.5">
+                                        <Calendar className="h-3 w-3" /> {release.date}
+                                    </span>
+                                </div>
+                                <h2 className="text-xl font-black uppercase tracking-tight group-hover:text-primary transition-colors leading-tight">{release.title}</h2>
+                                <p className="text-sm text-muted-foreground font-medium leading-relaxed italic">&quot;{release.excerpt}&quot;</p>
+                                <Button variant="ghost" className="p-0 h-auto font-black uppercase tracking-widest text-[10px] text-primary hover:bg-transparent">
+                                    Read Full Release <ArrowRight className="ml-2 h-3 w-3" />
+                                </Button>
+                            </div>
                         </div>
-                    </div>
-                </Card>
-            ))}
+                    </Card>
+                ))
+            )}
         </div>
 
         <aside className="lg:col-span-4 space-y-6">

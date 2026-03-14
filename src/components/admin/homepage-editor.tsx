@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -12,10 +13,10 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, PlusCircle, Edit, Trash2, Image as ImageIcon, Link as LinkIcon, Star, Layers, Sparkles, Monitor, Quote, Users, LayoutTemplate, Building, Network, X, ArrowRight, Download, BadgeCheck, Info } from 'lucide-react';
+import { Loader2, PlusCircle, Edit, Trash2, Image as ImageIcon, Link as LinkIcon, Star, Layers, Sparkles, Monitor, Quote, Users, LayoutTemplate, Building, Network, X, ArrowRight, Download, BadgeCheck, Info, Briefcase, Newspaper, PieChart, Calendar, FileText } from 'lucide-react';
 import { useFirestore, useCollection, useMemoFirebase, useDoc, errorEmitter, FirestorePermissionError } from '@/firebase';
 import { collection, query, orderBy, doc, writeBatch, getDocs, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
-import type { Testimonial, HomepageFeaturedCategory, HomepageContent, LeadershipMember } from '@/lib/types';
+import type { Testimonial, HomepageFeaturedCategory, HomepageContent, LeadershipMember, JobOpening, PressRelease, InvestorReport } from '@/lib/types';
 import { categoryDetails } from '@/lib/category-data';
 import { categoryIconMap } from '@/lib/category-icons';
 import { defaultTestimonials } from '@/lib/homepage-data';
@@ -26,6 +27,7 @@ import { Skeleton } from '../ui/skeleton';
 import { Badge } from '../ui/badge';
 import { cn } from '@/lib/utils';
 import { rawProviderData } from '@/lib/providers';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const testimonialSchema = z.object({
   id: z.string().optional(),
@@ -49,6 +51,38 @@ const leadershipSchema = z.object({
 });
 
 type LeadershipFormValues = z.infer<typeof leadershipSchema>;
+
+const jobOpeningSchema = z.object({
+  id: z.string().optional(),
+  title: z.string().min(2, "Job title is required."),
+  department: z.string().min(2, "Department is required."),
+  location: z.string().min(2, "Location is required."),
+  type: z.enum(["Full-time", "Part-time", "Contract"]),
+});
+
+type JobOpeningFormValues = z.infer<typeof jobOpeningSchema>;
+
+const pressReleaseSchema = z.object({
+  id: z.string().optional(),
+  title: z.string().min(5, "Title is required."),
+  date: z.string().min(1, "Date is required."),
+  category: z.enum(["Corporate", "Partnership", "Award"]),
+  excerpt: z.string().min(10, "Excerpt is required."),
+  imageUrl: z.string().url("Valid image URL required."),
+});
+
+type PressReleaseFormValues = z.infer<typeof pressReleaseSchema>;
+
+const investorReportSchema = z.object({
+  id: z.string().optional(),
+  title: z.string().min(2, "Title is required."),
+  date: z.string().min(1, "Date is required."),
+  type: z.enum(["Earnings", "Annual Report", "Fact Sheet", "Presentation"]),
+  downloadUrl: z.string().url("Valid download URL required."),
+  size: z.string().optional(),
+});
+
+type InvestorReportFormValues = z.infer<typeof investorReportSchema>;
 
 const taxonomySchema = z.object({
     id: z.string().optional(),
@@ -317,6 +351,359 @@ function LeadershipManager() {
                 <FormItem><FormLabel className="text-xs font-bold uppercase">Display Order</FormLabel><FormControl><Input className="h-11" type="number" {...field} onChange={e => field.onChange(parseInt(e.target.value))} /></FormControl></FormItem>
               )} />
               <DialogFooter><Button type="submit" disabled={isSubmitting} className="font-bold uppercase tracking-widest text-[11px] h-11 px-8">Save Profile</Button></DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+function JobManager() {
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [editingJob, setEditingJob] = useState<JobOpening | null>(null);
+
+  const jobsQuery = useMemoFirebase(() => (firestore ? query(collection(firestore, 'jobOpenings'), orderBy('createdAt', 'desc')) : null), [firestore]);
+  const { data: jobs, isLoading } = useCollection<JobOpening>(jobsQuery);
+
+  const form = useForm<JobOpeningFormValues>({
+    resolver: zodResolver(jobOpeningSchema),
+    defaultValues: { title: '', department: '', location: '', type: 'Full-time' }
+  });
+
+  const handleOpenDialog = (job: JobOpening | null = null) => {
+    setEditingJob(job);
+    if (job) form.reset(job);
+    else form.reset({ title: '', department: '', location: '', type: 'Full-time' });
+    setIsDialogOpen(true);
+  };
+
+  const handleFormSubmit = async (values: JobOpeningFormValues) => {
+    if (!firestore) return;
+    setIsSubmitting(true);
+    const docId = values.id || crypto.randomUUID();
+    const docRef = doc(firestore, 'jobOpenings', docId);
+    
+    setDoc(docRef, { ...values, id: docId, createdAt: serverTimestamp() }, { merge: true })
+        .then(() => {
+            toast({ title: editingJob ? 'Position Updated' : 'Job Published' });
+            setIsDialogOpen(false);
+        })
+        .catch(async (e) => {
+            errorEmitter.emit('permission-error', new FirestorePermissionError({
+                path: docRef.path,
+                operation: 'write',
+                requestResourceData: values
+            }));
+        })
+        .finally(() => setIsSubmitting(false));
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!firestore || !confirm('Permanently remove this opening?')) return;
+    deleteDoc(doc(firestore, 'jobOpenings', id)).then(() => toast({ title: 'Opening Removed' }));
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h3 className="text-xl font-black uppercase italic">Career Opportunities</h3>
+        <Button onClick={() => handleOpenDialog()} size="sm" className="font-bold uppercase tracking-widest text-[11px] h-10 px-6">
+            <PlusCircle className="mr-2 h-4 w-4" /> Post Opening
+        </Button>
+      </div>
+      <div className="grid gap-4">
+        {jobs?.map(job => (
+            <Card key={job.id} className="bg-card/50 border-white/5 shadow-xl group">
+                <CardContent className="p-6 flex flex-col sm:flex-row items-center justify-between gap-6">
+                    <div>
+                        <h4 className="text-lg font-bold uppercase tracking-tight">{job.title}</h4>
+                        <div className="flex gap-3 text-[10px] font-black uppercase tracking-widest text-muted-foreground mt-1">
+                            <span>{job.department}</span>
+                            <span className="opacity-30">•</span>
+                            <span>{job.location}</span>
+                            <span className="opacity-30">•</span>
+                            <span className="text-primary">{job.type}</span>
+                        </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <Button variant="ghost" size="icon" onClick={() => handleOpenDialog(job)}><Edit className="h-4 w-4" /></Button>
+                        <Button variant="ghost" size="icon" className="text-destructive" onClick={() => handleDelete(job.id)}><Trash2 className="h-4 w-4" /></Button>
+                    </div>
+                </CardContent>
+            </Card>
+        ))}
+      </div>
+
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogContent>
+          <DialogHeader><DialogTitle className="uppercase italic font-black">Position Details</DialogTitle></DialogHeader>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-4">
+              <FormField control={form.control} name="title" render={({ field }) => (
+                  <FormItem><FormLabel className="text-xs font-bold uppercase">Role Title</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+              )} />
+              <div className="grid grid-cols-2 gap-4">
+                <FormField control={form.control} name="department" render={({ field }) => (
+                    <FormItem><FormLabel className="text-xs font-bold uppercase">Department</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+                )} />
+                <FormField control={form.control} name="location" render={({ field }) => (
+                    <FormItem><FormLabel className="text-xs font-bold uppercase">Location</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+                )} />
+              </div>
+              <FormField control={form.control} name="type" render={({ field }) => (
+                <FormItem>
+                    <FormLabel className="text-xs font-bold uppercase">Employment Type</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                        <SelectContent>
+                            <SelectItem value="Full-time">Full-time</SelectItem>
+                            <SelectItem value="Part-time">Part-time</SelectItem>
+                            <SelectItem value="Contract">Contract</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </FormItem>
+              )} />
+              <DialogFooter><Button type="submit" disabled={isSubmitting} className="font-bold uppercase tracking-widest text-[11px] h-11 px-8">Sync Record</Button></DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+function NewsroomManager() {
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [editingRelease, setEditingRelease] = useState<PressRelease | null>(null);
+
+  const newsQuery = useMemoFirebase(() => (firestore ? query(collection(firestore, 'pressReleases'), orderBy('createdAt', 'desc')) : null), [firestore]);
+  const { data: news, isLoading } = useCollection<PressRelease>(newsQuery);
+
+  const form = useForm<PressReleaseFormValues>({
+    resolver: zodResolver(pressReleaseSchema),
+    defaultValues: { title: '', date: new Date().toISOString().split('T')[0], category: 'Corporate', excerpt: '', imageUrl: '' }
+  });
+
+  const handleOpenDialog = (release: PressRelease | null = null) => {
+    setEditingRelease(release);
+    if (release) form.reset(release);
+    else form.reset({ title: '', date: new Date().toISOString().split('T')[0], category: 'Corporate', excerpt: '', imageUrl: '' });
+    setIsDialogOpen(true);
+  };
+
+  const handleFormSubmit = async (values: PressReleaseFormValues) => {
+    if (!firestore) return;
+    setIsSubmitting(true);
+    const docId = values.id || crypto.randomUUID();
+    const docRef = doc(firestore, 'pressReleases', docId);
+    
+    setDoc(docRef, { ...values, id: docId, createdAt: serverTimestamp() }, { merge: true })
+        .then(() => {
+            toast({ title: editingRelease ? 'Article Updated' : 'News Published' });
+            setIsDialogOpen(false);
+        })
+        .catch(async (e) => {
+            errorEmitter.emit('permission-error', new FirestorePermissionError({
+                path: docRef.path,
+                operation: 'write',
+                requestResourceData: values
+            }));
+        })
+        .finally(() => setIsSubmitting(false));
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!firestore || !confirm('Permanently remove this announcement?')) return;
+    deleteDoc(doc(firestore, 'pressReleases', id)).then(() => toast({ title: 'Article Purged' }));
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h3 className="text-xl font-black uppercase italic">Global Newsroom</h3>
+        <Button onClick={() => handleOpenDialog()} size="sm" className="font-bold uppercase tracking-widest text-[11px] h-10 px-6">
+            <PlusCircle className="mr-2 h-4 w-4" /> New Release
+        </Button>
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {news?.map(release => (
+            <Card key={release.id} className="overflow-hidden border-none shadow-lg bg-card/50 group">
+                <div className="grid sm:grid-cols-3">
+                    <div className="relative aspect-video sm:aspect-auto">
+                        <Image src={release.imageUrl} alt={release.title} fill className="object-cover grayscale group-hover:grayscale-0 transition-all duration-500" />
+                    </div>
+                    <div className="sm:col-span-2 p-4 space-y-2">
+                        <div className="flex items-center justify-between mb-1">
+                            <Badge variant="secondary" className="text-[8px] font-black uppercase">{release.category}</Badge>
+                            <span className="text-[9px] font-bold text-muted-foreground">{release.date}</span>
+                        </div>
+                        <h4 className="text-sm font-bold uppercase leading-tight line-clamp-2">{release.title}</h4>
+                        <div className="flex justify-end gap-1 pt-2">
+                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleOpenDialog(release)}><Edit className="h-3.5 w-3.5" /></Button>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => handleDelete(release.id)}><Trash2 className="h-3.5 w-3.5" /></Button>
+                        </div>
+                    </div>
+                </div>
+            </Card>
+        ))}
+      </div>
+
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader><DialogTitle className="uppercase italic font-black">Release Editor</DialogTitle></DialogHeader>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-4">
+              <FormField control={form.control} name="title" render={({ field }) => (
+                  <FormItem><FormLabel className="text-xs font-bold uppercase">Headline</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+              )} />
+              <div className="grid grid-cols-2 gap-4">
+                <FormField control={form.control} name="date" render={({ field }) => (
+                    <FormItem><FormLabel className="text-xs font-bold uppercase">Date</FormLabel><FormControl><Input type="date" {...field} /></FormControl></FormItem>
+                )} />
+                <FormField control={form.control} name="category" render={({ field }) => (
+                    <FormItem>
+                        <FormLabel className="text-xs font-bold uppercase">Category</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                            <SelectContent>
+                                <SelectItem value="Corporate">Corporate</SelectItem>
+                                <SelectItem value="Partnership">Partnership</SelectItem>
+                                <SelectItem value="Award">Award</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </FormItem>
+                )} />
+              </div>
+              <FormField control={form.control} name="excerpt" render={({ field }) => (
+                <FormItem><FormLabel className="text-xs font-bold uppercase">Narrative Excerpt</FormLabel><FormControl><Textarea className="min-h-[80px]" {...field} /></FormControl></FormItem>
+              )} />
+              <FormField control={form.control} name="imageUrl" render={({ field }) => (
+                <FormItem><FormLabel className="text-xs font-bold uppercase">Cover Image URL</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+              )} />
+              <DialogFooter><Button type="submit" disabled={isSubmitting} className="font-bold uppercase tracking-widest text-[11px] h-11 px-8">Dispatch News</Button></DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+function InvestorManager() {
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [editingReport, setEditingReport] = useState<InvestorReport | null>(null);
+
+  const reportsQuery = useMemoFirebase(() => (firestore ? query(collection(firestore, 'investorReports'), orderBy('date', 'desc')) : null), [firestore]);
+  const { data: reports, isLoading } = useCollection<InvestorReport>(reportsQuery);
+
+  const form = useForm<InvestorReportFormValues>({
+    resolver: zodResolver(investorReportSchema),
+    defaultValues: { title: '', date: '', type: 'Earnings', downloadUrl: '', size: '' }
+  });
+
+  const handleOpenDialog = (report: InvestorReport | null = null) => {
+    setEditingReport(report);
+    if (report) form.reset(report);
+    else form.reset({ title: '', date: '', type: 'Earnings', downloadUrl: '', size: '' });
+    setIsDialogOpen(true);
+  };
+
+  const handleFormSubmit = async (values: InvestorReportFormValues) => {
+    if (!firestore) return;
+    setIsSubmitting(true);
+    const docId = values.id || crypto.randomUUID();
+    const docRef = doc(firestore, 'investorReports', docId);
+    
+    setDoc(docRef, { ...values, id: docId }, { merge: true })
+        .then(() => {
+            toast({ title: editingReport ? 'Report Updated' : 'Record Anchored' });
+            setIsDialogOpen(false);
+        })
+        .catch(async (e) => {
+            errorEmitter.emit('permission-error', new FirestorePermissionError({
+                path: docRef.path,
+                operation: 'write',
+                requestResourceData: values
+            }));
+        })
+        .finally(() => setIsSubmitting(false));
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!firestore || !confirm('Permanently purge this financial record?')) return;
+    deleteDoc(doc(firestore, 'investorReports', id)).then(() => toast({ title: 'Record Purged' }));
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h3 className="text-xl font-black uppercase italic">Investor Repository</h3>
+        <Button onClick={() => handleOpenDialog()} size="sm" className="font-bold uppercase tracking-widest text-[11px] h-10 px-6">
+            <PlusCircle className="mr-2 h-4 w-4" /> Add Report
+        </Button>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {reports?.map(report => (
+            <Card key={report.id} className="bg-muted/20 border-white/5 shadow-md flex items-center justify-between p-4 group hover:border-primary/20 transition-all">
+                <div className="flex items-center gap-4">
+                    <div className="bg-primary/10 p-2 rounded-lg"><FileText className="h-5 w-5 text-primary" /></div>
+                    <div>
+                        <p className="text-sm font-bold uppercase leading-tight truncate max-w-[200px]">{report.title}</p>
+                        <p className="text-[9px] font-black uppercase text-muted-foreground tracking-widest mt-1">{report.type} • {report.date}</p>
+                    </div>
+                </div>
+                <div className="flex items-center gap-1">
+                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleOpenDialog(report)}><Edit className="h-3.5 w-3.5" /></Button>
+                    <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => handleDelete(report.id)}><Trash2 className="h-3.5 w-3.5" /></Button>
+                </div>
+            </Card>
+        ))}
+      </div>
+
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogContent>
+          <DialogHeader><DialogTitle className="uppercase italic font-black">Financial Asset Editor</DialogTitle></DialogHeader>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-4">
+              <FormField control={form.control} name="title" render={({ field }) => (
+                  <FormItem><FormLabel className="text-xs font-bold uppercase">Report Title</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+              )} />
+              <div className="grid grid-cols-2 gap-4">
+                <FormField control={form.control} name="date" render={({ field }) => (
+                    <FormItem><FormLabel className="text-xs font-bold uppercase">Display Date</FormLabel><FormControl><Input placeholder="e.g. Oct 15, 2024" {...field} /></FormControl></FormItem>
+                )} />
+                <FormField control={form.control} name="type" render={({ field }) => (
+                    <FormItem>
+                        <FormLabel className="text-xs font-bold uppercase">Asset Type</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                            <SelectContent>
+                                <SelectItem value="Earnings">Earnings</SelectItem>
+                                <SelectItem value="Annual Report">Annual Report</SelectItem>
+                                <SelectItem value="Fact Sheet">Fact Sheet</SelectItem>
+                                <SelectItem value="Presentation">Presentation</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </FormItem>
+                )} />
+              </div>
+              <FormField control={form.control} name="downloadUrl" render={({ field }) => (
+                <FormItem><FormLabel className="text-xs font-bold uppercase">Secure Asset URL</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+              )} />
+              <FormField control={form.control} name="size" render={({ field }) => (
+                <FormItem><FormLabel className="text-xs font-bold uppercase">Byte Scale (e.g. 1.2 MB)</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+              )} />
+              <DialogFooter><Button type="submit" disabled={isSubmitting} className="font-bold uppercase tracking-widest text-[11px] h-11 px-8">Anchor to Repository</Button></DialogFooter>
             </form>
           </Form>
         </DialogContent>
@@ -865,21 +1252,30 @@ function FeaturedCategoriesManager() {
 export function HomepageEditor() {
   return (
     <Tabs defaultValue="assets" className="space-y-8">
-        <TabsList className="grid grid-cols-5 w-full max-w-4xl h-12 bg-card/50 border border-white/5 p-1 rounded-2xl backdrop-blur-xl">
-            <TabsTrigger value="assets" className="rounded-xl font-black uppercase text-[11px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                <ImageIcon className="mr-2 h-4 w-4" /> Brand
+        <TabsList className="grid grid-cols-4 sm:grid-cols-8 w-full max-w-5xl h-auto sm:h-12 bg-card/50 border border-white/5 p-1 rounded-2xl backdrop-blur-xl">
+            <TabsTrigger value="assets" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <ImageIcon className="mr-1.5 h-3 w-3" /> Brand
             </TabsTrigger>
-            <TabsTrigger value="leadership" className="rounded-xl font-black uppercase text-[11px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                <Users className="mr-2 h-4 w-4" /> Team
+            <TabsTrigger value="leadership" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <Users className="mr-1.5 h-3 w-3" /> Team
             </TabsTrigger>
-            <TabsTrigger value="testimonials" className="rounded-xl font-black uppercase text-[11px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                <Star className="mr-2 h-4 w-4" /> Social
+            <TabsTrigger value="testimonials" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <Star className="mr-1.5 h-3 w-3" /> Social
             </TabsTrigger>
-            <TabsTrigger value="categories" className="rounded-xl font-black uppercase text-[11px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                <LayoutTemplate className="mr-2 h-4 w-4" /> Spotlight
+            <TabsTrigger value="categories" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <LayoutTemplate className="mr-1.5 h-3 w-3" /> Spotlight
             </TabsTrigger>
-            <TabsTrigger value="taxonomy" className="rounded-xl font-black uppercase text-[11px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                <Network className="mr-2 h-4 w-4" /> Taxonomy
+            <TabsTrigger value="taxonomy" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <Network className="mr-1.5 h-3 w-3" /> Domains
+            </TabsTrigger>
+            <TabsTrigger value="careers" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <Briefcase className="mr-1.5 h-3 w-3" /> Careers
+            </TabsTrigger>
+            <TabsTrigger value="newsroom" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <Newspaper className="mr-1.5 h-3 w-3" /> News
+            </TabsTrigger>
+            <TabsTrigger value="investors" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <PieChart className="mr-1.5 h-3 w-3" /> Invest
             </TabsTrigger>
         </TabsList>
 
@@ -965,6 +1361,33 @@ export function HomepageEditor() {
                 <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
                 <CardContent className="p-8">
                     <TaxonomyManager />
+                </CardContent>
+            </Card>
+        </TabsContent>
+
+        <TabsContent value="careers" className="mt-0">
+            <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
+                <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
+                <CardContent className="p-8">
+                    <JobManager />
+                </CardContent>
+            </Card>
+        </TabsContent>
+
+        <TabsContent value="newsroom" className="mt-0">
+            <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
+                <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
+                <CardContent className="p-8">
+                    <NewsroomManager />
+                </CardContent>
+            </Card>
+        </TabsContent>
+
+        <TabsContent value="investors" className="mt-0">
+            <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
+                <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
+                <CardContent className="p-8">
+                    <InvestorManager />
                 </CardContent>
             </Card>
         </TabsContent>

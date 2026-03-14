@@ -1,20 +1,32 @@
+
 'use client';
 
+import { useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { BackButton } from '@/components/back-button';
-import { Rocket, Zap, Globe, Heart, Users, ArrowRight, CheckCircle2, Sparkles } from 'lucide-react';
+import { Rocket, Zap, Globe, Heart, Users, ArrowRight, CheckCircle2, Sparkles, Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, orderBy } from 'firebase/firestore';
+import type { JobOpening } from '@/lib/types';
+import { Skeleton } from '@/components/ui/skeleton';
 
-const jobs = [
-    { title: "AI Solutions Architect", type: "Full-time", location: "Remote / FL", department: "Engineering" },
-    { title: "Enterprise Account Executive", type: "Full-time", location: "Global", department: "Sales" },
-    { title: "Technical Support Engineer", type: "Full-time", location: "Remote", department: "Operations" },
-    { title: "Product Marketing Manager", type: "Full-time", location: "Remote", department: "Marketing" },
+const defaultJobs: JobOpening[] = [
+    { id: '1', title: "AI Solutions Architect", type: "Full-time", location: "Remote / FL", department: "Engineering" },
+    { id: '2', title: "Enterprise Account Executive", type: "Full-time", location: "Global", department: "Sales" },
+    { id: '3', title: "Technical Support Engineer", type: "Full-time", location: "Remote", department: "Operations" },
+    { id: '4', title: "Product Marketing Manager", type: "Full-time", location: "Remote", department: "Marketing" },
 ];
 
 export default function CareersPage() {
+  const firestore = useFirestore();
+  const jobsQuery = useMemoFirebase(() => (firestore ? query(collection(firestore, 'jobOpenings'), orderBy('createdAt', 'desc')) : null), [firestore]);
+  const { data: jobsFromDB, isLoading } = useCollection<JobOpening>(jobsQuery);
+
+  const jobs = (jobsFromDB && jobsFromDB.length > 0) ? jobsFromDB : defaultJobs;
+
   return (
     <div className="max-w-6xl mx-auto space-y-16 pb-24">
       <BackButton />
@@ -77,30 +89,34 @@ export default function CareersPage() {
             </div>
             <div className="inline-flex items-center gap-2 bg-muted/20 px-4 py-2 rounded-xl border border-white/5">
                 <Sparkles className="h-3.5 w-3.5 text-primary" />
-                <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">4 Active Openings</span>
+                <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{jobs.length} Active Openings</span>
             </div>
         </div>
 
         <div className="grid gap-4">
-            {jobs.map((job) => (
-                <Card key={job.title} className="bg-card/30 border-white/5 hover:bg-card/50 transition-colors group">
-                    <CardContent className="p-6 flex flex-col sm:flex-row items-center justify-between gap-6">
-                        <div className="space-y-1 text-center sm:text-left">
-                            <h3 className="text-xl font-black uppercase tracking-tight group-hover:text-primary transition-colors">{job.title}</h3>
-                            <div className="flex items-center justify-center sm:justify-start gap-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                                <span>{job.department}</span>
-                                <span className="opacity-30">•</span>
-                                <span>{job.location}</span>
-                                <span className="opacity-30">•</span>
-                                <span>{job.type}</span>
+            {isLoading ? (
+                [...Array(3)].map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-2xl" />)
+            ) : (
+                jobs.map((job) => (
+                    <Card key={job.id} className="bg-card/30 border-white/5 hover:bg-card/50 transition-colors group">
+                        <CardContent className="p-6 flex flex-col sm:flex-row items-center justify-between gap-6">
+                            <div className="space-y-1 text-center sm:text-left">
+                                <h3 className="text-xl font-black uppercase tracking-tight group-hover:text-primary transition-colors">{job.title}</h3>
+                                <div className="flex items-center justify-center sm:justify-start gap-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                                    <span>{job.department}</span>
+                                    <span className="opacity-30">•</span>
+                                    <span>{job.location}</span>
+                                    <span className="opacity-30">•</span>
+                                    <span>{job.type}</span>
+                                </div>
                             </div>
-                        </div>
-                        <Button variant="outline" className="font-black uppercase tracking-widest text-[10px] h-10 px-6 border-white/10 group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-all">
-                            Apply Now
-                        </Button>
-                    </CardContent>
-                </Card>
-            ))}
+                            <Button variant="outline" className="font-black uppercase tracking-widest text-[10px] h-10 px-6 border-white/10 group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-all">
+                                Apply Now
+                            </Button>
+                        </CardContent>
+                    </Card>
+                ))
+            )}
         </div>
       </section>
 

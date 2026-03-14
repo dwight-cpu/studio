@@ -1,3 +1,4 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -70,6 +71,21 @@ service cloud.firestore {
     }
 
     match /dynamicCategories/{categoryId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /jobOpenings/{jobId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /pressReleases/{releaseId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /investorReports/{reportId} {
       allow read: if true;
       allow write: if isAdmin();
     }
