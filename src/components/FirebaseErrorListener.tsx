@@ -1,39 +1,55 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import { useToast } from '@/hooks/use-toast';
 
 /**
- * An invisible component that listens for globally emitted 'permission-error' events.
- * It throws any received error to be caught by Next.js's global-error.tsx.
+ * Listens for globally emitted 'permission-error' events.
+ * Displays a non-intrusive toast instead of throwing a disruptive full-page error.
+ * Includes de-duplication logic to prevent error spam from recurring listeners.
  */
 export function FirebaseErrorListener() {
-  // Use the specific error type for the state for type safety.
-  const [error, setError] = useState<FirestorePermissionError | null>(null);
+  const { toast } = useToast();
+  const lastErrorRef = useRef<{ path: string; time: number } | null>(null);
 
   useEffect(() => {
-    // The callback now expects a strongly-typed error, matching the event payload.
     const handleError = (error: FirestorePermissionError) => {
-      // Set error in state to trigger a re-render.
-      setError(error);
+      const now = Date.now();
+      const path = error.request.path;
+
+      // Prevent spam: Don't show the same error for the same path more than once every 10 seconds
+      if (
+        lastErrorRef.current &&
+        lastErrorRef.current.path === path &&
+        now - lastErrorRef.current.time < 10000
+      ) {
+        return;
+      }
+
+      lastErrorRef.current = { path, time: now };
+
+      // Log to console for background monitoring without interrupting the user
+      console.warn("Firestore Access Restricted:", {
+        operation: error.request.method,
+        path: error.request.path,
+        reason: "Missing or insufficient permissions"
+      });
+
+      // Show a subtle toast instead of crashing the UI
+      toast({
+        variant: "destructive",
+        title: "Access Restricted",
+        description: `You don't have sufficient permissions to access ${path.split('/').pop() || 'this resource'}.`,
+      });
     };
 
-    // The typed emitter will enforce that the callback for 'permission-error'
-    // matches the expected payload type (FirestorePermissionError).
     errorEmitter.on('permission-error', handleError);
-
-    // Unsubscribe on unmount to prevent memory leaks.
     return () => {
       errorEmitter.off('permission-error', handleError);
     };
-  }, []);
+  }, [toast]);
 
-  // On re-render, if an error exists in state, throw it.
-  if (error) {
-    throw error;
-  }
-
-  // This component renders nothing.
   return null;
 }

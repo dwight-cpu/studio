@@ -18,12 +18,14 @@ service cloud.firestore {
     /**
      * More resilient admin check.
      * Prioritizes token claim, falls back to Firestore role.
+     * Uses exists() to prevent errors on non-existent user documents.
      */
     function isAdmin() {
+      let userDoc = /databases/$(database)/documents/users/$(request.auth.uid);
       return request.auth.uid == 'PQXg3gsHbZYmWM01t1ZAaKUnR953' || 
              (isSignedIn() && (
                (request.auth.token != null && request.auth.token.admin == true) || 
-               get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Admin'
+               (exists(userDoc) && get(userDoc).data.role == 'Admin')
              ));
     }
 
@@ -32,9 +34,16 @@ service cloud.firestore {
     }
 
     function isServiceRequestParticipant(serviceRequestId) {
-      let serviceRequest = get(/databases/$(database)/documents/serviceRequests/$(serviceRequestId));
+      let serviceRequestPath = /databases/$(database)/documents/serviceRequests/$(serviceRequestId);
+      if (!exists(serviceRequestPath)) return false;
+      
+      let serviceRequest = get(serviceRequestPath);
       let isBuyer = serviceRequest.data.buyerId == request.auth.uid;
-      let listing = get(/databases/$(database)/documents/serviceListings/$(serviceRequest.data.serviceListingId));
+      
+      let listingPath = /databases/$(database)/documents/serviceListings/$(serviceRequest.data.serviceListingId);
+      if (!exists(listingPath)) return isBuyer;
+      
+      let listing = get(listingPath);
       let isSeller = listing.data.sellerId == request.auth.uid;
       return isBuyer || isSeller;
     }
