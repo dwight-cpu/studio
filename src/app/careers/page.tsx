@@ -1,23 +1,118 @@
-
 'use client';
 
-import { useMemo } from 'react';
+import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { BackButton } from '@/components/back-button';
-import { Rocket, Zap, Globe, Heart, Users, ArrowRight, CheckCircle2, Sparkles, Loader2 } from 'lucide-react';
+import { Rocket, Zap, Globe, Heart, ArrowRight, CheckCircle2, Sparkles, Loader2, FileText } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, useUser } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
 import type { JobOpening } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { useToast } from '@/hooks/use-toast';
+import { submitJobApplication } from '@/app/actions/career-actions';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+
+const applicationSchema = z.object({
+  name: z.string().min(2, 'Name is required'),
+  email: z.string().email('Valid email is required'),
+  resumeUrl: z.string().url('Please provide a link to your resume (Drive, Dropbox, etc.)'),
+  coverLetter: z.string().min(10, 'Cover letter must be at least 10 characters'),
+});
+
+type ApplicationValues = z.infer<typeof applicationSchema>;
+
+function ApplyDialog({ job }: { job: JobOpening }) {
+    const { user } = useUser();
+    const { toast } = useToast();
+    const [isOpen, setIsOpen] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
+    const form = useForm<ApplicationValues>({
+        resolver: zodResolver(applicationSchema),
+        defaultValues: {
+            name: user?.displayName || '',
+            email: user?.email || '',
+            resumeUrl: '',
+            coverLetter: '',
+        }
+    });
+
+    const onSubmit = async (values: ApplicationValues) => {
+        if (!user) {
+            toast({ variant: 'destructive', title: 'Authentication Required', description: 'Please log in to apply.' });
+            return;
+        }
+        setIsSubmitting(true);
+        const result = await submitJobApplication({
+            ...values,
+            jobId: job.id,
+            jobTitle: job.title,
+            applicantUid: user.uid
+        });
+
+        if (result.success) {
+            toast({ title: 'Application Sent!', description: `You have successfully applied for ${job.title}. A confirmation has been registered.` });
+            setIsOpen(false);
+            form.reset();
+        } else {
+            toast({ variant: 'destructive', title: 'Submission Failed', description: result.error });
+        }
+        setIsSubmitting(false);
+    };
+
+    return (
+        <Dialog open={isOpen} onOpenChange={setIsOpen}>
+            <DialogTrigger asChild>
+                <Button variant="outline" className="font-black uppercase tracking-widest text-[10px] h-10 px-6 border-white/10 group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-all">
+                    Apply Now
+                </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-md rounded-3xl">
+                <DialogHeader>
+                    <DialogTitle className="font-black uppercase italic tracking-tight">Apply for {job.title}</DialogTitle>
+                    <DialogDescription className="font-bold text-[10px] uppercase tracking-widest text-primary/60">
+                        Join our mission at Letnix Global.
+                    </DialogDescription>
+                </DialogHeader>
+                <Form {...form}>
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4">
+                        <FormField control={form.control} name="name" render={({ field }) => (
+                            <FormItem><FormLabel className="text-[10px] font-black uppercase">Your Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                        )} />
+                        <FormField control={form.control} name="email" render={({ field }) => (
+                            <FormItem><FormLabel className="text-[10px] font-black uppercase">Contact Email</FormLabel><FormControl><Input type="email" {...field} /></FormControl><FormMessage /></FormItem>
+                        )} />
+                        <FormField control={form.control} name="resumeUrl" render={({ field }) => (
+                            <FormItem><FormLabel className="text-[10px] font-black uppercase">Resume Link (PDF/URL)</FormLabel><FormControl><Input placeholder="https://..." {...field} /></FormControl><FormMessage /></FormItem>
+                        )} />
+                        <FormField control={form.control} name="coverLetter" render={({ field }) => (
+                            <FormItem><FormLabel className="text-[10px] font-black uppercase">Cover Letter / Intro</FormLabel><FormControl><Textarea className="min-h-[100px]" {...field} /></FormControl><FormMessage /></FormItem>
+                        )} />
+                        <DialogFooter className="pt-4">
+                            <Button type="submit" disabled={isSubmitting} className="w-full font-black uppercase tracking-widest text-xs h-12 shadow-xl shadow-primary/20">
+                                {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Submit Application"}
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </Form>
+            </DialogContent>
+        </Dialog>
+    )
+}
 
 const defaultJobs: JobOpening[] = [
     { id: '1', title: "AI Solutions Architect", type: "Full-time", location: "Remote / FL", department: "Engineering" },
     { id: '2', title: "Enterprise Account Executive", type: "Full-time", location: "Global", department: "Sales" },
     { id: '3', title: "Technical Support Engineer", type: "Full-time", location: "Remote", department: "Operations" },
-    { id: '4', title: "Product Marketing Manager", type: "Full-time", location: "Remote", department: "Marketing" },
 ];
 
 export default function CareersPage() {
@@ -40,8 +135,8 @@ export default function CareersPage() {
             <h1 className="text-4xl md:text-7xl font-black tracking-tighter leading-[1] uppercase italic">
                 Build the Future of <span className="text-primary">Procurement</span>.
             </h1>
-            <p className="text-lg text-muted-foreground leading-relaxed max-w-xl">
-                We are a team of visionaries, engineers, and strategists redefining how the world sources enterprise technology. Come build with us.
+            <p className="text-lg text-muted-foreground leading-relaxed max-w-xl font-medium">
+                We are a team of visionaries, engineers, and strategists redefining how the world sources enterprise technology.
             </p>
             <div className="flex gap-4">
                 <Button asChild size="lg" className="h-14 px-8 font-bold shadow-lg shadow-primary/20">
@@ -59,26 +154,6 @@ export default function CareersPage() {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
         </div>
-      </section>
-
-      <section className="grid md:grid-cols-3 gap-8">
-        {[
-            { icon: Zap, title: "Speed to Impact", desc: "No red tape. We value execution and high-velocity problem solving." },
-            { icon: Globe, title: "Remote-First", desc: "We are a global team working from everywhere to connect everything." },
-            { icon: Heart, title: "Owner Mindset", desc: "Every employee is an owner with direct stake in our ecosystem's growth." }
-        ].map((item) => (
-            <Card key={item.title} className="bg-card/50 border-white/5 shadow-xl">
-                <CardHeader>
-                    <div className="bg-primary/10 w-12 h-12 rounded-xl flex items-center justify-center mb-4">
-                        <item.icon className="h-6 w-6 text-primary" />
-                    </div>
-                    <CardTitle className="text-xl font-bold uppercase italic">{item.title}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-muted-foreground text-sm leading-relaxed">{item.desc}</p>
-                </CardContent>
-            </Card>
-        ))}
       </section>
 
       <section id="open-roles" className="space-y-10">
@@ -110,46 +185,13 @@ export default function CareersPage() {
                                     <span>{job.type}</span>
                                 </div>
                             </div>
-                            <Button variant="outline" className="font-black uppercase tracking-widest text-[10px] h-10 px-6 border-white/10 group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-all">
-                                Apply Now
-                            </Button>
+                            <ApplyDialog job={job} />
                         </CardContent>
                     </Card>
                 ))
             )}
         </div>
       </section>
-
-      <Card className="bg-muted/20 border-white/5 overflow-hidden">
-        <div className="grid md:grid-cols-2 items-center">
-            <div className="p-8 md:p-12 space-y-6">
-                <h2 className="text-2xl font-black uppercase italic">Our Benefits</h2>
-                <ul className="space-y-4">
-                    {[
-                        "Competitive Base + Equity Packages",
-                        "Flexible Remote Work Environment",
-                        "Unlimited PTO & Mental Health Days",
-                        "Health, Dental, & Vision Insurance",
-                        "Professional Development Stipend"
-                    ].map(benefit => (
-                        <li key={benefit} className="flex items-center gap-3">
-                            <CheckCircle2 className="h-5 w-5 text-primary" />
-                            <span className="font-medium text-sm">{benefit}</span>
-                        </li>
-                    ))}
-                </ul>
-            </div>
-            <div className="relative h-full min-h-[300px] bg-black/20">
-                <Image 
-                    src="https://images.unsplash.com/photo-1556761175-b413da4baf72?q=80&w=1474&auto=format&fit=crop" 
-                    alt="Life at Letnix" 
-                    fill 
-                    className="object-cover grayscale opacity-50"
-                    data-ai-hint="happy office"
-                />
-            </div>
-        </div>
-      </Card>
     </div>
   );
 }

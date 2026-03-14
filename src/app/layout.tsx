@@ -52,7 +52,7 @@ export default function RootLayout({
       <head>
         <link rel="apple-touch-icon" href="https://picsum.photos/seed/letnix-icon/180/180" />
       </head>
-      <body className="font-body antialiased">
+      <body className="font-body antialiased" suppressHydrationWarning>
         <FirebaseClientProvider>
           <LanguageProvider>
             <CartProvider>

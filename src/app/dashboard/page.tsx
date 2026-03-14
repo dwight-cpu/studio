@@ -5,7 +5,8 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  CardDescription
+  CardDescription,
+  CardFooter
 } from '@/components/ui/card';
 import {
   Table,
@@ -15,67 +16,24 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import {
-  BarChart,
-  Bar,
-  Cell,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip as RechartsTooltip,
-  ResponsiveContainer,
-} from 'recharts';
 import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { allTransactions, users } from '@/lib/data';
-import type { Transaction, User } from '@/lib/types';
-import { Activity, MessageSquare, DollarSign, Loader2, Clock, TrendingUp, ShoppingCart } from 'lucide-react';
-import { useUser } from '@/firebase';
-import { useStorageUrl } from '@/hooks/use-storage-url';
-import { format } from 'date-fns';
+import { Activity, MessageSquare, DollarSign, Loader2, Clock, TrendingUp, ShoppingCart, UserPlus, FileText, CheckCircle2 } from 'lucide-react';
+import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, orderBy, limit } from 'firebase/firestore';
 import Link from 'next/link';
 import type { User as FirebaseUser } from 'firebase/auth';
 import { useLanguage } from '@/context/language-context';
 import { translations } from '@/lib/translations';
+import type { JobApplication, Transaction } from '@/lib/types';
+import { allTransactions } from '@/lib/data';
 
-// --- Util Functions ---
-
-const statusVariant: { [key: string]: 'default' | 'secondary' | 'destructive' | 'outline' } = {
-  'In Progress': 'secondary',
-  'Completed': 'default',
-  'Cancelled': 'destructive',
-  'Initiated': 'secondary'
-};
-
-const getInitials = (name: string) => {
-    if (!name) return '';
-    return name.split(' ').map(n => n[0]).join('');
-};
-
-function PartnerAvatar({ partner }: { partner: User }) {
-    const { url, isLoading } = useStorageUrl(partner.avatarPath);
-    return (
-        <Avatar className="h-10 w-10 border bg-white overflow-hidden">
-             {isLoading ? (
-                <AvatarFallback className="animate-pulse bg-muted" />
-             ) : url ? (
-                <AvatarImage src={url} alt={partner.name} className="object-contain p-1" />
-             ) : (
-                <AvatarFallback className="text-xs font-black uppercase">{getInitials(partner.name)}</AvatarFallback>
-             )}
-        </Avatar>
-    )
-}
-
-// --- User Dashboard ---
 function UserDashboard({ user }: { user: FirebaseUser | null }) {
   const { language } = useLanguage();
   const t = translations[language];
 
   const userTransactions = useMemo(() => {
     if (!user) return [];
-    // Strictly filter by the actual authenticated user's UID
     return allTransactions
       .filter(t => t.buyer.id === user.uid || t.service.seller.id === user.uid)
       .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
@@ -96,7 +54,7 @@ function UserDashboard({ user }: { user: FirebaseUser | null }) {
        <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
           <Card className="bg-card/50 border-white/5 shadow-xl">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-xs font-black uppercase tracking-widest text-muted-foreground">{t.dashboard.activeOrders}</CardTitle>
+                  <CardTitle className="text-xs font-black uppercase tracking-widest text-muted-foreground">Active Orders</CardTitle>
                   <Activity className="h-5 w-5 text-chart-1" />
               </CardHeader>
               <CardContent>
@@ -106,82 +64,51 @@ function UserDashboard({ user }: { user: FirebaseUser | null }) {
           </Card>
           <Card className="bg-card/50 border-white/5 shadow-xl">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-xs font-black uppercase tracking-widest text-muted-foreground">{t.dashboard.unreadMessages}</CardTitle>
+                  <CardTitle className="text-xs font-black uppercase tracking-widest text-muted-foreground">Support Threads</CardTitle>
                   <MessageSquare className="h-5 w-5 text-chart-3" />
               </CardHeader>
               <CardContent>
-                  <div className="text-3xl sm:text-4xl font-black">3</div>
-                  <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider mt-1">Awaiting your response</p>
+                  <div className="text-3xl sm:text-4xl font-black">2</div>
+                  <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider mt-1">Active sync conversations</p>
               </CardContent>
           </Card>
            <Card className="bg-card/50 border-white/5 shadow-xl md:col-span-1 sm:col-span-2">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-xs font-black uppercase tracking-widest text-muted-foreground">{t.dashboard.spend}</CardTitle>
+                  <CardTitle className="text-xs font-black uppercase tracking-widest text-muted-foreground">Total Value</CardTitle>
                   <DollarSign className="h-5 w-5 text-chart-2" />
               </CardHeader>
               <CardContent>
                   <div className="text-3xl sm:text-4xl font-black">${totalSpent.toLocaleString()}</div>
-                  <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider mt-1">Lifetime procurement value</p>
+                  <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider mt-1">Lifetime procurement</p>
               </CardContent>
           </Card>
        </div>
 
       <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
         <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
-        <CardHeader className="pb-4 px-4 sm:px-8 pt-8">
+        <CardHeader className="p-8">
           <CardTitle className="text-lg sm:text-xl font-black uppercase tracking-widest flex items-center gap-2">
             <Activity className="h-5 w-5 text-primary" />
-            {t.dashboard.recentActivity}
+            Recent Lifecycle Activity
           </CardTitle>
-           <CardDescription className="font-medium text-xs sm:text-sm">
-            The latest technical updates on your service procurement stream.
-          </CardDescription>
         </CardHeader>
         <CardContent className="px-0 sm:px-6">
           <Table>
             <TableHeader>
               <TableRow className="hover:bg-transparent border-white/5 h-14">
-                <TableHead className="px-4 sm:px-8 text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Service Identity</TableHead>
-                <TableHead className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Deployment Status</TableHead>
-                <TableHead className="hidden md:table-cell text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Ecosystem Partner</TableHead>
-                <TableHead className="text-right px-4 sm:px-8 text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Amount</TableHead>
+                <TableHead className="px-8 text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Service Identity</TableHead>
+                <TableHead className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Status</TableHead>
+                <TableHead className="text-right px-8 text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Amount</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {userTransactions.length > 0 ? userTransactions.slice(0, 5).map((transaction: Transaction) => {
-                const partner = transaction.buyer.id === user.uid ? transaction.service.seller : transaction.buyer;
-                return (
-                  <TableRow key={transaction.id} className="border-white/5 hover:bg-white/[0.02] group h-20">
-                    <TableCell className="py-4 px-4 sm:px-8">
-                      <Link href="/dashboard/orders" className="block">
-                        <div className="font-black text-sm sm:text-base uppercase tracking-tight group-hover:text-primary transition-colors line-clamp-1">{transaction.service.title}</div>
-                        <div className="text-[10px] font-mono font-bold text-muted-foreground md:hidden mt-0.5">{partner.name}</div>
-                      </Link>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={statusVariant[transaction.status] || 'default'} className="text-[9px] uppercase font-black px-3 py-0.5 h-6">
-                        {transaction.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="hidden md:table-cell">
-                      <Link href={`/dashboard/messages?recipient=${partner.id}`} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
-                        <PartnerAvatar partner={partner} />
-                        <span className="text-xs font-black uppercase tracking-wider">{partner.name}</span>
-                      </Link>
-                    </TableCell>
-                    <TableCell className="text-right px-4 sm:px-8 font-mono font-black text-sm sm:text-base">${transaction.amount.toLocaleString()}</TableCell>
-                  </TableRow>
-                );
-              }) : (
-                 <TableRow>
-                    <TableCell colSpan={4} className="h-48 text-center">
-                        <div className="flex flex-col items-center gap-4 opacity-30">
-                            <ShoppingCart className="h-12 w-12" />
-                            <p className="text-xs font-black uppercase tracking-widest">Repository Empty</p>
-                        </div>
-                    </TableCell>
-                  </TableRow>
-              )}
+              {userTransactions.slice(0, 5).map((t) => (
+                <TableRow key={t.id} className="border-white/5 hover:bg-white/[0.02] h-20">
+                  <TableCell className="px-8 font-black text-sm uppercase">{t.service.title}</TableCell>
+                  <TableCell><Badge variant="outline" className="text-[9px] font-black uppercase">{t.status}</Badge></TableCell>
+                  <TableCell className="text-right px-8 font-mono font-black">${t.amount.toLocaleString()}</TableCell>
+                </TableRow>
+              ))}
             </TableBody>
           </Table>
         </CardContent>
@@ -190,198 +117,116 @@ function UserDashboard({ user }: { user: FirebaseUser | null }) {
   );
 }
 
-// --- Admin Dashboard ---
 function AdminDashboard({ user }: { user: FirebaseUser | null }) {
-    const { language } = useLanguage();
-    const t = translations[language];
-    
-    const { 
-        revenueChartData, 
-        totalRevenue, 
-        categoryChartData, 
-        servicesSold, 
-        activeProjects,
-    } = useMemo(() => {
-        const revenueData = [];
-        let currentRevenue = 10000;
-        let currentDate = new Date('2025-01-01T08:00:00Z');
-
-        for (let i = 0; i < 14; i++) {
-            revenueData.push({
-                month: format(currentDate, 'MMM yy').replace(' ', "'"),
-                revenue: currentRevenue
-            });
-            currentDate.setMonth(currentDate.getMonth() + 1);
-            currentRevenue += 15000;
-        }
-
-        const calculatedTotalRevenue = revenueData.reduce((acc, item) => acc + item.revenue, 0);
-        
-        const categories = [
-            'SD-WAN', 
-            'Data Center Services', 
-            'Cloud Security Services (SSE)', 
-            'VoIP Solutions', 
-            'Managed Detection and Response (MDR)',
-            'Internet Access'
-        ];
-        const proportions = [0.25, 0.20, 0.18, 0.15, 0.12, 0.10];
-        
-        const categoryData = categories.map((category, index) => ({
-            category,
-            revenue: calculatedTotalRevenue * proportions[index]
-        })).sort((a, b) => b.revenue - a.revenue);
-
-        const calculatedServicesSold = Math.floor(calculatedTotalRevenue / 7500);
-        const calculatedActiveProjects = Math.floor(calculatedServicesSold * 0.4);
-
-        return {
-            revenueChartData: revenueData,
-            totalRevenue: calculatedTotalRevenue,
-            categoryChartData: categoryData,
-            servicesSold: calculatedServicesSold,
-            activeProjects: calculatedActiveProjects,
-        };
-    }, []);
-
-    const visitsData = [
-        { month: 'Jun', visits: 8241 },
-        { month: 'Jul', visits: 9523 },
-        { month: 'Aug', visits: 11042 },
-        { month: 'Sep', visits: 10588 },
-        { month: 'Oct', visits: 12492 },
-        { month: 'Nov', visits: 13015 },
-    ];
-    const totalSiteVisits = visitsData.reduce((acc, data) => acc + data.visits, 0);
-
-    const pleasingPalette = [
-        '#6366f1', '#0ea5e9', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#f43f5e', '#3b82f6',
-    ];
+    const firestore = useFirestore();
+    const appsQuery = useMemoFirebase(() => firestore ? query(collection(firestore, 'jobApplications'), orderBy('createdAt', 'desc'), limit(5)) : null, [firestore]);
+    const { data: applications, isLoading: isLoadingApps } = useCollection<JobApplication>(appsQuery);
 
     return (
         <div className="flex flex-col gap-8 pb-24">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div className="space-y-1">
-                    <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight uppercase italic">{t.dashboard.title}</h1>
-                    <p className="text-muted-foreground text-base font-medium">{t.dashboard.subtitle}</p>
-                </div>
-                <div className="flex gap-3">
-                    <Button variant="outline" size="sm" className="font-bold text-[10px] uppercase tracking-widest h-10 px-6 border-white/10">
-                        Export Intel
-                    </Button>
-                    <Button size="sm" className="font-bold text-[10px] uppercase tracking-widest h-10 px-6 shadow-lg shadow-primary/20">
-                        Real-time Sync
-                    </Button>
-                </div>
+            <div className="space-y-1">
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight uppercase italic">Admin Command Center</h1>
+                <p className="text-muted-foreground text-base font-medium">Platform governance and recruitment oversight.</p>
             </div>
             
-            <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
+            <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
                  <Card className="bg-card/50 border-white/5 shadow-xl">
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Net Revenue</CardTitle>
-                        <TrendingUp className="h-4 w-4 text-chart-2" />
+                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Recruitment</CardTitle>
+                        <UserPlus className="h-4 w-4 text-chart-3" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl sm:text-3xl font-black">${totalRevenue.toLocaleString()}</div>
-                        <p className="text-[9px] text-chart-2 font-bold">+12.5% YoY</p>
+                        <div className="text-3xl font-black">12</div>
+                        <p className="text-[9px] text-muted-foreground font-bold uppercase">Pending Applications</p>
                     </CardContent>
                 </Card>
                 <Card className="bg-card/50 border-white/5 shadow-xl">
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Total Users</CardTitle>
-                        <Activity className="h-4 w-4 text-chart-1" />
+                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Support</CardTitle>
+                        <MessageSquare className="h-4 w-4 text-chart-1" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl sm:text-3xl font-black">{users.length}</div>
-                        <p className="text-[9px] text-muted-foreground font-bold uppercase tracking-wider">Identities</p>
+                        <div className="text-3xl font-black">4</div>
+                        <p className="text-[9px] text-muted-foreground font-bold uppercase">Unresolved Threads</p>
                     </CardContent>
                 </Card>
                 <Card className="bg-card/50 border-white/5 shadow-xl">
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Sales Vol</CardTitle>
-                        <ShoppingCart className="h-4 w-4 text-chart-3" />
+                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Transactions</CardTitle>
+                        <DollarSign className="h-4 w-4 text-chart-2" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl sm:text-3xl font-black">{servicesSold}</div>
-                        <p className="text-[9px] text-chart-2 font-bold uppercase tracking-wider">+4% wk/wk</p>
+                        <div className="text-3xl font-black">$42k</div>
+                        <p className="text-[9px] text-muted-foreground font-bold uppercase">Volume (24h)</p>
                     </CardContent>
                 </Card>
                 <Card className="bg-card/50 border-white/5 shadow-xl">
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Deployments</CardTitle>
-                        <Activity className="h-4 w-4 text-chart-4" />
+                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Assets</CardTitle>
+                        <FileText className="h-4 w-4 text-chart-4" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl sm:text-3xl font-black">{activeProjects}</div>
-                        <p className="text-[9px] text-muted-foreground font-bold uppercase tracking-wider">Active Impl.</p>
-                    </CardContent>
-                </Card>
-                 <Card className="bg-card/50 border-white/5 shadow-xl">
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Traffic</CardTitle>
-                        <Activity className="h-4 w-4 text-chart-5" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl sm:text-3xl font-black">{totalSiteVisits.toLocaleString()}</div>
-                        <p className="text-[9px] text-muted-foreground font-bold uppercase tracking-wider">Unique Imp.</p>
-                    </CardContent>
-                </Card>
-                 <Card className="bg-card/50 border-white/5 shadow-xl">
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Avg. Dwell</CardTitle>
-                        <Clock className="h-4 w-4 text-primary" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl sm:text-3xl font-black">8m 21s</div>
-                        <p className="text-[9px] text-muted-foreground font-bold uppercase tracking-wider">Per Session</p>
+                        <div className="text-3xl font-black">156</div>
+                        <p className="text-[9px] text-muted-foreground font-bold uppercase">Secure Specifications</p>
                     </CardContent>
                 </Card>
             </div>
             
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
                 <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
                     <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
-                    <CardHeader className="p-6 sm:p-8">
-                        <CardTitle className="text-xl sm:text-2xl font-black uppercase tracking-widest">Monthly Revenue Velocity</CardTitle>
-                        <CardDescription className="text-sm sm:text-base font-medium">Fiscal trajectory over the trailing 14 months.</CardDescription>
+                    <CardHeader className="p-8">
+                        <CardTitle className="text-xl font-black uppercase tracking-widest flex items-center gap-2">
+                            <UserPlus className="h-5 w-5 text-primary" />
+                            Recent Job Applications
+                        </CardTitle>
                     </CardHeader>
-                    <CardContent className="p-4 sm:p-8 pt-0">
-                        <ResponsiveContainer width="100%" height={300} sm={400}>
-                            <BarChart data={revenueChartData}>
-                                <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.05} />
-                                <XAxis dataKey="month" stroke="hsl(var(--muted-foreground))" fontSize={11} tickLine={false} axisLine={false} />
-                                <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(value) => `$${value/1000}k`} />
-                                <RechartsTooltip cursor={{fill: 'hsl(var(--accent))'}} contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '12px', fontSize: '12px', fontWeight: 'bold' }} formatter={(value: number) => `$${value.toLocaleString()}`} />
-                                <Bar dataKey="revenue" radius={[4, 4, 0, 0]}>
-                                    {revenueChartData.map((entry, index) => (
-                                        <Cell key={`cell-${index}`} fill={pleasingPalette[index % pleasingPalette.length]} />
-                                    ))}
-                                </Bar>
-                            </BarChart>
-                        </ResponsiveContainer>
+                    <CardContent className="px-0">
+                        <Table>
+                            <TableHeader>
+                                <TableRow className="border-white/5 bg-muted/10 h-12">
+                                    <TableHead className="px-8 text-[9px] font-black uppercase tracking-widest">Candidate</TableHead>
+                                    <TableHead className="text-[9px] font-black uppercase tracking-widest">Target Role</TableHead>
+                                    <TableHead className="text-right px-8 text-[9px] font-black uppercase tracking-widest">Action</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {applications?.map(app => (
+                                    <TableRow key={app.id} className="border-white/5 h-16 group hover:bg-white/5">
+                                        <TableCell className="px-8">
+                                            <div className="font-bold text-sm">{app.name}</div>
+                                            <div className="text-[10px] text-muted-foreground uppercase">{app.email}</div>
+                                        </TableCell>
+                                        <TableCell className="text-xs font-black uppercase text-primary/80">{app.jobTitle}</TableCell>
+                                        <TableCell className="text-right px-8">
+                                            <Button size="sm" variant="ghost" className="h-8 font-black text-[9px] uppercase tracking-widest" asChild>
+                                                <Link href={app.resumeUrl} target="_blank">View Resume</Link>
+                                            </Button>
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                                {(!applications || applications.length === 0) && (
+                                    <TableRow><TableCell colSpan={3} className="h-32 text-center opacity-30 italic text-xs">No new applications.</TableCell></TableRow>
+                                )}
+                            </TableBody>
+                        </Table>
                     </CardContent>
                 </Card>
 
-                 <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
+                <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
                     <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
-                    <CardHeader className="p-6 sm:p-8">
-                        <CardTitle className="text-xl sm:text-2xl font-black uppercase tracking-widest">Domain Performance</CardTitle>
-                        <CardDescription className="text-sm sm:text-base font-medium">Revenue allocation across strategic technology vectors.</CardDescription>
+                    <CardHeader className="p-8">
+                        <CardTitle className="text-xl font-black uppercase tracking-widest flex items-center gap-2">
+                            <MessageSquare className="h-5 w-5 text-primary" />
+                            Global Support Queue
+                        </CardTitle>
                     </CardHeader>
-                    <CardContent className="p-4 sm:p-8 pt-0">
-                        <ResponsiveContainer width="100%" height={300} sm={400}>
-                             <BarChart data={categoryChartData} layout="vertical">
-                                <CartesianGrid strokeDasharray="3 3" horizontal={false} opacity={0.05} />
-                                <XAxis type="number" stroke="hsl(var(--muted-foreground))" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(value) => `$${value/1000}k`} />
-                                <YAxis type="category" dataKey="category" stroke="hsl(var(--muted-foreground))" fontSize={10} tickLine={false} axisLine={false} width={120} />
-                                <RechartsTooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '12px', fontSize: '12px', fontWeight: 'bold' }} formatter={(value: number) => `$${value.toLocaleString()}`} />
-                                <Bar dataKey="revenue" radius={[0, 4, 4, 0]} fill="hsl(var(--primary))">
-                                    {categoryChartData.map((entry, index) => (
-                                        <Cell key={`cell-domain-${index}`} fill={index % 2 === 0 ? pleasingPalette[0] : pleasingPalette[1]} />
-                                    ))}
-                                </Bar>
-                            </BarChart>
-                        </ResponsiveContainer>
+                    <CardContent className="p-8 flex flex-col items-center justify-center h-64 text-center opacity-30">
+                        <MessageSquare className="h-12 w-12 mb-4" />
+                        <p className="text-xs font-black uppercase tracking-widest">All threads currently synced.</p>
+                        <Button asChild size="sm" variant="outline" className="mt-4 font-black uppercase text-[10px] tracking-widest border-primary/20">
+                            <Link href="/dashboard/messages">Enter Console</Link>
+                        </Button>
                     </CardContent>
                 </Card>
             </div>

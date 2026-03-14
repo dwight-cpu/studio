@@ -1,75 +1,21 @@
-
 {
   "entities": {
     "ServiceListing": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "ServiceListing",
       "type": "object",
       "description": "Detailed information about a service offered on the marketplace.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the service listing."
-        },
-        "sellerId": {
-          "type": "string",
-          "description": "Reference to the Seller who created this listing. (Relationship: Seller 1:N ServiceListing)"
-        },
-        "title": {
-          "type": "string",
-          "description": "Title of the service listing."
-        },
-        "description": {
-          "type": "string",
-          "description": "Detailed description of the service offered."
-        },
-        "pricing": {
-          "type": "number",
-          "description": "Price of the service."
-        },
-        "category": {
-          "type": "string",
-          "description": "Category of the service (e.g., Web Development, Data Analysis)."
-        },
-        "expertise": {
-          "type": "string",
-          "description": "Level of expertise offered (e.g., Beginner, Intermediate, Expert)."
-        },
-        "keywords": {
-          "type": "array",
-          "description": "Keywords associated with the service listing for search purposes.",
-          "items": {
-            "type": "string"
-          }
-        },
-        "createdDate": {
-          "type": "string",
-          "description": "Date the service listing was created.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "sellerId",
-        "title",
-        "description",
-        "pricing",
-        "category",
-        "expertise",
-        "keywords"
-      ]
-    },
-    "DynamicCategory": {
-      "title": "DynamicCategory",
-      "type": "object",
-      "description": "An administrative override for marketplace categories and their associated partners.",
-      "properties": {
         "id": { "type": "string" },
-        "name": { "type": "string" },
-        "companies": { "type": "string", "description": "Comma-separated list of technology partners." },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "sellerId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "pricing": { "type": "number" },
+        "category": { "type": "string" },
+        "expertise": { "type": "string" },
+        "keywords": { "type": "array", "items": { "type": "string" } },
+        "createdDate": { "type": "string", "format": "date-time" }
       },
-      "required": ["id", "name", "companies"]
+      "required": ["id", "sellerId", "title", "description", "pricing", "category", "expertise", "keywords"]
     },
     "JobOpening": {
       "title": "JobOpening",
@@ -85,450 +31,62 @@
       },
       "required": ["id", "title", "department", "location", "type"]
     },
-    "PressRelease": {
-      "title": "PressRelease",
+    "JobApplication": {
+      "title": "JobApplication",
       "type": "object",
-      "description": "A corporate news announcement.",
+      "description": "A job application submitted by a candidate.",
       "properties": {
         "id": { "type": "string" },
-        "title": { "type": "string" },
-        "date": { "type": "string" },
-        "category": { "type": "string", "enum": ["Corporate", "Partnership", "Award"] },
-        "excerpt": { "type": "string" },
-        "imageUrl": { "type": "string", "format": "uri" },
+        "jobId": { "type": "string" },
+        "jobTitle": { "type": "string" },
+        "applicantUid": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "resumeUrl": { "type": "string" },
+        "coverLetter": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "reviewed", "rejected", "accepted"] },
         "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["id", "title", "date", "category", "excerpt"]
+      "required": ["id", "jobId", "applicantUid", "name", "email", "status", "createdAt"]
     },
-    "InvestorReport": {
-      "title": "InvestorReport",
+    "Conversation": {
+      "title": "Conversation",
       "type": "object",
-      "description": "A financial report or deck for shareholders.",
+      "description": "A real-time chat between users or with the Letnix Admin.",
       "properties": {
         "id": { "type": "string" },
-        "title": { "type": "string" },
-        "date": { "type": "string" },
-        "type": { "type": "string", "enum": ["Earnings", "Annual Report", "Fact Sheet", "Presentation"] },
-        "downloadUrl": { "type": "string", "format": "uri" },
-        "size": { "type": "string" }
+        "participants": { "type": "array", "items": { "type": "string" } },
+        "participantNames": { "type": "object", "additionalProperties": { "type": "string" } },
+        "lastMessage": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["id", "title", "date", "type", "downloadUrl"]
-    },
-    "ServiceRequest": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "ServiceRequest",
-      "type": "object",
-      "description": "Represents a service request initiated by a buyer.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the service request."
-        },
-        "buyerId": {
-          "type": "string",
-          "description": "Reference to the Buyer who initiated the request. (Relationship: Buyer 1:N ServiceRequest)"
-        },
-        "serviceListingId": {
-          "type": "string",
-          "description": "Reference to the ServiceListing being requested. (Relationship: ServiceListing 1:N ServiceRequest)"
-        },
-        "description": {
-          "type": "string",
-          "description": "Detailed description of the buyer's needs and requirements."
-        },
-        "status": {
-          "type": "string",
-          "description": "Current status of the service request (e.g., Pending, Accepted, Completed)."
-        },
-        "createdDate": {
-          "type": "string",
-          "description": "Date the service request was created.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "buyerId",
-        "serviceListingId",
-        "description",
-        "status"
-      ]
+      "required": ["id", "participants", "updatedAt"]
     },
     "Message": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Message",
       "type": "object",
-      "description": "Represents a message exchanged between a buyer and a seller.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the message."
-        },
-        "senderId": {
-          "type": "string",
-          "description": "Reference to the User who sent the message. (Relationship: User 1:N Message)"
-        },
-        "recipientId": {
-          "type": "string",
-          "description": "Reference to the User who received the message. (Relationship: User 1:N Message)"
-        },
-        "serviceRequestId": {
-          "type": "string",
-          "description": "Reference to the ServiceRequest this message pertains to. (Relationship: ServiceRequest 1:N Message)"
-        },
-        "content": {
-          "type": "string",
-          "description": "Content of the message."
-        },
-        "timestamp": {
-          "type": "string",
-          "description": "Timestamp of when the message was sent.",
-          "format": "date-time"
-        }
+        "id": { "type": "string" },
+        "senderId": { "type": "string" },
+        "text": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "senderId",
-        "recipientId",
-        "serviceRequestId",
-        "content",
-        "timestamp"
-      ]
-    },
-    "Transaction": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Transaction",
-      "type": "object",
-      "description": "Represents a transaction related to a service request.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the transaction."
-        },
-        "serviceRequestId": {
-          "type": "string",
-          "description": "Reference to the ServiceRequest associated with this transaction. (Relationship: ServiceRequest 1:N Transaction)"
-        },
-        "amount": {
-          "type": "number",
-          "description": "Amount of the transaction."
-        },
-        "transactionDate": {
-          "type": "string",
-          "description": "Date of the transaction.",
-          "format": "date-time"
-        },
-        "paymentMethod": {
-          "type": "string",
-          "description": "Payment method used for the transaction (e.g., Credit Card, PayPal)."
-        },
-        "status": {
-          "type": "string",
-          "description": "Status of the transaction (e.g., Pending, Completed, Failed)."
-        }
-      },
-      "required": [
-        "id",
-        "serviceRequestId",
-        "amount",
-        "transactionDate",
-        "paymentMethod",
-        "status"
-      ]
+      "required": ["id", "senderId", "text", "timestamp"]
     },
     "User": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "User",
       "type": "object",
-      "description": "Represents a user of the application (either a buyer or a seller).",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the user."
-        },
-        "userType": {
-          "type": "string",
-          "description": "Type of user (e.g., Buyer, Seller)."
-        },
-        "role": {
-          "type": "string",
-          "description": "The user's role in the system, which determines their permissions.",
-          "enum": ["Admin", "Seller", "Buyer", "Support"]
-        },
-        "displayName": {
-          "type": "string",
-          "description": "The user's full name."
-        },
-        "firstName": {
-          "type": "string",
-          "description": "First name of the user."
-        },
-        "lastName": {
-          "type": "string",
-          "description": "Last name of the user."
-        },
-        "email": {
-          "type": "string",
-          "description": "Email address of the user.",
-          "format": "email"
-        },
-        "title": {
-          "type": "string",
-          "description": "Job title of the user."
-        },
-        "companyName": {
-          "type": "string",
-          "description": "Company name of the user (if applicable)."
-        },
-        "phoneNumber": {
-          "type": "string",
-          "description": "The user's phone number."
-        },
-        "location": {
-          "type": "string",
-          "description": "Location of the user."
-        },
-        "address": {
-          "type": "string",
-          "description": "The user's full address."
-        }
-      },
-      "required": [
-        "id",
-        "userType",
-        "displayName",
-        "email",
-        "title",
-        "companyName",
-        "phoneNumber",
-        "role"
-      ]
-    },
-    "Seller": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Seller",
-      "type": "object",
-      "description": "Represents a seller on the marketplace, extending the user information.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the seller."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to the User entity. (Relationship: User 1:1 Seller)"
-        },
-        "rating": {
-          "type": "number",
-          "description": "Seller's average rating."
-        },
-        "description": {
-          "type": "string",
-          "description": "Seller's description."
-        },
-        "verificationStatus": {
-          "type": "string",
-          "description": "Verification status of the seller."
-        },
-        "paymentInformation": {
-          "type": "string",
-          "description": "Encrypted Payment information for the seller."
-        }
-      },
-      "required": [
-        "id",
-        "userId",
-        "rating",
-        "description",
-        "verificationStatus",
-        "paymentInformation"
-      ]
-    },
-    "Buyer": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Buyer",
-      "type": "object",
-      "description": "Represents a buyer on the marketplace, extending the user information.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the buyer."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to the User entity. (Relationship: User 1:1 Buyer)"
-        },
-        "paymentInformation": {
-          "type": "string",
-          "description": "Encrypted Payment information for the buyer."
-        }
-      },
-      "required": [
-        "id",
-        "userId",
-        "paymentInformation"
-      ]
-    },
-    "UserDocument": {
-      "title": "UserDocument",
-      "type": "object",
-      "description": "Metadata for a document uploaded by a user.",
-      "properties": {
-        "uploadId": { "type": "string" },
-        "ownerUid": { "type": "string" },
-        "storagePath": { "type": "string" },
-        "downloadURL": { "type": "string", "format": "uri" },
-        "originalName": { "type": "string" },
-        "fileName": { "type": "string" },
-        "contentType": { "type": "string" },
-        "sizeBytes": { "type": "number" },
-        "createdAt": { "type": "string", "format": "date-time" }
-      },
-      "required": [
-        "uploadId", "ownerUid", "storagePath", "downloadURL", "originalName", "fileName", "contentType", "sizeBytes"
-      ]
-    },
-     "SharedFile": {
-      "title": "SharedFile",
-      "type": "object",
-      "description": "Metadata for a file in the shared directory.",
-      "properties": {
-        "uploadId": { "type": "string" },
-        "ownerUid": { "type": "string" },
-        "storagePath": { "type": "string" },
-        "downloadURL": { "type": "string", "format": "uri" },
-        "originalName": { "type": "string" },
-        "fileName": { "type": "string" },
-        "contentType": { "type": "string" },
-        "sizeBytes": { "type": "number" },
-        "createdAt": { "type": "string", "format": "date-time" }
-      },
-      "required": [
-        "uploadId", "ownerUid", "storagePath", "downloadURL", "originalName", "fileName", "contentType", "sizeBytes"
-      ]
-    },
-     "Company": {
-      "title": "Company",
-      "type": "object",
-      "description": "Represents a company or provider in the marketplace.",
       "properties": {
         "id": { "type": "string" },
-        "name": { "type": "string" },
-        "logoPath": { "type": "string", "description": "Path to the logo in Firebase Storage." },
-        "website": { "type": "string", "format": "uri" },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "displayName": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string", "enum": ["Admin", "Seller", "Buyer", "Support"] }
       },
-      "required": ["id", "name", "logoPath", "website"]
-    },
-    "AiRecommendation": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "AiRecommendation",
-      "type": "object",
-      "description": "Recommendations for a specific buyer or service listing",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the AI recommendation."
-        },
-        "buyerId": {
-          "type": "string",
-          "description": "Reference to the Buyer who received the recommendation. (Relationship: Buyer 1:N AiRecommendation)"
-        },
-        "serviceListingId": {
-          "type": "string",
-          "description": "Reference to the recommended ServiceListing. (Relationship: ServiceListing 1:N AiRecommendation)"
-        },
-        "reason": {
-          "type": "string",
-          "description": "Explanation of why the service was recommended."
-        },
-        "confidenceScore": {
-          "type": "number",
-          "description": "Confidence level of the recommendation."
-        }
-      },
-      "required": [
-        "id",
-        "buyerId",
-        "serviceListingId",
-        "reason",
-        "confidenceScore"
-      ]
-    },
-    "Testimonial": {
-      "title": "Testimonial",
-      "type": "object",
-      "description": "A customer testimonial for display on the homepage.",
-      "properties": {
-        "name": { "type": "string" },
-        "title": { "type": "string" },
-        "avatar": { "type": "string", "format": "uri" },
-        "imageHint": { "type": "string" },
-        "testimonial": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["name", "title", "avatar", "testimonial", "createdAt"]
-    },
-    "LeadershipMember": {
-      "title": "LeadershipMember",
-      "type": "object",
-      "description": "A member of the executive leadership team.",
-      "properties": {
-        "id": { "type": "string" },
-        "name": { "type": "string" },
-        "title": { "type": "string" },
-        "bio": { "type": "string" },
-        "imageUrl": { "type": "string", "format": "uri" },
-        "imageHint": { "type": "string" },
-        "order": { "type": "number" }
-      },
-      "required": ["id", "name", "title", "bio", "imageUrl", "order"]
-    },
-    "HomepageFeaturedCategory": {
-      "title": "HomepageFeaturedCategory",
-      "type": "object",
-      "description": "A service category featured on the homepage.",
-      "properties": {
-        "name": { "type": "string" },
-        "icon": { "type": "string" },
-        "order": { "type": "number" }
-      },
-      "required": ["name", "icon", "order"]
-    },
-    "HomepageContent": {
-      "title": "HomepageContent",
-      "type": "object",
-      "description": "Stores configuration for homepage content like image URLs.",
-      "properties": {
-        "imageUrl": { "type": "string", "format": "uri" },
-        "imageHint": { "type": "string" },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["imageUrl", "imageHint"]
-    },
-    "Advertisement": {
-      "title": "Advertisement",
-      "type": "object",
-      "description": "Represents an advertisement submitted by a user.",
-      "properties": {
-        "id": { "type": "string" },
-        "advertiserId": { "type": "string" },
-        "companyName": { "type": "string" },
-        "adCopy": { "type": "string" },
-        "imageUrl": { "type": "string", "format": "uri" },
-        "imageHint": { "type": "string" },
-        "targetUrl": { "type": "string", "format": "uri" },
-        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
-        "createdAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["id", "advertiserId", "companyName", "adCopy", "imageUrl", "targetUrl", "status"]
+      "required": ["id", "displayName", "email", "role"]
     }
   },
   "auth": {
-    "providers": [
-      "password",
-      "anonymous"
-    ]
+    "providers": ["password", "anonymous"]
   },
   "firestore": {
     "structure": [
@@ -536,38 +94,8 @@
         "path": "/users/{userId}",
         "definition": {
           "entityName": "User",
-          "schema": {
-            "$ref": "#/backend/entities/User"
-          },
-          "description": "Stores user profiles. Each document represents a user in the application.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier for the user."
-            }
-          ]
-        }
-      },
-       {
-        "path": "/companies/{companyId}",
-        "definition": {
-          "entityName": "Company",
-          "schema": { "$ref": "#/entities/Company" },
-          "description": "Stores public information about partner companies, including logo paths.",
-          "params": [
-            { "name": "companyId", "description": "The unique identifier for the company." }
-          ]
-        }
-      },
-      {
-        "path": "/dynamicCategories/{categoryId}",
-        "definition": {
-          "entityName": "DynamicCategory",
-          "schema": { "$ref": "#/backend/entities/DynamicCategory" },
-          "description": "Stores administrative overrides for marketplace categories and their associated partners.",
-          "params": [
-            { "name": "categoryId", "description": "The unique identifier for the category override." }
-          ]
+          "schema": { "$ref": "#/backend/entities/User" },
+          "description": "User profiles."
         }
       },
       {
@@ -575,223 +103,33 @@
         "definition": {
           "entityName": "JobOpening",
           "schema": { "$ref": "#/backend/entities/JobOpening" },
-          "description": "Stores job openings for the career page.",
-          "params": [
-            { "name": "jobId", "description": "The unique identifier for the job opening." }
-          ]
+          "description": "Job openings."
         }
       },
       {
-        "path": "/pressReleases/{releaseId}",
+        "path": "/jobApplications/{applicationId}",
         "definition": {
-          "entityName": "PressRelease",
-          "schema": { "$ref": "#/backend/entities/PressRelease" },
-          "description": "Stores press releases for the newsroom.",
-          "params": [
-            { "name": "releaseId", "description": "The unique identifier for the press release." }
-          ]
+          "entityName": "JobApplication",
+          "schema": { "$ref": "#/backend/entities/JobApplication" },
+          "description": "Candidates job applications."
         }
       },
       {
-        "path": "/investorReports/{reportId}",
+        "path": "/conversations/{conversationId}",
         "definition": {
-          "entityName": "InvestorReport",
-          "schema": { "$ref": "#/backend/entities/InvestorReport" },
-          "description": "Stores financial reports for the investor relations page.",
-          "params": [
-            { "name": "reportId", "description": "The unique identifier for the investor report." }
-          ]
+          "entityName": "Conversation",
+          "schema": { "$ref": "#/backend/entities/Conversation" },
+          "description": "Chat conversations."
         }
       },
       {
-        "path": "/users/{userId}/documents/{documentId}",
-        "definition": {
-          "entityName": "UserDocument",
-          "schema": { "$ref": "#/entities/UserDocument" },
-          "description": "Stores metadata for documents uploaded by a specific user.",
-          "params": [
-            { "name": "userId", "description": "The unique identifier for the user." },
-            { "name": "documentId", "description": "The unique identifier for the document." }
-          ]
-        }
-      },
-        {
-        "path": "/sharedFiles/{fileId}",
-        "definition": {
-          "entityName": "SharedFile",
-          "schema": { "$ref": "#/entities/SharedFile" },
-          "description": "Stores metadata for globally shared files accessible by the organization.",
-          "params": [
-            { "name": "fileId", "description": "The unique identifier for the shared file." }
-          ]
-        }
-      },
-      {
-        "path": "/sellers/{sellerId}",
-        "definition": {
-          "entityName": "Seller",
-          "schema": {
-            "$ref": "#/backend/entities/Seller"
-          },
-          "description": "Stores seller-specific information, linked to user profiles.",
-          "params": [
-            {
-              "name": "sellerId",
-              "description": "The unique identifier for the seller."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/leadershipMembers/{memberId}",
-        "definition": {
-          "entityName": "LeadershipMember",
-          "schema": { "$ref": "#/entities/LeadershipMember" },
-          "description": "Stores information about executive team members for the About page.",
-          "params": [
-            { "name": "memberId", "description": "The unique identifier for the team member." }
-          ]
-        }
-      },
-      {
-        "path": "/buyers/{buyerId}",
-        "definition": {
-          "entityName": "Buyer",
-          "schema": {
-            "$ref": "#/backend/entities/Buyer"
-          },
-          "description": "Stores buyer-specific information, linked to user profiles.",
-          "params": [
-            {
-              "name": "buyerId",
-              "description": "The unique identifier for the buyer."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/serviceListings/{serviceListingId}",
-        "definition": {
-          "entityName": "ServiceListing",
-          "schema": {
-            "$ref": "#/backend/entities/ServiceListing"
-          },
-          "description": "Stores service listings created by sellers. Includes 'sellerId' for authorization.",
-          "params": [
-            {
-              "name": "serviceListingId",
-              "description": "The unique identifier for the service listing."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/serviceRequests/{serviceRequestId}",
-        "definition": {
-          "entityName": "ServiceRequest",
-          "schema": {
-            "$ref": "#/backend/entities/ServiceRequest"
-          },
-          "description": "Stores service requests initiated by buyers. Includes 'buyerId' for authorization.",
-          "params": [
-            {
-              "name": "serviceRequestId",
-              "description": "The unique identifier for the service request."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/serviceRequests/{serviceRequestId}/messages/{messageId}",
+        "path": "/conversations/{conversationId}/messages/{messageId}",
         "definition": {
           "entityName": "Message",
-          "schema": {
-            "$ref": "#/backend/entities/Message"
-          },
-          "description": "Stores messages exchanged between buyers and sellers for a specific service request.  Includes 'senderId' and 'recipientId' for authorization.",
-          "params": [
-            {
-              "name": "serviceRequestId",
-              "description": "The unique identifier for the service request."
-            },
-            {
-              "name": "messageId",
-              "description": "The unique identifier for the message."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/transactions/{transactionId}",
-        "definition": {
-          "entityName": "Transaction",
-          "schema": {
-            "$ref": "#/backend/entities/Transaction"
-          },
-          "description": "Stores transaction details related to service requests.",
-          "params": [
-            {
-              "name": "transactionId",
-              "description": "The unique identifier for the transaction."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/aiRecommendations/{aiRecommendationId}",
-        "definition": {
-          "entityName": "AiRecommendation",
-          "schema": {
-            "$ref": "#/backend/entities/AiRecommendation"
-          },
-          "description": "Stores AI-powered service recommendations for buyers.",
-          "params": [
-            {
-              "name": "aiRecommendationId",
-              "description": "The unique identifier for the AI recommendation."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/testimonials/{testimonialId}",
-        "definition": {
-          "entityName": "Testimonial",
-          "schema": { "$ref": "#/entities/Testimonial" },
-          "description": "Stores homepage testimonials.",
-          "params": [{ "name": "testimonialId", "description": "The unique identifier for the testimonial." }]
-        }
-      },
-      {
-        "path": "/homepageFeaturedCategories/{categoryId}",
-        "definition": {
-          "entityName": "HomepageFeaturedCategory",
-          "schema": { "$ref": "#/entities/HomepageFeaturedCategory" },
-          "description": "Stores which service categories are featured on the homepage and in what order.",
-          "params": [{ "name": "categoryId", "description": "The unique identifier for the category." }]
-        }
-      },
-      {
-        "path": "/homepageContent/{contentId}",
-        "definition": {
-          "entityName": "HomepageContent",
-          "schema": { "$ref": "#/entities/HomepageContent" },
-          "description": "Stores homepage content configurations, e.g., image URLs.",
-          "params": [{ "name": "contentId", "description": "The unique identifier for the content (e.g., 'heroImage')." }]
-        }
-      },
-      {
-        "path": "/advertisements/{adId}",
-        "definition": {
-          "entityName": "Advertisement",
-          "schema": { "$ref": "#/entities/Advertisement" },
-          "description": "Stores advertisements submitted by users for display on the site.",
-          "params": [
-            { "name": "adId", "description": "The unique identifier for the advertisement." }
-          ]
+          "schema": { "$ref": "#/backend/entities/Message" },
+          "description": "Messages within a conversation."
         }
       }
-    ],
-    "reasoning": "The Firestore structure supports a multi-stakeholder IT marketplace. High-fidelity visuals and team data are managed through administrative collections like leadershipMembers and homepageContent. User-centric storage allows for private document uploads, while public folders house enterprise logos and shared assets. Security is enforced through path-based ownership and a robust role-based system."
+    ]
   }
 }

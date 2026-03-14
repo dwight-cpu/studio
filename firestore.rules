@@ -1,11 +1,6 @@
-
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    // ------------------------------------------------------------------------
-    // Helper Functions
-    // ------------------------------------------------------------------------
 
     function isSignedIn() {
       return request.auth != null;
@@ -15,11 +10,6 @@ service cloud.firestore {
       return request.auth.uid == userId;
     }
     
-    /**
-     * More resilient admin check.
-     * Prioritizes token claim, falls back to Firestore role.
-     * Uses exists() to prevent errors on non-existent user documents.
-     */
     function isAdmin() {
       let userDoc = /databases/$(database)/documents/users/$(request.auth.uid);
       return request.auth.uid == 'PQXg3gsHbZYmWM01t1ZAaKUnR953' || 
@@ -29,150 +19,44 @@ service cloud.firestore {
              ));
     }
 
-    function hasAdminClaim() {
-      return request.auth != null && request.auth.token != null && request.auth.token.admin == true;
-    }
-
-    function isServiceRequestParticipant(serviceRequestId) {
-      let serviceRequestPath = /databases/$(database)/documents/serviceRequests/$(serviceRequestId);
-      if (!exists(serviceRequestPath)) return false;
-      
-      let serviceRequest = get(serviceRequestPath);
-      let isBuyer = serviceRequest.data.buyerId == request.auth.uid;
-      
-      let listingPath = /databases/$(database)/documents/serviceListings/$(serviceRequest.data.serviceListingId);
-      if (!exists(listingPath)) return isBuyer;
-      
-      let listing = get(listingPath);
-      let isSeller = listing.data.sellerId == request.auth.uid;
-      return isBuyer || isSeller;
-    }
-
-    // ------------------------------------------------------------------------
-    // Collection Rules
-    // ------------------------------------------------------------------------
-
     match /users/{userId} {
       allow get: if isOwner(userId) || isAdmin();
       allow list: if isAdmin();
       allow write: if isOwner(userId) || isAdmin();
-      allow delete: if isAdmin();
-
-      match /documents/{docId} {
-        allow list, read: if isOwner(userId) || isAdmin();
-        allow create: if isOwner(userId) && request.resource.data.ownerUid == userId;
-        allow delete: if isOwner(userId) || isAdmin();
-      }
     }
     
-    match /companies/{companyId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    match /dynamicCategories/{categoryId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
     match /jobOpenings/{jobId} {
       allow read: if true;
       allow write: if isAdmin();
     }
 
-    match /pressReleases/{releaseId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    match /investorReports/{reportId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    match /leadershipMembers/{memberId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    match /sharedFiles/{fileId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    match /sellers/{sellerId} {
-      allow get: if isOwner(sellerId) || isAdmin();
+    match /jobApplications/{applicationId} {
+      allow create: if isSignedIn();
+      allow get: if isSignedIn() && (isOwner(request.resource.data.applicantUid) || isAdmin());
       allow list: if isAdmin();
-      allow create: if isOwner(sellerId) && request.resource.data.userId == sellerId;
-      allow update, delete: if (resource != null && isOwner(resource.data.userId)) || isAdmin();
+      allow delete: if isAdmin();
     }
 
-    match /buyers/{buyerId} {
-      allow get: if isOwner(buyerId) || isAdmin();
-      allow list: if isAdmin();
-      allow create: if isOwner(buyerId) && request.resource.data.userId == buyerId;
-      allow update, delete: if (resource != null && isOwner(resource.data.userId)) || isAdmin();
-    }
-
-    match /serviceListings/{serviceListingId} {
-      allow get, list: if true;
-      allow create: if isSignedIn() && request.resource.data.sellerId == request.auth.uid;
-      allow update: if (resource != null && isOwner(resource.data.sellerId)) || isAdmin();
-      allow delete: if (resource != null && isOwner(resource.data.sellerId)) || isAdmin();
-    }
-    
-    match /serviceRequests/{serviceRequestId} {
-      allow get: if isSignedIn() && (isServiceRequestParticipant(serviceRequestId) || isAdmin());
-      allow list: if false; 
-      allow create: if isSignedIn() && request.resource.data.buyerId == request.auth.uid;
-      allow update: if (resource != null && isServiceRequestParticipant(serviceRequestId)) || isAdmin();
-      allow delete: if (resource != null && isOwner(resource.data.buyerId)) || isAdmin();
+    match /conversations/{conversationId} {
+      allow read: if isSignedIn() && (request.auth.uid in resource.data.participants || isAdmin());
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && (request.auth.uid in resource.data.participants || isAdmin());
 
       match /messages/{messageId} {
-        allow get: if isSignedIn() && (isServiceRequestParticipant(serviceRequestId) || isAdmin());
-        allow list: if isAdmin();
-        allow create: if isSignedIn() && isServiceRequestParticipant(serviceRequestId) && request.resource.data.senderId == request.auth.uid;
-        allow update, delete: if (resource != null && isOwner(resource.data.senderId)) || isAdmin();
+        allow read: if isSignedIn() && (request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participants || isAdmin());
+        allow create: if isSignedIn() && (request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participants || isAdmin());
       }
     }
 
-    match /transactions/{transactionId} {
-      allow get: if isSignedIn() && (isServiceRequestParticipant(resource.data.serviceRequestId) || isAdmin());
-      allow list: if false;
-      allow create, update, delete: if false;
-    }
-    
-    match /aiRecommendations/{aiRecommendationId} {
-      allow get: if (resource != null && isOwner(resource.data.buyerId)) || isAdmin();
-      allow list: if false;
-      allow create, update, delete: if false;
+    match /serviceListings/{serviceListingId} {
+      allow read: if true;
+      allow write: if isAdmin() || (isSignedIn() && isOwner(resource.data.sellerId));
     }
 
-    match /testimonials/{testimonialId} {
-      allow get, list: if true;
+    // Default rules for remaining collections
+    match /{path=**} {
+      allow read: if true;
       allow write: if isAdmin();
-    }
-
-    match /homepageFeaturedCategories/{categoryId} {
-      allow get, list: if true;
-      allow write: if isAdmin();
-    }
-    
-    match /homepageContent/{contentId} {
-      allow get, list: if true;
-      allow write: if isAdmin();
-    }
-
-    match /publicContent/{contentId} {
-      allow get, list: if true;
-      allow write: if isAdmin();
-    }
-
-    match /advertisements/{adId} {
-      allow get: if isAdmin() || (resource.data.status == 'approved') || (resource.data.advertiserId == request.auth.uid);
-      allow list: if isAdmin();
-      allow create: if isSignedIn() && request.resource.data.advertiserId == request.auth.uid;
-      allow update, delete: if isAdmin();
     }
   }
 }
