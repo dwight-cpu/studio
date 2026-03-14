@@ -111,7 +111,7 @@ export default function AboutPage() {
                 <CardContent className="text-muted-foreground leading-relaxed font-medium">
                     {t.about.commitmentText}
                 </CardContent>
-            </div>
+            </Card>
         </div>
 
         {/* Executive Team */}
