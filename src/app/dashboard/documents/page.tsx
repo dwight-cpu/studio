@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { FileText, Download, Trash2, LogIn, Loader2, UploadCloud, ShieldCheck, AlertCircle, RefreshCcw, CheckCircle2, Globe } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useUser, useFirestore, useStorage, useMemoFirebase, errorEmitter, FirestorePermissionError } from '@/firebase';
+import { useUser, useFirestore, useStorage, useMemoFirebase } from '@/firebase';
 import { ref, uploadBytesResumable, getDownloadURL, deleteObject, type UploadTaskSnapshot } from 'firebase/storage';
 import { doc, setDoc, collection, serverTimestamp, deleteDoc } from 'firebase/firestore';
 import Link from 'next/link';
@@ -62,66 +62,73 @@ export default function DocumentsPage() {
     }
   };
 
-  const handleUpload = () => {
+  const handleUpload = async () => {
     if (!selectedFile || !storage || !user || !firestore) {
-      toast({ variant: 'destructive', title: 'Error', description: 'Session or storage service unavailable.'});
+      toast({ variant: 'destructive', title: 'Service Error', description: 'Identity or storage service unavailable. Refresh your session.'});
       return;
     }
 
     setIsUploading(true);
     setUploadProgress(0);
 
-    const uploadId = crypto.randomUUID();
-    const cleanName = safeFileName(selectedFile.name);
-    // Secure pathing: /users/{uid}/documents/{uploadId}/{name}
-    const storagePath = `users/${user.uid}/documents/${uploadId}/${cleanName}`;
-    const storageRef = ref(storage, storagePath);
+    try {
+        const uploadId = crypto.randomUUID();
+        const cleanName = safeFileName(selectedFile.name);
+        // Path matches simple logic in storage.rules: /users/{uid}/...
+        const storagePath = `users/${user.uid}/documents/${uploadId}/${cleanName}`;
+        const storageRef = ref(storage, storagePath);
 
-    const uploadTask = uploadBytesResumable(storageRef, selectedFile, { contentType: selectedFile.type });
+        const uploadTask = uploadBytesResumable(storageRef, selectedFile, { contentType: selectedFile.type });
 
-    uploadTask.on('state_changed',
-      (snapshot: UploadTaskSnapshot) => {
-        const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-        setUploadProgress(progress);
-      },
-      (error) => {
-        console.error("Storage upload failure:", error);
-        let msg = "The storage service rejected the payload.";
-        if (error.code === 'storage/unauthorized') msg = "Permission denied. Check system status below.";
-        toast({ variant: 'destructive', title: 'Upload Failed', description: msg });
-        setIsUploading(false);
-        setUploadProgress(null);
-      },
-      async () => {
-        try {
-            const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-            const docRef = doc(firestore, "users", user.uid, "documents", uploadId);
-            
-            const dataToSave = {
-                uploadId,
-                ownerUid: user.uid,
-                storagePath,
-                downloadURL,
-                originalName: selectedFile.name,
-                fileName: cleanName,
-                contentType: selectedFile.type,
-                sizeBytes: selectedFile.size,
-                createdAt: serverTimestamp(),
-            };
-
-            await setDoc(docRef, dataToSave);
-            toast({ title: 'Secure Registry Updated', description: `${selectedFile.name} successfully anchored.` });
-        } catch (e) {
-            console.error("Metadata sync failed:", e);
-            toast({ variant: 'destructive', title: 'Registry Sync Error', description: "File uploaded but registry entry failed." });
-        } finally {
+        uploadTask.on('state_changed',
+          (snapshot: UploadTaskSnapshot) => {
+            const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+            // Ensure we don't stay at exactly 0 if data has moved
+            setUploadProgress(Math.max(progress, 1));
+          },
+          (error) => {
+            console.error("Storage upload failure:", error);
+            let msg = "Cloud storage rejected the payload.";
+            if (error.code === 'storage/unauthorized') msg = "Permissions denied. Your session may have expired.";
+            toast({ variant: 'destructive', title: 'Registry Sync Failed', description: msg });
             setIsUploading(false);
             setUploadProgress(null);
-            setSelectedFile(null);
-            if (fileInputRef.current) fileInputRef.current.value = '';
-        }
-      }
-    );
+          },
+          async () => {
+            try {
+                const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+                const docRef = doc(firestore, "users", user.uid, "documents", uploadId);
+                
+                const dataToSave = {
+                    uploadId,
+                    ownerUid: user.uid,
+                    storagePath,
+                    downloadURL,
+                    originalName: selectedFile.name,
+                    fileName: cleanName,
+                    contentType: selectedFile.type,
+                    sizeBytes: selectedFile.size,
+                    createdAt: serverTimestamp(),
+                };
+
+                await setDoc(docRef, dataToSave);
+                toast({ title: 'Secure Registry Updated', description: `${selectedFile.name} successfully anchored.` });
+            } catch (e) {
+                console.error("Metadata sync failed:", e);
+                toast({ variant: 'destructive', title: 'Metadata Sync Error', description: "File anchored but ledger entry failed." });
+            } finally {
+                setIsUploading(false);
+                setUploadProgress(null);
+                setSelectedFile(null);
+                if (fileInputRef.current) fileInputRef.current.value = '';
+            }
+          }
+        );
+    } catch (err: any) {
+        toast({ variant: 'destructive', title: 'Process Error', description: err.message });
+        setIsUploading(false);
+        setUploadProgress(null);
+    }
   };
 
   const handleDelete = async (document: Document) => {
@@ -132,7 +139,7 @@ export default function DocumentsPage() {
     try {
       await deleteObject(fileRef);
     } catch (error: any) {
-        console.warn("Storage item already missing, proceeding with metadata cleanup.");
+        console.warn("Storage item missing, proceeding with ledger cleanup.");
     }
 
     const docRef = doc(firestore, 'users', user.uid, 'documents', document.id);
@@ -150,11 +157,11 @@ export default function DocumentsPage() {
               <div className="mx-auto bg-muted rounded-full p-4 w-fit ring-8 ring-muted/5">
                 <LogIn className="h-8 w-8 text-muted-foreground opacity-50" />
               </div>
-              <CardTitle className="mt-6">Identity Required</CardTitle>
-              <CardDescription>Authenticate to access your secure document repository.</CardDescription>
+              <CardTitle className="mt-6 font-black uppercase italic">Identity Required</CardTitle>
+              <CardDescription>Authenticate to access your secure technical portfolio.</CardDescription>
             </CardHeader>
             <CardContent>
-              <Button asChild className="w-full h-12 font-bold uppercase tracking-widest text-xs shadow-lg">
+              <Button asChild className="w-full h-12 font-black uppercase tracking-widest text-xs shadow-lg">
                 <Link href="/login">Initialize Session</Link>
               </Button>
             </CardContent>
@@ -188,9 +195,9 @@ export default function DocumentsPage() {
         {/* System Readiness Diagnostic */}
         <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {[
-                { label: "Identity Sync", status: user ? "Ready" : "Waiting", icon: ShieldCheck, color: "text-green-500", bg: "bg-green-500/5" },
-                { label: "Cloud Storage", status: storage ? "Ready" : "Offline", icon: Globe, color: "text-blue-500", bg: "bg-blue-500/5" },
-                { label: "Registry Protocol", status: profile?.role || "Verified", icon: CheckCircle2, color: "text-indigo-500", bg: "bg-indigo-500/5" }
+                { label: "Identity Sync", status: user ? "Active" : "Waiting", icon: ShieldCheck, color: "text-green-500", bg: "bg-green-500/5" },
+                { label: "Cloud Storage", status: storage ? "Active" : "Offline", icon: Globe, color: "text-blue-500", bg: "bg-blue-500/5" },
+                { label: "Ledger Protocol", status: profile?.role || "Verified", icon: CheckCircle2, color: "text-indigo-500", bg: "bg-indigo-500/5" }
             ].map(sys => (
                 <div key={sys.label} className={cn("p-4 rounded-2xl border border-white/5 flex items-center justify-between", sys.bg)}>
                     <div className="flex items-center gap-3">
@@ -236,7 +243,9 @@ export default function DocumentsPage() {
                 {isUploading && uploadProgress !== null && (
                     <div className="space-y-2">
                         <Progress value={uploadProgress} className="h-1.5" />
-                        <p className="text-[10px] font-black uppercase tracking-widest text-primary text-center">{Math.round(uploadProgress)}% Verified & Encrypted</p>
+                        <p className="text-[10px] font-black uppercase tracking-widest text-primary text-center">
+                            {Math.round(uploadProgress)}% Verified & Encrypted
+                        </p>
                     </div>
                 )}
             </CardContent>
