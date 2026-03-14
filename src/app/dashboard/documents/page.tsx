@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
-import { FileText, Download, Trash2, LogIn, Loader2, UploadCloud, ShieldCheck, CheckCircle2, Globe, AlertCircle, Sparkles } from 'lucide-react';
+import { FileText, Download, Trash2, LogIn, Loader2, UploadCloud, ShieldCheck, CheckCircle2, Globe, AlertCircle, Sparkles, Database } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useUser, useFirestore, useStorage, useMemoFirebase } from '@/firebase';
 import { ref, uploadBytesResumable, getDownloadURL, deleteObject, UploadTaskSnapshot } from 'firebase/storage';
@@ -81,7 +81,7 @@ export default function DocumentsPage() {
         customMetadata: { owner: user.uid }
     });
 
-    // Handshake Monitor: If no bytes are transferred within 10s, fail explicitly
+    // Handshake Monitor: If no bytes are transferred within 15s, fail explicitly
     const handshakeTimeout = setTimeout(() => {
         if (uploadProgress <= 1) {
             uploadTask.cancel();
@@ -90,10 +90,10 @@ export default function DocumentsPage() {
             toast({ 
                 variant: 'destructive', 
                 title: 'Connection Timeout', 
-                description: 'The cloud storage handshake failed. Please check your internet connection or verify your session.' 
+                description: 'The cloud storage handshake failed. This often indicates a network restriction or session mismatch. Please refresh and try again.' 
             });
         }
-    }, 10000);
+    }, 15000);
 
     uploadTask.on('state_changed',
         (snapshot: UploadTaskSnapshot) => {
@@ -112,7 +112,7 @@ export default function DocumentsPage() {
             toast({ 
                 variant: 'destructive', 
                 title: 'Upload Stalled', 
-                description: err.message || "The transfer was rejected by the cloud service." 
+                description: `Code: ${err.code}. The transfer was rejected by the cloud service.` 
             });
         },
         async () => {
