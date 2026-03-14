@@ -53,7 +53,9 @@ export function LogoEditDialog({ service, onClose }: LogoEditDialogProps) {
         setSelectedFile(null);
         onClose();
         // Force refresh the page to update all global logo instances
-        window.location.reload();
+        if (typeof window !== 'undefined') {
+            window.location.reload();
+        }
     } catch (err: any) {
         console.error("Logo upload failed:", err);
         setIsUploading(false);

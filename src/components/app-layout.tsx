@@ -454,9 +454,6 @@ function AppSidebarContent() {
 }
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
-  const { language } = useLanguage();
-  const t = translations[language];
-
   return (
     <SidebarProvider>
       <Sidebar variant="sidebar" collapsible="icon" className="border-r border-border">
@@ -468,68 +465,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             <main className="p-4 lg:p-8 xl:p-12 flex-grow pb-24 lg:pb-8">
             {children}
             </main>
-            <footer className="hidden lg:block p-12 lg:p-24 border-t bg-muted/20">
-              <div className="container mx-auto">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 mb-16">
-                    <div className="lg:col-span-2 space-y-8">
-                        <Link href="/" className="hover:opacity-80 transition-opacity">
-                            <CompanyLogo />
-                        </Link>
-                        <p className="text-sm text-muted-foreground leading-relaxed max-w-sm font-medium">
-                            Letnix is the world&apos;s most intelligent procurement engine for IT hardware, connectivity, and secure cloud infrastructure.
-                        </p>
-                        <div className="flex gap-4">
-                            <Button asChild variant="outline" size="icon" className="rounded-full h-10 w-10 border-border bg-white hover:bg-primary hover:text-white transition-colors">
-                                <Link href="#"><Linkedin className="h-4 w-4" /></Link>
-                            </Button>
-                            <Button asChild variant="outline" size="icon" className="rounded-full h-10 w-10 border-border bg-white hover:bg-primary hover:text-white transition-colors">
-                                <Link href="#"><Twitter className="h-4 w-4" /></Link>
-                            </Button>
-                            <Button asChild variant="outline" size="icon" className="rounded-full h-10 w-10 border-border bg-white hover:bg-primary hover:text-white transition-colors">
-                                <Link href="#"><Facebook className="h-4 w-4" /></Link>
-                            </Button>
-                            <Button asChild variant="outline" size="icon" className="rounded-full h-10 w-10 border-border bg-white hover:bg-primary hover:text-white transition-colors">
-                                <Link href="#"><Youtube className="h-4 w-4" /></Link>
-                            </Button>
-                        </div>
-                    </div>
-                    <div className="space-y-6">
-                        <h4 className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary">{t.nav.marketplace}</h4>
-                        <ul className="space-y-3">
-                            <li><Link href="/commerce" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">{t.nav.marketplace}</Link></li>
-                            <li><Link href="/match" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">{t.nav.match}</Link></li>
-                            <li><Link href="/demos" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">{t.nav.demos}</Link></li>
-                        </ul>
-                    </div>
-                    <div className="space-y-6">
-                        <h4 className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary">Company</h4>
-                        <ul className="space-y-3">
-                            <li><Link href="/about" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">{t.nav.story}</Link></li>
-                            <li><Link href="/investors" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">{t.nav.investors}</Link></li>
-                            <li><Link href="/careers" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">{t.nav.careers}</Link></li>
-                            <li><Link href="/contact" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">{t.contact.title}</Link></li>
-                        </ul>
-                    </div>
-                    <div className="space-y-6">
-                        <h4 className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary">Resources</h4>
-                        <ul className="space-y-3">
-                            <li><Link href="/newsroom" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">{t.nav.newsroom}</Link></li>
-                            <li><Link href="/success-stories" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">{t.nav.successStories}</Link></li>
-                            <li><Link href="/trust-center" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">{t.nav.trustCenter}</Link></li>
-                            <li><Link href="/terms" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">{t.nav.terms}</Link></li>
-                            <li><Link href="/privacy" className="text-xs text-muted-foreground hover:text-primary transition-colors font-semibold uppercase tracking-wider">{t.nav.privacy}</Link></li>
-                        </ul>
-                    </div>
-                </div>
-                <div className="flex flex-col sm:flex-row justify-between items-center pt-12 border-t border-border/50 text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground/60">
-                    <p>&copy; {new Date().getFullYear()} Letnix Marketplace Global. All rights reserved.</p>
-                    <div className="flex gap-8 mt-6 sm:mt-0">
-                        <span className="flex items-center gap-2"><Shield className="h-3 w-3" /> Identity Sync: Active</span>
-                        <span className="flex items-center gap-2"><Globe className="h-3 w-3" /> Region: US-EAST-1</span>
-                    </div>
-                </div>
-              </div>
-            </footer>
         </div>
       </SidebarInset>
       <FloatingWidgetButton />

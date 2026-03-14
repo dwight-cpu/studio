@@ -13,7 +13,6 @@ import { doc, setDoc, collection, serverTimestamp, deleteDoc } from 'firebase/fi
 import Link from 'next/link';
 import { useCollection } from '@/firebase/firestore/use-collection';
 import type { Document } from '@/lib/types';
-import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 
 const MAX_MB = 20;
@@ -73,7 +72,6 @@ export default function DocumentsPage() {
     const storageRef = ref(storage, storagePath);
 
     try {
-        // Switch to uploadBytes (Atomic) for higher reliability in proxied environments
         await uploadBytes(storageRef, selectedFile, { 
             contentType: selectedFile.type,
             customMetadata: { owner: user.uid }
