@@ -12,7 +12,29 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, PlusCircle, Edit, Trash2, Image as ImageIcon, Link as LinkIcon, Star, Layers, Sparkles, Monitor, Quote, Users, Network, X, BadgeCheck, Type, Briefcase, Newspaper, PieChart, FileText } from 'lucide-react';
+import { 
+  Loader2, 
+  PlusCircle, 
+  Edit, 
+  Trash2, 
+  Image as ImageIcon, 
+  Link as LinkIcon, 
+  Star, 
+  Layers, 
+  Sparkles, 
+  Monitor, 
+  Quote, 
+  Users, 
+  Network, 
+  X, 
+  BadgeCheck, 
+  Type, 
+  Briefcase, 
+  Newspaper, 
+  PieChart, 
+  FileText,
+  LayoutTemplate 
+} from 'lucide-react';
 import { useFirestore, useCollection, useMemoFirebase, useDoc, errorEmitter, FirestorePermissionError } from '@/firebase';
 import { collection, query, orderBy, doc, writeBatch, getDocs, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
 import type { Testimonial, HomepageFeaturedCategory, HomepageContent, LeadershipMember, JobOpening, PressRelease, InvestorReport } from '@/lib/types';
@@ -501,7 +523,7 @@ function JobManager() {
     
     setDoc(docRef, { ...values, id: docId, createdAt: serverTimestamp() }, { merge: true })
         .then(() => {
-            toast({ title: editingJob ? 'Position Updated' : 'Job Published' });
+            toast({ title: job ? 'Position Updated' : 'Job Published' });
             setIsDialogOpen(false);
         })
         .catch(async (e) => {
