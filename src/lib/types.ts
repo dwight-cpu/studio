@@ -24,6 +24,13 @@ export type UserProfile = {
   portfolio?: { title: string; description: string; imageUrl: string; imageHint: string; }[];
 }
 
+export type CompanyIdentity = {
+  id: string; // slugified name
+  name: string;
+  customLogoUrl?: string;
+  updatedAt?: any;
+};
+
 export type Document = {
   id: string; // from doc.id
   uploadId: string;

@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
@@ -5,7 +6,11 @@ import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { getBrandColor, getBrandInitials } from '@/lib/brand-utils';
 import { useStorageUrl } from '@/hooks/use-storage-url';
+import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
+import { slugify } from '@/lib/providers';
+import type { CompanyIdentity } from '@/lib/types';
 
 interface BrandIdentityProps {
     name: string;
@@ -28,7 +33,8 @@ const sizeMap = {
 
 /**
  * High-fidelity component for consistent provider branding.
- * Optimized for instant loading and ADA compliance.
+ * Optimized for instant loading and corporate website integration.
+ * Priorities: 1. Firestore Custom URL, 2. Storage URL, 3. Default URL (Clearbit), 4. Initials Fallback.
  */
 export function BrandIdentity({ 
     name, 
@@ -39,27 +45,34 @@ export function BrandIdentity({
     fallbackClassName, 
     grayscale = false 
 }: BrandIdentityProps) {
+    const firestore = useFirestore();
     const { url: storageUrl, isLoading: isStorageLoading } = useStorageUrl(logoPath);
+    
+    // Check global identity ledger for custom pasted URLs
+    const companyId = useMemo(() => slugify(name), [name]);
+    const companyDoc = useMemoFirebase(() => firestore ? doc(firestore, 'companies', companyId) : null, [firestore, companyId]);
+    const { data: customIdentity, isLoading: isIdentityLoading } = useDoc<CompanyIdentity>(companyDoc);
+
     const [hasError, setHasError] = useState(false);
     const [isImageLoaded, setIsImageLoaded] = useState(false);
     const imageRef = useRef<HTMLImageElement>(null);
 
-    // Prioritize Storage URL, then provided logoUrl (Clearbit/External)
-    const finalUrl = storageUrl || logoUrl;
+    // Resolution Priority: Custom URL -> Storage -> Default
+    const finalUrl = customIdentity?.customLogoUrl || storageUrl || logoUrl;
 
     const initials = useMemo(() => getBrandInitials(name, size === 'sm' ? 8 : 20), [name, size]);
     const brandGradient = useMemo(() => getBrandColor(name), [name]);
 
-    // Handle cache-first detection to prevent spinner flicker
     useEffect(() => {
         if (imageRef.current?.complete) {
             setIsImageLoaded(true);
         }
     }, [finalUrl]);
 
-    const noUrl = !finalUrl && !isStorageLoading;
+    const isLoading = (isStorageLoading || isIdentityLoading) && !isImageLoaded;
+    const noUrl = !finalUrl && !isStorageLoading && !isIdentityLoading;
 
-    if (isStorageLoading && !isImageLoaded) {
+    if (isLoading) {
         return (
             <div className={cn("rounded-lg bg-muted/10 border flex items-center justify-center shrink-0", sizeMap[size], className)} aria-hidden="true">
                 <Loader2 className="h-4 w-4 animate-spin text-primary/20" />
@@ -133,7 +146,7 @@ export function BrandIdentity({
                 )} 
                 onLoad={() => setIsImageLoaded(true)}
                 onError={() => setHasError(true)}
-                unoptimized={finalUrl?.includes('clearbit.com') || finalUrl?.includes('picsum.photos')}
+                unoptimized={true} // Bypass domain whitelist for user-pasted URLs
             />
         </div>
     );
