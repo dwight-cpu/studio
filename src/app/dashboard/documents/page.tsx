@@ -166,7 +166,7 @@ export default function DocumentsPage() {
 
   if (!user) {
     return (
-      <div className="flex flex-col gap-8 max-w-md mx-auto items-center text-center py-24">
+      <div className="flex flex-col gap-8 max-md mx-auto items-center text-center py-24">
           <Card className="w-full">
             <CardHeader>
               <div className="mx-auto bg-muted rounded-full p-4 w-fit ring-8 ring-muted/5">

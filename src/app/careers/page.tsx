@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo, useRef } from 'react';
@@ -101,13 +102,17 @@ function ApplyDialog({ job }: { job: JobOpening }) {
 
     const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
-        if (!file || !storage || !user) return;
+        if (!file || !storage || !user) {
+            if (!user) toast({ variant: 'destructive', title: 'Session Required', description: 'Log in to initialize upload.' });
+            return;
+        }
 
         if (file.size > 10 * 1024 * 1024) {
             toast({ variant: 'destructive', title: 'File Too Large', description: 'Resume must be under 10MB.' });
             return;
         }
 
+        setUploadProgress(0);
         const storagePath = `resumes/${user.uid}/${crypto.randomUUID()}-${file.name}`;
         const storageRef = ref(storage, storagePath);
         const uploadTask = uploadBytesResumable(storageRef, file);
@@ -119,7 +124,9 @@ function ApplyDialog({ job }: { job: JobOpening }) {
             },
             (error) => {
                 console.error("Upload error:", error);
-                toast({ variant: 'destructive', title: 'Upload Failed', description: error.message });
+                let msg = error.message;
+                if (error.code === 'storage/unauthorized') msg = 'Permissions restricted. Refresh your session and try again.';
+                toast({ variant: 'destructive', title: 'Sync Failed', description: msg });
                 setUploadProgress(null);
             },
             async () => {
@@ -182,6 +189,9 @@ function ApplyDialog({ job }: { job: JobOpening }) {
 
                         <div className="space-y-3">
                             <FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Resume Specification</FormLabel>
+                            {/* Hidden file input placed outside content for ref stability */}
+                            <input type="file" ref={fileInputRef} onChange={handleFileUpload} className="hidden" accept=".pdf,.doc,.docx" />
+                            
                             <Tabs value={resumeSource} onValueChange={(v) => { setResumeSource(v as 'file' | 'link'); form.setValue('resumeSource', v as 'file' | 'link'); }} className="w-full">
                                 <TabsList className="grid grid-cols-2 w-full mb-4 bg-muted/20 rounded-xl p-1">
                                     <TabsTrigger value="file" className="rounded-lg font-bold text-[10px] uppercase tracking-wider h-9"><UploadCloud className="mr-2 h-3.5 w-3.5" /> Hard Drive</TabsTrigger>
@@ -192,7 +202,6 @@ function ApplyDialog({ job }: { job: JobOpening }) {
                                         "relative border-2 border-dashed rounded-2xl p-6 transition-all flex flex-col items-center justify-center gap-3",
                                         form.watch('resumeStoragePath') ? "bg-primary/5 border-primary/30" : "bg-muted/5 border-white/10"
                                     )}>
-                                        <Input type="file" ref={fileInputRef} onChange={handleFileUpload} className="hidden" accept=".pdf,.doc,.docx" />
                                         {uploadProgress !== null ? (
                                             <div className="w-full space-y-2">
                                                 <Progress value={uploadProgress} className="h-1.5" />
