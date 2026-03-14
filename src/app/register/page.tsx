@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm } from 'react-hook-form';
@@ -15,7 +16,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth, useFirestore } from '@/firebase';
 import { createUserWithEmailAndPassword, updateProfile, sendEmailVerification } from 'firebase/auth';
-import { doc, setDoc } from 'firebase/firestore';
+import { doc, setDoc, getDoc, updateDoc } from 'firebase/firestore';
 import Image from 'next/image';
 import { BackButton } from '@/components/back-button';
 import CompanyLogo from '@/components/company-logo';
@@ -52,6 +53,85 @@ export default function RegisterPage() {
   const auth = useAuth();
   const firestore = useFirestore();
 
+  async function onSubmit(values: RegisterInput) {
+    if (!auth || !firestore) {
+        toast({
+            title: "Service Error",
+            description: "Authentication services are currently unavailable.",
+            variant: "destructive",
+        });
+        return;
+    }
+    setIsSubmitting(true);
+    const displayName = `${values.firstName} ${values.lastName}`;
+    const cleanEmail = values.email.toLowerCase();
+
+    try {
+      // 1. Check for invitation in ledger
+      const invitationId = cleanEmail.replace(/[^a-z0-9]+/g, '-');
+      const invitationRef = doc(firestore, 'invitations', invitationId);
+      const invitationSnap = await getDoc(invitationRef);
+      
+      let assignedRole: UserProfile['role'] = 'Buyer'; // Default
+      if (invitationSnap.exists() && invitationSnap.data().status === 'pending') {
+          assignedRole = invitationSnap.data().role;
+      }
+
+      // Hardcoded admin override
+      if (cleanEmail === 'dwight@volicron.com') {
+          assignedRole = 'Admin';
+      }
+
+      // 2. Create Auth User
+      const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
+      
+      if (userCredential.user) {
+        const user = userCredential.user;
+        await updateProfile(user, { displayName: displayName });
+        await sendEmailVerification(user);
+
+        const profileData: UserProfile = {
+            id: user.uid,
+            displayName: displayName,
+            firstName: values.firstName,
+            lastName: values.lastName,
+            email: cleanEmail,
+            role: assignedRole,
+            title: values.title,
+            companyName: values.companyName,
+            phoneNumber: values.phoneNumber || undefined,
+            address: values.address || undefined,
+        };
+
+        // 3. Create Firestore Profile
+        await setDoc(doc(firestore, "users", user.uid), profileData);
+
+        // 4. Mark invitation as accepted if it existed
+        if (invitationSnap.exists()) {
+            await updateDoc(invitationRef, { status: 'accepted' });
+        }
+
+        await sendRegistrationEmail({
+          displayName: displayName,
+          email: cleanEmail,
+          companyName: values.companyName,
+        });
+      }
+
+      toast({ title: "Identity Registered", description: "Your professional profile has been anchored. Verification email sent." });
+      router.push('/login');
+    } catch (error: any) {
+      console.error("Registration error:", error);
+      toast({
+        title: "Registration Failed",
+        description: error.code === 'auth/email-already-in-use' ? "This email is already registered." : "An unexpected error occurred during profile anchoring.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
   const form = useForm<RegisterInput>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -66,61 +146,6 @@ export default function RegisterPage() {
       confirmPassword: "",
     },
   });
-
-  async function onSubmit(values: RegisterInput) {
-    if (!auth || !firestore) {
-        toast({
-            title: "Service Error",
-            description: "Authentication services are currently unavailable.",
-            variant: "destructive",
-        });
-        return;
-    }
-    setIsSubmitting(true);
-    const displayName = `${values.firstName} ${values.lastName}`;
-    try {
-      const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
-      
-      if (userCredential.user) {
-        const user = userCredential.user;
-        await updateProfile(user, { displayName: displayName });
-        await sendEmailVerification(user);
-
-        const userRole = values.email.toLowerCase() === 'dwight@volicron.com' ? 'Admin' : 'Buyer';
-
-        const profileData: UserProfile = {
-            id: user.uid,
-            displayName: displayName,
-            firstName: values.firstName,
-            lastName: values.lastName,
-            email: values.email,
-            role: userRole,
-            title: values.title,
-            companyName: values.companyName,
-            phoneNumber: values.phoneNumber || undefined,
-            address: values.address || undefined,
-        };
-
-        await setDoc(doc(firestore, "users", user.uid), profileData);
-        await sendRegistrationEmail({
-          displayName: displayName,
-          email: values.email,
-          companyName: values.companyName,
-        });
-      }
-
-      toast({ title: "Registration Successful", description: "Verification email sent." });
-      router.push('/login');
-    } catch (error: any) {
-      toast({
-        title: "Registration Failed",
-        description: error.code === 'auth/email-already-in-use' ? "Email already exists." : "An unexpected error occurred.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
 
   return (
     <div className="max-w-5xl mx-auto space-y-8 pb-24">

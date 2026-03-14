@@ -87,6 +87,20 @@
         "role": { "type": "string", "enum": ["Admin", "Seller", "Buyer", "Support"] }
       },
       "required": ["id", "displayName", "email", "role"]
+    },
+    "Invitation": {
+      "title": "Invitation",
+      "type": "object",
+      "description": "An authorized intent to join the platform with a specific role.",
+      "properties": {
+        "id": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string", "enum": ["Admin", "Seller", "Buyer", "Support"] },
+        "invitedBy": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "accepted"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "email", "role", "status", "createdAt"]
     }
   },
   "auth": {
@@ -100,6 +114,14 @@
           "entityName": "User",
           "schema": { "$ref": "#/backend/entities/User" },
           "description": "User profiles."
+        }
+      },
+      {
+        "path": "/invitations/{invitationId}",
+        "definition": {
+          "entityName": "Invitation",
+          "schema": { "$ref": "#/backend/entities/Invitation" },
+          "description": "Authorized invitation ledger."
         }
       },
       {

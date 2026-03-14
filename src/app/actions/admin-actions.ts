@@ -13,58 +13,44 @@ const inviteUserSchema = z.object({
   role: roleSchema,
 });
 
-
+/**
+ * Provisions an authorized invitation in the ledger.
+ * This bypasses direct Auth creation which can fail due to token issues.
+ * The invited user will get their role automatically when they register.
+ */
 export async function inviteUser(formData: { email: string; role: string }) {
   try {
     const { email, role } = inviteUserSchema.parse(formData);
     
     initializeFirebaseAdmin();
-    const auth = getAuthAdmin();
     const firestore = getFirestoreAdmin();
 
-    // Check if user already exists
-    try {
-        const existingUser = await auth.getUserByEmail(email);
-        if (existingUser) {
-            return { success: false, error: 'User with this email already exists in our directory.' };
-        }
-    } catch (error: any) {
-        if (error.code !== 'auth/user-not-found') {
-            throw error;
-        }
+    // Check if user already exists in profiles
+    const existingUserSnap = await firestore.collection('users').where('email', '==', email).limit(1).get();
+    if (!existingUserSnap.empty) {
+        return { success: false, error: 'A professional profile with this email already exists.' };
     }
 
-    // 1. Create user in Auth
-    const userRecord = await auth.createUser({
-      email: email,
-      emailVerified: true,
-    });
-
-    // 2. Create user profile in Firestore
-    const userDocRef = firestore.collection('users').doc(userRecord.uid);
-    const profileData = {
-        id: userRecord.uid,
-        displayName: email.split('@')[0],
-        email: email,
+    // Record the invitation intent in the ledger
+    const invitationId = email.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const invitationRef = firestore.collection('invitations').doc(invitationId);
+    
+    const invitationData = {
+        id: invitationId,
+        email: email.toLowerCase(),
         role: role,
+        status: 'pending',
+        createdAt: new Date(),
     };
-    await userDocRef.set(profileData);
 
-    // 3. Set custom claims if admin (Non-blocking fallback)
-    if (role === 'Admin') {
-      try {
-        await auth.setCustomUserClaims(userRecord.uid, { admin: true });
-      } catch (e) {
-        console.warn("Identity service claim sync failed (non-blocking):", e);
-      }
-    }
+    await invitationRef.set(invitationData, { merge: true });
     
     revalidatePath('/dashboard/admin/users');
-    return { success: true, message: `Identity ${email} successfully provisioned as ${role}.` };
+    return { success: true, message: `Invitation for ${email} anchored to ledger as ${role}.` };
 
   } catch (error: any) {
-    console.error("Error inviting user:", error);
-    return { success: false, error: error.message || 'Failed to provision identity.' };
+    console.error("Error issuing invitation:", error);
+    return { success: false, error: error.message || 'Failed to anchor invitation to ledger.' };
   }
 }
 
