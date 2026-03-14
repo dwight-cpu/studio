@@ -9,7 +9,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useFirestore, useCollection, useMemoFirebase, useUser, useDoc, useStorage } from '@/firebase';
 import { collection, query, orderBy, doc } from 'firebase/firestore';
-import { ref, uploadBytesResumable, getDownloadURL, UploadTaskSnapshot } from 'firebase/storage';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import type { JobOpening, HomepageContent } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
@@ -52,8 +52,7 @@ function ApplyDialog({ job }: { job: JobOpening }) {
     const { toast } = useToast();
     const [isOpen, setIsOpen] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const [uploadProgress, setUploadProgress] = useState<number | null>(null);
-    const [uploadStatus, setUploadStatus] = useState<string>('');
+    const [isUploading, setIsUploading] = useState(false);
     const [resumeSource, setResumeSource] = useState<'file' | 'link'>('file');
     const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -81,47 +80,22 @@ function ApplyDialog({ job }: { job: JobOpening }) {
             return;
         }
 
-        setUploadProgress(1);
-        setUploadStatus('Handshaking...');
+        setIsUploading(true);
         const storagePath = `resumes/${user.uid}/${crypto.randomUUID()}-${file.name}`;
         const storageRef = ref(storage, storagePath);
-        const uploadTask = uploadBytesResumable(storageRef, file);
 
-        const handshakeTimeout = setTimeout(() => {
-            if (uploadProgress !== null && uploadProgress <= 1) {
-                uploadTask.cancel();
-                setUploadProgress(null);
-                setUploadStatus('');
-                toast({ variant: 'destructive', title: 'Connection Timeout', description: 'Handshake failed. Check your network or identity session.' });
-            }
-        }, 10000);
-
-        uploadTask.on('state_changed',
-            (snapshot: UploadTaskSnapshot) => {
-                const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-                setUploadProgress(Math.max(1, Math.round(progress)));
-                if (progress > 0) {
-                    clearTimeout(handshakeTimeout);
-                    setUploadStatus(progress < 100 ? 'Transferring...' : 'Anchoring...');
-                }
-            },
-            (error) => {
-                clearTimeout(handshakeTimeout);
-                console.error("Upload error:", error);
-                toast({ variant: 'destructive', title: 'Sync Failed', description: error.message });
-                setUploadProgress(null);
-                setUploadStatus('');
-            },
-            async () => {
-                clearTimeout(handshakeTimeout);
-                const downloadUrl = await getDownloadURL(uploadTask.snapshot.ref);
-                form.setValue('resumeUrl', downloadUrl);
-                form.setValue('resumeStoragePath', storagePath);
-                setUploadProgress(null);
-                setUploadStatus('');
-                toast({ title: 'Resume Anchored', description: 'Document successfully registered to deployment stream.' });
-            }
-        );
+        try {
+            await uploadBytes(storageRef, file, { contentType: file.type });
+            const downloadUrl = await getDownloadURL(storageRef);
+            form.setValue('resumeUrl', downloadUrl);
+            form.setValue('resumeStoragePath', storagePath);
+            toast({ title: 'Resume Anchored', description: 'Document successfully registered to deployment stream.' });
+        } catch (error: any) {
+            console.error("Upload error:", error);
+            toast({ variant: 'destructive', title: 'Sync Failed', description: error.message });
+        } finally {
+            setIsUploading(false);
+        }
     };
 
     const onSubmit = async (values: ApplicationValues) => {
@@ -195,14 +169,14 @@ function ApplyDialog({ job }: { job: JobOpening }) {
                                             "relative border-2 border-dashed rounded-2xl p-6 transition-all flex flex-col items-center justify-center gap-3 cursor-pointer",
                                             form.watch('resumeStoragePath') ? "bg-primary/5 border-primary/30" : "bg-muted/5 border-white/10"
                                         )}
-                                        onClick={() => !uploadProgress && fileInputRef.current?.click()}
+                                        onClick={() => !isUploading && fileInputRef.current?.click()}
                                     >
-                                        {uploadProgress !== null ? (
+                                        {isUploading ? (
                                             <div className="w-full space-y-2">
-                                                <Progress value={uploadProgress} className="h-1.5" />
+                                                <Progress value={undefined} className="h-1.5" />
                                                 <p className="text-[9px] font-black uppercase text-center text-primary flex items-center justify-center gap-2">
                                                     <Sparkles className="h-3 w-3 animate-pulse" />
-                                                    {uploadStatus}: {Math.round(uploadProgress)}%
+                                                    Syncing with Cloud...
                                                 </p>
                                             </div>
                                         ) : form.watch('resumeStoragePath') ? (
@@ -229,7 +203,6 @@ function ApplyDialog({ job }: { job: JobOpening }) {
                                                     <Input placeholder="https://linkedin.com/in/yourprofile" className="pl-10 h-12 bg-muted/20 border-none ring-1 ring-white/10" {...field} />
                                                 </div>
                                             </FormControl>
-                                            <FormDescription className="text-[9px] font-bold uppercase tracking-widest pt-1">Provide a link to your LinkedIn profile or a public Dropbox/Drive file.</FormDescription>
                                             <FormMessage />
                                         </FormItem>
                                     )} />
@@ -242,7 +215,7 @@ function ApplyDialog({ job }: { job: JobOpening }) {
                         )} />
                         
                         <DialogFooter className="pt-4">
-                            <Button type="submit" disabled={isSubmitting || !!uploadProgress} className="w-full font-black uppercase tracking-widest text-xs h-14 shadow-xl shadow-primary/20">
+                            <Button type="submit" disabled={isSubmitting || isUploading} className="w-full font-black uppercase tracking-widest text-xs h-14 shadow-xl shadow-primary/20">
                                 {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Rocket className="mr-2 h-4 w-4" />}
                                 Submit to Registry
                             </Button>

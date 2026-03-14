@@ -17,25 +17,15 @@ service firebase.storage {
       );
     }
 
-    // --- Global Access for Verified Marketplace Partners ---
-    // Ensuring high-velocity writes for document anchoring and brand sync.
+    // --- Global Write Access for Debugging ---
+    // Transitioning to a simpler rule set to avoid cross-service evaluation delays.
     match /{allPaths=**} {
       allow read: if true;
       allow write: if isSignedIn();
     }
 
-    // --- Specific Paths (Enforced Logic) ---
-    match /users/{userId}/{allPaths=**} {
-      allow read, write: if isSignedIn() && (request.auth.uid == userId || isAdmin());
-    }
-
-    match /resumes/{userId}/{allPaths=**} {
-      allow write: if isSignedIn() && request.auth.uid == userId;
-      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
-    }
-
+    // --- Path Specific Overrides ---
     match /companies/{allPaths=**} {
-      allow read: if true;
       allow write: if isAdmin();
     }
   }

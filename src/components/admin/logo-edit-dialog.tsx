@@ -3,14 +3,14 @@
 import { useState, useRef } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 import { useStorage, useUser } from '@/firebase';
-import { ref, uploadBytesResumable, getDownloadURL, UploadTaskSnapshot } from 'firebase/storage';
-import { Loader2, UploadCloud, CheckCircle2, Sparkles, Building } from 'lucide-react';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { Loader2, UploadCloud, Sparkles, Building } from 'lucide-react';
 import { BrandIdentity } from '@/components/brand-identity';
 import type { Service } from '@/lib/types';
+import { cn } from '@/lib/utils';
 
 interface LogoEditDialogProps {
   service: Service | null;
@@ -22,7 +22,6 @@ export function LogoEditDialog({ service, onClose }: LogoEditDialogProps) {
   const storage = useStorage();
   const { toast } = useToast();
   const [isUploading, setIsUploading] = useState(false);
-  const [progress, setProgress] = useState(0);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -32,9 +31,9 @@ export function LogoEditDialog({ service, onClose }: LogoEditDialogProps) {
       if (file.size > 2 * 1024 * 1024) {
         toast({ variant: 'destructive', title: 'File Too Large', description: 'Logo files must be under 2MB.' });
         setSelectedFile(null);
-        e.target.value = '';
+        if (e.target) e.target.value = '';
       } else {
-        setSelectedFile(file);
+          setSelectedFile(file);
       }
     }
   };
@@ -43,32 +42,23 @@ export function LogoEditDialog({ service, onClose }: LogoEditDialogProps) {
     if (!selectedFile || !storage || !user || !service) return;
 
     setIsUploading(true);
-    setProgress(1);
 
     const storagePath = `companies/${service.seller.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}/logo.png`;
     const storageRef = ref(storage, storagePath);
-    const uploadTask = uploadBytesResumable(storageRef, selectedFile, { contentType: selectedFile.type });
 
-    uploadTask.on('state_changed',
-      (snapshot: UploadTaskSnapshot) => {
-        const p = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-        setProgress(Math.max(1, Math.round(p)));
-      },
-      (err) => {
-        console.error("Logo upload failed:", err);
-        setIsUploading(false);
-        toast({ variant: 'destructive', title: 'Upload Failed', description: err.message });
-      },
-      async () => {
+    try {
+        await uploadBytes(storageRef, selectedFile, { contentType: selectedFile.type });
         toast({ title: 'Brand Identity Updated', description: `${service.seller.name} logo has been synchronized.` });
         setIsUploading(false);
         setSelectedFile(null);
-        setProgress(0);
         onClose();
         // Force refresh the page to update all global logo instances
         window.location.reload();
-      }
-    );
+    } catch (err: any) {
+        console.error("Logo upload failed:", err);
+        setIsUploading(false);
+        toast({ variant: 'destructive', title: 'Upload Failed', description: err.message });
+    }
   };
 
   return (
@@ -123,9 +113,8 @@ export function LogoEditDialog({ service, onClose }: LogoEditDialogProps) {
                     <Sparkles className="h-3 w-3 animate-pulse" />
                     Synchronizing...
                   </span>
-                  <span>{progress}%</span>
                 </div>
-                <Progress value={progress} className="h-1.5" />
+                <Progress value={undefined} className="h-1.5" />
               </div>
             )}
           </div>

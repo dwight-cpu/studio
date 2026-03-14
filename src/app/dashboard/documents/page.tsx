@@ -4,12 +4,11 @@ import { useState, useRef } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
-import { FileText, Download, Trash2, LogIn, Loader2, UploadCloud, ShieldCheck, CheckCircle2, Globe, AlertCircle, Sparkles, Database } from 'lucide-react';
+import { FileText, Download, Trash2, LogIn, Loader2, UploadCloud, ShieldCheck, CheckCircle2, Globe, Sparkles, Database } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useUser, useFirestore, useStorage, useMemoFirebase } from '@/firebase';
-import { ref, uploadBytesResumable, getDownloadURL, deleteObject, UploadTaskSnapshot } from 'firebase/storage';
+import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
 import { doc, setDoc, collection, serverTimestamp, deleteDoc } from 'firebase/firestore';
 import Link from 'next/link';
 import { useCollection } from '@/firebase/firestore/use-collection';
@@ -33,10 +32,8 @@ export default function DocumentsPage() {
   
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState(0);
-  const [uploadStatus, setUploadStatus] = useState<'idle' | 'handshaking' | 'transferring' | 'anchoring'>('idle');
+  const [uploadStatus, setUploadStatus] = useState<'idle' | 'anchoring' | 'registering'>('idle');
 
-  // --- Data Fetching ---
   const documentsCollection = useMemoFirebase(() => {
     if (!firestore || !user) return null;
     return collection(firestore, 'users', user.uid, 'documents');
@@ -54,7 +51,7 @@ export default function DocumentsPage() {
               description: `File size cannot exceed ${MAX_MB}MB.`
           });
           setSelectedFile(null);
-          event.target.value = '';
+          if (event.target) event.target.value = '';
       } else {
           setSelectedFile(file);
       }
@@ -68,84 +65,52 @@ export default function DocumentsPage() {
     }
 
     setIsUploading(true);
-    setUploadProgress(1); // Start at 1% to show active session
-    setUploadStatus('handshaking');
+    setUploadStatus('anchoring');
 
     const uploadId = crypto.randomUUID();
     const cleanName = safeFileName(selectedFile.name);
     const storagePath = `users/${user.uid}/documents/${uploadId}/${cleanName}`;
     const storageRef = ref(storage, storagePath);
 
-    const uploadTask = uploadBytesResumable(storageRef, selectedFile, { 
-        contentType: selectedFile.type,
-        customMetadata: { owner: user.uid }
-    });
+    try {
+        // Switch to uploadBytes (Atomic) for higher reliability in proxied environments
+        await uploadBytes(storageRef, selectedFile, { 
+            contentType: selectedFile.type,
+            customMetadata: { owner: user.uid }
+        });
 
-    // Handshake Monitor: If no bytes are transferred within 15s, fail explicitly
-    const handshakeTimeout = setTimeout(() => {
-        if (uploadProgress <= 1) {
-            uploadTask.cancel();
-            setIsUploading(false);
-            setUploadStatus('idle');
-            toast({ 
-                variant: 'destructive', 
-                title: 'Connection Timeout', 
-                description: 'The cloud storage handshake failed. This often indicates a network restriction or session mismatch. Please refresh and try again.' 
-            });
-        }
-    }, 15000);
+        setUploadStatus('registering');
+        const downloadURL = await getDownloadURL(storageRef);
+        const docRef = doc(firestore, "users", user.uid, "documents", uploadId);
+        
+        const dataToSave = {
+            uploadId,
+            ownerUid: user.uid,
+            storagePath,
+            downloadURL,
+            originalName: selectedFile.name,
+            fileName: cleanName,
+            contentType: selectedFile.type,
+            sizeBytes: selectedFile.size,
+            createdAt: serverTimestamp(),
+        };
 
-    uploadTask.on('state_changed',
-        (snapshot: UploadTaskSnapshot) => {
-            const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-            setUploadProgress(Math.max(1, Math.round(progress)));
-            if (progress > 0) {
-                clearTimeout(handshakeTimeout);
-                setUploadStatus(progress < 100 ? 'transferring' : 'anchoring');
-            }
-        },
-        (err) => {
-            clearTimeout(handshakeTimeout);
-            console.error("Upload process failed:", err);
-            setIsUploading(false);
-            setUploadStatus('idle');
-            toast({ 
-                variant: 'destructive', 
-                title: 'Upload Stalled', 
-                description: `Code: ${err.code}. The transfer was rejected by the cloud service.` 
-            });
-        },
-        async () => {
-            clearTimeout(handshakeTimeout);
-            try {
-                const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-                const docRef = doc(firestore, "users", user.uid, "documents", uploadId);
-                
-                const dataToSave = {
-                    uploadId,
-                    ownerUid: user.uid,
-                    storagePath,
-                    downloadURL,
-                    originalName: selectedFile.name,
-                    fileName: cleanName,
-                    contentType: selectedFile.type,
-                    sizeBytes: selectedFile.size,
-                    createdAt: serverTimestamp(),
-                };
-
-                await setDoc(docRef, dataToSave);
-                toast({ title: 'Record Anchored', description: `${selectedFile.name} successfully registered to the ledger.` });
-                setSelectedFile(null);
-                setUploadProgress(0);
-                setUploadStatus('idle');
-                if (fileInputRef.current) fileInputRef.current.value = '';
-            } catch (err: any) {
-                toast({ variant: 'destructive', title: 'Registry Sync Error', description: err.message });
-            } finally {
-                setIsUploading(false);
-            }
-        }
-    );
+        await setDoc(docRef, dataToSave);
+        toast({ title: 'Record Anchored', description: `${selectedFile.name} successfully registered to the ledger.` });
+        setSelectedFile(null);
+        setUploadStatus('idle');
+        if (fileInputRef.current) fileInputRef.current.value = '';
+    } catch (err: any) {
+        console.error("Upload error:", err);
+        toast({ 
+            variant: 'destructive', 
+            title: 'Registry Sync Error', 
+            description: err.code === 'storage/unauthorized' ? 'Permissions denied. Check your session.' : err.message 
+        });
+    } finally {
+        setIsUploading(false);
+        setUploadStatus('idle');
+    }
   };
 
   const handleDelete = async (document: Document) => {
@@ -194,15 +159,6 @@ export default function DocumentsPage() {
     const i = Math.floor(Math.log(bytes) / Math.log(k));
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   }
-
-  const getStatusText = () => {
-      switch(uploadStatus) {
-          case 'handshaking': return 'Handshaking with Cloud...';
-          case 'transferring': return 'Transferring Data...';
-          case 'anchoring': return 'Anchoring to Ledger...';
-          default: return '';
-      }
-  };
 
   return (
     <div className="flex flex-col gap-8 max-w-6xl mx-auto pb-24">
@@ -277,11 +233,10 @@ export default function DocumentsPage() {
                         <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-widest">
                             <span className="text-primary flex items-center gap-2">
                                 <Sparkles className="h-3 w-3 animate-pulse" />
-                                {getStatusText()}
+                                {uploadStatus === 'anchoring' ? 'Anchoring Data to Cloud...' : 'Registering Entry in Ledger...'}
                             </span>
-                            <span className="text-muted-foreground">{uploadProgress}%</span>
                         </div>
-                        <Progress value={uploadProgress} className="h-1.5" />
+                        <Progress value={undefined} className="h-1.5" />
                     </div>
                 )}
             </CardContent>
