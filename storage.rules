@@ -6,30 +6,31 @@ service firebase.storage {
     
     /**
      * Robust admin check for storage.
-     * Uses firestore.get() to verify roles without relying exclusively on claims.
+     * Prioritizes auth token claims for speed, falls back to UID and Firestore.
      */
     function isAdmin() {
       return request.auth != null && (
         request.auth.token.admin == true || 
         request.auth.uid == 'PQXg3gsHbZYmWM01t1ZAaKUnR953' ||
-        firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'Admin'
+        (firestore.exists(/databases/(default)/documents/users/$(request.auth.uid)) && 
+         firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'Admin')
       );
     }
 
     // --- User-Specific Files ---
-    // Users can read and write ANY file within their own designated folder.
+    // Users can always read and write to their own designated folders.
     match /users/{userId}/{path=**} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
 
     // --- Resume Storage ---
-    // Applicants can upload, Admins can read.
+    // Applicants can upload to their folder; Admins can read for review.
     match /resumes/{userId}/{path=**} {
       allow write: if request.auth != null && request.auth.uid == userId;
       allow read: if (request.auth != null && request.auth.uid == userId) || isAdmin();
     }
 
-    // --- Company Logos & Team Portraits ---
+    // --- Corporate Identity Assets ---
     match /companies/{path=**} {
       allow read: if true;
       allow write: if isAdmin();
@@ -42,18 +43,16 @@ service firebase.storage {
     
     // --- Public/Shared Files ---
     match /public_files/{path=**} {
-      allow get: if true;
-      allow list: if false;
+      allow read: if true;
       allow write: if isAdmin();
     }
     
     match /shared_files/{path=**} {
-      allow get: if true;
-      allow list: if false;
+      allow read: if true;
       allow write: if isAdmin();
     }
 
-    // --- Dynamic Content Support ---
+    // --- Dynamic Content & Ad Creative ---
     match /dynamic_content/{path=**} {
       allow read: if true;
       allow write: if isAdmin();

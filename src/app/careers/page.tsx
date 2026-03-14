@@ -47,37 +47,6 @@ const applicationSchema = z.object({
 
 type ApplicationValues = z.infer<typeof applicationSchema>;
 
-// Sample jobs for testing the workflow
-const sampleJobs: JobOpening[] = [
-    {
-        id: 'sample-1',
-        title: "Senior Infrastructure Architect",
-        department: "Engineering",
-        location: "Remote (Global)",
-        type: "Full-time",
-        description: "We are seeking a visionary architect to lead the design of our next-gen IT procurement engine. You will be responsible for scaling our distributed systems and integrating multi-cloud infrastructure solutions.",
-        createdAt: new Date()
-    },
-    {
-        id: 'sample-2',
-        title: "Enterprise Account Executive",
-        department: "Sales",
-        location: "New York, NY",
-        type: "Full-time",
-        description: "Drive growth by connecting Fortune 500 decision-makers with the Letnix ecosystem. You should have a proven track record in high-stakes technology sales and a deep understanding of the SaaS procurement landscape.",
-        createdAt: new Date()
-    },
-    {
-        id: 'sample-3',
-        title: "Technical Support Specialist",
-        department: "Support",
-        location: "London, UK",
-        type: "Contract",
-        description: "Provide white-glove technical assistance to our enterprise buyers. You will troubleshoot platform integrations, manage service requests, and ensure a seamless post-purchase experience.",
-        createdAt: new Date()
-    }
-];
-
 function ApplyDialog({ job }: { job: JobOpening }) {
     const { user } = useUser();
     const storage = useStorage();
@@ -176,6 +145,16 @@ function ApplyDialog({ job }: { job: JobOpening }) {
                         Join the Letnix global recruitment stream.
                     </DialogDescription>
                 </DialogHeader>
+                
+                {/* Hidden file input placed outside conditional blocks for ref stability */}
+                <input 
+                    type="file" 
+                    ref={fileInputRef} 
+                    onChange={handleFileUpload} 
+                    className="hidden" 
+                    accept=".pdf,.doc,.docx" 
+                />
+
                 <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4">
                         <div className="grid grid-cols-2 gap-4">
@@ -189,8 +168,6 @@ function ApplyDialog({ job }: { job: JobOpening }) {
 
                         <div className="space-y-3">
                             <FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Resume Specification</FormLabel>
-                            {/* Hidden file input placed outside content for ref stability */}
-                            <input type="file" ref={fileInputRef} onChange={handleFileUpload} className="hidden" accept=".pdf,.doc,.docx" />
                             
                             <Tabs value={resumeSource} onValueChange={(v) => { setResumeSource(v as 'file' | 'link'); form.setValue('resumeSource', v as 'file' | 'link'); }} className="w-full">
                                 <TabsList className="grid grid-cols-2 w-full mb-4 bg-muted/20 rounded-xl p-1">
@@ -198,10 +175,13 @@ function ApplyDialog({ job }: { job: JobOpening }) {
                                     <TabsTrigger value="link" className="rounded-lg font-bold text-[10px] uppercase tracking-wider h-9"><LinkIcon className="mr-2 h-3.5 w-3.5" /> LinkedIn/Cloud</TabsTrigger>
                                 </TabsList>
                                 <TabsContent value="file" className="mt-0">
-                                    <div className={cn(
-                                        "relative border-2 border-dashed rounded-2xl p-6 transition-all flex flex-col items-center justify-center gap-3",
-                                        form.watch('resumeStoragePath') ? "bg-primary/5 border-primary/30" : "bg-muted/5 border-white/10"
-                                    )}>
+                                    <div 
+                                        className={cn(
+                                            "relative border-2 border-dashed rounded-2xl p-6 transition-all flex flex-col items-center justify-center gap-3 cursor-pointer",
+                                            form.watch('resumeStoragePath') ? "bg-primary/5 border-primary/30" : "bg-muted/5 border-white/10"
+                                        )}
+                                        onClick={() => !uploadProgress && fileInputRef.current?.click()}
+                                    >
                                         {uploadProgress !== null ? (
                                             <div className="w-full space-y-2">
                                                 <Progress value={uploadProgress} className="h-1.5" />
@@ -211,13 +191,13 @@ function ApplyDialog({ job }: { job: JobOpening }) {
                                             <>
                                                 <div className="bg-primary/10 p-2 rounded-lg"><FileText className="h-6 w-6 text-primary" /></div>
                                                 <p className="text-[10px] font-bold text-primary uppercase">Resume Attached Successfully</p>
-                                                <Button type="button" variant="ghost" size="sm" onClick={() => fileInputRef.current?.click()} className="text-[9px] font-black uppercase text-muted-foreground hover:bg-white/5">Replace File</Button>
+                                                <p className="text-[8px] font-black text-muted-foreground uppercase">Click to replace file</p>
                                             </>
                                         ) : (
                                             <>
                                                 <UploadCloud className="h-8 w-8 text-muted-foreground/30" />
-                                                <p className="text-[10px] font-bold text-muted-foreground uppercase text-center">Drag & drop or browse for PDF/DOCX</p>
-                                                <Button type="button" variant="outline" size="sm" onClick={() => fileInputRef.current?.click()} className="text-[10px] font-black uppercase tracking-widest border-primary/20 text-primary">Select from hard drive</Button>
+                                                <p className="text-[10px] font-bold text-muted-foreground uppercase text-center">Click to browse your hard drive</p>
+                                                <p className="text-[8px] font-black text-muted-foreground/40 uppercase">PDF or DOCX preferred</p>
                                             </>
                                         )}
                                     </div>
@@ -277,9 +257,38 @@ export default function CareersPage() {
   const jobsQuery = useMemoFirebase(() => (firestore ? query(collection(firestore, 'jobOpenings'), orderBy('createdAt', 'desc')) : null), [firestore]);
   const { data: jobsFromDB, isLoading } = useCollection<JobOpening>(jobsQuery);
 
+  const sampleJobs: JobOpening[] = [
+    {
+        id: 'sample-1',
+        title: "Senior Infrastructure Architect",
+        department: "Engineering",
+        location: "Remote (Global)",
+        type: "Full-time",
+        description: "We are seeking a visionary architect to lead the design of our next-gen IT procurement engine. You will be responsible for scaling our distributed systems and integrating multi-cloud infrastructure solutions.",
+        createdAt: new Date()
+    },
+    {
+        id: 'sample-2',
+        title: "Enterprise Account Executive",
+        department: "Sales",
+        location: "New York, NY",
+        type: "Full-time",
+        description: "Drive growth by connecting Fortune 500 decision-makers with the Letnix ecosystem. You should have a proven track record in high-stakes technology sales and a deep understanding of the SaaS procurement landscape.",
+        createdAt: new Date()
+    },
+    {
+        id: 'sample-3',
+        title: "Technical Support Specialist",
+        department: "Support",
+        location: "London, UK",
+        type: "Contract",
+        description: "Provide white-glove technical assistance to our enterprise buyers. You will troubleshoot platform integrations, manage service requests, and ensure a seamless post-purchase experience.",
+        createdAt: new Date()
+    }
+  ];
+
   const jobs = useMemo(() => {
       if (isLoading) return [];
-      // Use sample jobs as fallback if DB is empty to allow workflow testing
       if (!jobsFromDB || jobsFromDB.length === 0) return sampleJobs;
       return jobsFromDB;
   }, [jobsFromDB, isLoading]);

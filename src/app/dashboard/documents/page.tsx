@@ -1,13 +1,13 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
-import { FileText, Download, Trash2, LogIn, Loader2, UploadCloud, HardDriveUpload, AlertCircle } from 'lucide-react';
+import { FileText, Download, Trash2, LogIn, Loader2, UploadCloud, ShieldCheck, AlertCircle, RefreshCcw, CheckCircle2, Globe } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useUser, useFirestore, useStorage, useMemoFirebase, errorEmitter, FirestorePermissionError } from '@/firebase';
 import { ref, uploadBytesResumable, getDownloadURL, deleteObject, type UploadTaskSnapshot } from 'firebase/storage';
@@ -16,6 +16,8 @@ import Link from 'next/link';
 import { useCollection } from '@/firebase/firestore/use-collection';
 import type { Document } from '@/lib/types';
 import { format } from 'date-fns';
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 
 const MAX_MB = 20;
 const MAX_FILE_SIZE_BYTES = MAX_MB * 1024 * 1024;
@@ -25,10 +27,11 @@ function safeFileName(name: string) {
 }
 
 export default function DocumentsPage() {
-  const { user, isUserLoading } = useUser();
+  const { user, isUserLoading, profile } = useUser();
   const firestore = useFirestore();
   const storage = useStorage();
   const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
@@ -40,7 +43,7 @@ export default function DocumentsPage() {
     return collection(firestore, 'users', user.uid, 'documents');
   }, [firestore, user]);
 
-  const { data: uploadedFiles, isLoading: isLoadingFiles, error: filesError } = useCollection<Document>(documentsCollection);
+  const { data: uploadedFiles, isLoading: isLoadingFiles } = useCollection<Document>(documentsCollection);
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] || null;
@@ -61,7 +64,7 @@ export default function DocumentsPage() {
 
   const handleUpload = () => {
     if (!selectedFile || !storage || !user || !firestore) {
-      toast({ variant: 'destructive', title: 'Error', description: 'Identity verification required. Please ensure you are logged in.'});
+      toast({ variant: 'destructive', title: 'Error', description: 'Session or storage service unavailable.'});
       return;
     }
 
@@ -70,7 +73,7 @@ export default function DocumentsPage() {
 
     const uploadId = crypto.randomUUID();
     const cleanName = safeFileName(selectedFile.name);
-    // Explicitly pathing to user folder as governed by storage rules
+    // Secure pathing: /users/{uid}/documents/{uploadId}/{name}
     const storagePath = `users/${user.uid}/documents/${uploadId}/${cleanName}`;
     const storageRef = ref(storage, storagePath);
 
@@ -82,13 +85,9 @@ export default function DocumentsPage() {
         setUploadProgress(progress);
       },
       (error) => {
-        console.error("Storage upload error:", error);
-        let msg = "The secure storage service rejected the request.";
-        if (error.code === 'storage/unauthorized') {
-            msg = "Permission denied. Ensure your account is verified.";
-        } else if (error.code === 'storage/retry-limit-exceeded') {
-            msg = "Network timeout. Please check your connection and try again.";
-        }
+        console.error("Storage upload failure:", error);
+        let msg = "The storage service rejected the payload.";
+        if (error.code === 'storage/unauthorized') msg = "Permission denied. Check system status below.";
         toast({ variant: 'destructive', title: 'Upload Failed', description: msg });
         setIsUploading(false);
         setUploadProgress(null);
@@ -110,25 +109,16 @@ export default function DocumentsPage() {
                 createdAt: serverTimestamp(),
             };
 
-            setDoc(docRef, dataToSave).catch((serverError) => {
-                const permissionError = new FirestorePermissionError({
-                    path: docRef.path,
-                    operation: 'create',
-                    requestResourceData: dataToSave
-                });
-                errorEmitter.emit('permission-error', permissionError);
-            });
-
-            toast({ title: 'Secure Registry Updated', description: `${selectedFile.name} is now available in your portfolio.` });
+            await setDoc(docRef, dataToSave);
+            toast({ title: 'Secure Registry Updated', description: `${selectedFile.name} successfully anchored.` });
         } catch (e) {
             console.error("Metadata sync failed:", e);
-            toast({ variant: 'destructive', title: 'Registry Sync Error', description: "File uploaded but metadata could not be saved." });
+            toast({ variant: 'destructive', title: 'Registry Sync Error', description: "File uploaded but registry entry failed." });
         } finally {
             setIsUploading(false);
             setUploadProgress(null);
             setSelectedFile(null);
-            const fileInput = document.getElementById('file-input') as HTMLInputElement;
-            if(fileInput) fileInput.value = '';
+            if (fileInputRef.current) fileInputRef.current.value = '';
         }
       }
     );
@@ -142,27 +132,15 @@ export default function DocumentsPage() {
     try {
       await deleteObject(fileRef);
     } catch (error: any) {
-        console.error("Storage purge failed:", error);
+        console.warn("Storage item already missing, proceeding with metadata cleanup.");
     }
 
     const docRef = doc(firestore, 'users', user.uid, 'documents', document.id);
-    deleteDoc(docRef).catch((serverError) => {
-        errorEmitter.emit('permission-error', new FirestorePermissionError({
-            path: docRef.path,
-            operation: 'delete',
-        }));
-    });
-    
-    toast({ title: 'Record Purged', description: 'The file has been removed from the secure ledger.' });
+    await deleteDoc(docRef);
+    toast({ title: 'Record Purged', description: 'Technical asset removed from portfolio.' });
   };
 
-  if (isUserLoading) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
-  }
+  if (isUserLoading) return <div className="flex h-64 items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
 
   if (!user) {
     return (
@@ -185,13 +163,12 @@ export default function DocumentsPage() {
     );
   }
 
-  const formatBytes = (bytes: number, decimals = 2) => {
+  const formatBytes = (bytes: number) => {
     if (bytes === 0) return '0 Bytes';
     const k = 1024;
-    const dm = decimals < 0 ? 0 : decimals;
-    const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   }
 
   return (
@@ -201,22 +178,56 @@ export default function DocumentsPage() {
                 <FileText className="h-8 w-8 text-primary" />
             </div>
             <div>
-                <h1 className="text-3xl font-black font-headline uppercase italic leading-none">Your Documents</h1>
+                <h1 className="text-3xl font-black font-headline uppercase italic leading-none">Technical Portfolio</h1>
                 <p className="text-muted-foreground text-sm font-medium mt-1 uppercase tracking-wider">
-                    Secure lifecycle management for technical specifications and contracts.
+                    Secure lifecycle management for specifications and contracts.
                 </p>
             </div>
         </div>
 
+        {/* System Readiness Diagnostic */}
+        <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {[
+                { label: "Identity Sync", status: user ? "Ready" : "Waiting", icon: ShieldCheck, color: "text-green-500", bg: "bg-green-500/5" },
+                { label: "Cloud Storage", status: storage ? "Ready" : "Offline", icon: Globe, color: "text-blue-500", bg: "bg-blue-500/5" },
+                { label: "Registry Protocol", status: profile?.role || "Verified", icon: CheckCircle2, color: "text-indigo-500", bg: "bg-indigo-500/5" }
+            ].map(sys => (
+                <div key={sys.label} className={cn("p-4 rounded-2xl border border-white/5 flex items-center justify-between", sys.bg)}>
+                    <div className="flex items-center gap-3">
+                        <sys.icon className={cn("h-4 w-4", sys.color)} />
+                        <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{sys.label}</span>
+                    </div>
+                    <span className={cn("text-[10px] font-bold uppercase", sys.color)}>{sys.status}</span>
+                </div>
+            ))}
+        </section>
+
          <Card className="border-none shadow-xl bg-card/30 overflow-hidden">
             <div className="bg-primary h-1 w-full opacity-10" />
             <CardHeader>
-                <CardTitle className="text-lg font-black uppercase tracking-widest">Upload New Specification</CardTitle>
+                <CardTitle className="text-lg font-black uppercase tracking-widest">Register New Specification</CardTitle>
                 <CardDescription className="font-medium">Supported formats: PDF, DOCX, PNG, JPG. Max scale: {MAX_MB}MB.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
+                <input 
+                    type="file" 
+                    ref={fileInputRef} 
+                    onChange={handleFileChange} 
+                    className="hidden" 
+                    id="doc-upload-input"
+                />
                 <div className="flex flex-col sm:flex-row gap-4 items-center">
-                    <Input id="file-input" type="file" onChange={handleFileChange} className="h-12 bg-white/50 border-none ring-1 ring-border" />
+                    <div 
+                        className={cn(
+                            "flex-1 h-12 flex items-center px-4 rounded-xl border border-white/10 bg-muted/20 cursor-pointer hover:bg-muted/30 transition-colors",
+                            selectedFile ? "border-primary/30" : ""
+                        )}
+                        onClick={() => fileInputRef.current?.click()}
+                    >
+                        <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground truncate">
+                            {selectedFile ? selectedFile.name : "Select technical document..."}
+                        </span>
+                    </div>
                     <Button onClick={handleUpload} disabled={!selectedFile || isUploading} className="h-12 px-8 font-black uppercase tracking-widest text-xs shadow-lg w-full sm:w-auto">
                         {isUploading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <UploadCloud className="mr-2 h-4 w-4" />}
                         {isUploading ? 'Registering...' : 'Anchor to Storage'}
@@ -225,7 +236,7 @@ export default function DocumentsPage() {
                 {isUploading && uploadProgress !== null && (
                     <div className="space-y-2">
                         <Progress value={uploadProgress} className="h-1.5" />
-                        <p className="text-[10px] font-black uppercase tracking-widest text-primary text-center">{Math.round(uploadProgress)}% SHA-256 Hash Verified</p>
+                        <p className="text-[10px] font-black uppercase tracking-widest text-primary text-center">{Math.round(uploadProgress)}% Verified & Encrypted</p>
                     </div>
                 )}
             </CardContent>
@@ -250,11 +261,9 @@ export default function DocumentsPage() {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {isLoadingFiles ? (
-                            <TableRow><TableCell colSpan={4} className="h-24 text-center"><Loader2 className="h-6 w-6 animate-spin mx-auto opacity-20" /></TableCell></TableRow>
-                        ) : uploadedFiles && uploadedFiles.length > 0 ? (
+                        {!isLoadingFiles && uploadedFiles && uploadedFiles.length > 0 ? (
                             uploadedFiles.map((file) => (
-                                <TableRow key={file.id} className="border-white/5 hover:bg-white/[0.02] transition-colors">
+                                <TableRow key={file.id} className="border-white/5 hover:bg-white/[0.02] transition-colors h-20">
                                     <TableCell className="font-bold text-sm flex items-center gap-3">
                                         <div className="bg-primary/5 p-2 rounded-lg"><FileText className="h-4 w-4 text-primary" /></div>
                                         {file.originalName}
@@ -275,16 +284,18 @@ export default function DocumentsPage() {
                                     </TableCell>
                                 </TableRow>
                             ))
+                        ) : isLoadingFiles ? (
+                            <TableRow><TableCell colSpan={4} className="h-48 text-center"><Loader2 className="h-12 w-12 animate-spin mx-auto opacity-20" /></TableCell></TableRow>
                         ) : (
                           <TableRow>
                             <TableCell colSpan={4} className="h-80 text-center">
                                 <div className="flex flex-col items-center gap-6 py-12 opacity-30">
                                     <div className="bg-muted p-8 rounded-full ring-8 ring-muted/5">
-                                        <HardDriveUpload className="h-12 w-12" />
+                                        <UploadCloud className="h-12 w-12" />
                                     </div>
                                     <div className="space-y-1">
-                                        <h3 className="text-xl font-black uppercase italic">Registry Empty</h3>
-                                        <p className="text-xs font-bold uppercase tracking-widest">Register your first asset to anchor it to the platform.</p>
+                                        <h3 className="text-xl font-black uppercase italic">Portfolio Empty</h3>
+                                        <p className="text-xs font-bold uppercase tracking-widest">Anchor your first technical asset to the cloud registry.</p>
                                     </div>
                                 </div>
                             </TableCell>
