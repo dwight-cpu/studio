@@ -4,12 +4,12 @@ import { useState, useMemo, useRef } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { BackButton } from '@/components/back-button';
-import { Rocket, Zap, Globe, Heart, ArrowRight, CheckCircle2, Loader2, FileText, Search, Filter, ShieldCheck, Users, UploadCloud, Link as LinkIcon, Edit } from 'lucide-react';
+import { Rocket, Zap, Globe, Heart, ArrowRight, CheckCircle2, Loader2, FileText, Search, Filter, ShieldCheck, Users, UploadCloud, Link as LinkIcon, Edit, Sparkles } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useFirestore, useCollection, useMemoFirebase, useUser, useDoc, useStorage } from '@/firebase';
 import { collection, query, orderBy, doc } from 'firebase/firestore';
-import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
+import { ref, uploadBytesResumable, getDownloadURL, UploadTaskSnapshot } from 'firebase/storage';
 import type { JobOpening, HomepageContent } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
@@ -53,6 +53,7 @@ function ApplyDialog({ job }: { job: JobOpening }) {
     const [isOpen, setIsOpen] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+    const [uploadStatus, setUploadStatus] = useState<string>('');
     const [resumeSource, setResumeSource] = useState<'file' | 'link'>('file');
     const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -80,28 +81,44 @@ function ApplyDialog({ job }: { job: JobOpening }) {
             return;
         }
 
-        setUploadProgress(0);
+        setUploadProgress(1);
+        setUploadStatus('Handshaking...');
         const storagePath = `resumes/${user.uid}/${crypto.randomUUID()}-${file.name}`;
         const storageRef = ref(storage, storagePath);
         const uploadTask = uploadBytesResumable(storageRef, file);
 
+        const handshakeTimeout = setTimeout(() => {
+            if (uploadProgress !== null && uploadProgress <= 1) {
+                uploadTask.cancel();
+                setUploadProgress(null);
+                setUploadStatus('');
+                toast({ variant: 'destructive', title: 'Connection Timeout', description: 'Handshake failed. Check your network or identity session.' });
+            }
+        }, 10000);
+
         uploadTask.on('state_changed',
-            (snapshot) => {
+            (snapshot: UploadTaskSnapshot) => {
                 const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-                setUploadProgress(progress);
+                setUploadProgress(Math.max(1, Math.round(progress)));
+                if (progress > 0) {
+                    clearTimeout(handshakeTimeout);
+                    setUploadStatus(progress < 100 ? 'Transferring...' : 'Anchoring...');
+                }
             },
             (error) => {
+                clearTimeout(handshakeTimeout);
                 console.error("Upload error:", error);
-                let msg = error.message;
-                if (error.code === 'storage/unauthorized') msg = 'Permissions restricted. Refresh your session and try again.';
-                toast({ variant: 'destructive', title: 'Sync Failed', description: msg });
+                toast({ variant: 'destructive', title: 'Sync Failed', description: error.message });
                 setUploadProgress(null);
+                setUploadStatus('');
             },
             async () => {
+                clearTimeout(handshakeTimeout);
                 const downloadUrl = await getDownloadURL(uploadTask.snapshot.ref);
                 form.setValue('resumeUrl', downloadUrl);
                 form.setValue('resumeStoragePath', storagePath);
                 setUploadProgress(null);
+                setUploadStatus('');
                 toast({ title: 'Resume Anchored', description: 'Document successfully registered to deployment stream.' });
             }
         );
@@ -145,7 +162,6 @@ function ApplyDialog({ job }: { job: JobOpening }) {
                     </DialogDescription>
                 </DialogHeader>
                 
-                {/* Hidden file input placed outside conditional blocks for ref stability */}
                 <input 
                     type="file" 
                     ref={fileInputRef} 
@@ -184,7 +200,10 @@ function ApplyDialog({ job }: { job: JobOpening }) {
                                         {uploadProgress !== null ? (
                                             <div className="w-full space-y-2">
                                                 <Progress value={uploadProgress} className="h-1.5" />
-                                                <p className="text-[9px] font-black uppercase text-center text-primary">Synchronizing: {Math.round(uploadProgress)}%</p>
+                                                <p className="text-[9px] font-black uppercase text-center text-primary flex items-center justify-center gap-2">
+                                                    <Sparkles className="h-3 w-3 animate-pulse" />
+                                                    {uploadStatus}: {Math.round(uploadProgress)}%
+                                                </p>
                                             </div>
                                         ) : form.watch('resumeStoragePath') ? (
                                             <>
@@ -312,7 +331,6 @@ export default function CareersPage() {
     <div className="max-w-6xl mx-auto space-y-24 pb-32 px-4 sm:px-0">
       <BackButton />
       
-      {/* Hero Section */}
       <section className="grid lg:grid-cols-2 gap-16 items-center">
         <div className="space-y-8">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-[10px] font-black uppercase tracking-[0.2em] shadow-inner border border-primary/5">
@@ -351,7 +369,6 @@ export default function CareersPage() {
         </div>
       </section>
 
-      {/* Benefits Section */}
       <section className="space-y-12">
           <div className="text-center space-y-4">
               <h2 className="text-3xl font-black uppercase italic tracking-tighter">The Letnix Advantage</h2>
@@ -374,7 +391,6 @@ export default function CareersPage() {
           </div>
       </section>
 
-      {/* Open Roles Section */}
       <section id="open-roles" className="space-y-10 pt-12 border-t border-white/10">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-10">
             <div className="space-y-2">
@@ -495,7 +511,6 @@ export default function CareersPage() {
         </div>
       </section>
 
-      {/* Footer CTA */}
       <section className="bg-primary p-12 md:p-24 rounded-[3rem] shadow-2xl relative overflow-hidden">
           <div className="absolute top-0 right-0 p-12 opacity-10"><Users className="h-64 w-64 text-white" /></div>
           <div className="relative z-10 max-w-3xl space-y-8">

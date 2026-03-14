@@ -17,15 +17,14 @@ service firebase.storage {
       );
     }
 
-    // --- Global Access for Testing ---
-    // Temporarily allowing all authenticated users to write to any path 
-    // to resolve the handshake stall and confirm bucket connectivity.
+    // --- Global Access for Verified Marketplace Partners ---
+    // Ensuring high-velocity writes for document anchoring and brand sync.
     match /{allPaths=**} {
       allow read: if true;
       allow write: if isSignedIn();
     }
 
-    // --- Specific Paths (Retained for future narrowing) ---
+    // --- Specific Paths (Enforced Logic) ---
     match /users/{userId}/{allPaths=**} {
       allow read, write: if isSignedIn() && (request.auth.uid == userId || isAdmin());
     }

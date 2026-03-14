@@ -12,7 +12,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ShoppingCart, Search, Star, ArrowRight, Sparkles, Filter, SlidersHorizontal, ChevronDown, CheckCircle2, LayoutGrid, List, Info, X, Loader2, PanelsTopLeft, Layers, ChevronsUpDown, ChevronsDownUp } from 'lucide-react';
+import { ShoppingCart, Search, Star, ArrowRight, Sparkles, Filter, SlidersHorizontal, ChevronDown, CheckCircle2, LayoutGrid, List, Info, X, Loader2, PanelsTopLeft, Layers, ChevronsUpDown, ChevronsDownUp, Edit } from 'lucide-react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { useCart, type CartItem } from "@/context/cart-context";
 import { allGeneratedServices, getCompanyLogoUrl, slugify } from "@/lib/providers";
@@ -37,11 +37,12 @@ import { BrandIdentity } from "@/components/brand-identity";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/context/language-context";
 import { translations } from "@/lib/translations";
-import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { useFirestore, useCollection, useMemoFirebase, useUser } from "@/firebase";
 import { collection } from "firebase/firestore";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { LogoEditDialog } from "@/components/admin/logo-edit-dialog";
 
-function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { service: Service; onSelect: () => void; isSelected: boolean; selectionDisabled: boolean; }) {
+function ServiceCard({ service, onSelect, isSelected, selectionDisabled, onEditLogo, isAdmin }: { service: Service; onSelect: () => void; isSelected: boolean; selectionDisabled: boolean; onEditLogo: (s: Service) => void; isAdmin: boolean; }) {
     const { seller, title, price, priceModel, id, logoPath, logoUrl, rating, reviews, features } = service;
 
     const cartItem: CartItem = {
@@ -56,7 +57,18 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
 
     return (
         <motion.div layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="h-full">
-            <Card className="flex flex-col h-full overflow-hidden transition-all duration-300 hover:shadow-xl hover:border-primary/40 border-border group bg-white">
+            <Card className="flex flex-col h-full overflow-hidden transition-all duration-300 hover:shadow-xl hover:border-primary/40 border-border group bg-white relative">
+                {isAdmin && (
+                    <Button 
+                        variant="secondary" 
+                        size="icon" 
+                        className="absolute top-2 right-2 z-10 h-8 w-8 rounded-full opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
+                        onClick={(e) => { e.preventDefault(); onEditLogo(service); }}
+                        title="Edit Provider Logo"
+                    >
+                        <Edit className="h-3.5 w-3.5" />
+                    </Button>
+                )}
                 <CardHeader className="p-5 space-y-3">
                     <div className="flex justify-between items-start gap-3">
                         <div className="space-y-2 min-w-0 flex-1">
@@ -132,12 +144,22 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled }: { ser
     );
 }
 
-function ServiceRow({ service, onSelect, isSelected, selectionDisabled }: { service: Service; onSelect: () => void; isSelected: boolean; selectionDisabled: boolean; }) {
+function ServiceRow({ service, onSelect, isSelected, selectionDisabled, onEditLogo, isAdmin }: { service: Service; onSelect: () => void; isSelected: boolean; selectionDisabled: boolean; onEditLogo: (s: Service) => void; isAdmin: boolean; }) {
     const { seller, title, price, priceModel, id, logoPath, logoUrl, rating } = service;
     const cartItem: CartItem = { id, name: title, provider: seller.name, price, quantity: 1, logoPath: logoPath || "", logoHint: seller.name };
 
     return (
-        <Card className="overflow-hidden border-border hover:shadow-md transition-all bg-white group">
+        <Card className="overflow-hidden border-border hover:shadow-md transition-all bg-white group relative">
+            {isAdmin && (
+                <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    className="absolute top-2 right-2 z-10 h-7 w-7 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                    onClick={(e) => { e.preventDefault(); onEditLogo(service); }}
+                >
+                    <Edit className="h-3 w-3" />
+                </Button>
+            )}
             <CardContent className="p-5 flex flex-col sm:flex-row items-center gap-6">
                 <BrandIdentity name={seller.name} logoPath={logoPath} logoUrl={logoUrl} size="md" className="w-24" />
                 <div className="flex-grow min-w-0 text-center sm:text-left">
@@ -296,6 +318,8 @@ export default function CommercePage() {
   const { language } = useLanguage();
   const t = translations[language];
   const firestore = useFirestore();
+  const { user, profile } = useUser();
+  const isAdmin = profile?.role === 'Admin' || user?.email === 'dwight@volicron.com';
   
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearchTerm] = useDebounce(searchTerm, 300);
@@ -306,6 +330,17 @@ export default function CommercePage() {
   const [selectedServices, setSelectedServices] = useState<Service[]>([]);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [expandedCategories, setExpandedCategories] = useState<string[]>([]);
+  const [editingProvider, setEditingProvider] = useState<Service | null>(null);
+
+  const handleCategoryChange = (val: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (val === 'all') {
+      params.delete('category');
+    } else {
+      params.set('category', val);
+    }
+    router.push(`${pathname}?${params.toString()}`, { scroll: false });
+  };
 
   const dynamicTaxonomyQuery = useMemoFirebase(() => (firestore ? collection(firestore, 'dynamicCategories') : null), [firestore]);
   const { data: dynamicTaxonomy } = useCollection<{ name: string, companies: string | string[] }>(dynamicTaxonomyQuery);
@@ -370,7 +405,6 @@ export default function CommercePage() {
         const tokens = queryStr.split(/\s+/).filter(t => t.length > 1);
         const noiseWords = ['solution', 'service', 'services', 'provider', 'enterprise', 'grade', 'next-gen', 'platform'];
         
-        // Technical Synonyms for broader matching (e.g., VoIP -> Desk Phones)
         const synonyms: Record<string, string[]> = {
             'voip': ['desk phones', 'managed pbx', 'ucaas', 'voip solutions'],
             'security': ['firewall', 'mdr', 'xdr', 'cloud security services (sse)', 'managed security services'],
@@ -385,7 +419,6 @@ export default function CommercePage() {
             const seller = service.seller.name.toLowerCase();
             const keywords = service.keywords.map(k => k.toLowerCase());
             
-            // Exact word boundary matching for high precision
             const wordRegex = (word: string) => new RegExp(`\\b${word}\\b`, 'i');
 
             if (category === queryStr) score += 1000;
@@ -401,7 +434,6 @@ export default function CommercePage() {
                 if (keywords.some(k => regex.test(k))) score += 400; 
                 if (regex.test(seller)) score += 100;
                 
-                // Synonym matching
                 if (synonyms[token]) {
                     if (synonyms[token].some(syn => category.includes(syn))) {
                         score += 450; 
@@ -444,7 +476,6 @@ export default function CommercePage() {
     return Object.entries(groups).sort((a, b) => a[0].localeCompare(b[0]));
   }, [filteredServices]);
 
-  // Sync expandedCategories with groupedServices in a side-effect, not during render
   useEffect(() => {
     setExpandedCategories(groupedServices.map(([name]) => name));
   }, [groupedServices]);
@@ -455,16 +486,6 @@ export default function CommercePage() {
 
   const handleCollapseAll = () => {
     setExpandedCategories([]);
-  };
-
-  const handleCategoryChange = (val: string) => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (val === 'all') {
-      params.delete('category');
-    } else {
-      params.set('category', val);
-    }
-    router.push(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
   const handleSelectService = (service: Service) => {
@@ -642,7 +663,6 @@ export default function CommercePage() {
                                 </Badge>
                             )}
                         </div>
-                        {/* Expand/Collapse All Controls */}
                         <div className="flex items-center gap-3">
                             <Button 
                                 variant="ghost" 
@@ -690,7 +710,6 @@ export default function CommercePage() {
 
                 {filteredServices.length > 0 ? (
                     <div className="space-y-12">
-                        {/* Collapsible Service Categories Section */}
                         <Accordion 
                             type="multiple" 
                             value={expandedCategories} 
@@ -727,6 +746,8 @@ export default function CommercePage() {
                                                             onSelect={() => handleSelectService(service)}
                                                             isSelected={isSelected}
                                                             selectionDisabled={selectedServices.length >= 4}
+                                                            onEditLogo={setEditingProvider}
+                                                            isAdmin={isAdmin}
                                                         />
                                                     ) : (
                                                         <ServiceRow 
@@ -735,6 +756,8 @@ export default function CommercePage() {
                                                             onSelect={() => handleSelectService(service)}
                                                             isSelected={isSelected}
                                                             selectionDisabled={selectedServices.length >= 4}
+                                                            onEditLogo={setEditingProvider}
+                                                            isAdmin={isAdmin}
                                                         />
                                                     );
                                                 })}
@@ -795,6 +818,10 @@ export default function CommercePage() {
         selectedServices={selectedServices}
         onCompare={() => router.push(`/compare?ids=${selectedServices.map(s => s.id).join(',')}`)}
         onClear={() => setSelectedServices([])}
+      />
+      <LogoEditDialog 
+        service={editingProvider} 
+        onClose={() => setEditingProvider(null)} 
       />
     </div>
   );
