@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -24,6 +23,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { cn } from '@/lib/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Badge } from '@/components/ui/badge';
 
 const applicationSchema = z.object({
   name: z.string().min(2, 'Name is required'),
@@ -136,7 +136,7 @@ export default function CareersPage() {
   const filteredJobs = useMemo(() => {
       if (!jobs) return [];
       return jobs.filter(job => {
-          const matchesSearch = job.title.toLowerCase().includes(searchTerm.toLowerCase()) || job.location.toLowerCase().includes(searchTerm.toLowerCase());
+          const matchesSearch = job.title.toLowerCase().includes(searchTerm.toLowerCase()) || (job.location && job.location.toLowerCase().includes(searchTerm.toLowerCase()));
           const matchesDept = selectedDept === 'all' || job.department === selectedDept;
           return matchesSearch && matchesDept;
       });
