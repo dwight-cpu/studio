@@ -457,6 +457,16 @@ export default function CommercePage() {
     setExpandedCategories([]);
   };
 
+  const handleCategoryChange = (val: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (val === 'all') {
+      params.delete('category');
+    } else {
+      params.set('category', val);
+    }
+    router.push(`${pathname}?${params.toString()}`, { scroll: false });
+  };
+
   const handleSelectService = (service: Service) => {
     const isSelected = selectedServices.some(s => s.id === service.id);
     if (isSelected) {
@@ -478,7 +488,7 @@ export default function CommercePage() {
   const suggestedCategories = uniqueCategories.filter(c => c !== 'all').slice(0, 4);
 
   return (
-    <div className="flex flex-col gap-8 pb-24 md:pb-32">
+    <div className="flex flex-col gap-4 pb-24 md:pb-32">
         <BackButton />
         
         {/* Marketplace Hero */}
@@ -587,7 +597,7 @@ export default function CommercePage() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-            {/* Desktop Sidebar - Now fixed and not collapsible as per request */}
+            {/* Desktop Sidebar */}
             <aside className="hidden lg:block lg:col-span-3 space-y-8 sticky top-[180px]">
                 <Card className="p-8 border-border border-2 shadow-xl bg-white rounded-2xl">
                     <FilterSidebar 
