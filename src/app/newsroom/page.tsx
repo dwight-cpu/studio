@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useMemo } from 'react';
@@ -9,9 +8,9 @@ import { Newspaper, Megaphone, Calendar, ArrowRight, Download, Link as LinkIcon,
 import Image from 'next/image';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy } from 'firebase/firestore';
-import type { PressRelease } from '@/lib/types';
+import { useFirestore, useCollection, useMemoFirebase, useDoc } from '@/firebase';
+import { collection, query, orderBy, doc } from 'firebase/firestore';
+import type { PressRelease, HomepageContent } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const defaultReleases: PressRelease[] = [
@@ -35,10 +34,18 @@ const defaultReleases: PressRelease[] = [
 
 export default function NewsroomPage() {
   const firestore = useFirestore();
+
+  // Fetch Newsroom Header Content
+  const headerQuery = useMemoFirebase(() => (firestore ? doc(firestore, 'homepageContent', 'newsroomHeader') : null), [firestore]);
+  const { data: headerData } = useDoc<HomepageContent>(headerQuery);
+
   const newsQuery = useMemoFirebase(() => (firestore ? query(collection(firestore, 'pressReleases'), orderBy('createdAt', 'desc')) : null), [firestore]);
   const { data: newsFromDB, isLoading } = useCollection<PressRelease>(newsQuery);
 
   const news = (newsFromDB && newsFromDB.length > 0) ? newsFromDB : defaultReleases;
+
+  const headline = headerData?.headline || "Newsroom";
+  const subheadline = headerData?.subheadline || "The latest corporate announcements, media assets, and vision.";
 
   return (
     <div className="max-w-6xl mx-auto space-y-12 pb-24">
@@ -50,8 +57,8 @@ export default function NewsroomPage() {
                 <Newspaper className="h-8 w-8 text-primary" />
             </div>
             <div>
-                <h1 className="text-3xl font-black tracking-tight uppercase italic leading-none mb-1">Newsroom</h1>
-                <p className="text-muted-foreground text-sm font-semibold tracking-wide">The latest corporate announcements, media assets, and vision.</p>
+                <h1 className="text-3xl font-black tracking-tight uppercase italic leading-none mb-1">{headline}</h1>
+                <p className="text-muted-foreground text-sm font-semibold tracking-wide">{subheadline}</p>
             </div>
         </div>
         <Button variant="outline" className="font-black uppercase tracking-widest text-[10px] h-11 px-6 border-white/10">
@@ -130,8 +137,7 @@ export default function NewsroomPage() {
                     <p className="text-sm font-bold">press@letnix.com</p>
                     <p className="text-xs opacity-60 mt-1">Typical response time: 2 hours</p>
                 </CardContent>
-            </Card>
-        </aside>
+            </aside>
       </div>
     </div>
   );

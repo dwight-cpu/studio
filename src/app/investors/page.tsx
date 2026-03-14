@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useMemo } from 'react';
@@ -7,9 +6,9 @@ import { Button } from '@/components/ui/button';
 import { BackButton } from '@/components/back-button';
 import { TrendingUp, ShieldCheck, FileText, Download, PieChart, Users, ArrowRight, Loader2 } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy } from 'firebase/firestore';
-import type { InvestorReport } from '@/lib/types';
+import { useFirestore, useCollection, useMemoFirebase, useDoc } from '@/firebase';
+import { collection, query, orderBy, doc } from 'firebase/firestore';
+import type { InvestorReport, HomepageContent } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const defaultReports: InvestorReport[] = [
@@ -19,10 +18,18 @@ const defaultReports: InvestorReport[] = [
 
 export default function InvestorRelationsPage() {
   const firestore = useFirestore();
+
+  // Fetch Investor Header Content
+  const headerQuery = useMemoFirebase(() => (firestore ? doc(firestore, 'homepageContent', 'investorsHeader') : null), [firestore]);
+  const { data: headerData } = useDoc<HomepageContent>(headerQuery);
+
   const reportsQuery = useMemoFirebase(() => (firestore ? query(collection(firestore, 'investorReports'), orderBy('date', 'desc')) : null), [firestore]);
   const { data: reportsFromDB, isLoading } = useCollection<InvestorReport>(reportsQuery);
 
   const reports = (reportsFromDB && reportsFromDB.length > 0) ? reportsFromDB : defaultReports;
+
+  const headline = headerData?.headline || "Investor Relations";
+  const subheadline = headerData?.subheadline || "Governing the intelligence that connects the global IT ecosystem.";
 
   return (
     <div className="max-w-6xl mx-auto space-y-12 pb-24">
@@ -33,9 +40,9 @@ export default function InvestorRelationsPage() {
             <PieChart className="h-3 w-3" />
             Corporate Transparency
         </div>
-        <h1 className="text-4xl md:text-6xl font-black tracking-tight uppercase italic">Investor Relations</h1>
+        <h1 className="text-4xl md:text-6xl font-black tracking-tight uppercase italic">{headline}</h1>
         <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Governing the intelligence that connects the global IT ecosystem.
+            {subheadline}
         </p>
       </div>
 
@@ -94,7 +101,7 @@ export default function InvestorRelationsPage() {
                     <ShieldCheck className="h-5 w-5 text-primary" />
                     Corporate Governance
                 </h2>
-                <div className="bg-muted/20 rounded-3xl border border-white/5 p-8 space-y-6">
+                <div className="bg-muted/20 rounded-3xl border border-white/5 p-8 space-y-8">
                     <p className="text-muted-foreground leading-relaxed font-medium">
                         Letnix is committed to maintaining the highest standards of corporate governance. We believe that robust governance structures and ethical business practices are essential for long-term value creation.
                     </p>

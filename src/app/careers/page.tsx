@@ -7,9 +7,9 @@ import { BackButton } from '@/components/back-button';
 import { Rocket, Zap, Globe, Heart, ArrowRight, CheckCircle2, Sparkles, Loader2, FileText } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useFirestore, useCollection, useMemoFirebase, useUser } from '@/firebase';
-import { collection, query, orderBy } from 'firebase/firestore';
-import type { JobOpening } from '@/lib/types';
+import { useFirestore, useCollection, useMemoFirebase, useUser, useDoc } from '@/firebase';
+import { collection, query, orderBy, doc } from 'firebase/firestore';
+import type { JobOpening, HomepageContent } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -117,10 +117,18 @@ const defaultJobs: JobOpening[] = [
 
 export default function CareersPage() {
   const firestore = useFirestore();
+  
+  // Fetch Careers Header Content
+  const headerQuery = useMemoFirebase(() => (firestore ? doc(firestore, 'homepageContent', 'careersHeader') : null), [firestore]);
+  const { data: headerData } = useDoc<HomepageContent>(headerQuery);
+
   const jobsQuery = useMemoFirebase(() => (firestore ? query(collection(firestore, 'jobOpenings'), orderBy('createdAt', 'desc')) : null), [firestore]);
   const { data: jobsFromDB, isLoading } = useCollection<JobOpening>(jobsQuery);
 
   const jobs = (jobsFromDB && jobsFromDB.length > 0) ? jobsFromDB : defaultJobs;
+
+  const headline = headerData?.headline || "Build the Future of Procurement.";
+  const subheadline = headerData?.subheadline || "We are a team of visionaries, engineers, and strategists redefining how the world sources enterprise technology.";
 
   return (
     <div className="max-w-6xl mx-auto space-y-16 pb-24">
@@ -133,10 +141,12 @@ export default function CareersPage() {
                 Join the Mission
             </div>
             <h1 className="text-4xl md:text-7xl font-black tracking-tighter leading-[1] uppercase italic">
-                Build the Future of <span className="text-primary">Procurement</span>.
+                {headline.includes('Procurement') ? (
+                    <>Build the Future of <span className="text-primary">Procurement</span>.</>
+                ) : headline}
             </h1>
             <p className="text-lg text-muted-foreground leading-relaxed max-w-xl font-medium">
-                We are a team of visionaries, engineers, and strategists redefining how the world sources enterprise technology.
+                {subheadline}
             </p>
             <div className="flex gap-4">
                 <Button asChild size="lg" className="h-14 px-8 font-bold shadow-lg shadow-primary/20">

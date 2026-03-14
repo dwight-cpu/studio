@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -13,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, PlusCircle, Edit, Trash2, Image as ImageIcon, Link as LinkIcon, Star, Layers, Sparkles, Monitor, Quote, Users, LayoutTemplate, Building, Network, X, ArrowRight, Download, BadgeCheck, Info, Briefcase, Newspaper, PieChart, Calendar, FileText } from 'lucide-react';
+import { Loader2, PlusCircle, Edit, Trash2, Image as ImageIcon, Link as LinkIcon, Star, Layers, Sparkles, Monitor, Quote, Users, LayoutTemplate, Building, Network, X, ArrowRight, Download, BadgeCheck, Info, Briefcase, Newspaper, PieChart, Calendar, FileText, Type } from 'lucide-react';
 import { useFirestore, useCollection, useMemoFirebase, useDoc, errorEmitter, FirestorePermissionError } from '@/firebase';
 import { collection, query, orderBy, doc, writeBatch, getDocs, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
 import type { Testimonial, HomepageFeaturedCategory, HomepageContent, LeadershipMember, JobOpening, PressRelease, InvestorReport } from '@/lib/types';
@@ -96,11 +95,124 @@ const allCategories = Object.keys(categoryDetails).sort();
 
 const homepageContentSchema = z.object({
   id: z.string().min(1),
-  imageUrl: z.string().url('Must be a valid URL.'),
-  imageHint: z.string().min(1, 'Image hint is required.'),
+  imageUrl: z.string().url('Must be a valid URL.').optional(),
+  imageHint: z.string().optional(),
+  headline: z.string().optional(),
+  subheadline: z.string().optional(),
 });
 
 type HomepageContentFormValues = z.infer<typeof homepageContentSchema>;
+
+function ContentManagerCard({ 
+    contentId, 
+    title, 
+    context,
+    defaultHeadline, 
+    defaultSubheadline 
+}: { 
+    contentId: string, 
+    title: string, 
+    context: string,
+    defaultHeadline: string, 
+    defaultSubheadline: string 
+}) {
+    const { toast } = useToast();
+    const firestore = useFirestore();
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    
+    const contentDoc = useMemoFirebase(() => firestore ? doc(firestore, 'homepageContent', contentId) : null, [firestore, contentId]);
+    const { data: contentData, isLoading } = useDoc<HomepageContent>(contentDoc);
+
+    const form = useForm<HomepageContentFormValues>({
+        resolver: zodResolver(homepageContentSchema),
+        defaultValues: {
+            id: contentId,
+            headline: defaultHeadline,
+            subheadline: defaultSubheadline,
+        },
+    });
+    
+    useEffect(() => {
+        if (contentData) {
+            form.reset({
+                id: contentId,
+                headline: contentData.headline || defaultHeadline,
+                subheadline: contentData.subheadline || defaultSubheadline,
+            });
+        }
+    }, [contentData, form, contentId, defaultHeadline, defaultSubheadline]);
+
+    const onSubmit = async (values: HomepageContentFormValues) => {
+        if (!firestore) return;
+        setIsSubmitting(true);
+        const docRef = doc(firestore, 'homepageContent', values.id);
+        const dataToSave = {
+            ...values,
+            updatedAt: serverTimestamp(),
+        };
+
+        setDoc(docRef, dataToSave, { merge: true })
+            .then(() => {
+                toast({ title: 'Copy Synchronized', description: `${title} text has been updated globally.` });
+            })
+            .catch((error) => {
+                errorEmitter.emit('permission-error', new FirestorePermissionError({
+                    path: docRef.path,
+                    operation: 'update',
+                    requestResourceData: dataToSave,
+                }));
+            })
+            .finally(() => setIsSubmitting(false));
+    };
+
+    return (
+         <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)}>
+                <Card className="overflow-hidden border-none shadow-lg bg-card/50">
+                    <CardHeader className="bg-muted/30 pb-4">
+                        <div className="flex justify-between items-start">
+                            <div>
+                                <CardTitle className="text-base font-bold uppercase tracking-tight">{title}</CardTitle>
+                                <CardDescription className="text-xs font-black uppercase text-primary/60 tracking-widest mt-1">Context: {context}</CardDescription>
+                            </div>
+                            <Type className="h-4 w-4 text-muted-foreground opacity-20" />
+                        </div>
+                    </CardHeader>
+                    <CardContent className="p-6 space-y-4">
+                        <FormField
+                            control={form.control}
+                            name="headline"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel className="text-xs font-black uppercase tracking-widest text-muted-foreground">Main Headline</FormLabel>
+                                    <FormControl><Input className="h-10 text-sm" {...field} /></FormControl>
+                                    <FormMessage className="text-xs" />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="subheadline"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel className="text-xs font-black uppercase tracking-widest text-muted-foreground">Supporting Narrative</FormLabel>
+                                    <FormControl><Textarea className="min-h-[80px] text-sm resize-none" {...field} /></FormControl>
+                                    <FormMessage className="text-xs" />
+                                </FormItem>
+                            )}
+                        />
+                    </CardContent>
+                    <CardFooter className="bg-muted/10 p-4">
+                         <Button type="submit" disabled={isSubmitting} size="sm" className="w-full font-black uppercase tracking-widest text-[11px] h-10">
+                            {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <BadgeCheck className="mr-2 h-4 w-4" />}
+                            Sync Corporate Copy
+                        </Button>
+                    </CardFooter>
+                </Card>
+            </form>
+        </Form>
+    )
+}
 
 function ImageManagerCard({ 
     contentId, 
@@ -135,11 +247,11 @@ function ImageManagerCard({
         if (contentData) {
             form.reset({
                 id: contentId,
-                imageUrl: contentData.imageUrl,
-                imageHint: contentData.imageHint,
+                imageUrl: contentData.imageUrl || defaultImageUrl,
+                imageHint: contentData.imageHint || defaultImageHint,
             });
         }
-    }, [contentData, form, contentId]);
+    }, [contentData, form, contentId, defaultImageUrl, defaultImageHint]);
 
     const onSubmit = async (values: HomepageContentFormValues) => {
         if (!firestore) return;
@@ -155,12 +267,11 @@ function ImageManagerCard({
                 toast({ title: 'Asset Synchronized', description: `${title} has been updated globally.` });
             })
             .catch((error) => {
-                const permissionError = new FirestorePermissionError({
+                errorEmitter.emit('permission-error', new FirestorePermissionError({
                     path: docRef.path,
                     operation: 'update',
                     requestResourceData: dataToSave,
-                });
-                errorEmitter.emit('permission-error', permissionError);
+                }));
             })
             .finally(() => setIsSubmitting(false));
     };
@@ -1007,12 +1118,11 @@ function TestimonialsManager() {
             setIsDialogOpen(false);
         })
         .catch((error) => {
-            const permissionError = new FirestorePermissionError({
+            errorEmitter.emit('permission-error', new FirestorePermissionError({
                 path: docRef.path,
                 operation: editingTestimonial ? 'update' : 'create',
                 requestResourceData: dataToSave,
-            });
-            errorEmitter.emit('permission-error', permissionError);
+            }));
         })
         .finally(() => setIsSubmitting(false));
   };
@@ -1027,11 +1137,10 @@ function TestimonialsManager() {
             toast({ title: 'Record Purged' });
         })
         .catch((error) => {
-            const permissionError = new FirestorePermissionError({
+            errorEmitter.emit('permission-error', new FirestorePermissionError({
                 path: docRef.path,
                 operation: 'delete',
-            });
-            errorEmitter.emit('permission-error', permissionError);
+            }));
         })
         .finally(() => setIsDeleting(null));
   };
@@ -1251,8 +1360,11 @@ function FeaturedCategoriesManager() {
 
 export function HomepageEditor() {
   return (
-    <Tabs defaultValue="assets" className="space-y-8">
-        <TabsList className="grid grid-cols-4 sm:grid-cols-8 w-full max-w-5xl h-auto sm:h-12 bg-card/50 border border-white/5 p-1 rounded-2xl backdrop-blur-xl">
+    <Tabs defaultValue="global" className="space-y-8">
+        <TabsList className="grid grid-cols-4 sm:grid-cols-9 w-full max-w-6xl h-auto sm:h-12 bg-card/50 border border-white/5 p-1 rounded-2xl backdrop-blur-xl">
+            <TabsTrigger value="global" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <Type className="mr-1.5 h-3 w-3" /> Global Identity
+            </TabsTrigger>
             <TabsTrigger value="assets" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <ImageIcon className="mr-1.5 h-3 w-3" /> Brand
             </TabsTrigger>
@@ -1278,6 +1390,42 @@ export function HomepageEditor() {
                 <PieChart className="mr-1.5 h-3 w-3" /> Invest
             </TabsTrigger>
         </TabsList>
+
+        <TabsContent value="global" className="mt-0">
+            <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
+                <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent h-1 w-full" />
+                <CardHeader className="p-8 pb-4">
+                    <CardTitle className="text-2xl font-black uppercase italic tracking-tighter flex items-center gap-2">
+                        <Type className="h-6 w-6 text-primary" />
+                        Page Identity Management
+                    </CardTitle>
+                    <CardDescription className="font-medium text-sm">Customize the headlines and descriptions for core corporate pages across the ecosystem.</CardDescription>
+                </CardHeader>
+                <CardContent className="p-8 grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <ContentManagerCard 
+                        contentId="careersHeader"
+                        title="Careers Identity"
+                        context="Recruitment Pipeline"
+                        defaultHeadline="Build the Future of Procurement."
+                        defaultSubheadline="We are a team of visionaries, engineers, and strategists redefining how the world sources enterprise technology."
+                    />
+                    <ContentManagerCard 
+                        contentId="newsroomHeader"
+                        title="Newsroom Identity"
+                        context="Public Relations"
+                        defaultHeadline="Newsroom"
+                        defaultSubheadline="The latest corporate announcements, media assets, and vision from the global Letnix ecosystem."
+                    />
+                    <ContentManagerCard 
+                        contentId="investorsHeader"
+                        title="Investors Identity"
+                        context="Shareholder Relations"
+                        defaultHeadline="Investor Relations"
+                        defaultSubheadline="Governing the intelligence that connects the global IT ecosystem through transparency and excellence."
+                    />
+                </CardContent>
+            </Card>
+        </TabsContent>
 
         <TabsContent value="assets" className="mt-0">
             <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
