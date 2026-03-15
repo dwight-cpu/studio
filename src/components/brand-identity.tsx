@@ -44,6 +44,7 @@ const sizeMap = {
  * High-fidelity component for consistent provider branding.
  * Optimized to fit logos of all shapes and sizes within their designated frames.
  * Hardened with global caching and referrer-stripping for reliable loading.
+ * Maximum fit achieved by removing internal padding.
  */
 export function BrandIdentity({ 
     name, 
@@ -170,7 +171,7 @@ export function BrandIdentity({
                     referrerPolicy="no-referrer"
                     crossOrigin="anonymous"
                     className={cn(
-                        "h-full w-full object-contain p-0.5 transition-all duration-500", // Reduced padding to maximize fit
+                        "h-full w-full object-contain p-0 transition-all duration-500", // Zero padding for maximum fit
                         grayscale ? "filter grayscale group-hover:grayscale-0" : "",
                         !isImageLoaded ? "opacity-0 scale-95" : "opacity-100 scale-100"
                     )}
@@ -184,7 +185,7 @@ export function BrandIdentity({
                     alt={name} 
                     fill
                     className={cn(
-                        "object-contain p-0.5 transition-all duration-500", // Reduced padding to maximize fit
+                        "object-contain p-0 transition-all duration-500", // Zero padding for maximum fit
                         grayscale ? "filter grayscale group-hover:grayscale-0" : "",
                         !isImageLoaded ? "opacity-0 scale-95" : "opacity-100 scale-100"
                     )} 

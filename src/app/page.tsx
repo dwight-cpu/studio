@@ -328,7 +328,7 @@ export default function HomePage() {
                             logoUrl={logo.url} 
                             size="custom" 
                             className="h-12 w-36 bg-white border-2 border-border shadow-sm hover:scale-105 hover:shadow-md transition-all duration-300" 
-                            grayscale={true}
+                            grayscale={false}
                         />
                     </Link>
                 ))}
