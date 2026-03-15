@@ -7,15 +7,20 @@ import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/ca
 import { Button } from "@/components/ui/button";
 import Link from 'next/link';
 
+/**
+ * Admin Layout with non-disruptive loading states.
+ * Hardened to prevent full-page flickering during background session syncs.
+ */
 export default function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   const { user, profile, isUserLoading } = useUser();
-  const router = useRouter();
 
-  if (isUserLoading) {
+  // Only show the full-page loader if we don't have a user yet and we are loading.
+  // This prevents the page from disappearing during background session refreshes.
+  if (isUserLoading && !user) {
     return (
       <div className="flex h-[80vh] w-full items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin" />
@@ -23,12 +28,10 @@ export default function AdminLayout({
     );
   }
   
-  if (!user) {
-    // It's better to show a message and a login button than to auto-redirect,
-    // which can feel jarring and cause loops if not handled carefully.
+  if (!user && !isUserLoading) {
     return (
       <div className="flex h-full items-center justify-center p-4">
-          <Card className="w-full max-w-md text-center p-6">
+          <Card className="w-full max-w-md text-center p-6 border-dashed bg-card/20">
             <CardHeader>
               <CardTitle>Authentication Required</CardTitle>
               <CardDescription>You must be logged in to view this admin page.</CardDescription>
@@ -41,9 +44,9 @@ export default function AdminLayout({
     );
   }
 
-  const isUserAdmin = profile?.role === 'Admin' || user.email === 'dwight@volicron.com';
+  const isUserAdmin = profile?.role === 'Admin' || user?.email === 'dwight@volicron.com';
 
-  if (!isUserAdmin) {
+  if (!isUserAdmin && !isUserLoading) {
     return (
        <div className="flex h-full items-center justify-center p-4">
           <Card className="w-full max-w-md text-center p-6">

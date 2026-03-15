@@ -33,7 +33,7 @@ const sizeMap = {
 /**
  * High-fidelity component for consistent provider branding.
  * Hardened with referrer-stripping and anti-flicker logic to ensure
- * external corporate assets (LinkedIn, etc.) persist reliably.
+ * external corporate assets (LinkedIn, etc.) persist reliably across session syncs.
  */
 export function BrandIdentity({ 
     name, 
@@ -44,7 +44,7 @@ export function BrandIdentity({
     fallbackClassName, 
     grayscale = false 
 }: BrandIdentityProps) {
-    const { firestore } = useFirebaseOptional();
+    const firestore = useFirestore();
     const { isUserLoading } = useUser();
     const { url: storageUrl, isLoading: isStorageLoading } = useStorageUrl(logoPath);
     
@@ -55,21 +55,25 @@ export function BrandIdentity({
 
     const [hasError, setHasError] = useState(false);
     const [isImageLoaded, setIsImageLoaded] = useState(false);
-    const [lastSuccessfulUrl, setLastSuccessfulUrl] = useState<string | null>(null);
+    
+    // Memory Ref to prevent flickering back to initials while data is re-syncing from Firestore
+    const lastGoodUrlRef = useRef<string | null>(null);
 
     // Resolution Priority: Custom URL -> Storage -> Prop URL
     const finalUrl = customIdentity?.customLogoUrl || storageUrl || logoUrl;
 
+    if (finalUrl && finalUrl !== lastGoodUrlRef.current) {
+        lastGoodUrlRef.current = finalUrl;
+    }
+
     const initials = useMemo(() => getBrandInitials(name, size === 'sm' ? 8 : 20), [name, size]);
     const brandGradient = useMemo(() => getBrandColor(name), [name]);
 
-    // Anti-flicker: Only reset error state if the URL actually changes to a new non-null value
+    // Anti-flicker: Reset error state if the URL actually changes
     useEffect(() => {
-        if (finalUrl && finalUrl !== lastSuccessfulUrl) {
-            setHasError(false);
-            setIsImageLoaded(false);
-        }
-    }, [finalUrl, lastSuccessfulUrl]);
+        setHasError(false);
+        setIsImageLoaded(false);
+    }, [finalUrl]);
 
     // Safety Failsafe: Increased to 30s for maximum reliability on high-res corporate assets.
     useEffect(() => {
@@ -85,7 +89,8 @@ export function BrandIdentity({
         return () => clearTimeout(timeoutId);
     }, [finalUrl, isImageLoaded, hasError, name]);
 
-    const isLoading = (isUserLoading || isStorageLoading || isIdentityLoading) && !isImageLoaded && !hasError && !lastSuccessfulUrl;
+    // We don't show the spinner if we have a "last good URL" to show during refreshes
+    const isLoading = (isUserLoading || isStorageLoading || isIdentityLoading) && !isImageLoaded && !hasError && !lastGoodUrlRef.current;
     const noUrl = !finalUrl && !isLoading;
 
     if (isLoading) {
@@ -139,13 +144,12 @@ export function BrandIdentity({
         );
     }
 
-    // We use a standard img tag for all external URLs to bypass Next.js whitelisting
-    // and use referrerPolicy="no-referrer" to bypass CDN hotlink protection.
+    // We use a standard img tag for all external URLs to bypass hotlink protection
+    // and provide maximum stability across different browser sessions.
     const isVettedStorage = finalUrl?.includes('firebasestorage.googleapis.com');
 
     const handleLoad = () => {
         setIsImageLoaded(true);
-        setLastSuccessfulUrl(finalUrl!);
     };
 
     return (
@@ -154,7 +158,7 @@ export function BrandIdentity({
             sizeMap[size], 
             className
         )}>
-            {!isImageLoaded && (
+            {!isImageLoaded && !lastGoodUrlRef.current && (
                 <div className="absolute inset-0 flex items-center justify-center bg-muted/5" aria-hidden="true">
                     <Loader2 className="h-4 w-4 animate-spin text-primary/10" />
                 </div>
@@ -163,7 +167,6 @@ export function BrandIdentity({
             {!isVettedStorage ? (
                 /* Standard img tag for external/custom URLs to ensure maximum compatibility */
                 <img 
-                    key={finalUrl} // Key forces a fresh element when the URL changes
                     src={finalUrl!} 
                     alt={`${name} identity`} 
                     referrerPolicy="no-referrer"
@@ -194,16 +197,4 @@ export function BrandIdentity({
             )}
         </div>
     );
-}
-
-/**
- * Custom hook to safely access firestore without crashing if provider isn't ready.
- */
-function useFirebaseOptional() {
-    try {
-        const firestore = useFirestore();
-        return { firestore };
-    } catch {
-        return { firestore: null };
-    }
 }

@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { DependencyList, createContext, useContext, ReactNode, useMemo, useState, useEffect } from 'react';
@@ -66,7 +65,7 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
   const [userAuthState, setUserAuthState] = useState<UserAuthState>({
     user: null,
     profile: null,
-    isUserLoading: true,
+    isUserLoading: true, // Initial state is loading
     userError: null,
   });
 
@@ -76,16 +75,16 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
       return;
     }
 
-    setUserAuthState({ user: null, profile: null, isUserLoading: true, userError: null });
-
+    // We do NOT clear the user/profile on refresh to allow for seamless background sync
     const unsubscribe = onIdTokenChanged(
       auth,
       async (firebaseUser) => {
         if (firebaseUser) {
           if (!firestore) {
-            setUserAuthState({ user: firebaseUser, profile: null, isUserLoading: false, userError: new Error("Firestore not available") });
+            setUserAuthState(prev => ({ ...prev, user: firebaseUser, isUserLoading: false, userError: new Error("Firestore not available") }));
             return;
           }
+          
           // Fetch user profile from Firestore
           const userDocRef = doc(firestore, 'users', firebaseUser.uid);
           try {
@@ -94,12 +93,11 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
               const profileData = docSnap.data() as UserProfile;
               setUserAuthState({ user: firebaseUser, profile: profileData, isUserLoading: false, userError: null });
             } else {
-              // Handle case where user exists in Auth but not in Firestore
               setUserAuthState({ user: firebaseUser, profile: null, isUserLoading: false, userError: null });
             }
           } catch (error) {
              console.error("FirebaseProvider: Error fetching user profile:", error);
-             setUserAuthState({ user: firebaseUser, profile: null, isUserLoading: false, userError: error as Error });
+             setUserAuthState(prev => ({ ...prev, user: firebaseUser, isUserLoading: false, userError: error as Error }));
           }
         } else {
           // No user logged in

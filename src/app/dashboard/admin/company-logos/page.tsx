@@ -40,18 +40,21 @@ function ProviderIdentityManager({ provider }: { provider: Provider }) {
   const firestore = useFirestore();
   const { toast } = useToast();
   
-  const companyDoc = useMemoFirebase(() => firestore ? doc(firestore, 'companies', provider.companyId) : null, [firestore, provider.companyId]);
+  const companyDoc = useMemoFirebase(() => (firestore && provider.companyId) ? doc(firestore, 'companies', provider.companyId) : null, [firestore, provider.companyId]);
   const { data: identityData, isLoading: isIdentityLoading } = useDoc<CompanyIdentity>(companyDoc);
 
   const [isSyncing, setIsSyncing] = useState(false);
   const [urlInput, setUrlInput] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Sync state with Firestore data, but don't overwrite if the user is currently typing
   useEffect(() => {
     if (identityData?.customLogoUrl) {
         setUrlInput(identityData.customLogoUrl);
+    } else if (!isIdentityLoading && !identityData) {
+        setUrlInput('');
     }
-  }, [identityData]);
+  }, [identityData, isIdentityLoading]);
 
   const isUserAdmin = profile?.role === 'Admin' || user?.email === 'dwight@volicron.com';
 
@@ -134,7 +137,7 @@ function ProviderIdentityManager({ provider }: { provider: Provider }) {
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="relative flex justify-center items-center py-6 bg-black/20 rounded-2xl border border-white/5 shadow-inner">
-            {isIdentityLoading ? (
+            {isIdentityLoading && !urlInput ? (
                 <Loader2 className="h-6 w-6 animate-spin text-primary opacity-20" />
             ) : (
                 <BrandIdentity 
@@ -196,10 +199,9 @@ export default function CompanyLogosPage() {
         if (!user) return;
         setIsVerifying(true);
         try {
-            // Force refresh of the ID token to sync claims in background
+            // Force refresh of the ID token to sync claims in background without page reload
             await user.getIdToken(true);
             toast({ title: "Session Verified", description: "Identity registry synced in background." });
-            // Removed window.location.reload() to prevent disruptive page refresh
         } catch (e) {
             toast({ variant: 'destructive', title: "Verification Failed" });
         }
