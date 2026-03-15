@@ -81,7 +81,8 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled, onEditL
                                 </CardTitle>
                             </Link>
                         </div>
-                        <BrandIdentity name={seller.name} logoPath={logoPath} logoUrl={logoUrl} size="sm" className="mt-1 shrink-0" />
+                        {/* High-fidelity identity fitting for Marketplace Grid */}
+                        <BrandIdentity name={seller.name} logoPath={logoPath} logoUrl={logoUrl} size="sm" className="mt-1 shrink-0 shadow-sm" />
                     </div>
                     <div className="flex items-center gap-2 text-sm">
                         <div className="flex items-center bg-primary/10 px-2 py-0.5 rounded text-primary font-bold" role="status" aria-label={`${rating} stars from ${reviews} reviews`}>
@@ -161,7 +162,8 @@ function ServiceRow({ service, onSelect, isSelected, selectionDisabled, onEditLo
                 </Button>
             )}
             <CardContent className="p-5 flex flex-col sm:flex-row items-center gap-6">
-                <BrandIdentity name={seller.name} logoPath={logoPath} logoUrl={logoUrl} size="md" className="w-24" />
+                {/* Generous identity frame for Marketplace List view */}
+                <BrandIdentity name={seller.name} logoPath={logoPath} logoUrl={logoUrl} size="md" className="shrink-0" />
                 <div className="flex-grow min-w-0 text-center sm:text-left">
                     <div className="flex flex-wrap justify-center sm:justify-start items-center gap-3 mb-1.5">
                         <Badge variant="outline" className="text-xs uppercase h-auto py-1 font-bold border-border text-primary">{service.category}</Badge>

@@ -27,19 +27,23 @@ interface BrandIdentityProps {
     grayscale?: boolean;
 }
 
+/**
+ * Expanded size map to accommodate the diversity of corporate logo aspect ratios.
+ * Uses wider containers for 'sm' and 'md' to prevent rectangular logos from looking too small.
+ */
 const sizeMap = {
     xs: 'h-6 w-6',
-    sm: 'h-10 w-10 md:h-10 md:w-14',
-    md: 'h-16 w-24',
-    lg: 'h-24 w-32',
-    xl: 'h-32 w-48',
+    sm: 'h-10 w-10 md:h-10 md:w-16',
+    md: 'h-16 w-24 md:h-20 md:w-32',
+    lg: 'h-24 w-36 md:h-32 md:w-48',
+    xl: 'h-32 w-48 md:h-40 md:w-64',
     custom: '',
 };
 
 /**
  * High-fidelity component for consistent provider branding.
- * Hardened with global caching and referrer-stripping to ensure external assets
- * persist reliably even during session synchronizations.
+ * Optimized to fit logos of all shapes and sizes within their designated frames.
+ * Hardened with global caching and referrer-stripping for reliable loading.
  */
 export function BrandIdentity({ 
     name, 
@@ -148,7 +152,7 @@ export function BrandIdentity({
 
     return (
         <div className={cn(
-            "shrink-0 relative rounded-lg border bg-white p-1.5 shadow-sm overflow-hidden flex items-center justify-center transition-all duration-300", 
+            "shrink-0 relative rounded-lg border bg-white shadow-sm overflow-hidden flex items-center justify-center transition-all duration-300", 
             sizeMap[size], 
             className
         )}>
@@ -159,7 +163,7 @@ export function BrandIdentity({
             )}
             
             {!isVettedStorage ? (
-                /* Use standard img for external assets to bypass Next.js server restrictions and hotlink protection */
+                /* Standard img tag with no-referrer policy to bypass corporate hotlink protection */
                 <img 
                     src={displayUrl!} 
                     alt={`${name} logo`} 
