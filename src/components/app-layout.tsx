@@ -1,9 +1,9 @@
 "use client";
 
-import React from 'react';
+import React, { Suspense } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Briefcase, Sparkles, LogOut, User, ShoppingCart, UserPlus, LogIn, Home, Bot, Mail, Users as UsersIcon, LayoutGrid, FileText, Shield, UserCog, FolderUp, Building, LifeBuoy, MessageSquare, LayoutTemplate, Video, DollarSign, Facebook, Linkedin, Twitter, Youtube, Award, ShieldCheck, Globe, ChevronDown } from 'lucide-react';
+import { LayoutDashboard, Briefcase, Sparkles, LogOut, User, ShoppingCart, UserPlus, LogIn, Home, Bot, Mail, Users as UsersIcon, LayoutGrid, FileText, Shield, UserCog, FolderUp, Building, LifeBuoy, MessageSquare, LayoutTemplate, Video, DollarSign, Facebook, Linkedin, Twitter, Youtube, Award, ShieldCheck, Globe, ChevronDown, Loader2 } from 'lucide-react';
 import {
   SidebarProvider,
   Sidebar,
@@ -39,6 +39,7 @@ import { RoleBadge } from './admin/role-badge';
 import { cn } from '@/lib/utils';
 import { MobileNavbar } from './mobile-navbar';
 
+// Letnix Global Infrastructure v2.1 - Stability Update
 const getInitials = (name: string) => {
     if (!name) return 'V';
     const parts = name.split(' ');
@@ -117,7 +118,7 @@ function Header() {
 
     if (isUserLoading) {
         return (
-            <header className="flex h-16 items-center gap-4 border-b bg-card px-4 lg:px-6 sticky top-0 z-30 lg:h-20">
+            <header className="flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-xl px-4 lg:px-6 sticky top-0 z-30 lg:h-24">
                  <div className="flex items-center gap-4">
                     <SidebarTrigger className="lg:hidden" />
                     <Link href="/" className="lg:hidden hover:opacity-80 transition-opacity">
@@ -131,9 +132,7 @@ function Header() {
   return (
     <header className="flex h-16 items-center gap-2 sm:gap-4 border-b bg-background/80 backdrop-blur-xl px-2 sm:px-4 lg:px-8 sticky top-0 z-30 lg:h-24">
       <div className="flex items-center gap-2 sm:gap-4">
-        {/* Sidebar Trigger only visible on desktop here as mobile nav handles its own toggle */}
         <SidebarTrigger className="hidden lg:flex" />
-        {/* Hide logo in header on desktop as it's already visible in the sidebar */}
         <Link href="/" className="lg:hidden hover:opacity-80 transition-opacity">
             <CompanyLogo />
         </Link>
@@ -463,7 +462,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <div className="flex flex-col min-h-screen">
             <Header />
             <main className="p-4 lg:p-8 xl:p-12 flex-grow pb-24 lg:pb-8">
-            {children}
+              <Suspense fallback={<div className="flex h-64 items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary opacity-20" /></div>}>
+                {children}
+              </Suspense>
             </main>
         </div>
       </SidebarInset>
