@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
@@ -84,7 +83,8 @@ function ProviderIdentityManager({ provider }: { provider: Provider }) {
     }
 
     setIsSyncing(true);
-    const storageRef = ref(storage, provider.logoPath);
+    const storagePath = provider.logoPath;
+    const storageRef = ref(storage, storagePath);
 
     try {
         await uploadBytes(storageRef, file, { contentType: file.type });

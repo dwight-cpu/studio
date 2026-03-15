@@ -32,7 +32,7 @@ const sizeMap = {
 
 /**
  * High-fidelity component for consistent provider branding.
- * Hardened with a 10s failsafe and standard img tag support for external sources.
+ * Hardened with referrer-stripping to bypass corporate CDN hotlink protection.
  */
 export function BrandIdentity({ 
     name, 
@@ -54,7 +54,7 @@ export function BrandIdentity({
     const [hasError, setHasError] = useState(false);
     const [isImageLoaded, setIsImageLoaded] = useState(false);
 
-    // Resolution Priority: Custom URL -> Storage -> Default
+    // Resolution Priority: Custom URL -> Storage -> Prop URL
     const finalUrl = customIdentity?.customLogoUrl || storageUrl || logoUrl;
 
     const initials = useMemo(() => getBrandInitials(name, size === 'sm' ? 8 : 20), [name, size]);
@@ -67,7 +67,7 @@ export function BrandIdentity({
     }, [finalUrl]);
 
     // Safety Failsafe: If an image fails to load or triggers a security block
-    // Increased to 10s for higher reliability on corporate CDNs.
+    // Increased to 15s for maximum reliability on high-res corporate assets.
     useEffect(() => {
         let timeoutId: NodeJS.Timeout;
         if (finalUrl && !isImageLoaded && !hasError) {
@@ -76,7 +76,7 @@ export function BrandIdentity({
                     console.info(`Visual timeout for ${name}. Triggering fallback initials.`);
                     setHasError(true);
                 }
-            }, 10000);
+            }, 15000);
         }
         return () => clearTimeout(timeoutId);
     }, [finalUrl, isImageLoaded, hasError, name]);
@@ -135,8 +135,9 @@ export function BrandIdentity({
         );
     }
 
-    // For external URLs pasted by admins, we use a standard img tag to bypass Next.js domain restrictions
-    const isCustomUrl = !!customIdentity?.customLogoUrl;
+    // We use a standard img tag for all external URLs to bypass Next.js whitelisting
+    // and use referrerPolicy="no-referrer" to bypass CDN hotlink protection.
+    const isVettedStorage = finalUrl?.includes('firebasestorage.googleapis.com');
 
     return (
         <div className={cn(
@@ -150,11 +151,12 @@ export function BrandIdentity({
                 </div>
             )}
             
-            {isCustomUrl ? (
-                /* Standard img tag for custom pasted URLs to ensure zero domain restrictions */
+            {!isVettedStorage ? (
+                /* Standard img tag for external/custom URLs to ensure maximum compatibility */
                 <img 
                     src={finalUrl!} 
-                    alt={`${name} custom logo`} 
+                    alt={`${name} identity`} 
+                    referrerPolicy="no-referrer"
                     className={cn(
                         "h-full w-full object-contain p-1.5 transition-all duration-500",
                         grayscale ? "filter grayscale group-hover:grayscale-0" : "",
@@ -164,7 +166,7 @@ export function BrandIdentity({
                     onError={() => setHasError(true)}
                 />
             ) : (
-                /* Next.js optimized Image for internal/vetted storage assets */
+                /* Next.js optimized Image for internal vetted storage assets */
                 <Image 
                     src={finalUrl!} 
                     alt={`${name} professional logo`} 
