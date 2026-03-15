@@ -47,11 +47,15 @@ function ProviderIdentityManager({ provider }: { provider: Provider }) {
   const [urlInput, setUrlInput] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Sync state with Firestore data, but don't overwrite if the user is currently typing
+  /**
+   * Hardened sync: Only update urlInput if the data explicitly arrives from Firestore.
+   * Prevents inputs from being cleared during transient background refreshes.
+   */
   useEffect(() => {
     if (identityData?.customLogoUrl) {
         setUrlInput(identityData.customLogoUrl);
     } else if (!isIdentityLoading && !identityData) {
+        // Only clear if the doc definitively doesn't exist and we aren't currently waiting
         setUrlInput('');
     }
   }, [identityData, isIdentityLoading]);
@@ -199,9 +203,9 @@ export default function CompanyLogosPage() {
         if (!user) return;
         setIsVerifying(true);
         try {
-            // Force refresh of the ID token to sync claims in background without page reload
+            // Atomic refresh of the ID token to sync claims in background without full page reload
             await user.getIdToken(true);
-            toast({ title: "Session Verified", description: "Identity registry synced in background." });
+            toast({ title: "Session Verified", description: "Identity registry synced successfully." });
         } catch (e) {
             toast({ variant: 'destructive', title: "Verification Failed" });
         }

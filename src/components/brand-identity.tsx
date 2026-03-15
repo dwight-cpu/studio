@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { getBrandColor, getBrandInitials } from '@/lib/brand-utils';
@@ -10,6 +10,12 @@ import { doc } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
 import { slugify } from '@/lib/providers';
 import type { CompanyIdentity } from '@/lib/types';
+
+/**
+ * Global visual cache to survive navigation and component unmounts.
+ * This ensures that once a logo is resolved, it persists across the entire user session.
+ */
+const globalVisualCache: Record<string, string> = {};
 
 interface BrandIdentityProps {
     name: string;
@@ -32,8 +38,8 @@ const sizeMap = {
 
 /**
  * High-fidelity component for consistent provider branding.
- * Hardened with referrer-stripping and anti-flicker logic to ensure
- * external corporate assets (LinkedIn, etc.) persist reliably across session syncs.
+ * Hardened with global caching and referrer-stripping to ensure external assets
+ * persist reliably even during session synchronizations.
  */
 export function BrandIdentity({ 
     name, 
@@ -45,10 +51,8 @@ export function BrandIdentity({
     grayscale = false 
 }: BrandIdentityProps) {
     const firestore = useFirestore();
-    const { isUserLoading } = useUser();
     const { url: storageUrl, isLoading: isStorageLoading } = useStorageUrl(logoPath);
     
-    // Check global identity ledger for custom pasted URLs
     const companyId = useMemo(() => slugify(name), [name]);
     const companyDoc = useMemoFirebase(() => (firestore && companyId) ? doc(firestore, 'companies', companyId) : null, [firestore, companyId]);
     const { data: customIdentity, isLoading: isIdentityLoading } = useDoc<CompanyIdentity>(companyDoc);
@@ -56,42 +60,43 @@ export function BrandIdentity({
     const [hasError, setHasError] = useState(false);
     const [isImageLoaded, setIsImageLoaded] = useState(false);
     
-    // Memory Ref to prevent flickering back to initials while data is re-syncing from Firestore
-    const lastGoodUrlRef = useRef<string | null>(null);
-
-    // Resolution Priority: Custom URL -> Storage -> Prop URL
+    // Resolution Priority: Custom URL (Firestore) -> Cloud Storage -> Prop URL (Default)
     const finalUrl = customIdentity?.customLogoUrl || storageUrl || logoUrl;
 
-    if (finalUrl && finalUrl !== lastGoodUrlRef.current) {
-        lastGoodUrlRef.current = finalUrl;
-    }
+    // Synchronize with the global visual cache to prevent flickers during navigation
+    useEffect(() => {
+        if (finalUrl && finalUrl !== logoUrl) {
+            globalVisualCache[name] = finalUrl;
+        }
+    }, [finalUrl, logoUrl, name]);
+
+    // Use cached URL if the current fetch is still pending or momentarily null
+    const displayUrl = finalUrl || globalVisualCache[name];
 
     const initials = useMemo(() => getBrandInitials(name, size === 'sm' ? 8 : 20), [name, size]);
     const brandGradient = useMemo(() => getBrandColor(name), [name]);
 
-    // Anti-flicker: Reset error state if the URL actually changes
+    // Anti-flicker: Reset error/load state if the URL actually changes
     useEffect(() => {
         setHasError(false);
         setIsImageLoaded(false);
-    }, [finalUrl]);
+    }, [displayUrl]);
 
-    // Safety Failsafe: Increased to 30s for maximum reliability on high-res corporate assets.
+    // Safety Failsafe: 30s timeout for high-res corporate assets
     useEffect(() => {
         let timeoutId: NodeJS.Timeout;
-        if (finalUrl && !isImageLoaded && !hasError) {
+        if (displayUrl && !isImageLoaded && !hasError) {
             timeoutId = setTimeout(() => {
                 if (!isImageLoaded) {
-                    console.info(`Visual timeout for ${name}. Triggering fallback initials.`);
                     setHasError(true);
                 }
             }, 30000);
         }
         return () => clearTimeout(timeoutId);
-    }, [finalUrl, isImageLoaded, hasError, name]);
+    }, [displayUrl, isImageLoaded, hasError]);
 
-    // We don't show the spinner if we have a "last good URL" to show during refreshes
-    const isLoading = (isUserLoading || isStorageLoading || isIdentityLoading) && !isImageLoaded && !hasError && !lastGoodUrlRef.current;
-    const noUrl = !finalUrl && !isLoading;
+    const isLoading = (isStorageLoading || isIdentityLoading) && !isImageLoaded && !hasError && !displayUrl;
+    const noUrl = !displayUrl && !isLoading;
 
     if (isLoading) {
         return (
@@ -118,12 +123,7 @@ export function BrandIdentity({
             }
             if (size === 'lg') return length > 12 ? 'text-[12px]' : 'text-[16px]';
             if (size === 'xl') return length > 12 ? 'text-[16px]' : 'text-[20px]';
-            if (size === 'custom') {
-                if (length > 15) return 'text-[10px] tracking-tighter';
-                if (length > 10) return 'text-[12px] tracking-tight';
-                return 'text-[16px]';
-            }
-            return '';
+            return 'text-[12px]';
         };
 
         return (
@@ -137,20 +137,14 @@ export function BrandIdentity({
                 )}
                 style={{ background: brandGradient }}
                 role="img"
-                aria-label={`${name} corporate identity`}
+                aria-label={`${name} identity`}
             >
                 <span className="drop-shadow-md break-all px-0.5">{initials}</span>
             </div>
         );
     }
 
-    // We use a standard img tag for all external URLs to bypass hotlink protection
-    // and provide maximum stability across different browser sessions.
-    const isVettedStorage = finalUrl?.includes('firebasestorage.googleapis.com');
-
-    const handleLoad = () => {
-        setIsImageLoaded(true);
-    };
+    const isVettedStorage = displayUrl?.includes('firebasestorage.googleapis.com');
 
     return (
         <div className={cn(
@@ -158,17 +152,17 @@ export function BrandIdentity({
             sizeMap[size], 
             className
         )}>
-            {!isImageLoaded && !lastGoodUrlRef.current && (
+            {!isImageLoaded && (
                 <div className="absolute inset-0 flex items-center justify-center bg-muted/5" aria-hidden="true">
                     <Loader2 className="h-4 w-4 animate-spin text-primary/10" />
                 </div>
             )}
             
             {!isVettedStorage ? (
-                /* Standard img tag for external/custom URLs to ensure maximum compatibility */
+                /* Use standard img for external assets to bypass Next.js server restrictions and hotlink protection */
                 <img 
-                    src={finalUrl!} 
-                    alt={`${name} identity`} 
+                    src={displayUrl!} 
+                    alt={`${name} logo`} 
                     referrerPolicy="no-referrer"
                     crossOrigin="anonymous"
                     className={cn(
@@ -176,21 +170,21 @@ export function BrandIdentity({
                         grayscale ? "filter grayscale group-hover:grayscale-0" : "",
                         !isImageLoaded ? "opacity-0 scale-95" : "opacity-100 scale-100"
                     )}
-                    onLoad={handleLoad}
+                    onLoad={() => setIsImageLoaded(true)}
                     onError={() => setHasError(true)}
                 />
             ) : (
-                /* Next.js optimized Image for internal vetted storage assets */
+                /* Next.js Image for vetted cloud storage assets */
                 <Image 
-                    src={finalUrl!} 
-                    alt={`${name} professional logo`} 
+                    src={displayUrl!} 
+                    alt={name} 
                     fill
                     className={cn(
                         "object-contain p-1.5 transition-all duration-500",
                         grayscale ? "filter grayscale group-hover:grayscale-0" : "",
                         !isImageLoaded ? "opacity-0 scale-95" : "opacity-100 scale-100"
                     )} 
-                    onLoad={handleLoad}
+                    onLoad={() => setIsImageLoaded(true)}
                     onError={() => setHasError(true)}
                     unoptimized={true} 
                 />
