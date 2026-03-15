@@ -174,7 +174,7 @@ function ProviderIdentityManager({ provider }: { provider: Provider }) {
         </div>
       </CardContent>
       <CardFooter className="p-4 pt-0 gap-2 border-t border-white/5 mt-auto bg-muted/5">
-            <input type="file" fileInputRef={fileInputRef} onChange={handleFileUpload} className="hidden" accept={ALLOWED_TYPES.join(',')} />
+            <input type="file" ref={fileInputRef} onChange={handleFileUpload} className="hidden" accept={ALLOWED_TYPES.join(',')} />
             <Button onClick={() => fileInputRef.current?.click()} disabled={isDisabled} variant="ghost" size="sm" className="flex-1 font-black uppercase tracking-widest text-[9px] h-10">
                 <UploadCloud className="mr-2 h-3.5 w-3.5" />
                 Upload Asset
@@ -196,9 +196,10 @@ export default function CompanyLogosPage() {
         if (!user) return;
         setIsVerifying(true);
         try {
+            // Force refresh of the ID token to sync claims in background
             await user.getIdToken(true);
-            toast({ title: "Session Verified", description: "Identity registry synced." });
-            window.location.reload();
+            toast({ title: "Session Verified", description: "Identity registry synced in background." });
+            // Removed window.location.reload() to prevent disruptive page refresh
         } catch (e) {
             toast({ variant: 'destructive', title: "Verification Failed" });
         }
