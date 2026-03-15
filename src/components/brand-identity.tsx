@@ -32,7 +32,7 @@ const sizeMap = {
 
 /**
  * High-fidelity component for consistent provider branding.
- * Hardened with a 5s failsafe to prevent permanent "stuck" loading states.
+ * Hardened with a 10s failsafe and standard img tag support for external sources.
  */
 export function BrandIdentity({ 
     name, 
@@ -53,7 +53,6 @@ export function BrandIdentity({
 
     const [hasError, setHasError] = useState(false);
     const [isImageLoaded, setIsImageLoaded] = useState(false);
-    const imageRef = useRef<HTMLImageElement>(null);
 
     // Resolution Priority: Custom URL -> Storage -> Default
     const finalUrl = customIdentity?.customLogoUrl || storageUrl || logoUrl;
@@ -62,13 +61,13 @@ export function BrandIdentity({
     const brandGradient = useMemo(() => getBrandColor(name), [name]);
 
     useEffect(() => {
-        // Reset local state if the final URL actually changes
+        // Reset local state ONLY if the final URL actually changes to avoid flickering
         setHasError(false);
         setIsImageLoaded(false);
     }, [finalUrl]);
 
-    // Safety Failsafe: If an image fails to load or triggers a browser security block
-    // (like some LinkedIn/CORS scenarios), don't stay in a spinner state forever.
+    // Safety Failsafe: If an image fails to load or triggers a security block
+    // Increased to 10s for higher reliability on corporate CDNs.
     useEffect(() => {
         let timeoutId: NodeJS.Timeout;
         if (finalUrl && !isImageLoaded && !hasError) {
@@ -77,7 +76,7 @@ export function BrandIdentity({
                     console.info(`Visual timeout for ${name}. Triggering fallback initials.`);
                     setHasError(true);
                 }
-            }, 5000);
+            }, 10000);
         }
         return () => clearTimeout(timeoutId);
     }, [finalUrl, isImageLoaded, hasError, name]);
@@ -136,7 +135,8 @@ export function BrandIdentity({
         );
     }
 
-    const isExternalUrl = finalUrl?.startsWith('http') || finalUrl?.startsWith('data:');
+    // For external URLs pasted by admins, we use a standard img tag to bypass Next.js domain restrictions
+    const isCustomUrl = !!customIdentity?.customLogoUrl;
 
     return (
         <div className={cn(
@@ -149,23 +149,36 @@ export function BrandIdentity({
                     <Loader2 className="h-4 w-4 animate-spin text-primary/10" />
                 </div>
             )}
-            <Image 
-                ref={imageRef}
-                src={finalUrl!} 
-                alt={`${name} professional logo`} 
-                fill
-                className={cn(
-                    "object-contain p-1.5 transition-all duration-500",
-                    grayscale ? "filter grayscale group-hover:grayscale-0" : "",
-                    !isImageLoaded ? "opacity-0 scale-95" : "opacity-100 scale-100"
-                )} 
-                onLoad={() => setIsImageLoaded(true)}
-                onError={() => {
-                    console.warn(`Failed to resolve asset for ${name}: ${finalUrl}`);
-                    setHasError(true);
-                }}
-                unoptimized={isExternalUrl} 
-            />
+            
+            {isCustomUrl ? (
+                /* Standard img tag for custom pasted URLs to ensure zero domain restrictions */
+                <img 
+                    src={finalUrl!} 
+                    alt={`${name} custom logo`} 
+                    className={cn(
+                        "h-full w-full object-contain p-1.5 transition-all duration-500",
+                        grayscale ? "filter grayscale group-hover:grayscale-0" : "",
+                        !isImageLoaded ? "opacity-0 scale-95" : "opacity-100 scale-100"
+                    )}
+                    onLoad={() => setIsImageLoaded(true)}
+                    onError={() => setHasError(true)}
+                />
+            ) : (
+                /* Next.js optimized Image for internal/vetted storage assets */
+                <Image 
+                    src={finalUrl!} 
+                    alt={`${name} professional logo`} 
+                    fill
+                    className={cn(
+                        "object-contain p-1.5 transition-all duration-500",
+                        grayscale ? "filter grayscale group-hover:grayscale-0" : "",
+                        !isImageLoaded ? "opacity-0 scale-95" : "opacity-100 scale-100"
+                    )} 
+                    onLoad={() => setIsImageLoaded(true)}
+                    onError={() => setHasError(true)}
+                    unoptimized={true} 
+                />
+            )}
         </div>
     );
 }

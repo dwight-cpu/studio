@@ -47,6 +47,18 @@ const nextConfig = {
       {
         protocol: 'https',
         hostname: '*.licdn.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'media.licdn.com',
+      },
+      {
+        protocol: 'https',
+        hostname: '*.gstatic.com',
+      },
+      {
+        protocol: 'https',
+        hostname: '*.googleusercontent.com',
       }
     ],
   },
