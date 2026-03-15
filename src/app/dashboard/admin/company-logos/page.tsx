@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
-import { useUser, useStorage, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { useState, useRef, useEffect, useMemo } from 'react';
+import { useUser, useStorage, useFirestore, useDoc, useMemoFirebase, useCollection } from '@/firebase';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,18 +12,10 @@ import { allGeneratedServices, slugify } from '@/lib/providers';
 import Image from 'next/image';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
 import { ref, uploadBytes, deleteObject, getDownloadURL } from 'firebase/storage';
-import { doc, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, setDoc, deleteDoc, serverTimestamp, collection } from 'firebase/firestore';
 import { cn } from '@/lib/utils';
 import { BrandIdentity } from '@/components/brand-identity';
 import type { CompanyIdentity } from '@/lib/types';
-
-// Derive unique providers from the generated services list
-const uniqueProviders = [...new Map(allGeneratedServices.map(s => [s.seller.name, { 
-    id: s.seller.id, 
-    name: s.seller.name, 
-    companyId: slugify(s.seller.name),
-    logoPath: `companies/${slugify(s.seller.name)}/logo.png`
-}])).values()].sort((a, b) => a.name.localeCompare(b.name));
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'];
 
@@ -197,13 +189,58 @@ function ProviderIdentityManager({ provider }: { provider: Provider }) {
 export default function CompanyLogosPage() {
     const { user } = useUser();
     const { toast } = useToast();
+    const firestore = useFirestore();
     const [isVerifying, setIsVerifying] = useState(false);
+
+    // Fetch dynamic categories to ensure manually added companies (like "Ping") propagate here
+    const dynamicTaxonomyQuery = useMemoFirebase(() => (firestore ? collection(firestore, 'dynamicCategories') : null), [firestore]);
+    const { data: dynamicTaxonomy } = useCollection<{ name: string, companies: string | string[] }>(dynamicTaxonomyQuery);
+
+    /**
+     * Reconciles static providers with dynamic ones from Firestore.
+     * This ensures that any company added via the Taxonomy Manager is available for branding.
+     */
+    const combinedProviders = useMemo(() => {
+        const providerMap = new Map<string, Provider>();
+
+        // 1. Process static hardcoded services
+        allGeneratedServices.forEach(s => {
+            if (!providerMap.has(s.seller.name)) {
+                providerMap.set(s.seller.name, {
+                    id: s.seller.id,
+                    name: s.seller.name,
+                    companyId: slugify(s.seller.name),
+                    logoPath: `companies/${slugify(s.seller.name)}/logo.png`
+                });
+            }
+        });
+
+        // 2. Process dynamically added companies from taxonomy
+        dynamicTaxonomy?.forEach(cat => {
+            const companyList = Array.isArray(cat.companies) 
+                ? cat.companies 
+                : cat.companies.split(',').map(c => c.trim()).filter(c => c.length > 0);
+            
+            companyList.forEach(companyName => {
+                if (!providerMap.has(companyName)) {
+                    providerMap.set(companyName, {
+                        id: `dynamic-user-${slugify(companyName)}`,
+                        name: companyName,
+                        companyId: slugify(companyName),
+                        logoPath: `companies/${slugify(companyName)}/logo.png`
+                    });
+                }
+            });
+        });
+
+        return Array.from(providerMap.values()).sort((a, b) => a.name.localeCompare(b.name));
+    }, [dynamicTaxonomy]);
 
     const handleVerifySession = async () => {
         if (!user) return;
         setIsVerifying(true);
         try {
-            // Atomic refresh of the ID token to sync claims in background without full page reload
+            // Atomic refresh of the ID token to sync claims in background
             await user.getIdToken(true);
             toast({ title: "Session Verified", description: "Identity registry synced successfully." });
         } catch (e) {
@@ -233,8 +270,8 @@ export default function CompanyLogosPage() {
             </div>
             
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
-                {uniqueProviders.map(provider => (
-                    <ProviderIdentityManager key={provider.id} provider={provider} />
+                {combinedProviders.map(provider => (
+                    <ProviderIdentityManager key={provider.name} provider={provider} />
                 ))}
             </div>
         </div>

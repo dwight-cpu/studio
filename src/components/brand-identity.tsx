@@ -28,12 +28,12 @@ interface BrandIdentityProps {
 }
 
 /**
- * Expanded size map to accommodate the diversity of corporate logo aspect ratios.
- * Uses wider containers for 'sm' and 'md' to prevent rectangular logos from looking too small.
+ * Expanded size map optimized for high-visibility corporate identities.
+ * Adjusted to ensure logos feel "large" and professional within their outlines.
  */
 const sizeMap = {
     xs: 'h-6 w-6',
-    sm: 'h-10 w-10 md:h-10 md:w-16',
+    sm: 'h-12 w-12 sm:h-12 sm:w-16', // Increased for better marketplace visibility
     md: 'h-16 w-24 md:h-20 md:w-32',
     lg: 'h-24 w-36 md:h-32 md:w-48',
     xl: 'h-32 w-48 md:h-40 md:w-64',
@@ -170,7 +170,7 @@ export function BrandIdentity({
                     referrerPolicy="no-referrer"
                     crossOrigin="anonymous"
                     className={cn(
-                        "h-full w-full object-contain p-1.5 transition-all duration-500",
+                        "h-full w-full object-contain p-0.5 transition-all duration-500", // Reduced padding to maximize fit
                         grayscale ? "filter grayscale group-hover:grayscale-0" : "",
                         !isImageLoaded ? "opacity-0 scale-95" : "opacity-100 scale-100"
                     )}
@@ -184,7 +184,7 @@ export function BrandIdentity({
                     alt={name} 
                     fill
                     className={cn(
-                        "object-contain p-1.5 transition-all duration-500",
+                        "object-contain p-0.5 transition-all duration-500", // Reduced padding to maximize fit
                         grayscale ? "filter grayscale group-hover:grayscale-0" : "",
                         !isImageLoaded ? "opacity-0 scale-95" : "opacity-100 scale-100"
                     )} 
