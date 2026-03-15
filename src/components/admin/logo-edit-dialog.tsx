@@ -150,7 +150,7 @@ export function LogoEditDialog({ service, onClose }: LogoEditDialogProps) {
                     </Label>
                     {pastedUrl && (
                         <button onClick={() => setPastedUrl('')} className="text-[9px] font-bold text-destructive flex items-center gap-1 uppercase hover:underline">
-                            <X className="h-2.5 w-2.5" /> Clear
+                            <X className="h-2.5 w-2.5" /> Clear Input
                         </button>
                     )}
                 </div>

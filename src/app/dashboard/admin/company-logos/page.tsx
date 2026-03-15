@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { Building, Image as ImageIcon, UploadCloud, Loader2, Trash2, ShieldAlert, CheckCircle2, AlertCircle, RefreshCcw, ShieldCheck, Link as LinkIcon, Sparkles } from 'lucide-react';
+import { Building, Image as ImageIcon, UploadCloud, Loader2, Trash2, ShieldAlert, CheckCircle2, AlertCircle, RefreshCcw, ShieldCheck, Link as LinkIcon, Sparkles, X } from 'lucide-react';
 import { allGeneratedServices, slugify } from '@/lib/providers';
 import Image from 'next/image';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
@@ -148,10 +148,17 @@ function ProviderIdentityManager({ provider }: { provider: Provider }) {
         </div>
         
         <div className="space-y-3">
-            <Label className="text-[9px] font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-                <LinkIcon className="h-3 w-3" />
-                External Identity URL
-            </Label>
+            <div className="flex items-center justify-between mb-1">
+                <Label className="text-[9px] font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                    <LinkIcon className="h-3 w-3" />
+                    External Identity URL
+                </Label>
+                {urlInput && (
+                    <button onClick={() => setUrlInput('')} className="text-[9px] font-bold text-destructive flex items-center gap-1 uppercase hover:underline">
+                        <X className="h-2.5 w-2.5" /> Clear
+                    </button>
+                )}
+            </div>
             <div className="flex gap-2">
                 <Input 
                     value={urlInput} 
@@ -167,7 +174,7 @@ function ProviderIdentityManager({ provider }: { provider: Provider }) {
         </div>
       </CardContent>
       <CardFooter className="p-4 pt-0 gap-2 border-t border-white/5 mt-auto bg-muted/5">
-            <input type="file" ref={fileInputRef} onChange={handleFileUpload} className="hidden" accept={ALLOWED_TYPES.join(',')} />
+            <input type="file" fileInputRef={fileInputRef} onChange={handleFileUpload} className="hidden" accept={ALLOWED_TYPES.join(',')} />
             <Button onClick={() => fileInputRef.current?.click()} disabled={isDisabled} variant="ghost" size="sm" className="flex-1 font-black uppercase tracking-widest text-[9px] h-10">
                 <UploadCloud className="mr-2 h-3.5 w-3.5" />
                 Upload Asset

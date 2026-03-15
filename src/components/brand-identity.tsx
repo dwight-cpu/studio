@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { getBrandColor, getBrandInitials } from '@/lib/brand-utils';
 import { useStorageUrl } from '@/hooks/use-storage-url';
-import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { useFirestore, useDoc, useMemoFirebase, useUser } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
 import { slugify } from '@/lib/providers';
@@ -44,12 +44,13 @@ export function BrandIdentity({
     fallbackClassName, 
     grayscale = false 
 }: BrandIdentityProps) {
-    const firestore = useFirestore();
+    const { firestore } = useFirebaseOptional();
+    const { isUserLoading } = useUser();
     const { url: storageUrl, isLoading: isStorageLoading } = useStorageUrl(logoPath);
     
     // Check global identity ledger for custom pasted URLs
     const companyId = useMemo(() => slugify(name), [name]);
-    const companyDoc = useMemoFirebase(() => firestore ? doc(firestore, 'companies', companyId) : null, [firestore, companyId]);
+    const companyDoc = useMemoFirebase(() => (firestore && companyId) ? doc(firestore, 'companies', companyId) : null, [firestore, companyId]);
     const { data: customIdentity, isLoading: isIdentityLoading } = useDoc<CompanyIdentity>(companyDoc);
 
     const [hasError, setHasError] = useState(false);
@@ -84,7 +85,7 @@ export function BrandIdentity({
         return () => clearTimeout(timeoutId);
     }, [finalUrl, isImageLoaded, hasError, name]);
 
-    const isLoading = (isStorageLoading || isIdentityLoading) && !isImageLoaded && !hasError && !lastSuccessfulUrl;
+    const isLoading = (isUserLoading || isStorageLoading || isIdentityLoading) && !isImageLoaded && !hasError && !lastSuccessfulUrl;
     const noUrl = !finalUrl && !isLoading;
 
     if (isLoading) {
@@ -193,4 +194,16 @@ export function BrandIdentity({
             )}
         </div>
     );
+}
+
+/**
+ * Custom hook to safely access firestore without crashing if provider isn't ready.
+ */
+function useFirebaseOptional() {
+    try {
+        const firestore = useFirestore();
+        return { firestore };
+    } catch {
+        return { firestore: null };
+    }
 }
