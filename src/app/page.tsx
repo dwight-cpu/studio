@@ -60,15 +60,16 @@ export default function HomePage() {
   const { language } = useLanguage();
   const t = translations[language];
 
+  // Standardized Partner List synchronized with the global identity ledger
   const partnerLogos = useMemo(() => [
     { name: 'Cisco', url: getCompanyLogoUrl('Cisco') },
     { name: 'AWS', url: getCompanyLogoUrl('AWS') },
-    { name: 'Microsoft', url: getCompanyLogoUrl('Microsoft') },
-    { name: 'Google', url: getCompanyLogoUrl('Google') },
-    { name: 'CrowdStrike', url: getCompanyLogoUrl('CrowdStrike') },
-    { name: 'Palo Alto Networks', url: getCompanyLogoUrl('Palo Alto Networks') },
-    { name: 'Verizon', url: getCompanyLogoUrl('Verizon') },
-    { name: 'IBM', url: getCompanyLogoUrl('IBM') },
+    { name: 'Microsoft Azure', url: getCompanyLogoUrl('Microsoft Azure') },
+    { name: 'Google Cloud', url: getCompanyLogoUrl('Google Cloud') },
+    { name: 'CrowdStrike Falcon Complete', url: getCompanyLogoUrl('CrowdStrike') },
+    { name: 'Palo Alto Networks NGFW', url: getCompanyLogoUrl('Palo Alto Networks') },
+    { name: 'Verizon Wireless', url: getCompanyLogoUrl('Verizon') },
+    { name: 'IBM Consulting', url: getCompanyLogoUrl('IBM') },
   ], []);
 
   const whyUsItems = useMemo(() => [
@@ -309,7 +310,7 @@ export default function HomePage() {
           </Card>
       </section>
 
-      {/* Trust Bar */}
+      {/* Trust Bar - Standardized Identifiers applied for reliable propagation */}
       <section className="bg-muted/30 py-12 -mx-4 md:-mx-8 border-y-2 border-border overflow-hidden">
         <div className="container mx-auto px-4 text-center">
             <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground mb-8 opacity-80">
