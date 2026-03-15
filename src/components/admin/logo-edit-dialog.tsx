@@ -95,6 +95,7 @@ export function LogoEditDialog({ service, onClose }: LogoEditDialogProps) {
         }
 
         // 2. Register in the Global Identity Ledger (Firestore)
+        // We explicitly set customLogoUrl to null if it's being cleared to allow deletion
         await setDoc(companyRef, {
             id: companyId,
             name: service.seller.name,
@@ -132,7 +133,7 @@ export function LogoEditDialog({ service, onClose }: LogoEditDialogProps) {
             {service && (
               <BrandIdentity 
                 name={service.seller.name} 
-                logoUrl={pastedUrl || undefined} // Prioritize pasted URL for real-time preview
+                logoUrl={pastedUrl || undefined}
                 logoPath={!pastedUrl ? service.logoPath : undefined}
                 size="lg" 
                 className="h-32 w-48 shadow-2xl ring-2 ring-white/10" 

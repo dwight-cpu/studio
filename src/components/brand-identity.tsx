@@ -32,7 +32,8 @@ const sizeMap = {
 
 /**
  * High-fidelity component for consistent provider branding.
- * Hardened with referrer-stripping to bypass corporate CDN hotlink protection.
+ * Hardened with referrer-stripping and anti-flicker logic to ensure
+ * external corporate assets (LinkedIn, etc.) persist reliably.
  */
 export function BrandIdentity({ 
     name, 
@@ -53,6 +54,7 @@ export function BrandIdentity({
 
     const [hasError, setHasError] = useState(false);
     const [isImageLoaded, setIsImageLoaded] = useState(false);
+    const [lastSuccessfulUrl, setLastSuccessfulUrl] = useState<string | null>(null);
 
     // Resolution Priority: Custom URL -> Storage -> Prop URL
     const finalUrl = customIdentity?.customLogoUrl || storageUrl || logoUrl;
@@ -60,14 +62,15 @@ export function BrandIdentity({
     const initials = useMemo(() => getBrandInitials(name, size === 'sm' ? 8 : 20), [name, size]);
     const brandGradient = useMemo(() => getBrandColor(name), [name]);
 
+    // Anti-flicker: Only reset error state if the URL actually changes to a new non-null value
     useEffect(() => {
-        // Reset local state ONLY if the final URL actually changes to avoid flickering
-        setHasError(false);
-        setIsImageLoaded(false);
-    }, [finalUrl]);
+        if (finalUrl && finalUrl !== lastSuccessfulUrl) {
+            setHasError(false);
+            setIsImageLoaded(false);
+        }
+    }, [finalUrl, lastSuccessfulUrl]);
 
-    // Safety Failsafe: If an image fails to load or triggers a security block
-    // Increased to 15s for maximum reliability on high-res corporate assets.
+    // Safety Failsafe: Increased to 30s for maximum reliability on high-res corporate assets.
     useEffect(() => {
         let timeoutId: NodeJS.Timeout;
         if (finalUrl && !isImageLoaded && !hasError) {
@@ -76,13 +79,13 @@ export function BrandIdentity({
                     console.info(`Visual timeout for ${name}. Triggering fallback initials.`);
                     setHasError(true);
                 }
-            }, 15000);
+            }, 30000);
         }
         return () => clearTimeout(timeoutId);
     }, [finalUrl, isImageLoaded, hasError, name]);
 
-    const isLoading = (isStorageLoading || isIdentityLoading) && !isImageLoaded && !hasError;
-    const noUrl = !finalUrl && !isStorageLoading && !isIdentityLoading;
+    const isLoading = (isStorageLoading || isIdentityLoading) && !isImageLoaded && !hasError && !lastSuccessfulUrl;
+    const noUrl = !finalUrl && !isLoading;
 
     if (isLoading) {
         return (
@@ -139,6 +142,11 @@ export function BrandIdentity({
     // and use referrerPolicy="no-referrer" to bypass CDN hotlink protection.
     const isVettedStorage = finalUrl?.includes('firebasestorage.googleapis.com');
 
+    const handleLoad = () => {
+        setIsImageLoaded(true);
+        setLastSuccessfulUrl(finalUrl!);
+    };
+
     return (
         <div className={cn(
             "shrink-0 relative rounded-lg border bg-white p-1.5 shadow-sm overflow-hidden flex items-center justify-center transition-all duration-300", 
@@ -154,15 +162,17 @@ export function BrandIdentity({
             {!isVettedStorage ? (
                 /* Standard img tag for external/custom URLs to ensure maximum compatibility */
                 <img 
+                    key={finalUrl} // Key forces a fresh element when the URL changes
                     src={finalUrl!} 
                     alt={`${name} identity`} 
                     referrerPolicy="no-referrer"
+                    crossOrigin="anonymous"
                     className={cn(
                         "h-full w-full object-contain p-1.5 transition-all duration-500",
                         grayscale ? "filter grayscale group-hover:grayscale-0" : "",
                         !isImageLoaded ? "opacity-0 scale-95" : "opacity-100 scale-100"
                     )}
-                    onLoad={() => setIsImageLoaded(true)}
+                    onLoad={handleLoad}
                     onError={() => setHasError(true)}
                 />
             ) : (
@@ -176,7 +186,7 @@ export function BrandIdentity({
                         grayscale ? "filter grayscale group-hover:grayscale-0" : "",
                         !isImageLoaded ? "opacity-0 scale-95" : "opacity-100 scale-100"
                     )} 
-                    onLoad={() => setIsImageLoaded(true)}
+                    onLoad={handleLoad}
                     onError={() => setHasError(true)}
                     unoptimized={true} 
                 />
