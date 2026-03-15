@@ -32,8 +32,7 @@ const sizeMap = {
 
 /**
  * High-fidelity component for consistent provider branding.
- * Optimized for instant loading and corporate website integration.
- * Priorities: 1. Firestore Custom URL, 2. Storage URL, 3. Default URL (Clearbit), 4. Initials Fallback.
+ * Hardened with a 5s failsafe to prevent permanent "stuck" loading states.
  */
 export function BrandIdentity({ 
     name, 
@@ -63,12 +62,27 @@ export function BrandIdentity({
     const brandGradient = useMemo(() => getBrandColor(name), [name]);
 
     useEffect(() => {
-        // Reset error state if the URL changes
+        // Reset local state if the final URL actually changes
         setHasError(false);
         setIsImageLoaded(false);
     }, [finalUrl]);
 
-    const isLoading = (isStorageLoading || isIdentityLoading) && !isImageLoaded;
+    // Safety Failsafe: If an image fails to load or triggers a browser security block
+    // (like some LinkedIn/CORS scenarios), don't stay in a spinner state forever.
+    useEffect(() => {
+        let timeoutId: NodeJS.Timeout;
+        if (finalUrl && !isImageLoaded && !hasError) {
+            timeoutId = setTimeout(() => {
+                if (!isImageLoaded) {
+                    console.info(`Visual timeout for ${name}. Triggering fallback initials.`);
+                    setHasError(true);
+                }
+            }, 5000);
+        }
+        return () => clearTimeout(timeoutId);
+    }, [finalUrl, isImageLoaded, hasError, name]);
+
+    const isLoading = (isStorageLoading || isIdentityLoading) && !isImageLoaded && !hasError;
     const noUrl = !finalUrl && !isStorageLoading && !isIdentityLoading;
 
     if (isLoading) {
@@ -146,8 +160,11 @@ export function BrandIdentity({
                     !isImageLoaded ? "opacity-0 scale-95" : "opacity-100 scale-100"
                 )} 
                 onLoad={() => setIsImageLoaded(true)}
-                onError={() => setHasError(true)}
-                unoptimized={isExternalUrl} // Critical for arbitrary external corporate URLs
+                onError={() => {
+                    console.warn(`Failed to resolve asset for ${name}: ${finalUrl}`);
+                    setHasError(true);
+                }}
+                unoptimized={isExternalUrl} 
             />
         </div>
     );

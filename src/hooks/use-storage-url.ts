@@ -13,13 +13,12 @@ interface StorageUrlResult {
 /**
  * A resilient hook to fetch download URLs from Firebase Storage.
  * Designed to handle missing files (404s) and service delays without hanging the UI.
+ * Hardened with a longer 10s timeout for stability.
  */
 export function useStorageUrl(storagePath: string | null | undefined): StorageUrlResult {
   const storage = useStorage();
   const [state, setState] = useState<StorageUrlResult>(() => {
-    // Initial state optimization: if no path, return empty state immediately
     if (!storagePath) return { url: null, isLoading: false, error: null };
-    // If absolute URL, return it immediately
     if (storagePath.startsWith('http') || storagePath.startsWith('data:')) {
         return { url: storagePath, isLoading: false, error: null };
     }
@@ -40,11 +39,12 @@ export function useStorageUrl(storagePath: string | null | undefined): StorageUr
     const storageRef = ref(storage, storagePath);
     
     // Safety failsafe: If Storage is slow, don't let it block the fallback UI forever.
+    // Increased to 10s for higher reliability.
     const timeoutId = setTimeout(() => {
       if (isMounted && state.isLoading) {
         setState({ url: null, isLoading: false, error: new Error('Storage request timeout') });
       }
-    }, 3000);
+    }, 10000);
 
     getDownloadURL(storageRef)
       .then((downloadUrl) => {
@@ -56,7 +56,6 @@ export function useStorageUrl(storagePath: string | null | undefined): StorageUr
       .catch((err: StorageError) => {
         clearTimeout(timeoutId);
         if (isMounted) {
-          // Log error but set isLoading to false to trigger fallback in BrandIdentity
           setState({ url: null, isLoading: false, error: err });
         }
       });
