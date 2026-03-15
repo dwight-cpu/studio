@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
@@ -64,9 +63,9 @@ export function BrandIdentity({
     const brandGradient = useMemo(() => getBrandColor(name), [name]);
 
     useEffect(() => {
-        if (imageRef.current?.complete) {
-            setIsImageLoaded(true);
-        }
+        // Reset error state if the URL changes
+        setHasError(false);
+        setIsImageLoaded(false);
     }, [finalUrl]);
 
     const isLoading = (isStorageLoading || isIdentityLoading) && !isImageLoaded;
@@ -123,6 +122,8 @@ export function BrandIdentity({
         );
     }
 
+    const isExternalUrl = finalUrl?.startsWith('http') || finalUrl?.startsWith('data:');
+
     return (
         <div className={cn(
             "shrink-0 relative rounded-lg border bg-white p-1.5 shadow-sm overflow-hidden flex items-center justify-center transition-all duration-300", 
@@ -146,7 +147,7 @@ export function BrandIdentity({
                 )} 
                 onLoad={() => setIsImageLoaded(true)}
                 onError={() => setHasError(true)}
-                unoptimized={true} // Bypass domain whitelist for user-pasted URLs
+                unoptimized={isExternalUrl} // Critical for arbitrary external corporate URLs
             />
         </div>
     );

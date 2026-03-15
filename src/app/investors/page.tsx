@@ -10,6 +10,7 @@ import { collection, query, orderBy, doc } from 'firebase/firestore';
 import type { InvestorReport, HomepageContent } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import Link from 'next/link';
+import { cn } from '@/lib/utils';
 
 const defaultReports: InvestorReport[] = [
     { id: '1', title: "2024 Q3 Earnings Report", date: "Oct 15, 2024", type: "Earnings", downloadUrl: "#", size: "1.2 MB" },

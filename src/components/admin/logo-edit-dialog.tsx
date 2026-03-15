@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
@@ -10,8 +9,8 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { useStorage, useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { Loader2, UploadCloud, Sparkles, Building, Link as LinkIcon, CheckCircle2 } from 'lucide-react';
+import { doc, setDoc, serverTimestamp, deleteDoc } from 'firebase/firestore';
+import { Loader2, UploadCloud, Sparkles, Building, Link as LinkIcon, CheckCircle2, Trash2, X } from 'lucide-react';
 import { BrandIdentity } from '@/components/brand-identity';
 import type { Service, CompanyIdentity } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -58,6 +57,24 @@ export function LogoEditDialog({ service, onClose }: LogoEditDialogProps) {
           setPastedUrl(''); // Clear URL if file is chosen
       }
     }
+  };
+
+  const handleClearCustomLogo = async () => {
+      if (!firestore || !service) return;
+      if (!confirm(`Purge custom branding for ${service.seller.name} and return to system defaults?`)) return;
+
+      setIsSyncing(true);
+      try {
+          await deleteDoc(doc(firestore, 'companies', companyId));
+          setPastedUrl('');
+          setSelectedFile(null);
+          toast({ title: 'Identity Purged', description: 'Restored global platform defaults.' });
+          onClose();
+      } catch (err: any) {
+          toast({ variant: 'destructive', title: 'Purge Failed', description: err.message });
+      } finally {
+          setIsSyncing(false);
+      }
   };
 
   const handleSave = async () => {
@@ -125,10 +142,17 @@ export function LogoEditDialog({ service, onClose }: LogoEditDialogProps) {
 
           <div className="space-y-6">
             <div className="space-y-3">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-                    <LinkIcon className="h-3 w-3" />
-                    Logo Address (LinkedIn / Corporate Website)
-                </Label>
+                <div className="flex items-center justify-between">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                        <LinkIcon className="h-3 w-3" />
+                        Logo Address (LinkedIn / Corporate Website)
+                    </Label>
+                    {pastedUrl && (
+                        <button onClick={() => setPastedUrl('')} className="text-[9px] font-bold text-destructive flex items-center gap-1 uppercase hover:underline">
+                            <X className="h-2.5 w-2.5" /> Clear
+                        </button>
+                    )}
+                </div>
                 <Input 
                     placeholder="Right-click logo and 'Copy Image Address'..." 
                     className="h-12 bg-white ring-1 ring-border font-medium"
@@ -185,8 +209,15 @@ export function LogoEditDialog({ service, onClose }: LogoEditDialogProps) {
           </div>
         </div>
 
-        <DialogFooter className="bg-muted/10 p-6 flex gap-3">
-          <Button variant="ghost" onClick={onClose} disabled={isSyncing} className="font-bold uppercase tracking-widest text-[10px]">Cancel</Button>
+        <DialogFooter className="bg-muted/10 p-6 flex flex-col sm:flex-row gap-3">
+          <div className="flex-1 flex gap-2">
+            <Button variant="ghost" onClick={onClose} disabled={isSyncing} className="font-bold uppercase tracking-widest text-[10px]">Cancel</Button>
+            {currentIdentity?.customLogoUrl && (
+                <Button variant="ghost" onClick={handleClearCustomLogo} disabled={isSyncing} className="text-destructive hover:bg-destructive/5 font-bold uppercase tracking-widest text-[10px]">
+                    <Trash2 className="mr-2 h-3.5 w-3.5" /> Purge Custom
+                </Button>
+            )}
+          </div>
           <Button onClick={handleSave} disabled={(!selectedFile && !pastedUrl && !currentIdentity?.customLogoUrl) || isSyncing} className="flex-1 h-12 font-black uppercase tracking-widest text-[10px] shadow-xl shadow-primary/20">
             {isSyncing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}
             Confirm Global Sync
