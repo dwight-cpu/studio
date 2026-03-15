@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Activity, MessageSquare, DollarSign, Loader2, Clock, TrendingUp, ShoppingCart, UserPlus, FileText, CheckCircle2, Download, ExternalLink, ShieldAlert, ArrowRight } from 'lucide-react';
+import { Activity, MessageSquare, DollarSign, Loader2, Clock, TrendingUp, ShoppingCart, UserPlus, FileText, CheckCircle2, Download, ExternalLink, ShieldAlert, ArrowRight, BarChart3, Layers } from 'lucide-react';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, limit } from 'firebase/firestore';
 import Link from 'next/link';
@@ -27,6 +27,34 @@ import { useLanguage } from '@/context/language-context';
 import { translations } from '@/lib/translations';
 import type { JobApplication, Transaction } from '@/lib/types';
 import { allTransactions } from '@/lib/data';
+import { Area, AreaChart, CartesianGrid, XAxis, Bar, BarChart, ResponsiveContainer } from "recharts";
+import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+
+const performanceData = [
+  { month: "Jan", value: 4500 },
+  { month: "Feb", value: 5200 },
+  { month: "Mar", value: 4800 },
+  { month: "Apr", value: 6100 },
+  { month: "May", value: 5900 },
+  { month: "Jun", value: 7500 },
+];
+
+const statusData = [
+  { status: "Completed", count: 12 },
+  { status: "In Progress", count: 8 },
+  { status: "Initiated", count: 5 },
+];
+
+const chartConfig = {
+  value: {
+    label: "Procurement Value",
+    color: "hsl(var(--chart-1))",
+  },
+  count: {
+    label: "Order Count",
+    color: "hsl(var(--chart-2))",
+  },
+} satisfies ChartConfig;
 
 function UserDashboard({ user, isAdmin }: { user: FirebaseUser | null, isAdmin: boolean }) {
   const { language } = useLanguage();
@@ -45,7 +73,7 @@ function UserDashboard({ user, isAdmin }: { user: FirebaseUser | null, isAdmin: 
   if (!user) return null;
 
   return (
-    <div className="flex flex-col gap-8 pb-24">
+    <div className="flex flex-col gap-10 pb-24">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="space-y-2">
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight uppercase italic">{t.dashboard.welcome}, {user.displayName?.split(' ')[0] || 'User'}!</h1>
@@ -61,7 +89,7 @@ function UserDashboard({ user, isAdmin }: { user: FirebaseUser | null, isAdmin: 
         )}
       </div>
 
-       <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+       <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3">
           <Card className="bg-card/50 border-white/5 shadow-xl">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-xs font-black uppercase tracking-widest text-muted-foreground">Active Orders</CardTitle>
@@ -91,6 +119,80 @@ function UserDashboard({ user, isAdmin }: { user: FirebaseUser | null, isAdmin: 
                   <div className="text-3xl sm:text-4xl font-black">${totalSpent.toLocaleString()}</div>
                   <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider mt-1">Lifetime procurement</p>
               </CardContent>
+          </Card>
+       </div>
+
+       {/* Performance Intelligence Section */}
+       <div className="grid gap-6 lg:grid-cols-12">
+          <Card className="lg:col-span-8 border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle className="text-lg font-black uppercase tracking-widest flex items-center gap-2">
+                    <TrendingUp className="h-5 w-5 text-primary" />
+                    Procurement Velocity
+                  </CardTitle>
+                  <CardDescription className="text-xs font-medium">Historical procurement value over the last 6 months.</CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="h-[300px] pt-4">
+              <ChartContainer config={chartConfig} className="h-full w-full">
+                <AreaChart
+                  data={performanceData}
+                  margin={{ top: 10, right: 30, left: 0, bottom: 0 }}
+                >
+                  <defs>
+                    <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="hsl(var(--chart-1))" stopOpacity={0.3}/>
+                      <stop offset="95%" stopColor="hsl(var(--chart-1))" stopOpacity={0}/>
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
+                  <XAxis 
+                    dataKey="month" 
+                    axisLine={false} 
+                    tickLine={false} 
+                    tick={{ fontSize: 10, fontWeight: 700 }}
+                    dy={10}
+                  />
+                  <ChartTooltip content={<ChartTooltipContent />} />
+                  <Area 
+                    type="monotone" 
+                    dataKey="value" 
+                    stroke="hsl(var(--chart-1))" 
+                    strokeWidth={3}
+                    fillOpacity={1} 
+                    fill="url(#colorValue)" 
+                  />
+                </AreaChart>
+              </ChartContainer>
+            </CardContent>
+          </Card>
+
+          <Card className="lg:col-span-4 border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
+            <CardHeader>
+              <CardTitle className="text-lg font-black uppercase tracking-widest flex items-center gap-2">
+                <Layers className="h-5 w-5 text-chart-2" />
+                Pipeline Health
+              </CardTitle>
+              <CardDescription className="text-xs font-medium">Order distribution by active lifecycle status.</CardDescription>
+            </CardHeader>
+            <CardContent className="h-[300px] pt-4">
+              <ChartContainer config={chartConfig} className="h-full w-full">
+                <BarChart data={statusData} layout="vertical" margin={{ left: -20 }}>
+                  <XAxis type="number" hide />
+                  <XAxis type="category" dataKey="status" hide />
+                  <ChartTooltip content={<ChartTooltipContent hideLabel />} />
+                  <Bar 
+                    dataKey="count" 
+                    fill="hsl(var(--chart-2))" 
+                    radius={[0, 4, 4, 0]}
+                    barSize={32}
+                  />
+                </BarChart>
+              </ChartContainer>
+            </CardContent>
           </Card>
        </div>
 
