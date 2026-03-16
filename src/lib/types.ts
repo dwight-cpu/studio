@@ -190,7 +190,11 @@ export type ServiceCategory =
   | 'Desk Phones'
   | 'Structured Cabling'
   | 'Data Certifications & Attestations'
-  | 'Compliance & Certification Services';
+  | 'Compliance & Certification Services'
+  | 'Computers'
+  | 'Accounts Payable'
+  | 'Cloud Storage'
+  | 'UCaaS';
 
 export type Service = {
   id: string;

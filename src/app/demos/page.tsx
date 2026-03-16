@@ -4,7 +4,7 @@
 import { useState, useMemo } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { allGeneratedServices } from '@/lib/providers';
+import { allGeneratedServices, slugify } from '@/lib/providers';
 import type { Service } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -12,15 +12,15 @@ import { Input } from '@/components/ui/input';
 import { Video, Sparkles, PlayCircle, Layers, ArrowRight, Search, X, SlidersHorizontal, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { configuratorData } from '@/lib/service-configurators';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useLanguage } from '@/context/language-context';
 import { translations } from '@/lib/translations';
+import { useRouter } from 'next/navigation';
 
 function DemoCategoryCard({ category, services, index }: { category: string; services: Service[]; index: number }) {
     const { language } = useLanguage();
     const t = translations[language];
-    const slug = useMemo(() => category.toLowerCase().replace(/\s+/g, '-').replace(/[()]/g, '').replace(/&/g, 'and'), [category]);
+    const slug = useMemo(() => slugify(category), [category]);
     const representativeService = services[0];
   
     return (
@@ -77,6 +77,7 @@ function DemoCategoryCard({ category, services, index }: { category: string; ser
 }
 
 export default function DemosPage() {
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const { language } = useLanguage();
   const t = translations[language];
@@ -88,26 +89,25 @@ export default function DemosPage() {
   const categoriesMap = useMemo(() => {
     return servicesWithDemosOrTrials.reduce((acc, service) => {
       if (!acc[service.category]) {
-        acc[acc.length] = service.category; // Track order of first discovery
         acc[service.category] = [];
       }
       acc[service.category].push(service);
       return acc;
-    }, {} as any);
+    }, {} as Record<string, Service[]>);
   }, [servicesWithDemosOrTrials]);
 
   const filteredCategories = useMemo(() => {
-    const sorted = Object.keys(categoriesMap).filter(k => isNaN(Number(k))).sort();
+    const sorted = Object.keys(categoriesMap).sort();
     if (!searchQuery) return sorted;
     return sorted.filter(cat => cat.toLowerCase().includes(searchQuery.toLowerCase()));
   }, [categoriesMap, searchQuery]);
 
-  const slugify = (str: string) => str.toLowerCase().replace(/\s+/g, '-').replace(/[()]/g, '').replace(/&/g, 'and');
-  
-  const configuratorCategories = Object.keys(configuratorData).sort().map(name => ({
-      name: name,
-      slug: slugify(name),
-  }));
+  const configuratorCategories = useMemo(() => {
+      return Array.from(new Set(allGeneratedServices.map(s => s.category))).sort().map(name => ({
+          name,
+          slug: slugify(name)
+      }));
+  }, []);
 
   return (
     <div className="flex flex-col gap-12 max-w-6xl mx-auto pb-24 px-4 sm:px-0">
@@ -133,24 +133,24 @@ export default function DemosPage() {
                                 {t.nav.marketplace}
                             </Link>
                         </Button>
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button variant="outline" size="lg" className="h-14 px-8 gap-3 border-primary/20 hover:bg-primary/5 font-bold uppercase tracking-widest text-xs">
-                                    <SlidersHorizontal className="h-4 w-4 text-chart-4" />
-                                    {t.buttons.launchWizard}
-                                    <ChevronDown className="h-3.5 w-3.5 opacity-50" />
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="start" className="w-[300px] max-h-[400px] overflow-y-auto">
-                                <DropdownMenuLabel className="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground">Quick Jump Domain</DropdownMenuLabel>
-                                <DropdownMenuSeparator />
-                                {configuratorCategories.map(({ name, slug }) => (
-                                    <DropdownMenuItem key={name} asChild className="text-xs font-bold uppercase tracking-wider py-2.5">
-                                        <Link href={`/configure/${slug}`}>{name}</Link>
-                                    </DropdownMenuItem>
-                                ))}
-                            </DropdownMenuContent>
-                        </DropdownMenu>
+                        
+                        <div className="w-[300px]">
+                            <Select onValueChange={(slug) => router.push(`/configure/${slug}`)}>
+                                <SelectTrigger className="h-14 px-8 gap-3 border-primary/20 hover:bg-primary/5 font-bold uppercase tracking-widest text-[10px] shadow-lg rounded-xl">
+                                    <div className="flex items-center gap-2">
+                                        <SlidersHorizontal className="h-4 w-4 text-chart-4" />
+                                        {t.buttons.launchWizard}
+                                    </div>
+                                </SelectTrigger>
+                                <SelectContent className="max-h-[400px]">
+                                    {configuratorCategories.map(({ name, slug }) => (
+                                        <SelectItem key={name} value={slug} className="text-xs font-bold uppercase tracking-wider py-2.5">
+                                            {name}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
                     </div>
                 </div>
                 <div className="relative h-64 md:h-full w-full min-h-[400px] border-l border-white/5 overflow-hidden">

@@ -1,3 +1,4 @@
+
 export const configuratorData = {
   "Accounting Firms": {
     "title": "Accounting & Audit Wizard",
@@ -1391,6 +1392,134 @@ export const configuratorData = {
             { "name": "msTeams", "label": "Native Microsoft Teams integration?", "type": "radio-group", "options": ["Yes", "No"], "defaultValue": "No" },
             { "name": "compliance", "label": "Compliance requirement?", "type": "select", "options": ["Standard", "HIPAA", "PCI", "FINRA"], "defaultValue": "Standard" },
             { "name": "support", "label": "Implementation level?", "type": "select", "options": ["Self-Service", "Standard Onboarding", "White-glove Managed"], "defaultValue": "Standard Onboarding" }
+        ]
+      }
+    ]
+  },
+  "Computers": {
+    "title": "Enterprise Computing Wizard",
+    "description": "Source high-performance hardware and manage your global laptop fleet.",
+    "steps": [
+      {
+        "id": "fleet",
+        "title": "Fleet Profile",
+        "questions": [
+          { "name": "deviceCount", "label": "Initial hardware volume?", "type": "slider", "min": 5, "max": 5000, "step": 5, "defaultValue": 100 },
+          { "name": "userType", "label": "Primary user profile?", "type": "select", "options": ["General Office", "Software Engineering", "Creative/Power User", "Mobile/Field Sales"], "defaultValue": "General Office" }
+        ]
+      },
+      {
+        "id": "tech",
+        "title": "Technical Specs",
+        "questions": [
+          { "name": "os", "label": "Operating System?", "type": "radio-group", "options": ["Windows 11", "macOS", "ChromeOS"], "defaultValue": "Windows 11" },
+          { "name": "formFactor", "label": "Form factor preference?", "type": "checkbox-group", "options": ["Ultralight Laptop", "Mobile Workstation", "Desktop Mini", "2-in-1 Tablet"] }
+        ]
+      },
+      {
+        "id": "ops",
+        "title": "Lifecycle Management",
+        "questions": [
+          { "name": "imaging", "label": "Custom OS imaging required?", "type": "radio-group", "options": ["Yes", "No"], "defaultValue": "Yes" },
+          { "name": "daas", "label": "Include Device as a Service (DaaS)?", "type": "radio-group", "options": ["Yes", "No"], "defaultValue": "No" },
+          { "name": "support", "label": "Support Requirement?", "type": "select", "options": ["Next-day On-site", "Depot Repair", "Premium Pro Support"], "defaultValue": "Next-day On-site" },
+          { "name": "finance", "label": "Financing preference?", "type": "select", "options": ["Outright Purchase", "36mo Fair Market Value Lease", "$1 Buyout Lease"], "defaultValue": "Outright Purchase" }
+        ]
+      }
+    ]
+  },
+  "Accounts Payable": {
+    "title": "AP Automation Wizard",
+    "description": "Streamline your financial workflows and global vendor payments.",
+    "steps": [
+      {
+        "id": "scale",
+        "title": "Financial Scale",
+        "questions": [
+          { "name": "invoiceVolume", "label": "Monthly invoice volume?", "type": "slider", "min": 50, "max": 10000, "step": 50, "defaultValue": 500 },
+          { "name": "spend", "label": "Estimated monthly AP spend?", "type": "select", "options": ["<$100k", "$100k-$1M", "$1M-$10M", "$10M+"], "defaultValue": "$100k-$1M" }
+        ]
+      },
+      {
+        "id": "workflow",
+        "title": "Workflow Complexity",
+        "questions": [
+          { "name": "approvals", "label": "Approval hierarchy depth?", "type": "select", "options": ["1-2 Levels", "3-5 Levels", "Complex/Matrix"], "defaultValue": "1-2 Levels" },
+          { "name": "erp", "label": "Core ERP system?", "type": "select", "options": ["NetSuite", "Sage Intacct", "SAP", "Microsoft Dynamics", "QuickBooks Online"], "defaultValue": "NetSuite" }
+        ]
+      },
+      {
+        "id": "ops",
+        "title": "Operational Goals",
+        "questions": [
+          { "name": "payments", "label": "Automate payments?", "type": "radio-group", "options": ["Yes (Domestic & Intl)", "Yes (Domestic Only)", "No (Approval Only)"], "defaultValue": "Yes (Domestic & Intl)" },
+          { "name": "compliance", "label": "Include W-9/W-8 collection?", "type": "radio-group", "options": ["Yes", "No"], "defaultValue": "Yes" },
+          { "name": "audit", "label": "Audit readiness requirements?", "type": "checkbox-group", "options": ["Digital Image Retention", "Detailed Audit Trails", "SOC 1/2 Compliance"] },
+          { "name": "timeline", "label": "Go-live target?", "type": "select", "options": ["Immediate", "Next Quarter", "Planning Phase"], "defaultValue": "Next Quarter" }
+        ]
+      }
+    ]
+  },
+  "Cloud Storage": {
+    "title": "Cloud Storage Strategy Wizard",
+    "description": "Secure, scalable storage for your enterprise data and backups.",
+    "steps": [
+      {
+        "id": "capacity",
+        "title": "Storage Capacity",
+        "questions": [
+          { "name": "initialSize", "label": "Initial data volume?", "type": "select", "options": ["< 10 TB", "10-100 TB", "100 TB - 1 PB", "1 PB+"], "defaultValue": "10-100 TB" },
+          { "name": "growth", "label": "Estimated annual growth?", "type": "radio-group", "options": ["< 10%", "10-50%", "High (50%+)"], "defaultValue": "10-50%" }
+        ]
+      },
+      {
+        "id": "usage",
+        "title": "Usage & Performance",
+        "questions": [
+          { "name": "accessFrequency", "label": "Primary data tier?", "type": "select", "options": ["Hot (Active/Daily)", "Cool (Occasional)", "Cold/Archive (Rare)"], "defaultValue": "Hot (Active/Daily)" },
+          { "name": "protocols", "label": "Access protocols needed?", "type": "checkbox-group", "options": ["S3 / Object", "NFS / File", "SMB / Windows", "Block Store"] }
+        ]
+      },
+      {
+        "id": "security",
+        "title": "Compliance & Protection",
+        "questions": [
+          { "name": "immutability", "label": "WORM / Immutability required?", "type": "radio-group", "options": ["Yes (Ransomware Proof)", "No"], "defaultValue": "Yes (Ransomware Proof)" },
+          { "name": "residency", "label": "Data residency requirement?", "type": "select", "options": ["US Only", "EU / GDPR Compliant", "Regional Specific", "No Restriction"], "defaultValue": "US Only" },
+          { "name": "egress", "label": "Egress predictability priority?", "type": "radio-group", "options": ["High (Free Egress)", "Standard"], "defaultValue": "High (Free Egress)" },
+          { "name": "backup", "label": "Include backup management software?", "type": "radio-group", "options": ["Yes", "No"], "defaultValue": "No" }
+        ]
+      }
+    ]
+  },
+  "UCaaS": {
+    "title": "UCaaS Transformation Wizard",
+    "description": "Unify your global communications with enterprise-grade voice and collaboration.",
+    "steps": [
+      {
+        "id": "users",
+        "title": "Collaboration Scale",
+        "questions": [
+          { "name": "seatCount", "label": "Total communication seats?", "type": "slider", "min": 10, "max": 10000, "step": 10, "defaultValue": 250 },
+          { "name": "geo", "label": "Deployment footprint?", "type": "select", "options": ["Domestic (Single Country)", "Global (Multi-region)"], "defaultValue": "Domestic (Single Country)" }
+        ]
+      },
+      {
+        "id": "features",
+        "title": "Required Capabilities",
+        "questions": [
+          { "name": "core", "label": "Primary features?", "type": "checkbox-group", "options": ["Cloud PBX / Voice", "Video Meetings", "Team Messaging", "SMS / MMS Business Messaging"] },
+          { "name": "contactCenter", "label": "Include basic Contact Center?", "type": "radio-group", "options": ["Yes (Light CC)", "No"], "defaultValue": "No" }
+        ]
+      },
+      {
+        "id": "integration",
+        "title": "Ecosystem Sync",
+        "questions": [
+          { "name": "desktop", "label": "Primary desktop app?", "type": "select", "options": ["Microsoft Teams", "Vendor Native App", "Browser-only"], "defaultValue": "Microsoft Teams" },
+          { "name": "crm", "label": "CRM sync requirement?", "type": "select", "options": ["Salesforce", "HubSpot", "Zendesk", "ServiceNow", "None"], "defaultValue": "Salesforce" },
+          { "name": "devices", "label": "Source hardware?", "type": "radio-group", "options": ["Yes (Phones/Headsets)", "No (Bring Your Own)"], "defaultValue": "No" },
+          { "name": "support", "label": "Implementation preference?", "type": "select", "options": ["Standard Remote", "White-glove Managed", "Project-based"], "defaultValue": "Standard Remote" }
         ]
       }
     ]

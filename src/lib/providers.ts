@@ -1,3 +1,4 @@
+
 import type { Service } from './types';
 import { categoryDetails } from './category-data';
 
@@ -75,6 +76,11 @@ export const getCompanyLogoUrl = (name: string) => {
         'A-LIGN': 'a-lign.com',
         'KnowBe4': 'knowbe4.com',
         'OneTrust': 'onetrust.com',
+        'Tipalti': 'tipalti.com',
+        'Bill.com': 'bill.com',
+        'Wasabi': 'wasabi.com',
+        'Dropbox': 'dropbox.com',
+        'Zoom': 'zoom.us',
     };
 
     const domain = domainMap[name] || domainMap[Object.keys(domainMap).find(k => name.includes(k)) || ''] || `${slugify(name)}.com`;
@@ -184,6 +190,10 @@ export const rawProviderData: Record<string, string[]> = {
     "Server Hardware": ["Dell PowerEdge", "HPE ProLiant", "Lenovo ThinkSystem", "Cisco UCS", "IBM Power Systems", "Supermicro", "Oracle Sun Servers", "Inspur", "Huawei FusionServer", "ASUS Servers"],
     "Structured Cabling": ["Black Box", "Corning", "Panduit", "Belden", "CommScope", "Legrand", "Leviton", "Siemon", "Nexans", "Nexans Cabling Solutions"],
     "Telecom Expense Management": ["Tangoe", "Calero-MDSL", "Cass Information Systems", "Sakon", "Brightfin", "OneVizion", "G2 Strategies", "Tellasoft", "vCom Solutions", "MobilityCentral"],
+    "Computers": ["Apple", "Dell Technologies", "HP Inc.", "Lenovo Business", "Microsoft Surface", "ASUS Business", "Samsung Computing", "Logitech Business", "Intel", "AMD"],
+    "Accounts Payable": ["Tipalti", "Bill.com", "AvidXchange", "Stampli", "Coupa", "MineralTree", "Basware", "Quadient", "Airbase", "Ramp"],
+    "Cloud Storage": ["Wasabi Technologies", "Backblaze B2", "Dropbox Business", "Box", "Egnyte", "AWS S3", "Azure Blob Storage", "Google Cloud Storage", "Pure Storage Cloud", "NetApp Cloud"],
+    "UCaaS": ["RingCentral", "Zoom Phone", "8x8", "Dialpad", "Microsoft Teams Phone", "Vonage Business", "GoToConnect", "Webex Calling", "Nextiva", "Intermedia"],
 };
 
 export const allGeneratedServices: Service[] = Object.entries(rawProviderData)

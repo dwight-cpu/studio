@@ -1,9 +1,16 @@
-import { Sparkles, AlertCircle } from 'lucide-react';
+
+'use client';
+
+import { use, useState, useEffect } from 'react';
+import { Sparkles, AlertCircle, Loader2 } from 'lucide-react';
 import { ServiceConfiguratorWizard } from '@/components/service-configurator-wizard';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { BackButton } from '@/components/back-button';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { configuratorData } from '@/lib/service-configurators';
+import { categoryDetails } from '@/lib/category-data';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
 
 type ConfiguratorData = {
     [key: string]: {
@@ -21,48 +28,150 @@ const slugify = (str: string) => {
         .replace(/&/g, 'and'); // Replace & with 'and'
 };
 
+/**
+ * Automatically generates a high-fidelity configuration wizard if a static entry is missing.
+ * This ensures the system stays in sync with dynamic marketplace additions.
+ */
+function getAutomaticConfig(categoryName: string) {
+    const meta = categoryDetails[categoryName];
+    const expertise = meta?.expertise || ["Standard Discovery", "Implementation", "Scaling"];
+    const keywords = meta?.keywords || ["Enterprise Solution", "Vetted Partner"];
 
-export default async function ConfigureServicePage({ params }: { params: Promise<{ service: string }> }) {
-  const resolvedParams = await params;
+    return {
+        title: `${categoryName} Discovery Wizard`,
+        description: `Map your specific requirements for ${categoryName} infrastructure to our verified provider capabilities.`,
+        steps: [
+            {
+                id: "strategic",
+                title: "Strategic Alignment",
+                questions: [
+                    { 
+                        name: "primaryExpertise", 
+                        label: `What is your primary ${categoryName} focus?`, 
+                        type: "select", 
+                        options: expertise, 
+                        defaultValue: expertise[0] 
+                    },
+                    { 
+                        name: "businessPriority", 
+                        label: "What is the highest priority for this deployment?", 
+                        type: "radio-group", 
+                        options: ["Cost Optimization", "High Performance", "Security & Compliance", "Global Scale"],
+                        defaultValue: "Security & Compliance"
+                    }
+                ]
+            },
+            {
+                id: "technical",
+                title: "Technical Requirements",
+                questions: [
+                    { 
+                        name: "mustHaveKeywords", 
+                        label: "Which specific capabilities are required?", 
+                        type: "checkbox-group", 
+                        options: keywords 
+                    }
+                ]
+            },
+            {
+                id: "logistics",
+                title: "Project Scope",
+                questions: [
+                    { 
+                        name: "userScale", 
+                        label: "Estimated number of users or sites to protect?", 
+                        type: "slider", 
+                        min: 10, 
+                        max: 5000, 
+                        step: 50, 
+                        defaultValue: 250 
+                    },
+                    { 
+                        name: "timeline", 
+                        label: "Desired deployment window?", 
+                        type: "select", 
+                        options: ["Immediate (ASAP)", "1-3 Months", "Next Quarter", "Planning Stage"], 
+                        defaultValue: "1-3 Months" 
+                    }
+                ]
+            }
+        ]
+    };
+}
+
+export default function ConfigureServicePage({ params }: { params: Promise<{ service: string }> }) {
+  const resolvedParams = use(params);
   const serviceNameSlug = resolvedParams.service;
+  const firestore = useFirestore();
 
-  // Find the correct key in the JSON file by matching the slug
-  const configKey = Object.keys(configuratorData).find(
-    key => slugify(key) === serviceNameSlug
-  );
+  // Fetch dynamic categories to reconcile against the requested slug
+  const dynamicTaxonomyQuery = useMemoFirebase(() => (firestore ? collection(firestore, 'dynamicCategories') : null), [firestore]);
+  const { data: dynamicTaxonomy, isLoading } = useCollection<{ name: string }>(dynamicTaxonomyQuery);
 
-  const config = configKey ? (configuratorData as ConfiguratorData)[configKey] : null;
+  const [resolvedConfig, setResolvedResolvedConfig] = useState<any>(null);
+  const [resolvedCategoryName, setResolvedCategoryName] = useState<string>("");
+
+  useEffect(() => {
+    // 1. Check static configuratorData first
+    const staticKey = Object.keys(configuratorData).find(key => slugify(key) === serviceNameSlug);
+    
+    if (staticKey) {
+        setResolvedResolvedConfig((configuratorData as ConfiguratorData)[staticKey]);
+        setResolvedCategoryName(staticKey);
+        return;
+    }
+
+    // 2. Check categoryDetails for a standard metadata match
+    const metadataKey = Object.keys(categoryDetails).find(key => slugify(key) === serviceNameSlug);
+    if (metadataKey) {
+        setResolvedResolvedConfig(getAutomaticConfig(metadataKey));
+        setResolvedCategoryName(metadataKey);
+        return;
+    }
+
+    // 3. Check dynamic taxonomy for custom domains
+    if (dynamicTaxonomy) {
+        const dynamicMatch = dynamicTaxonomy.find(cat => slugify(cat.name) === serviceNameSlug);
+        if (dynamicMatch) {
+            setResolvedResolvedConfig(getAutomaticConfig(dynamicMatch.name));
+            setResolvedCategoryName(dynamicMatch.name);
+        }
+    }
+  }, [serviceNameSlug, dynamicTaxonomy]);
+
+  if (isLoading && !resolvedConfig) {
+      return <div className="flex h-64 items-center justify-center"><Loader2 className="animate-spin h-8 w-8 text-primary" /></div>;
+  }
 
   return (
-    <div className="flex flex-col gap-8 max-w-4xl mx-auto">
+    <div className="flex flex-col gap-8 max-w-4xl mx-auto pb-24">
       <BackButton />
       <div className="flex items-center gap-4">
-        <Sparkles className="h-8 w-8 text-primary" />
+        <Sparkles className="h-10 w-10 text-primary" />
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Configure Your Solution</h1>
-          <p className="text-muted-foreground mt-1">
-            Answer a few questions to get a tailored recommendation for your needs.
+          <h1 className="text-3xl font-black font-headline uppercase italic tracking-tight">Ecosystem Configuration</h1>
+          <p className="text-muted-foreground mt-1 font-semibold text-xs uppercase tracking-widest">
+            {resolvedCategoryName ? `Refining requirements for ${resolvedCategoryName}.` : "Initialize a technical discovery session."}
           </p>
         </div>
       </div>
       
-      {config ? (
-        <Card className="bg-card/50">
-            <CardHeader>
-                <CardTitle>{config.title}</CardTitle>
-                <CardDescription>{config.description}</CardDescription>
-            </CardHeader>
-        </Card>
-      ) : null}
-
-      {config && configKey ? (
-        <ServiceConfiguratorWizard config={config} serviceCategory={configKey} />
+      {resolvedConfig ? (
+        <div className="space-y-8">
+            <Card className="bg-card/50 border-white/5 shadow-xl">
+                <CardHeader>
+                    <CardTitle className="text-xl font-bold uppercase">{resolvedConfig.title}</CardTitle>
+                    <CardDescription className="text-sm font-medium italic">{resolvedConfig.description}</CardDescription>
+                </CardHeader>
+            </Card>
+            <ServiceConfiguratorWizard config={resolvedConfig} serviceCategory={resolvedCategoryName} />
+        </div>
       ) : (
-        <Alert variant="destructive">
-            <AlertCircle className="h-4 w-4" />
-            <AlertTitle>Not Found</AlertTitle>
-            <AlertDescription>
-                A configurator for the service &quot;{serviceNameSlug}&quot; could not be found.
+        <Alert variant="destructive" className="bg-destructive/10 border-destructive/20 shadow-2xl">
+            <AlertCircle className="h-5 w-5" />
+            <AlertTitle className="font-black uppercase tracking-tight">Registry Conflict</AlertTitle>
+            <AlertDescription className="font-medium">
+                The technical domain &quot;{serviceNameSlug}&quot; is currently offline or not yet synchronized with our discovery engine.
             </AlertDescription>
         </Alert>
       )}

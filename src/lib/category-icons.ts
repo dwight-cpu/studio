@@ -1,4 +1,5 @@
-import { Globe, Router, Smartphone, TabletSmartphone, Phone, Headset, Shield, Server, Wrench, BarChart, Settings, Signal, Flame, Users2, Building, ShieldAlert, Lock, Cloud, Users, ShieldCheck, Database, Contact, Bot, DollarSign, Briefcase, Network, BadgeCheck } from 'lucide-react';
+
+import { Globe, Router, Smartphone, TabletSmartphone, Phone, Headset, Shield, Server, Wrench, BarChart, Settings, Signal, Flame, Users2, Building, ShieldAlert, Lock, Cloud, Users, ShieldCheck, Database, Contact, Bot, DollarSign, Briefcase, Network, BadgeCheck, Monitor, Calculator, HardDrive, PhoneCall } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 export const categoryIconMap: { [key: string]: LucideIcon } = {
@@ -29,4 +30,8 @@ export const categoryIconMap: { [key: string]: LucideIcon } = {
     Briefcase,
     Network,
     BadgeCheck,
+    Monitor,
+    Calculator,
+    HardDrive,
+    PhoneCall,
 };

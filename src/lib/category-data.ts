@@ -1,3 +1,4 @@
+
 export const categoryDetails: Record<string, { keywords: string[]; expertise: string[]; features: string[]; benefits: string }> = {
     "SD-WAN": {
         keywords: ["Network Optimization", "MPLS Replacement", "Cloud Access", "Application Performance", "SASE"],
@@ -262,5 +263,29 @@ export const categoryDetails: Record<string, { keywords: string[]; expertise: st
         expertise: ["Audit Readiness", "Framework Implementation", "Control Testing", "Policy Governance", "Risk Mitigation", "Technical Attestation"],
         features: ["Automated Evidence Collection", "Audit-Ready Dashboards", "Gap Remediation Workflow", "Policy Management Engine", "Multi-Framework Mapping", "Vetting & Attestation Support"],
         benefits: "Fast-track your path to ISO 27001 and SOC 2 Type II with expert-led guidance and automated compliance management platforms."
+    },
+    "Computers": {
+        keywords: ["Laptop Procurement", "Enterprise Workstations", "Monitor Setup", "DaaS", "Lifecycle Management"],
+        expertise: ["Hardware Sizing", "Inventory Logistics", "OS Imaging", "Leasing & Financing", "Mobile Workforce Enablement"],
+        features: ["Bulk Hardware Sourcing", "Pre-Configured OS Imaging", "Asset Tagging & Tracking", "Global Logistics Support", "Warranty & Repair SLAs"],
+        benefits: "Equip your workforce with top-tier enterprise hardware while simplifying procurement and lifecycle management."
+    },
+    "Accounts Payable": {
+        keywords: ["Invoice Automation", "B2B Payments", "Vendor Management", "AP Automation", "ERP Sync"],
+        expertise: ["Financial Workflows", "Audit Compliance", "Cash Flow Optimization", "Software Integration", "Tax Reporting"],
+        features: ["Automated Invoice Capture", "Global Payment Rails", "Vendor Self-Service Portal", "Real-time ERP Sync", "Fraud Detection Engine"],
+        benefits: "Streamline your financial operations and reduce manual overhead with automated, compliant AP workflows."
+    },
+    "Cloud Storage": {
+        keywords: ["Object Storage", "Block Storage", "Cloud Backup", "S3 Compatible", "Data Sovereignty"],
+        expertise: ["Storage Architecture", "Backup Strategy", "Disaster Recovery", "Cost Tiering", "Compliance Auditing"],
+        features: ["Scalable S3-Compatible Ops", "Immutable Backup Copies", "Multi-Region Redundancy", "Hot/Cold Data Tiering", "Enterprise Encryption"],
+        benefits: "Protect your data with infinitely scalable, highly durable cloud storage designed for performance and compliance."
+    },
+    "UCaaS": {
+        keywords: ["Omnichannel", "Video Conferencing", "Cloud PBX", "Team Messaging", "API Integration"],
+        expertise: ["Global Voice Deployment", "Networking QoS", "Integration Strategy", "SLA Management", "Hybrid Work Enablement"],
+        features: ["Unified Communications App", "High-Definition Video", "Global PSTN Connectivity", "CRM/Teams Integration", "Advanced Analytics Hub"],
+        benefits: "Unify your business communication into a single, high-reliability platform that empowers collaboration anywhere."
     }
 };

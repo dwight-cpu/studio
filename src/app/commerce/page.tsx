@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo, Suspense, useEffect } from "react";
@@ -12,7 +13,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ShoppingCart, Search, Star, ArrowRight, Sparkles, Filter, SlidersHorizontal, ChevronDown, CheckCircle2, LayoutGrid, List, Info, X, Loader2, PanelsTopLeft, Layers, ChevronsUpDown, ChevronsDownUp, Edit } from 'lucide-react';
+import { ShoppingCart, Search, Star, ArrowRight, Sparkles, Filter, SlidersHorizontal, ChevronDown, CheckCircle2, LayoutGrid, List, Info, X, Loader2, PanelsTopLeft, Layers, ChevronsUpDown, ChevronsDownUp, Edit, Calculator } from 'lucide-react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { useCart, type CartItem } from "@/context/cart-context";
 import { allGeneratedServices, getCompanyLogoUrl, slugify, buildDynamicService } from "@/lib/providers";
@@ -27,12 +28,10 @@ import { useToast } from "@/hooks/use-toast";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
 import { motion, AnimatePresence } from 'framer-motion';
-import { configuratorData } from '@/lib/service-configurators';
 import { AdvertisementCard } from "@/components/advertisement-card";
 import { Slider } from "@/components/ui/slider";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { BrandIdentity } from "@/components/brand-identity";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/context/language-context";
@@ -81,7 +80,6 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled, onEditL
                                 </CardTitle>
                             </Link>
                         </div>
-                        {/* High-fidelity identity fitting for Marketplace Grid */}
                         <BrandIdentity name={seller.name} logoPath={logoPath} logoUrl={logoUrl} size="sm" className="mt-1 shrink-0 shadow-sm" />
                     </div>
                     <div className="flex items-center gap-2 text-sm">
@@ -162,7 +160,6 @@ function ServiceRow({ service, onSelect, isSelected, selectionDisabled, onEditLo
                 </Button>
             )}
             <CardContent className="p-5 flex flex-col sm:flex-row items-center gap-6">
-                {/* Generous identity frame for Marketplace List view */}
                 <BrandIdentity name={seller.name} logoPath={logoPath} logoUrl={logoUrl} size="md" className="shrink-0" />
                 <div className="flex-grow min-w-0 text-center sm:text-left">
                     <div className="flex flex-wrap justify-center sm:justify-start items-center gap-3 mb-1.5">
@@ -235,10 +232,10 @@ function FilterSidebar({
                     )}
                 </h3>
                 <Select value={selectedCategory || 'all'} onValueChange={onCategoryChange}>
-                    <SelectTrigger className="w-full h-11 font-bold text-xs uppercase tracking-widest border-border bg-white shadow-sm" aria-label="Select Infrastructure Domain">
+                    <SelectTrigger className="w-full h-11 font-bold text-xs uppercase tracking-widest border-border bg-white shadow-sm">
                         <SelectValue placeholder="All Categories" />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="max-h-[400px]">
                         <SelectItem value="all">All Domains ({totalCount})</SelectItem>
                         {categories.filter(c => c !== 'all').map(cat => (
                             <SelectItem key={cat} value={cat}>{cat}</SelectItem>
@@ -388,7 +385,7 @@ export default function CommercePage() {
             'voip': ['desk phones', 'managed pbx', 'ucaas', 'voip solutions'],
             'security': ['firewall', 'mdr', 'xdr', 'cloud security services (sse)', 'managed security services'],
             'internet': ['broadband', 'internet access', 'internet aggregators', 'sd-wan'],
-            'storage': ['neo cloud providers', 'cloud hosting services (iaas & paas)', 'data center services'],
+            'storage': ['neo cloud providers', 'cloud hosting services (iaas & paas)', 'data center services', 'cloud storage'],
         };
 
         let scoredResults = combinedCatalog.map(service => {
@@ -480,10 +477,12 @@ export default function CommercePage() {
     }
   };
 
-  const configuratorCategories = useMemo(() => Object.keys(configuratorData).sort().map(name => ({
-      name: name,
-      slug: slugify(name),
-  })), []);
+  const allCategoriesList = useMemo(() => {
+      return uniqueCategories.filter(c => c !== 'all').map(name => ({
+          name,
+          slug: slugify(name)
+      }));
+  }, [uniqueCategories]);
 
   const suggestedCategories = uniqueCategories.filter(c => c !== 'all').slice(0, 4);
 
@@ -513,24 +512,24 @@ export default function CommercePage() {
                                 {t.buttons.smartMatch}
                             </Link>
                         </Button>
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button variant="outline" className="h-12 px-8 gap-3 border-border bg-white hover:bg-muted font-black uppercase tracking-widest text-xs shadow-md rounded-xl">
-                                    <SlidersHorizontal className="h-5 w-5 text-cyan-600" aria-hidden="true" />
-                                    {t.buttons.launchWizard}
-                                    <ChevronDown className="h-4 w-4 opacity-50" aria-hidden="true" />
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="start" className="w-[320px] max-h-[400px] overflow-y-auto shadow-2xl p-2 rounded-2xl">
-                                <DropdownMenuLabel className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60 px-3 py-3">{t.marketplace.quickJump}</DropdownMenuLabel>
-                                <DropdownMenuSeparator />
-                                {configuratorCategories.map(({ name, slug }) => (
-                                    <DropdownMenuItem key={name} asChild className="text-sm font-bold uppercase tracking-wider h-11 px-3 rounded-xl cursor-pointer">
-                                        <Link href={`/configure/${slug}`}>{name}</Link>
-                                    </DropdownMenuItem>
-                                ))}
-                            </DropdownMenuContent>
-                        </DropdownMenu>
+                        
+                        <div className="w-[320px]">
+                            <Select onValueChange={(slug) => router.push(`/configure/${slug}`)}>
+                                <SelectTrigger className="h-12 px-6 gap-3 border-border bg-white hover:bg-muted font-black uppercase tracking-widest text-[10px] shadow-md rounded-xl">
+                                    <div className="flex items-center gap-2">
+                                        <SlidersHorizontal className="h-4 w-4 text-cyan-600" />
+                                        {t.buttons.launchWizard}
+                                    </div>
+                                </SelectTrigger>
+                                <SelectContent className="max-h-[400px]">
+                                    {allCategoriesList.map(({ name, slug }) => (
+                                        <SelectItem key={name} value={slug} className="text-xs font-bold uppercase tracking-wider py-3">
+                                            {name}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
                     </div>
                 </div>
                 <div className="relative h-48 md:h-full w-full md:col-span-5 opacity-40 md:opacity-100 md:border-l-2 border-border">
