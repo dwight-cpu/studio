@@ -29,11 +29,10 @@ interface BrandIdentityProps {
 
 /**
  * Expanded size map optimized for high-visibility corporate identities.
- * Adjusted to ensure logos feel "large" and professional within their outlines.
  */
 const sizeMap = {
     xs: 'h-6 w-6',
-    sm: 'h-12 w-12 sm:h-12 sm:w-16', // Increased for better marketplace visibility
+    sm: 'h-12 w-12 sm:h-12 sm:w-16', 
     md: 'h-16 w-24 md:h-20 md:w-32',
     lg: 'h-24 w-36 md:h-32 md:w-48',
     xl: 'h-32 w-48 md:h-40 md:w-64',
@@ -42,9 +41,7 @@ const sizeMap = {
 
 /**
  * High-fidelity component for consistent provider branding.
- * Optimized to fit logos of all shapes and sizes within their designated frames.
- * Hardened with global caching and referrer-stripping for reliable loading.
- * Maximum fit achieved by removing internal padding.
+ * Optimized for maximum frame usage and minimal background overhead during navigation.
  */
 export function BrandIdentity({ 
     name, 
@@ -68,6 +65,9 @@ export function BrandIdentity({
     // Resolution Priority: Custom URL (Firestore) -> Cloud Storage -> Prop URL (Default)
     const finalUrl = customIdentity?.customLogoUrl || storageUrl || logoUrl;
 
+    // Fast-track cache resolution
+    const cachedUrl = globalVisualCache[name];
+
     // Synchronize with the global visual cache to prevent flickers during navigation
     useEffect(() => {
         if (finalUrl && finalUrl !== logoUrl) {
@@ -75,33 +75,33 @@ export function BrandIdentity({
         }
     }, [finalUrl, logoUrl, name]);
 
-    // Use cached URL if the current fetch is still pending or momentarily null
-    const displayUrl = finalUrl || globalVisualCache[name];
-
-    const initials = useMemo(() => getBrandInitials(name, size === 'sm' ? 8 : 20), [name, size]);
-    const brandGradient = useMemo(() => getBrandColor(name), [name]);
-
     // Anti-flicker: Reset error/load state if the URL actually changes
     useEffect(() => {
         setHasError(false);
         setIsImageLoaded(false);
-    }, [displayUrl]);
+    }, [finalUrl]);
 
-    // Safety Failsafe: 30s timeout for high-res corporate assets
+    // Safety Failsafe: Optimized timeout for high-res corporate assets
     useEffect(() => {
         let timeoutId: NodeJS.Timeout;
-        if (displayUrl && !isImageLoaded && !hasError) {
+        const targetUrl = finalUrl || cachedUrl;
+        
+        if (targetUrl && !isImageLoaded && !hasError) {
             timeoutId = setTimeout(() => {
                 if (!isImageLoaded) {
                     setHasError(true);
                 }
-            }, 30000);
+            }, 15000); // Efficient 15s timeout
         }
         return () => clearTimeout(timeoutId);
-    }, [displayUrl, isImageLoaded, hasError]);
+    }, [finalUrl, cachedUrl, isImageLoaded, hasError]);
 
+    const displayUrl = finalUrl || cachedUrl;
     const isLoading = (isStorageLoading || isIdentityLoading) && !isImageLoaded && !hasError && !displayUrl;
     const noUrl = !displayUrl && !isLoading;
+
+    const initials = useMemo(() => getBrandInitials(name, size === 'sm' ? 8 : 20), [name, size]);
+    const brandGradient = useMemo(() => getBrandColor(name), [name]);
 
     if (isLoading) {
         return (
@@ -115,19 +115,7 @@ export function BrandIdentity({
         const getFontSizeClass = () => {
             const length = initials.length;
             if (size === 'xs') return length > 2 ? 'text-[5px]' : 'text-[8px]';
-            if (size === 'sm') {
-                if (length > 10) return 'text-[5px] tracking-tighter';
-                if (length > 6) return 'text-[7px] tracking-tight';
-                return 'text-[9px]';
-            }
-            if (size === 'md') {
-                if (length > 15) return 'text-[7px] tracking-tighter';
-                if (length > 12) return 'text-[9px] tracking-tighter';
-                if (length > 8) return 'text-[11px] tracking-tight';
-                return 'text-[13px]';
-            }
-            if (size === 'lg') return length > 12 ? 'text-[12px]' : 'text-[16px]';
-            if (size === 'xl') return length > 12 ? 'text-[16px]' : 'text-[20px]';
+            if (size === 'sm') return length > 10 ? 'text-[5px]' : 'text-[9px]';
             return 'text-[12px]';
         };
 
@@ -164,14 +152,13 @@ export function BrandIdentity({
             )}
             
             {!isVettedStorage ? (
-                /* Standard img tag with no-referrer policy to bypass corporate hotlink protection */
                 <img 
                     src={displayUrl!} 
                     alt={`${name} logo`} 
                     referrerPolicy="no-referrer"
                     crossOrigin="anonymous"
                     className={cn(
-                        "h-full w-full object-contain p-0 transition-all duration-500", // Zero padding for maximum fit
+                        "h-full w-full object-contain p-0 transition-all duration-500",
                         grayscale ? "filter grayscale group-hover:grayscale-0" : "",
                         !isImageLoaded ? "opacity-0 scale-95" : "opacity-100 scale-100"
                     )}
@@ -179,13 +166,12 @@ export function BrandIdentity({
                     onError={() => setHasError(true)}
                 />
             ) : (
-                /* Next.js Image for vetted cloud storage assets */
                 <Image 
                     src={displayUrl!} 
                     alt={name} 
                     fill
                     className={cn(
-                        "object-contain p-0 transition-all duration-500", // Zero padding for maximum fit
+                        "object-contain p-0 transition-all duration-500",
                         grayscale ? "filter grayscale group-hover:grayscale-0" : "",
                         !isImageLoaded ? "opacity-0 scale-95" : "opacity-100 scale-100"
                     )} 

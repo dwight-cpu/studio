@@ -15,6 +15,7 @@ import { useUser } from '@/firebase';
 import { cn } from '@/lib/utils';
 import { useAssistant } from './assistant-context';
 import { useToast } from '@/hooks/use-toast';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 function getTtsText(content: AssistantMessage['content']): string {
   return content
@@ -66,6 +67,7 @@ export function AssistantChatWindow() {
   const router = useRouter();
   const { user } = useUser();
   const { toast } = useToast();
+  const isMobile = useIsMobile();
   
   const constraintsRef = useRef(null);
   const dragControls = useDragControls();
@@ -264,12 +266,12 @@ export function AssistantChatWindow() {
 
   return (
     <>
-      <div ref={constraintsRef} className="fixed inset-0 pointer-events-none z-40" aria-hidden="true" />
+      <div ref={constraintsRef} className="fixed inset-0 pointer-events-none z-[60]" aria-hidden="true" />
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            drag
-            dragListener={false}
+            drag={!isMobile}
+            dragListener={!isMobile}
             dragControls={dragControls}
             dragConstraints={constraintsRef}
             dragMomentum={false}
@@ -278,7 +280,8 @@ export function AssistantChatWindow() {
             exit={{ opacity: 0, y: 20 }}
             transition={{ duration: 0.2 }}
             className={cn(
-              "fixed bottom-6 right-6 z-50",
+              "fixed right-6 z-[70]",
+              isMobile ? "bottom-24" : "bottom-6",
               isExpanded ? "w-[90vw] max-w-[800px] h-[80vh]" : "w-full max-w-md h-[70vh] max-h-[600px]"
             )}
             role="dialog"
@@ -286,12 +289,14 @@ export function AssistantChatWindow() {
           >
             <Card className="w-full h-full flex flex-col shadow-2xl overflow-hidden border-2 border-primary/10">
               <motion.div
-                onPointerDown={(e) => dragControls.start(e)}
-                className="cursor-grab active:cursor-grabbing bg-muted/30 border-b relative"
+                onPointerDown={(e) => !isMobile && dragControls.start(e)}
+                className={cn("bg-muted/30 border-b relative", !isMobile && "cursor-grab active:cursor-grabbing")}
               >
-                <div className="absolute top-1 left-1/2 -translate-x-1/2 opacity-20" aria-hidden="true">
-                    <GripHorizontal className="h-4 w-4" />
-                </div>
+                {!isMobile && (
+                    <div className="absolute top-1 left-1/2 -translate-x-1/2 opacity-20" aria-hidden="true">
+                        <GripHorizontal className="h-4 w-4" />
+                    </div>
+                )}
                 <CardHeader className="flex-row items-center justify-between py-4">
                   <div className="flex items-center gap-3">
                       <div className="bg-primary/10 p-2 rounded-xl">
@@ -368,7 +373,7 @@ export function AssistantChatWindow() {
               <CardFooter className="p-4 bg-muted/10 border-t">
                 <div className="relative w-full flex items-center gap-2">
                   <Input
-                    placeholder="Ask about a service or to compare categories..."
+                    placeholder="Ask about a service..."
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleSend()}
@@ -416,21 +421,26 @@ const AvatarIcon = ({ children, className }: { children: React.ReactNode, classN
 export function FloatingWidgetButton() {
   const { isOpen, setOpen } = useAssistant();
   const constraintsRef = useRef(null);
+  const isMobile = useIsMobile();
 
   return (
     <>
-      <div ref={constraintsRef} className="fixed inset-0 pointer-events-none z-40" aria-hidden="true" />
+      <div ref={constraintsRef} className="fixed inset-0 pointer-events-none z-[60]" aria-hidden="true" />
       <AnimatePresence>
         {!isOpen && (
           <motion.div
-            drag
+            drag={!isMobile}
             dragConstraints={constraintsRef}
             dragMomentum={false}
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.8 }}
             transition={{ duration: 0.3 }}
-            className="fixed bottom-6 right-6 z-50 cursor-grab active:cursor-grabbing"
+            className={cn(
+                "fixed right-6 z-[70]",
+                isMobile ? "bottom-24" : "bottom-6",
+                !isMobile && "cursor-grab active:cursor-grabbing"
+            )}
           >
             <Button
               size="icon"
