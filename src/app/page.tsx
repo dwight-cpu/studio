@@ -1,4 +1,3 @@
-
 'use client';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -61,16 +60,15 @@ export default function HomePage() {
   const { language } = useLanguage();
   const t = translations[language];
 
-  // Standardized Partner List synchronized with the global identity ledger
   const partnerLogos = useMemo(() => [
     { name: 'Cisco', url: getCompanyLogoUrl('Cisco') },
     { name: 'AWS', url: getCompanyLogoUrl('AWS') },
     { name: 'Microsoft Azure', url: getCompanyLogoUrl('Microsoft Azure') },
     { name: 'Google Cloud', url: getCompanyLogoUrl('Google Cloud') },
-    { name: 'CrowdStrike Falcon Complete', url: getCompanyLogoUrl('CrowdStrike') },
-    { name: 'Palo Alto Networks NGFW', url: getCompanyLogoUrl('Palo Alto Networks') },
-    { name: 'Verizon Wireless', url: getCompanyLogoUrl('Verizon') },
-    { name: 'IBM Consulting', url: getCompanyLogoUrl('IBM') },
+    { name: 'CrowdStrike', url: getCompanyLogoUrl('CrowdStrike') },
+    { name: 'Palo Alto Networks', url: getCompanyLogoUrl('Palo Alto Networks') },
+    { name: 'Verizon', url: getCompanyLogoUrl('Verizon') },
+    { name: 'IBM', url: getCompanyLogoUrl('IBM') },
   ], []);
 
   const whyUsItems = useMemo(() => [
@@ -137,7 +135,7 @@ export default function HomePage() {
 
   const { data: categoriesFromDB, isLoading: isLoadingCategories } = useCollection<HomepageFeaturedCategory>(categoriesQuery);
   const { data: testimonialsFromDB, isLoading: isLoadingTestimonials } = useCollection<Testimonial>(testimonialsQuery);
-  const { data: partnerImageData, isLoading: isLoadingPartner } = useDoc<HomepageContent>(partnerImageQuery);
+  const { data: partnerImageData } = useDoc<HomepageContent>(partnerImageQuery);
 
   const featuredCategories = useMemo(() => {
     const list = (categoriesFromDB && categoriesFromDB.length > 0)
@@ -149,13 +147,6 @@ export default function HomePage() {
   const testimonials = (testimonialsFromDB && testimonialsFromDB.length > 0)
     ? testimonialsFromDB
     : defaultTestimonials;
-
-  const defaultPartnerImage = {
-    imageUrl: "https://images.unsplash.com/photo-1521791136064-7986c2920216?q=80&w=1470&auto=format&fit=crop",
-    imageHint: "business partnership meeting"
-  };
-
-  const partnerContent = partnerImageData || defaultPartnerImage;
 
   const isUserAdmin = user && !user.isAnonymous && (profile?.role === 'Admin' || user.email === 'dwight@volicron.com');
 
@@ -181,13 +172,11 @@ export default function HomePage() {
                     {t.hero.subheadline}
                 </p>
 
-                {/* Enhanced Operational Guide - Buttons moved above icons */}
                 <div className="py-6 space-y-8 border-t border-border/50">
                     <h2 className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/70 flex items-center gap-2">
                         <ArrowRight className="h-3.5 w-3.5" /> {t.howItWorks.title}
                     </h2>
 
-                    {/* Primary CTA Buttons - Positioned directly below roadmap title */}
                     <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
                         <Button asChild size="lg" className="h-14 px-8 text-[11px] font-black uppercase tracking-widest shadow-lg shadow-primary/20 w-full sm:w-auto">
                             <Link href="/commerce">
@@ -201,7 +190,6 @@ export default function HomePage() {
                         </Button>
                     </div>
 
-                    {/* Roadmap Icons Section - Now Interactive */}
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
                         {howItWorksSteps.map((step, i) => (
                             <Link key={i} href={step.href} className="flex flex-col gap-4 group/step hover:translate-y-[-2px] transition-all duration-300">
@@ -311,7 +299,7 @@ export default function HomePage() {
           </Card>
       </section>
 
-      {/* Trust Bar - Standardized Identifiers applied for reliable propagation */}
+      {/* Trust Bar */}
       <section className="bg-muted/30 py-12 -mx-4 md:-mx-8 border-y-2 border-border overflow-hidden">
         <div className="container mx-auto px-4 text-center">
             <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground mb-8 opacity-80">

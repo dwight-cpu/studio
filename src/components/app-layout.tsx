@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { Suspense } from 'react';
@@ -116,19 +115,6 @@ function Header() {
       { href: '/demos', label: t.nav.demos, icon: Video },
     ];
 
-    if (isUserLoading) {
-        return (
-            <header className="flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-xl px-4 lg:px-6 sticky top-0 z-30 lg:h-24">
-                 <div className="flex items-center gap-4">
-                    <SidebarTrigger className="lg:hidden" />
-                    <Link href="/" className="lg:hidden hover:opacity-80 transition-opacity">
-                        <CompanyLogo />
-                    </Link>
-                 </div>
-            </header>
-        )
-    }
-
   return (
     <header className="flex h-16 items-center gap-2 sm:gap-4 border-b bg-background/80 backdrop-blur-xl px-2 sm:px-4 lg:px-8 sticky top-0 z-30 lg:h-24">
       <div className="flex items-center gap-2 sm:gap-4">
@@ -144,7 +130,7 @@ function Header() {
             key={item.href} 
             href={item.href} 
             className={cn(
-              "text-[10px] font-black uppercase tracking-[0.2em] transition-all hover:text-primary hover:translate-y-[-1px]",
+              "text-[11px] font-black uppercase tracking-[0.2em] transition-all hover:text-primary hover:translate-y-[-1px]",
               pathname === item.href ? "text-primary" : "text-foreground/80"
             )}
           >
@@ -155,7 +141,7 @@ function Header() {
         <Link 
             href="/about" 
             className={cn(
-              "text-[10px] font-black uppercase tracking-[0.2em] transition-all hover:text-primary",
+              "text-[11px] font-black uppercase tracking-[0.2em] transition-all hover:text-primary",
               pathname === "/about" ? "text-primary" : "text-foreground/80"
             )}
         >
@@ -174,7 +160,7 @@ function Header() {
                         {cartItems.reduce((acc, item) => acc + item.quantity, 0)}
                     </span>
                 )}
-                <span className="hidden md:inline text-[10px] font-black uppercase tracking-widest text-foreground/80">{t.nav.portfolio}</span>
+                <span className="hidden md:inline text-[11px] font-black uppercase tracking-widest text-foreground/80">{t.nav.portfolio}</span>
             </Link>
         </Button>
 
@@ -187,8 +173,8 @@ function Header() {
                         <AvatarFallback className="font-bold text-[10px]">{getInitials(user.displayName || user.email || '')}</AvatarFallback>
                     </Avatar>
                     <div className="flex flex-col items-start text-left hidden md:flex">
-                        <span className="text-[10px] font-black uppercase tracking-widest line-clamp-1">{user.displayName?.split(' ')[0]}</span>
-                        <span className="text-[9px] font-bold text-muted-foreground/80 uppercase tracking-[0.1em]">{profile?.role || 'User'}</span>
+                        <span className="text-[11px] font-black uppercase tracking-widest line-clamp-1">{user.displayName?.split(' ')[0]}</span>
+                        <span className="text-[10px] font-bold text-muted-foreground/80 uppercase tracking-[0.1em]">{profile?.role || 'User'}</span>
                     </div>
                 </Button>
             </DropdownMenuTrigger>
@@ -206,28 +192,28 @@ function Header() {
                 <DropdownMenuItem asChild className="h-11 rounded-lg">
                   <Link href="/profile">
                     <User className="mr-3 h-4 w-4 text-primary" />
-                    <span className="text-[10px] font-black uppercase tracking-widest">{t.profile.title}</span>
+                    <span className="text-[11px] font-black uppercase tracking-widest">{t.profile.title}</span>
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild className="h-11 rounded-lg">
                   <Link href="/dashboard">
                     <LayoutDashboard className="mr-3 h-4 w-4 text-primary" />
-                    <span className="text-[10px] font-black uppercase tracking-widest">{t.nav.dashboard}</span>
+                    <span className="text-[11px] font-black uppercase tracking-widest">{t.nav.dashboard}</span>
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleLogout} className="h-11 rounded-lg text-destructive focus:text-destructive focus:bg-destructive/10">
                     <LogOut className="mr-3 h-4 w-4" />
-                    <span className="text-[10px] font-black uppercase tracking-widest">{t.nav.logout}</span>
+                    <span className="text-[11px] font-black uppercase tracking-widest">{t.nav.logout}</span>
                 </DropdownMenuItem>
             </DropdownMenuContent>
             </DropdownMenu>
         ) : (
             <div className="flex items-center gap-1 sm:gap-2">
-                <Button asChild variant="ghost" className="h-9 sm:h-10 px-2 sm:px-4 text-[10px] font-black uppercase tracking-widest">
+                <Button asChild variant="ghost" className="h-9 sm:h-10 px-2 sm:px-4 text-[11px] font-black uppercase tracking-widest">
                     <Link href="/login">{t.nav.login}</Link>
                 </Button>
-                <Button asChild className="h-9 sm:h-10 px-3 sm:px-6 text-[10px] font-black uppercase tracking-widest shadow-lg shadow-primary/20">
+                <Button asChild className="h-9 sm:h-10 px-3 sm:px-6 text-[11px] font-black uppercase tracking-widest shadow-lg shadow-primary/20">
                     <Link href="/register">{t.nav.join}</Link>
                 </Button>
             </div>
@@ -320,7 +306,7 @@ function AppSidebarContent() {
                                 >
                                     <Link href={item.href}>
                                         <item.icon className="h-4 w-4" />
-                                        <span className="text-[10px] font-black uppercase tracking-widest">{item.label}</span>
+                                        <span className="text-[11px] font-black uppercase tracking-widest">{item.label}</span>
                                     </Link>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
@@ -342,7 +328,7 @@ function AppSidebarContent() {
                                         >
                                             <Link href={item.href}>
                                                 <item.icon className="h-4 w-4" />
-                                                <span className="text-[10px] font-black uppercase tracking-widest">{item.label}</span>
+                                                <span className="text-[11px] font-black uppercase tracking-widest">{item.label}</span>
                                             </Link>
                                         </SidebarMenuButton>
                                     </SidebarMenuItem>
@@ -361,7 +347,7 @@ function AppSidebarContent() {
                                 >
                                     <Link href={item.href}>
                                         <item.icon className="h-4 w-4" />
-                                        <span className="text-[10px] font-black uppercase tracking-widest">{item.label}</span>
+                                        <span className="text-[11px] font-black uppercase tracking-widest">{item.label}</span>
                                     </Link>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
@@ -378,7 +364,7 @@ function AppSidebarContent() {
                                 >
                                     <Link href={item.href}>
                                         <item.icon className="h-4 w-4" />
-                                        <span className="text-[10px] font-black uppercase tracking-widest">{item.label}</span>
+                                        <span className="text-[11px] font-black uppercase tracking-widest">{item.label}</span>
                                     </Link>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
@@ -397,7 +383,7 @@ function AppSidebarContent() {
                                         >
                                             <Link href={item.href}>
                                                 <item.icon className="h-4 w-4" />
-                                                <span className="text-[10px] font-black uppercase tracking-widest">{item.label}</span>
+                                                <span className="text-[11px] font-black uppercase tracking-widest">{item.label}</span>
                                             </Link>
                                         </SidebarMenuButton>
                                     </SidebarMenuItem>
@@ -416,14 +402,14 @@ function AppSidebarContent() {
                             className="h-14 bg-primary/10 text-primary hover:bg-primary/20 hover:text-primary rounded-2xl mb-2"
                         >
                             <Bot className="h-6 w-6" />
-                            <span className="text-[10px] font-black uppercase tracking-[0.2em]">{t.buttons.consult}</span>
+                            <span className="text-[11px] font-black uppercase tracking-[0.2em]">{t.buttons.consult}</span>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                     {user && !user.isAnonymous ? (
                         <SidebarMenuItem>
                             <SidebarMenuButton onClick={handleLogout} className="h-11 rounded-xl text-muted-foreground/60">
                                 <LogOut className="h-4 w-4" />
-                                <span className="text-[10px] font-black uppercase tracking-widest">{t.nav.logout}</span>
+                                <span className="text-[11px] font-black uppercase tracking-widest">{t.nav.logout}</span>
                             </SidebarMenuButton>
                         </SidebarMenuItem>
                     ) : (
@@ -432,7 +418,7 @@ function AppSidebarContent() {
                                 <SidebarMenuButton asChild onClick={handleLinkClick} tooltip="Login" className="h-11 justify-center bg-muted/50 rounded-xl shadow-sm border border-border">
                                     <Link href="/login">
                                         <LogIn className="h-4 w-4" />
-                                        <span className="text-[10px] font-black uppercase tracking-widest">{t.nav.login}</span>
+                                        <span className="text-[11px] font-black uppercase tracking-widest">{t.nav.login}</span>
                                     </Link>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
@@ -440,7 +426,7 @@ function AppSidebarContent() {
                                 <SidebarMenuButton asChild onClick={handleLinkClick} tooltip="Register" className="h-11 justify-center bg-primary rounded-xl text-primary-foreground shadow-sm">
                                     <Link href="/register">
                                         <UserPlus className="h-4 w-4" />
-                                        <span className="text-[10px] font-black uppercase tracking-widest">{t.nav.join}</span>
+                                        <span className="text-[11px] font-black uppercase tracking-widest">{t.nav.join}</span>
                                     </Link>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
