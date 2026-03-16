@@ -8,11 +8,9 @@ import { Loader2 } from 'lucide-react';
 /**
  * High-performance Branding Component.
  * Optimized for maximum velocity by prioritizing static URLs and eliminating per-instance network lookups.
- * This resolves the 10-15 second navigation lag caused by simultaneous Firestore/Storage storms.
  */
 interface BrandIdentityProps {
     name: string;
-    logoPath?: string;
     logoUrl?: string; 
     size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'custom';
     className?: string;
@@ -40,19 +38,15 @@ export function BrandIdentity({
     const [hasError, setHasError] = useState(false);
     const [isImageLoaded, setIsImageLoaded] = useState(false);
     
-    // In high-velocity list views (Marketplace/Demos), we use the provided logoUrl directly
-    // to avoid triggering 400+ background Firestore/Storage requests simultaneously.
-    const resolvedUrl = logoUrl;
-
     useEffect(() => {
         setHasError(false);
         setIsImageLoaded(false);
-    }, [resolvedUrl]);
+    }, [logoUrl]);
 
     const initials = useMemo(() => getBrandInitials(name, 20), [name]);
     const brandGradient = useMemo(() => getBrandColor(name), [name]);
 
-    if (hasError || !resolvedUrl) {
+    if (hasError || !logoUrl) {
         const getFontSizeClass = () => {
             if (size === 'xs') return 'text-[6px]';
             if (size === 'sm') return 'text-[8px]';
@@ -90,7 +84,7 @@ export function BrandIdentity({
             )}
             
             <img 
-                src={resolvedUrl} 
+                src={logoUrl} 
                 alt={name} 
                 className={cn(
                     "h-full w-full object-contain p-0 transition-all duration-500",

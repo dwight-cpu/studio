@@ -21,7 +21,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useDebounce } from 'use-debounce';
 import { BackButton } from "@/components/back-button";
 import { CartControls } from "@/components/cart-controls";
-import type { Service } from "@/lib/types";
+import type { Service, CompanyIdentity } from "@/lib/types";
 import { ComparisonToolbar } from "@/components/comparison-toolbar";
 import { useToast } from "@/hooks/use-toast";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -40,7 +40,23 @@ import { collection } from "firebase/firestore";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { LogoEditDialog } from "@/components/admin/logo-edit-dialog";
 
-function ServiceCard({ service, onSelect, isSelected, selectionDisabled, onEditLogo, isAdmin }: { service: Service; onSelect: () => void; isSelected: boolean; selectionDisabled: boolean; onEditLogo: (s: Service) => void; isAdmin: boolean; }) {
+function ServiceCard({ 
+    service, 
+    onSelect, 
+    isSelected, 
+    selectionDisabled, 
+    onEditLogo, 
+    isAdmin,
+    customLogoUrl 
+}: { 
+    service: Service; 
+    onSelect: () => void; 
+    isSelected: boolean; 
+    selectionDisabled: boolean; 
+    onEditLogo: (s: Service) => void; 
+    isAdmin: boolean;
+    customLogoUrl?: string;
+}) {
     const { seller, title, price, priceModel, id, logoUrl, rating, reviews, features } = service;
 
     const cartItem: CartItem = {
@@ -79,7 +95,7 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled, onEditL
                                 </CardTitle>
                             </Link>
                         </div>
-                        <BrandIdentity name={seller.name} logoUrl={logoUrl} size="sm" className="mt-1 shrink-0 shadow-sm" />
+                        <BrandIdentity name={seller.name} logoUrl={customLogoUrl || logoUrl} size="sm" className="mt-1 shrink-0 shadow-sm" />
                     </div>
                     <div className="flex items-center gap-2 text-sm">
                         <div className="flex items-center bg-primary/10 px-2 py-0.5 rounded text-primary font-bold" role="status">
@@ -141,7 +157,23 @@ function ServiceCard({ service, onSelect, isSelected, selectionDisabled, onEditL
     );
 }
 
-function ServiceRow({ service, onSelect, isSelected, selectionDisabled, onEditLogo, isAdmin }: { service: Service; onSelect: () => void; isSelected: boolean; selectionDisabled: boolean; onEditLogo: (s: Service) => void; isAdmin: boolean; }) {
+function ServiceRow({ 
+    service, 
+    onSelect, 
+    isSelected, 
+    selectionDisabled, 
+    onEditLogo, 
+    isAdmin,
+    customLogoUrl 
+}: { 
+    service: Service; 
+    onSelect: () => void; 
+    isSelected: boolean; 
+    selectionDisabled: boolean; 
+    onEditLogo: (s: Service) => void; 
+    isAdmin: boolean;
+    customLogoUrl?: string;
+}) {
     const { seller, title, price, priceModel, id, logoUrl, rating } = service;
     const cartItem: CartItem = { id, name: title, provider: seller.name, price, quantity: 1, logoPath: service.logoPath, logoHint: seller.name };
 
@@ -158,7 +190,7 @@ function ServiceRow({ service, onSelect, isSelected, selectionDisabled, onEditLo
                 </Button>
             )}
             <CardContent className="p-5 flex flex-col sm:flex-row items-center gap-6">
-                <BrandIdentity name={seller.name} logoUrl={logoUrl} size="md" className="shrink-0" />
+                <BrandIdentity name={seller.name} logoUrl={customLogoUrl || logoUrl} size="md" className="shrink-0" />
                 <div className="flex-grow min-w-0 text-center sm:text-left">
                     <div className="flex flex-wrap justify-center sm:justify-start items-center gap-3 mb-1.5">
                         <Badge variant="outline" className="text-[10px] uppercase h-auto py-1 font-black border-border text-primary tracking-widest">
@@ -235,7 +267,7 @@ function FilterSidebar({
                     <SelectTrigger className="w-full h-11 font-black text-[11px] uppercase tracking-widest border-border bg-white shadow-sm">
                         <SelectValue placeholder="All Categories" />
                     </SelectTrigger>
-                    <SelectContent className="max-h-[400px]">
+                    <SelectContent>
                         <SelectItem value="all" className="text-[11px] font-black uppercase py-2.5">All Domains ({totalCount})</SelectItem>
                         {categories.filter(c => c !== 'all').map(cat => (
                             <SelectItem key={cat} value={cat} className="text-[11px] font-black uppercase py-2.5">{cat}</SelectItem>
@@ -325,6 +357,18 @@ export default function CommercePage() {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [expandedCategories, setExpandedCategories] = useState<string[]>([]);
   const [editingProvider, setEditingProvider] = useState<Service | null>(null);
+
+  // Fetch all company identities ONCE to avoid per-instance network storm
+  const identitiesQuery = useMemoFirebase(() => (firestore ? collection(firestore, 'companies') : null), [firestore]);
+  const { data: companyIdentities } = useCollection<CompanyIdentity>(identitiesQuery);
+
+  const identityMap = useMemo(() => {
+      const map = new Map<string, string>();
+      companyIdentities?.forEach(id => {
+          if (id.customLogoUrl) map.set(id.id, id.customLogoUrl);
+      });
+      return map;
+  }, [companyIdentities]);
 
   const handleCategoryChange = (val: string) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -460,22 +504,22 @@ export default function CommercePage() {
                         {t.marketplace.subtitle}
                     </p>
                     <div className="flex flex-wrap gap-4">
-                        <Button asChild variant="outline" className="h-12 px-8 gap-3 border-border bg-white hover:bg-muted font-black uppercase tracking-widest text-[11px] shadow-md rounded-xl">
+                        <Button asChild size="lg" className="h-14 px-8 gap-3 font-black uppercase tracking-widest text-[11px] shadow-lg rounded-xl">
                             <Link href="/match">
-                                <Sparkles className="h-5 w-5 text-indigo-600" />
+                                <Sparkles className="h-5 w-5 text-indigo-200" />
                                 {t.buttons.smartMatch}
                             </Link>
                         </Button>
                         
                         <div className="w-[320px]">
                             <Select onValueChange={(slug) => router.push(`/configure/${slug}`)}>
-                                <SelectTrigger className="h-12 px-6 gap-3 border-border bg-white hover:bg-muted font-black uppercase tracking-widest text-[11px] shadow-md rounded-xl">
+                                <SelectTrigger className="h-14 px-6 gap-3 border-border bg-white hover:bg-muted font-black uppercase tracking-widest text-[11px] shadow-md rounded-xl">
                                     <div className="flex items-center gap-2">
-                                        <SlidersHorizontal className="h-4 w-4 text-cyan-600" />
+                                        <SlidersHorizontal className="h-4 w-4 text-primary" />
                                         {t.buttons.launchWizard}
                                     </div>
                                 </SelectTrigger>
-                                <SelectContent className="max-h-[400px]">
+                                <SelectContent>
                                     {allCategoriesList.map(({ name, slug }) => (
                                         <SelectItem key={name} value={slug} className="text-[11px] font-black uppercase tracking-widest py-3">
                                             {name}
@@ -665,6 +709,9 @@ export default function CommercePage() {
                                             <AnimatePresence mode="popLayout">
                                                 {services.map((service) => {
                                                     const isSelected = selectedServices.some(s => s.id === service.id);
+                                                    const companyId = slugify(service.seller.name);
+                                                    const customLogo = identityMap.get(companyId);
+                                                    
                                                     return viewMode === 'grid' ? (
                                                         <ServiceCard 
                                                             key={service.id} 
@@ -674,6 +721,7 @@ export default function CommercePage() {
                                                             selectionDisabled={selectedServices.length >= 4}
                                                             onEditLogo={setEditingProvider}
                                                             isAdmin={isAdmin}
+                                                            customLogoUrl={customLogo}
                                                         />
                                                     ) : (
                                                         <ServiceRow 
@@ -684,6 +732,7 @@ export default function CommercePage() {
                                                             selectionDisabled={selectedServices.length >= 4}
                                                             onEditLogo={setEditingProvider}
                                                             isAdmin={isAdmin}
+                                                            customLogoUrl={customLogo}
                                                         />
                                                     );
                                                 })}
