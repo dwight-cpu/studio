@@ -1,3 +1,4 @@
+
 'use client';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -46,8 +47,8 @@ function CategoryCard({ category }: { category: { name: string; icon: string; co
                     <div className={cn("p-4 rounded-full mb-4 transition-colors", styles.bg, styles.hoverBg)}>
                         <Icon className={cn("h-8 w-8 transition-colors", styles.icon, "group-hover:text-primary-foreground")} />
                     </div>
-                    <CardTitle className="text-xs sm:text-sm font-bold leading-tight uppercase tracking-wider text-foreground">{category.name}</CardTitle>
-                    <CardDescription className="mt-2 text-[10px] sm:text-xs text-muted-foreground font-semibold uppercase tracking-widest line-clamp-1">{description}</CardDescription>
+                    <CardTitle className="text-[11px] sm:text-xs font-bold leading-tight uppercase tracking-wider text-foreground">{category.name}</CardTitle>
+                    <CardDescription className="mt-2 text-[10px] sm:text-[11px] text-muted-foreground font-semibold uppercase tracking-widest line-clamp-1">{description}</CardDescription>
                 </Card>
             </motion.div>
         </Link>
@@ -169,11 +170,11 @@ export default function HomePage() {
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center px-2 sm:px-4 md:px-0">
             <div className="lg:col-span-5 space-y-6 sm:y-8">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-[10px] sm:text-xs font-bold uppercase tracking-wider">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-[10px] sm:text-[11px] font-black uppercase tracking-widest">
                     <Zap className="h-3 w-3" />
                     {t.hero.eyebrow}
                 </div>
-                <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tighter leading-[1.1] md:leading-[1] text-foreground">
+                <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tighter leading-[1.1] md:leading-[1] text-foreground italic">
                     {t.hero.headline}
                 </h1>
                 <p className="text-sm sm:text-base text-foreground/80 leading-relaxed max-w-xl font-semibold">
@@ -182,18 +183,18 @@ export default function HomePage() {
 
                 {/* Enhanced Operational Guide - Buttons moved above icons */}
                 <div className="py-6 space-y-8 border-t border-border/50">
-                    <h2 className="text-xs font-black uppercase tracking-[0.2em] text-primary/70 flex items-center gap-2">
+                    <h2 className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/70 flex items-center gap-2">
                         <ArrowRight className="h-3.5 w-3.5" /> {t.howItWorks.title}
                     </h2>
 
                     {/* Primary CTA Buttons - Positioned directly below roadmap title */}
                     <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
-                        <Button asChild size="lg" className="h-14 px-8 text-base font-bold shadow-lg shadow-primary/20 w-full sm:w-auto">
+                        <Button asChild size="lg" className="h-14 px-8 text-[11px] font-black uppercase tracking-widest shadow-lg shadow-primary/20 w-full sm:w-auto">
                             <Link href="/commerce">
                                 {t.buttons.getStarted} <ArrowRight className="ml-2 h-4 w-4" />
                             </Link>
                         </Button>
-                        <Button asChild variant="outline" size="lg" className="h-14 px-8 text-base font-bold border-2 bg-white w-full sm:w-auto shadow-sm">
+                        <Button asChild variant="outline" size="lg" className="h-14 px-8 text-[11px] font-black uppercase tracking-widest border-2 bg-white w-full sm:w-auto shadow-sm">
                             <Link href="/match">
                                 {t.buttons.smartMatch}
                             </Link>
@@ -212,8 +213,8 @@ export default function HomePage() {
                                     <step.icon className="h-7 w-7 group-hover/step:scale-110 transition-transform" />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <p className="text-sm font-black uppercase leading-tight tracking-tight text-foreground group-hover/step:text-primary transition-colors">{step.title.split('. ')[1]}</p>
-                                    <p className="text-xs text-muted-foreground font-medium leading-relaxed">{step.description}</p>
+                                    <p className="text-[11px] font-black uppercase leading-tight tracking-tight text-foreground group-hover/step:text-primary transition-colors">{step.title.split('. ')[1]}</p>
+                                    <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest leading-relaxed">{step.description}</p>
                                 </div>
                             </Link>
                         ))}
@@ -230,7 +231,7 @@ export default function HomePage() {
                                 </Avatar>
                             ))}
                         </div>
-                        <div className="text-xs sm:text-sm font-bold uppercase tracking-tight whitespace-nowrap text-foreground">
+                        <div className="text-[10px] sm:text-xs font-black uppercase tracking-widest whitespace-nowrap text-foreground">
                             500+ Businesses trust Letnix
                         </div>
                     </div>
@@ -241,8 +242,8 @@ export default function HomePage() {
                 <div className="bg-white p-4 sm:p-6 md:p-8 rounded-3xl border-2 border-border shadow-xl relative overflow-hidden">
                     <div className="relative z-10 space-y-6">
                         <div className="flex items-center justify-between">
-                            <h2 className="text-lg sm:text-xl font-bold uppercase italic tracking-tight text-foreground">Explore by Domain</h2>
-                            <Button asChild variant="ghost" className="h-8 px-3 text-xs font-bold uppercase tracking-widest text-primary hover:bg-primary/5">
+                            <h2 className="text-lg sm:text-xl font-black uppercase italic tracking-tight text-foreground">Explore by Domain</h2>
+                            <Button asChild variant="ghost" className="h-8 px-3 text-[10px] font-black uppercase tracking-widest text-primary hover:bg-primary/5">
                                 <Link href="/commerce">{t.buttons.viewAll} <ArrowRight className="ml-1.5 h-3 w-3" /></Link>
                             </Button>
                         </div>
@@ -280,7 +281,7 @@ export default function HomePage() {
                   </div>
                   <div className="space-y-2">
                       <h3 className="text-2xl font-black uppercase italic tracking-tight text-foreground">{t.contact.salesInquiry}</h3>
-                      <p className="text-muted-foreground font-semibold text-sm uppercase tracking-widest leading-relaxed">
+                      <p className="text-muted-foreground font-black text-[10px] uppercase tracking-[0.2em] leading-relaxed">
                           {t.contact.salesInquiryDesc}
                       </p>
                   </div>
@@ -299,7 +300,7 @@ export default function HomePage() {
                   </div>
                   <div className="space-y-2">
                       <h3 className="text-2xl font-black uppercase italic tracking-tight text-foreground">{t.contact.techSupport}</h3>
-                      <p className="text-muted-foreground font-semibold text-sm uppercase tracking-widest leading-relaxed">
+                      <p className="text-muted-foreground font-black text-[10px] uppercase tracking-[0.2em] leading-relaxed">
                           {t.contact.techSupportDesc}
                       </p>
                   </div>
@@ -339,8 +340,8 @@ export default function HomePage() {
       {/* Why Us Section */}
       <section className="px-4">
         <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold uppercase italic tracking-tight text-foreground">{t.advantages.title}</h2>
-            <p className="text-foreground/80 text-sm sm:text-lg font-semibold">{t.advantages.subtitle}</p>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black uppercase italic tracking-tight text-foreground">{t.advantages.title}</h2>
+            <p className="text-foreground/80 text-sm sm:text-base font-bold uppercase tracking-widest">{t.advantages.subtitle}</p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8">
             {whyUsItems.map((item, i) => (
@@ -373,8 +374,8 @@ export default function HomePage() {
             <div className="flex justify-center gap-1 opacity-50">
                 {[...Array(5)].map((_, i) => <Star key={i} className="h-4 w-4 text-primary fill-primary" />)}
             </div>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold uppercase italic tracking-tight text-foreground">User Success Stories</h2>
-            <p className="text-foreground/80 text-sm sm:text-lg font-semibold">See how Letnix is accelerating growth for IT teams globally.</p>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black uppercase italic tracking-tight text-foreground">User Success Stories</h2>
+            <p className="text-foreground/80 text-sm sm:text-base font-bold uppercase tracking-widest">See how Letnix is accelerating growth for IT teams globally.</p>
         </div>
          {isLoadingTestimonials ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
@@ -402,7 +403,7 @@ export default function HomePage() {
                               </Avatar>
                               <div className="min-w-0">
                                   <CardTitle className="text-base font-bold truncate text-foreground">{testimonial.name}</CardTitle>
-                                  <CardDescription className="text-xs truncate font-bold uppercase tracking-widest text-primary/70">{testimonial.title}</CardDescription>
+                                  <CardDescription className="text-[10px] truncate font-black uppercase tracking-widest text-primary/70">{testimonial.title}</CardDescription>
                               </div>
                           </CardHeader>
                       </Card>
