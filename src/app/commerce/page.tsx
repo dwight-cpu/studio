@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo, useEffect } from "react";
@@ -81,7 +82,7 @@ function ServiceCard({
                 <CardHeader className="p-5 space-y-3">
                     <div className="flex justify-between items-start gap-3">
                         <div className="space-y-2 min-w-0 flex-1">
-                            <Badge variant="outline" className="text-[10px] h-auto py-1 px-2.5 leading-tight uppercase tracking-widest bg-muted/50 border-border text-primary font-black inline-flex">
+                            <Badge variant="outline" className="text-[11px] h-auto py-1 px-2.5 leading-tight uppercase tracking-widest bg-muted/50 border-border text-primary font-black inline-flex">
                                 {service.category}
                             </Badge>
                             <Link href={`/services/${id}`} className="block">
@@ -268,7 +269,6 @@ export default function CommercePage() {
             </div>
         </Card>
 
-        {/* Sticky Global Navigation Bar */}
         <div className="sticky top-[100px] z-30 flex flex-col gap-4">
             <Card className="p-3 md:p-4 shadow-2xl border-border border-2 backdrop-blur-2xl bg-white/95 rounded-[1.5rem]">
                 <div className="flex flex-col lg:grid lg:grid-cols-12 gap-3 md:gap-6 items-center">

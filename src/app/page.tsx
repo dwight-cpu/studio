@@ -1,10 +1,11 @@
+
 'use client';
 import { useMemo } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Handshake, Search, Sparkles, Globe, UserPlus, ShoppingCart, Zap, ArrowRight, ShieldCheck, Star, Briefcase, MessageSquare } from 'lucide-react';
+import { Handshake, Search, Sparkles, Globe, UserPlus, ShoppingCart, Zap, ArrowRight, ShieldCheck, Star, Briefcase, MessageSquare, DollarSign } from 'lucide-react';
 import { categoryIconMap } from '@/lib/category-icons';
 import { categoryDetails } from '@/lib/category-data';
 import { motion } from 'framer-motion';
@@ -163,7 +164,6 @@ export default function HomePage() {
 
   return (
     <div className="relative flex flex-col gap-16 md:gap-24 pb-16 md:pb-24">
-      {/* Optimized Hero Section */}
       <motion.section
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -252,7 +252,6 @@ export default function HomePage() {
         </div>
       </motion.section>
 
-      {/* Dynamic Operational Channels */}
       <section className="grid md:grid-cols-2 gap-8 px-4">
           <Card className="p-8 border-2 border-border shadow-xl bg-card hover:border-primary/20 transition-all group rounded-[2rem] overflow-hidden relative">
               <div className="absolute top-0 right-0 p-8 opacity-5">
@@ -294,7 +293,6 @@ export default function HomePage() {
           </Card>
       </section>
 
-      {/* Resilient Trust Bar */}
       <section className="bg-muted/30 py-12 -mx-4 md:-mx-8 border-y-2 border-border overflow-hidden">
         <div className="container mx-auto px-4 text-center">
             <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground mb-8 opacity-80">
@@ -320,7 +318,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Why Us Section */}
       <section className="px-4">
         <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-black uppercase italic tracking-tight text-foreground">{t.advantages.title}</h2>
@@ -345,7 +342,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Testimonials Section */}
       <section className="px-4">
         <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
             <div className="flex justify-center gap-1 opacity-50">
