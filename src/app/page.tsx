@@ -1,20 +1,20 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Handshake, Search, Sparkles, Globe, UserPlus, ShoppingCart, Edit, Rocket, DollarSign, ShieldCheck, Zap, ArrowRight, CheckCircle2, Star, LayoutGrid, Briefcase, MessageSquare } from 'lucide-react';
+import { Handshake, Search, Sparkles, Globe, UserPlus, ShoppingCart, Zap, ArrowRight, ShieldCheck, Star, Briefcase, MessageSquare } from 'lucide-react';
 import { categoryIconMap } from '@/lib/category-icons';
 import { categoryDetails } from '@/lib/category-data';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useCollection, useFirestore, useMemoFirebase, useDoc, useUser } from '@/firebase';
 import { collection, orderBy, query, doc } from 'firebase/firestore';
-import type { HomepageFeaturedCategory, Testimonial, HomepageContent } from '@/lib/types';
+import type { HomepageFeaturedCategory, Testimonial, HomepageContent, CompanyIdentity } from '@/lib/types';
 import { defaultFeaturedCategories, defaultTestimonials } from '@/lib/homepage-data';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
-import { getCompanyLogoUrl } from '@/lib/providers';
+import { getCompanyLogoUrl, slugify } from '@/lib/providers';
 import { useLanguage } from '@/context/language-context';
 import { translations } from '@/lib/translations';
 import { BrandIdentity } from '@/components/brand-identity';
@@ -46,8 +46,8 @@ function CategoryCard({ category }: { category: { name: string; icon: string; co
                     <div className={cn("p-4 rounded-full mb-4 transition-colors", styles.bg, styles.hoverBg)}>
                         <Icon className={cn("h-8 w-8 transition-colors", styles.icon, "group-hover:text-primary-foreground")} />
                     </div>
-                    <CardTitle className="text-[11px] sm:text-xs font-bold leading-tight uppercase tracking-wider text-foreground">{category.name}</CardTitle>
-                    <CardDescription className="mt-2 text-[10px] sm:text-[11px] text-muted-foreground font-semibold uppercase tracking-widest line-clamp-1">{description}</CardDescription>
+                    <CardTitle className="text-xs font-bold leading-tight uppercase tracking-wider text-foreground">{category.name}</CardTitle>
+                    <CardDescription className="mt-2 text-[11px] text-muted-foreground font-semibold uppercase tracking-widest line-clamp-1">{description}</CardDescription>
                 </Card>
             </motion.div>
         </Link>
@@ -60,15 +60,31 @@ export default function HomePage() {
   const { language } = useLanguage();
   const t = translations[language];
 
+  // Fetch Page Content
+  const heroImageQuery = useMemoFirebase(() => firestore ? doc(firestore, 'homepageContent', 'heroImage') : null, [firestore]);
+  const { data: heroImageData } = useDoc<HomepageContent>(heroImageQuery);
+
+  // High-performance Identity Sync
+  const identitiesQuery = useMemoFirebase(() => (firestore ? collection(firestore, 'companies') : null), [firestore]);
+  const { data: companyIdentities } = useCollection<CompanyIdentity>(identitiesQuery);
+
+  const identityMap = useMemo(() => {
+      const map = new Map<string, string>();
+      companyIdentities?.forEach(id => {
+          if (id.customLogoUrl) map.set(id.id, id.customLogoUrl);
+      });
+      return map;
+  }, [companyIdentities]);
+
   const partnerLogos = useMemo(() => [
-    { name: 'Cisco', url: getCompanyLogoUrl('Cisco') },
-    { name: 'AWS', url: getCompanyLogoUrl('AWS') },
-    { name: 'Microsoft Azure', url: getCompanyLogoUrl('Microsoft Azure') },
-    { name: 'Google Cloud', url: getCompanyLogoUrl('Google Cloud') },
-    { name: 'CrowdStrike', url: getCompanyLogoUrl('CrowdStrike') },
-    { name: 'Palo Alto Networks', url: getCompanyLogoUrl('Palo Alto Networks') },
-    { name: 'Verizon', url: getCompanyLogoUrl('Verizon') },
-    { name: 'IBM', url: getCompanyLogoUrl('IBM') },
+    { name: 'Cisco', slug: 'cisco' },
+    { name: 'AWS', slug: 'aws' },
+    { name: 'Microsoft Azure', slug: 'microsoft-azure' },
+    { name: 'Google Cloud', slug: 'google-cloud' },
+    { name: 'CrowdStrike', slug: 'crowdstrike' },
+    { name: 'Palo Alto Networks', slug: 'palo-alto-networks' },
+    { name: 'Verizon', slug: 'verizon' },
+    { name: 'IBM', slug: 'ibm' },
   ], []);
 
   const whyUsItems = useMemo(() => [
@@ -131,11 +147,8 @@ export default function HomePage() {
     [firestore]
   );
   
-  const partnerImageQuery = useMemoFirebase(() => firestore ? doc(firestore, 'homepageContent', 'partnerCtaImage') : null, [firestore]);
-
   const { data: categoriesFromDB, isLoading: isLoadingCategories } = useCollection<HomepageFeaturedCategory>(categoriesQuery);
   const { data: testimonialsFromDB, isLoading: isLoadingTestimonials } = useCollection<Testimonial>(testimonialsQuery);
-  const { data: partnerImageData } = useDoc<HomepageContent>(partnerImageQuery);
 
   const featuredCategories = useMemo(() => {
     const list = (categoriesFromDB && categoriesFromDB.length > 0)
@@ -148,8 +161,6 @@ export default function HomePage() {
     ? testimonialsFromDB
     : defaultTestimonials;
 
-  const isUserAdmin = user && !user.isAnonymous && (profile?.role === 'Admin' || user.email === 'dwight@volicron.com');
-
   return (
     <div className="relative flex flex-col gap-16 md:gap-24 pb-16 md:pb-24">
       {/* Optimized Hero Section */}
@@ -161,14 +172,14 @@ export default function HomePage() {
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center px-2 sm:px-4 md:px-0">
             <div className="lg:col-span-5 space-y-6 sm:y-8">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-[10px] sm:text-[11px] font-black uppercase tracking-widest">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-[11px] font-black uppercase tracking-widest">
                     <Zap className="h-3 w-3" />
                     {t.hero.eyebrow}
                 </div>
                 <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tighter leading-[1.1] md:leading-[1] text-foreground italic">
                     {t.hero.headline}
                 </h1>
-                <p className="text-sm sm:text-base text-foreground/80 leading-relaxed max-w-xl font-semibold">
+                <p className="text-base text-foreground/80 leading-relaxed max-w-xl font-semibold">
                     {t.hero.subheadline}
                 </p>
 
@@ -178,12 +189,12 @@ export default function HomePage() {
                     </h2>
 
                     <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
-                        <Button asChild size="lg" className="h-14 px-8 text-[11px] font-black uppercase tracking-widest shadow-lg shadow-primary/20 w-full sm:w-auto">
+                        <Button asChild size="lg" className="h-14 px-10 text-[11px] font-black uppercase tracking-widest shadow-xl shadow-primary/20 w-full sm:w-auto">
                             <Link href="/commerce">
                                 {t.buttons.getStarted} <ArrowRight className="ml-2 h-4 w-4" />
                             </Link>
                         </Button>
-                        <Button asChild variant="outline" size="lg" className="h-14 px-8 text-[11px] font-black uppercase tracking-widest border-2 bg-white w-full sm:w-auto shadow-sm">
+                        <Button asChild variant="outline" size="lg" className="h-14 px-10 text-[11px] font-black uppercase tracking-widest border-2 bg-white w-full sm:w-auto shadow-sm">
                             <Link href="/match">
                                 {t.buttons.smartMatch}
                             </Link>
@@ -208,29 +219,13 @@ export default function HomePage() {
                         ))}
                     </div>
                 </div>
-                
-                <div className="flex flex-wrap items-center gap-4 pt-2 sm:pt-4">
-                    <div className="flex items-center gap-3 bg-muted/50 p-2 pr-4 rounded-2xl border-2 border-border shadow-sm w-full sm:w-auto justify-center sm:justify-start">
-                        <div className="flex -space-x-2.5">
-                            {[1, 2, 3, 4].map(i => (
-                                <Avatar key={i} className="border-2 border-white h-8 w-8 shadow-sm">
-                                    <AvatarImage src={`https://picsum.photos/seed/user${i}/100/100`} />
-                                    <AvatarFallback>U</AvatarFallback>
-                                </Avatar>
-                            ))}
-                        </div>
-                        <div className="text-[10px] sm:text-xs font-black uppercase tracking-widest whitespace-nowrap text-foreground">
-                            500+ Businesses trust Letnix
-                        </div>
-                    </div>
-                </div>
             </div>
 
             <div className="lg:col-span-7">
                 <div className="bg-white p-4 sm:p-6 md:p-8 rounded-3xl border-2 border-border shadow-xl relative overflow-hidden">
                     <div className="relative z-10 space-y-6">
                         <div className="flex items-center justify-between">
-                            <h2 className="text-lg sm:text-xl font-black uppercase italic tracking-tight text-foreground">Explore by Domain</h2>
+                            <h2 className="text-xl font-black uppercase italic tracking-tight text-foreground">Explore by Domain</h2>
                             <Button asChild variant="ghost" className="h-8 px-3 text-[10px] font-black uppercase tracking-widest text-primary hover:bg-primary/5">
                                 <Link href="/commerce">{t.buttons.viewAll} <ArrowRight className="ml-1.5 h-3 w-3" /></Link>
                             </Button>
@@ -299,7 +294,7 @@ export default function HomePage() {
           </Card>
       </section>
 
-      {/* Trust Bar */}
+      {/* Resilient Trust Bar */}
       <section className="bg-muted/30 py-12 -mx-4 md:-mx-8 border-y-2 border-border overflow-hidden">
         <div className="container mx-auto px-4 text-center">
             <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground mb-8 opacity-80">
@@ -314,7 +309,7 @@ export default function HomePage() {
                     >
                         <BrandIdentity 
                             name={logo.name} 
-                            logoUrl={logo.url} 
+                            logoUrl={identityMap.get(logo.slug) || getCompanyLogoUrl(logo.name)} 
                             size="custom" 
                             className="h-12 w-36 bg-white border-2 border-border shadow-sm hover:scale-105 hover:shadow-md transition-all duration-300" 
                             grayscale={false}
@@ -333,13 +328,7 @@ export default function HomePage() {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8">
             {whyUsItems.map((item, i) => (
-                <motion.div
-                    key={item.title}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: i * 0.1 }}
-                >
+                <div key={item.title} className="h-full">
                     <Card className="h-full border-2 border-border shadow-md bg-white hover:shadow-xl transition-all duration-300">
                         <CardHeader>
                             <div className={cn("w-16 h-16 rounded-2xl flex items-center justify-center mb-6", item.bg)}>
@@ -351,7 +340,7 @@ export default function HomePage() {
                             <p className="text-muted-foreground text-sm sm:text-base leading-relaxed font-semibold">{item.description}</p>
                         </CardContent>
                     </Card>
-                </motion.div>
+                </div>
             ))}
         </div>
       </section>
@@ -372,13 +361,7 @@ export default function HomePage() {
           ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8">
               {testimonials.map((testimonial, i) => (
-                  <motion.div
-                      key={(testimonial as Testimonial).id || i}
-                      initial={{ opacity: 0, scale: 0.95 }}
-                      whileInView={{ opacity: 1, scale: 1 }}
-                      viewport={{ once: true }}
-                      transition={{ delay: i * 0.1 }}
-                  >
+                  <div key={testimonial.id || i} className="h-full">
                       <Card className="h-full flex flex-col border-2 border-border shadow-lg bg-white hover:shadow-2xl transition-all duration-300">
                           <CardContent className="pt-8 flex-grow">
                               <div className="text-4xl font-black text-primary opacity-10 mb-[-1rem] leading-none">“</div>
@@ -395,22 +378,11 @@ export default function HomePage() {
                               </div>
                           </CardHeader>
                       </Card>
-                  </motion.div>
+                  </div>
               ))}
           </div>
         )}
       </section>
-
-      {isUserAdmin && (
-        <div className="fixed bottom-4 right-4 md:right-24 z-50">
-            <Button asChild size="icon" className="h-12 w-12 rounded-full shadow-2xl border-2 bg-white">
-                <Link href="/dashboard/admin/homepage">
-                    <Edit className="h-5 w-5 text-primary" />
-                    <span className="sr-only">Edit Page Content</span>
-                </Link>
-            </Button>
-        </div>
-      )}
     </div>
   );
 }

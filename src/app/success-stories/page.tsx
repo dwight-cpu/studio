@@ -3,10 +3,9 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { BackButton } from '@/components/back-button';
-import { Award, Briefcase, TrendingUp, ArrowRight, Star, Globe, ShieldCheck, Cpu } from 'lucide-react';
+import { Award, Globe, ShieldCheck, Cpu, ArrowRight } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
 const caseStudies = [
@@ -76,7 +75,7 @@ export default function SuccessStoriesPage() {
                 <CardHeader className="space-y-2 p-6">
                     <div className="flex items-center justify-between">
                         <span className="text-[11px] font-black uppercase tracking-widest text-primary">{cs.company}</span>
-                        <Badge variant="outline" className="text-[11px] h-5 font-black uppercase px-2">{cs.category}</Badge>
+                        <div className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-black uppercase bg-muted/20 border-border text-foreground/60">{cs.category}</div>
                     </div>
                     <CardTitle className="text-lg font-bold leading-tight group-hover:text-primary transition-colors uppercase italic">{cs.title}</CardTitle>
                 </CardHeader>

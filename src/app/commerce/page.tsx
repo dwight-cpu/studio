@@ -12,8 +12,8 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ShoppingCart, Search, Star, ArrowRight, Sparkles, Filter, SlidersHorizontal, ChevronDown, CheckCircle2, LayoutGrid, List, Info, X, Loader2, Layers, ChevronsUpDown, ChevronsDownUp, Edit, Database } from 'lucide-react';
-import { useRouter, useSearchParams, usePathname } from 'next/navigation';
+import { ShoppingCart, Search, Star, ArrowRight, Sparkles, Filter, SlidersHorizontal, CheckCircle2, Layers, Edit } from 'lucide-react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useCart, type CartItem } from "@/context/cart-context";
 import { allGeneratedServices, buildDynamicService, slugify } from "@/lib/providers";
 import { Input } from "@/components/ui/input";
@@ -25,14 +25,10 @@ import type { Service, CompanyIdentity } from "@/lib/types";
 import { ComparisonToolbar } from "@/components/comparison-toolbar";
 import { useToast } from "@/hooks/use-toast";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Separator } from "@/components/ui/separator";
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { AdvertisementCard } from "@/components/advertisement-card";
-import { Slider } from "@/components/ui/slider";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
 import { BrandIdentity } from "@/components/brand-identity";
-import { cn } from "@/lib/utils";
 import { useLanguage } from "@/context/language-context";
 import { translations } from "@/lib/translations";
 import { useFirestore, useCollection, useMemoFirebase, useUser } from "@/firebase";
@@ -161,7 +157,7 @@ export default function CommercePage() {
   const [expandedCategories, setExpandedCategories] = useState<string[]>([]);
   const [editingProvider, setEditingProvider] = useState<Service | null>(null);
 
-  // FETCH COLLECTION ONCE FOR ULTRA-PERFORMANCE (Target <0.1s Navigation)
+  // FETCH COLLECTION ONCE FOR ULTRA-PERFORMANCE
   const identitiesQuery = useMemoFirebase(() => (firestore ? collection(firestore, 'companies') : null), [firestore]);
   const { data: companyIdentities } = useCollection<CompanyIdentity>(identitiesQuery);
 

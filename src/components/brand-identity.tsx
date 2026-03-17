@@ -1,13 +1,13 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { getBrandColor, getBrandInitials } from '@/lib/brand-utils';
 
 /**
- * Ultra-performance Branding Component.
- * STRICTLY PROP-DRIVEN: Removes all internal Firestore lookups to achieve <0.1s navigation.
- * Uses deterministic fallback gradients and initials when logoUrl is missing.
+ * High-performance Branding Component with Visual Resilience.
+ * PRIORITIZES: Immediate rendering from props to achieve <0.1s navigation.
+ * FALLBACK: Automatically detects broken image loads and falls back to initials/gradient.
  */
 interface BrandIdentityProps {
     name: string;
@@ -35,10 +35,11 @@ export function BrandIdentity({
     fallbackClassName, 
     grayscale = false 
 }: BrandIdentityProps) {
+    const [hasError, setHasError] = useState(false);
     const initials = getBrandInitials(name, 20);
     const brandGradient = getBrandColor(name);
 
-    if (!logoUrl) {
+    const renderFallback = () => {
         const getFontSizeClass = () => {
             if (size === 'xs') return 'text-[6px]';
             if (size === 'sm') return 'text-[8px]';
@@ -61,6 +62,10 @@ export function BrandIdentity({
                 <span className="drop-shadow-md break-all px-0.5 tracking-tighter">{initials}</span>
             </div>
         );
+    };
+
+    if (!logoUrl || hasError) {
+        return renderFallback();
     }
 
     return (
@@ -72,6 +77,7 @@ export function BrandIdentity({
             <img 
                 src={logoUrl} 
                 alt={name} 
+                onError={() => setHasError(true)}
                 className={cn(
                     "h-full w-full object-contain p-0 transition-all duration-500",
                     grayscale ? "filter grayscale group-hover:grayscale-0" : ""
