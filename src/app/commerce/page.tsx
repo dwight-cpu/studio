@@ -101,7 +101,7 @@ function ServiceCard({
                             <Star className="w-4 h-4 fill-primary mr-1" />
                             {rating.toFixed(1)}
                         </div>
-                        <span className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">({reviews} REVIEWS)</span>
+                        <span className="text-[11px] text-muted-foreground font-black uppercase tracking-widest">({reviews} REVIEWS)</span>
                     </div>
                 </CardHeader>
                 <CardContent className="p-5 pt-0 flex-grow space-y-4">
@@ -118,10 +118,10 @@ function ServiceCard({
                             {price > 0 ? (
                                 <>
                                     <span className="text-2xl font-black tracking-tighter text-foreground">${price.toLocaleString()}</span>
-                                    <span className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">/{priceModel}</span>
+                                    <span className="text-[11px] text-muted-foreground font-black uppercase tracking-widest">/{priceModel}</span>
                                 </>
                             ) : (
-                                <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Contact for Quote</span>
+                                <span className="text-[11px] font-black text-muted-foreground uppercase tracking-widest">Contact for Quote</span>
                             )}
                         </div>
                     </div>
@@ -131,9 +131,9 @@ function ServiceCard({
                     <div className="flex items-center justify-between w-full pt-2 mt-auto border-t border-border/50">
                         <div className="flex items-center space-x-3">
                             <Checkbox id={`compare-${id}`} onCheckedChange={onSelect} checked={isSelected} disabled={selectionDisabled && !isSelected} className="h-4 w-4" />
-                            <label htmlFor={`compare-${id}`} className="text-[10px] font-black uppercase tracking-widest leading-none cursor-pointer text-muted-foreground/80">Compare</label>
+                            <label htmlFor={`compare-${id}`} className="text-[11px] font-black uppercase tracking-widest leading-none cursor-pointer text-muted-foreground/80">Compare</label>
                         </div>
-                        <Button asChild size="sm" variant="ghost" className="h-9 text-[10px] px-3 text-primary font-black uppercase tracking-widest">
+                        <Button asChild size="sm" variant="ghost" className="h-9 text-[11px] px-3 text-primary font-black uppercase tracking-widest">
                             <Link href={`/services/${id}`}>Details <ArrowRight className="ml-1.5 h-3.5 w-3.5" /></Link>
                         </Button>
                     </div>
@@ -210,7 +210,7 @@ export default function CommercePage() {
 
   useEffect(() => { 
     if (selectedCategory === 'all') {
-        setExpandedCategories(groupedServices.slice(0, 5).map(([name]) => name)); 
+        setExpandedCategories(groupedServices.slice(0, 8).map(([name]) => name)); 
     } else {
         setExpandedCategories([selectedCategory]);
     }
@@ -320,7 +320,7 @@ export default function CommercePage() {
                                             <div className="bg-primary/10 p-3 rounded-2xl group-hover:scale-110 transition-transform"><Layers className="h-6 w-6 text-primary" /></div>
                                             <div className="text-left">
                                                 <h3 className="text-2xl font-black uppercase italic tracking-tighter text-foreground">{category}</h3>
-                                                <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em] mt-1">{services.length} Vetted Solutions</p>
+                                                <p className="text-[11px] font-black text-muted-foreground uppercase tracking-[0.2em] mt-1">{services.length} Vetted Solutions</p>
                                             </div>
                                         </div>
                                     </AccordionTrigger>

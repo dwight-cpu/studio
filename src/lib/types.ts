@@ -1,4 +1,3 @@
-
 import { z } from 'genkit';
 
 export type User = {
@@ -243,7 +242,6 @@ export type Conversation = {
     updatedAt: any;
 };
 
-// Type for the new local assistant
 export interface AssistantMessage {
   id: string;
   role: 'user' | 'model';
@@ -266,7 +264,6 @@ export type RecommendedService = Service & {
   matchScore: number;
 };
 
-// Schemas for Service Recommendation Flow
 export const ServiceRecommendationInputSchema = z.object({
   serviceCategory: z.string().describe('The category of service the user is looking for.'),
   userConfiguration: z.object({}).passthrough().describe('A JSON object representing the user\'s answers from the configuration wizard.'),

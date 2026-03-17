@@ -1,7 +1,7 @@
 /**
  * Exhaustive Technical Configuration Registry.
  * Provides multi-step wizards for all 48 technology domains.
- * Includes Automatic Discovery Logic for dynamic marketplace additions.
+ * Includes Automatic Discovery Logic for any dynamic marketplace additions.
  */
 
 export const configuratorData = {

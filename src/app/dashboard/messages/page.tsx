@@ -148,7 +148,7 @@ export default function MessagesPage() {
                         </>
                     ) : (
                         <div className="flex-1 flex flex-col items-center justify-center p-12 text-center space-y-8">
-                            <MessageSquare className="h-24 w-24 text-primary opacity-20" />
+                            <Database className="h-24 w-24 text-primary opacity-20" />
                             <h3 className="text-3xl font-black uppercase italic tracking-tighter text-foreground/40">Secure Messenger</h3>
                         </div>
                     )}

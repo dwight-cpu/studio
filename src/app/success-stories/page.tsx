@@ -75,8 +75,8 @@ export default function SuccessStoriesPage() {
                 </div>
                 <CardHeader className="space-y-2 p-6">
                     <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-black uppercase tracking-widest text-primary">{cs.company}</span>
-                        <Badge variant="outline" className="text-[10px] h-5 font-black uppercase px-2">{cs.category}</Badge>
+                        <span className="text-[11px] font-black uppercase tracking-widest text-primary">{cs.company}</span>
+                        <Badge variant="outline" className="text-[11px] h-5 font-black uppercase px-2">{cs.category}</Badge>
                     </div>
                     <CardTitle className="text-lg font-bold leading-tight group-hover:text-primary transition-colors uppercase italic">{cs.title}</CardTitle>
                 </CardHeader>
