@@ -7,6 +7,7 @@ import { getBrandColor, getBrandInitials } from '@/lib/brand-utils';
 /**
  * Ultra-performance Branding Component.
  * STRICTLY PROP-DRIVEN: Removes all internal Firestore lookups to achieve <0.1s navigation.
+ * Uses deterministic fallback gradients and initials when logoUrl is missing.
  */
 interface BrandIdentityProps {
     name: string;

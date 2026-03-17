@@ -8,7 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Send, MessageSquare, Loader2, Bot, ShieldCheck, Database, Search, ArrowLeft, User, UserCheck } from 'lucide-react';
+import { Send, MessageSquare, Loader2, Bot, ShieldCheck, Database, Search, ArrowLeft, User, UserCheck, Link as LinkIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatDistanceToNow } from 'date-fns';
 import { useSearchParams, useRouter } from 'next/navigation';
@@ -26,9 +26,7 @@ export default function MessagesPage() {
     const { toast } = useToast();
     const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
     const [newMessage, setNewMessage] = useState('');
-    const [searchTerm, setSearchTerm] = useState('');
     const [mobileView, setMobileView] = useState<'list' | 'chat'>('list');
-    const [adminPersona, setAdminPersona] = useState<'self' | 'support' | 'provider'>('self');
     const scrollAreaRef = useRef<HTMLDivElement>(null);
 
     const isAdmin = profile?.role === 'Admin' || user?.email === 'dwight@volicron.com';
@@ -47,18 +45,6 @@ export default function MessagesPage() {
     }, [firestore, user, isAdmin]);
 
     const { data: conversations, isLoading: isLoadingConvos } = useCollection<Conversation>(conversationsQuery);
-
-    // Page-level Identity lookup
-    const identitiesQuery = useMemoFirebase(() => (firestore ? collection(firestore, 'companies') : null), [firestore]);
-    const { data: identities } = useCollection<CompanyIdentity>(identitiesQuery);
-
-    const identityMap = useMemo(() => {
-        const map = new Map<string, string>();
-        identities?.forEach(id => {
-            if (id.customLogoUrl) map.set(id.id, id.customLogoUrl);
-        });
-        return map;
-    }, [identities]);
 
     // Fetch messages for selected conversation
     const messagesQuery = useMemoFirebase(() => {
@@ -123,7 +109,7 @@ export default function MessagesPage() {
                                 const isActive = selectedConversationId === convo.id;
                                 return (
                                     <button key={convo.id} onClick={() => { setSelectedConversationId(convo.id); setMobileView('chat'); }} className={cn("w-full text-left p-4 rounded-2xl transition-all group relative", isActive ? "bg-primary shadow-xl" : "hover:bg-primary/5")}>
-                                        <p className={cn("text-[11px] font-black uppercase truncate", isActive ? "text-white" : "text-foreground")}>{convo.lastMessage}</p>
+                                        <p className={cn("text-[11px] font-black uppercase truncate", isActive ? "text-white" : "text-foreground")}>{convo.lastMessage || "Identity Thread"}</p>
                                     </button>
                                 );
                             })}
@@ -145,7 +131,7 @@ export default function MessagesPage() {
                                     <div className="space-y-8">
                                         {messages?.map((msg) => (
                                             <div key={msg.id} className={cn("flex flex-col", msg.senderId === user?.uid ? "items-end" : "items-start")}>
-                                                <div className="max-w-[80%] rounded-[1.5rem] px-5 py-3 text-sm font-bold shadow-xl border-2 bg-card">
+                                                <div className={cn("max-w-[80%] rounded-[1.5rem] px-5 py-3 text-sm font-bold shadow-xl border-2", msg.senderId === user?.uid ? "bg-primary text-primary-foreground border-primary" : "bg-card")}>
                                                     <p>{msg.text}</p>
                                                 </div>
                                             </div>
