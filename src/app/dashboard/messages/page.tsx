@@ -1,28 +1,22 @@
 'use client';
 
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, addDoc, serverTimestamp, where, doc, setDoc, limit } from 'firebase/firestore';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Send, MessageSquare, Loader2, Bot, ShieldCheck, Database, Search, ArrowLeft, User, UserCheck, Link as LinkIcon } from 'lucide-react';
+import { Send, MessageSquare, Loader2, ArrowLeft, Database } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { formatDistanceToNow } from 'date-fns';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
-import type { Conversation, Message, CompanyIdentity } from '@/lib/types';
-import { BrandIdentity } from '@/components/brand-identity';
-import { Badge } from '@/components/ui/badge';
+import type { Conversation, Message } from '@/lib/types';
 
 export default function MessagesPage() {
     const { user, profile, isUserLoading } = useUser();
     const firestore = useFirestore();
-    const searchParams = useSearchParams();
-    const router = useRouter();
     const { toast } = useToast();
     const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
     const [newMessage, setNewMessage] = useState('');
@@ -55,7 +49,7 @@ export default function MessagesPage() {
         );
     }, [firestore, selectedConversationId]);
 
-    const { data: messages, isLoading: isLoadingMessages } = useCollection<Message>(messagesQuery);
+    const { data: messages } = useCollection<Message>(messagesQuery);
 
     useEffect(() => {
         if (scrollAreaRef.current) {

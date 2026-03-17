@@ -1,4 +1,3 @@
-
 'use client';
 import { useMemo } from 'react';
 import Link from 'next/link';
@@ -57,7 +56,7 @@ function CategoryCard({ category }: { category: { name: string; icon: string; co
 
 export default function HomePage() {
   const firestore = useFirestore();
-  const { user, profile } = useUser();
+  const { user } = useUser();
   const { language } = useLanguage();
   const t = translations[language];
 
