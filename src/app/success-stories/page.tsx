@@ -76,18 +76,18 @@ export default function SuccessStoriesPage() {
                 <CardHeader className="space-y-2 p-6">
                     <div className="flex items-center justify-between">
                         <span className="text-[10px] font-black uppercase tracking-widest text-primary">{cs.company}</span>
-                        <Badge variant="outline" className="text-[9px] h-5 font-black uppercase px-2">{cs.category}</Badge>
+                        <Badge variant="outline" className="text-[10px] h-5 font-black uppercase px-2">{cs.category}</Badge>
                     </div>
-                    <CardTitle className="text-lg font-bold leading-tight group-hover:text-primary transition-colors">{cs.title}</CardTitle>
+                    <CardTitle className="text-lg font-bold leading-tight group-hover:text-primary transition-colors uppercase italic">{cs.title}</CardTitle>
                 </CardHeader>
                 <CardContent className="flex-grow px-6">
                     <div className="bg-primary/5 border border-primary/10 rounded-2xl p-5 flex flex-col items-center justify-center text-center shadow-inner">
-                        <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60 mb-1">Key Impact</span>
+                        <span className="text-[11px] font-black uppercase tracking-widest text-muted-foreground/60 mb-1">Key Impact</span>
                         <span className="text-2xl font-black text-primary italic">{cs.stats}</span>
                     </div>
                 </CardContent>
                 <CardFooter className="p-6">
-                    <Button variant="outline" className="w-full font-black uppercase tracking-widest text-[10px] h-12 border-white/10 group-hover:border-primary/30 rounded-xl">
+                    <Button variant="outline" className="w-full font-black uppercase tracking-widest text-[11px] h-12 border-white/10 group-hover:border-primary/30 rounded-xl">
                         View Case Study <ArrowRight className="ml-2 h-4 w-4" />
                     </Button>
                 </CardFooter>
@@ -98,7 +98,7 @@ export default function SuccessStoriesPage() {
       <section className="bg-muted/20 p-8 md:p-16 rounded-[3rem] border border-white/5 text-center space-y-8 shadow-inner">
         <div className="max-w-2xl mx-auto space-y-4">
             <h2 className="text-3xl font-black uppercase italic tracking-tight">Ready to build your story?</h2>
-            <p className="text-muted-foreground font-medium">Join 500+ enterprises optimizing their technology lifecycle with Letnix.</p>
+            <p className="text-muted-foreground font-black text-[11px] uppercase tracking-widest">Join 500+ enterprises optimizing their technology lifecycle with Letnix.</p>
         </div>
         <div className="flex flex-col sm:flex-row justify-center gap-4">
             <Button asChild size="lg" className="h-14 px-10 font-black uppercase tracking-widest text-[11px] shadow-xl shadow-primary/20 rounded-xl">
