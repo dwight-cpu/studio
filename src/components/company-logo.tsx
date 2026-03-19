@@ -8,9 +8,8 @@ import Image from 'next/image';
 
 /**
  * High-fidelity Company Logo component.
- * Replicates the provided Letnix brand identity with custom SVG orbit mark.
- * Now dynamic: Supports remote asset overrides from the Admin Identity Hub.
- * Enhanced: Upscaled dimensions for high visibility.
+ * Rebalances the hierarchy: Large 80px icon with a small, centered, wrapped tagline.
+ * Strictly removes the wordmark "letnix" and ensures the tagline is sanitized.
  */
 export default function CompanyLogo({ 
   className,
@@ -25,13 +24,16 @@ export default function CompanyLogo({
 
   const logoUrl = brandData?.imageUrl;
   const brandName = brandData?.headline || "letnix";
-  const brandSubtitle = brandData?.subheadline || "Intelligence that connects";
+  const brandSubtitle = (brandData?.subheadline || "Intelligence that connects")
+    .replace(/letnix/gi, '')
+    .trim();
 
   return (
     <div className={cn("flex items-center p-0", className)}>
-      <div className="flex items-center gap-4 group">
+      <div className="flex items-center gap-5 group">
+        {/* Large 80px Icon Container */}
         {logoUrl ? (
-          <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-white/10 shadow-lg bg-white/5">
+          <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-white/10 shadow-2xl bg-white/5">
              <Image 
                 src={logoUrl} 
                 alt={brandName} 
@@ -42,12 +44,12 @@ export default function CompanyLogo({
           </div>
         ) : (
           <svg
-            width="56"
-            height="56"
+            width="80"
+            height="80"
             viewBox="0 0 100 100"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
-            className="shrink-0 transition-transform duration-500 group-hover:rotate-12 -ml-1"
+            className="shrink-0 transition-transform duration-500 group-hover:rotate-12 -ml-1 drop-shadow-xl"
           >
             <defs>
               <linearGradient id="letnixGradient" x1="0%" y1="100%" x2="100%" y2="0%">
@@ -73,12 +75,10 @@ export default function CompanyLogo({
           </svg>
         )}
 
-        <div className="flex flex-col group-data-[collapsible=icon]:hidden">
-            <span className="font-black text-4xl lowercase tracking-tighter leading-none text-foreground">
-                {brandName}
-            </span>
+        {/* Small, Centered, Wrapped Tagline (Wordmark Removed) */}
+        <div className="flex items-center group-data-[collapsible=icon]:hidden">
             <span className={cn(
-                "text-[11px] font-black uppercase tracking-[0.2em] leading-tight mt-1.5", 
+                "text-[12px] font-black uppercase tracking-[0.25em] leading-tight max-w-[160px] text-foreground/80", 
                 subtitleClassName
             )}>
                 {brandSubtitle}
