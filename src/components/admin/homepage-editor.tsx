@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useMemo, useRef } from 'react';
@@ -42,12 +43,16 @@ import {
   Mail,
   UploadCloud,
   Search,
-  Building
+  Building,
+  Navigation,
+  Globe,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 import { useFirestore, useCollection, useMemoFirebase, useDoc, errorEmitter, FirestorePermissionError, useStorage } from '@/firebase';
 import { collection, query, orderBy, doc, writeBatch, getDocs, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import type { Testimonial, HomepageFeaturedCategory, HomepageContent, LeadershipMember, JobOpening, PressRelease, InvestorReport } from '@/lib/types';
+import type { Testimonial, HomepageFeaturedCategory, HomepageContent, LeadershipMember, JobOpening, PressRelease, InvestorReport, NavigationItem } from '@/lib/types';
 import { categoryDetails } from '@/lib/category-data';
 import { categoryIconMap } from '@/lib/category-icons';
 import { defaultTestimonials } from '@/lib/homepage-data';
@@ -116,13 +121,25 @@ const investorReportSchema = z.object({
 
 type InvestorReportFormValues = z.infer<typeof investorReportSchema>;
 
-const taxonomySchema = z.object({
-    id: z.string().optional(),
-    name: z.string().min(2, "Category name is required."),
-    companies: z.array(z.string()).min(1, "Provide at least one example company."),
+const navItemSchema = z.object({
+  id: z.string().optional(),
+  label: z.string().min(1, "Label is required."),
+  href: z.string().min(1, "Destination is required."),
+  icon: z.string().min(1, "Icon name is required."),
+  order: z.number().int(),
+  section: z.enum(["Marketplace", "Dashboard", "Corporate", "Resources", "Admin"]),
+  isActive: z.boolean(),
 });
 
-type TaxonomyFormValues = z.infer<typeof taxonomySchema>;
+type NavItemFormValues = z.infer<typeof navItemSchema>;
+
+const footerContentSchema = z.object({
+  description: z.string().min(10, "Description is required."),
+  tagline: z.string().min(5, "Tagline is required."),
+  copyright: z.string().min(5, "Copyright text is required."),
+});
+
+type FooterContentFormValues = z.infer<typeof footerContentSchema>;
 
 const allCategories = Object.keys(categoryDetails).sort();
 
@@ -135,6 +152,211 @@ const homepageContentSchema = z.object({
 });
 
 type HomepageContentFormValues = z.infer<typeof homepageContentSchema>;
+
+function FooterManager() {
+    const { toast } = useToast();
+    const firestore = useFirestore();
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    
+    const footerDoc = useMemoFirebase(() => firestore ? doc(firestore, 'homepageContent', 'footer') : null, [firestore]);
+    const { data: footerData } = useDoc<HomepageContent>(footerDoc);
+
+    const form = useForm<FooterContentFormValues>({
+        resolver: zodResolver(footerContentSchema),
+        defaultValues: {
+            description: "Delivering verified technical excellence through AI-driven procurement and secure ecosystem matchmaking.",
+            tagline: "Global Infrastructure",
+            copyright: "Letnix Global Marketplace. All rights reserved.",
+        },
+    });
+    
+    useEffect(() => {
+        if (footerData) {
+            form.reset({
+                description: footerData.description || "Delivering verified technical excellence through AI-driven procurement and secure ecosystem matchmaking.",
+                tagline: footerData.tagline || "Global Infrastructure",
+                copyright: footerData.copyright || "Letnix Global Marketplace. All rights reserved.",
+            });
+        }
+    }, [footerData, form]);
+
+    const onSubmit = async (values: FooterContentFormValues) => {
+        if (!firestore) return;
+        setIsSubmitting(true);
+        const docRef = doc(firestore, 'homepageContent', 'footer');
+        
+        setDoc(docRef, { ...values, updatedAt: serverTimestamp() }, { merge: true })
+            .then(() => toast({ title: 'Footer Synchronized' }))
+            .catch(e => errorEmitter.emit('permission-error', new FirestorePermissionError({ path: docRef.path, operation: 'update', requestResourceData: values })))
+            .finally(() => setIsSubmitting(false));
+    };
+
+    return (
+        <Card className="border-none shadow-xl bg-card/50">
+            <CardHeader>
+                <CardTitle className="text-lg font-black uppercase italic">Footer Management</CardTitle>
+                <CardDescription className="text-xs font-bold uppercase tracking-widest text-primary/60">Control corporate legal and social anchors.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <Form {...form}>
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                        <FormField control={form.control} name="tagline" render={({ field }) => (
+                            <FormItem><FormLabel className="text-xs font-black uppercase text-muted-foreground">Global Tagline</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+                        )} />
+                        <FormField control={form.control} name="description" render={({ field }) => (
+                            <FormItem><FormLabel className="text-xs font-black uppercase text-muted-foreground">Corporate Description</FormLabel><FormControl><Textarea className="min-h-[100px] resize-none" {...field} /></FormControl></FormItem>
+                        )} />
+                        <FormField control={form.control} name="copyright" render={({ field }) => (
+                            <FormItem><FormLabel className="text-xs font-black uppercase text-muted-foreground">Copyright Notice</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+                        )} />
+                        <Button type="submit" disabled={isSubmitting} className="w-full font-black uppercase tracking-widest text-xs h-12 shadow-lg shadow-primary/20">
+                            {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />}
+                            Sync Footer Records
+                        </Button>
+                    </form>
+                </Form>
+            </CardContent>
+        </Card>
+    );
+}
+
+function NavigationManager() {
+    const firestore = useFirestore();
+    const { toast } = useToast();
+    const [isDialogOpen, setIsDialogOpen] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [editingItem, setEditingItem] = useState<NavigationItem | null>(null);
+
+    const navQuery = useMemoFirebase(() => (firestore ? query(collection(firestore, 'navigationMenu'), orderBy('order')) : null), [firestore]);
+    const { data: navItems, isLoading } = useCollection<NavigationItem>(navQuery);
+
+    const form = useForm<NavItemFormValues>({
+        resolver: zodResolver(navItemSchema),
+        defaultValues: { label: '', href: '', icon: 'Globe', order: 0, section: 'Marketplace', isActive: true }
+    });
+
+    const handleOpenDialog = (item: NavigationItem | null = null) => {
+        setEditingItem(item);
+        if (item) form.reset(item);
+        else form.reset({ label: '', href: '', icon: 'Globe', order: (navItems?.length || 0) + 1, section: 'Marketplace', isActive: true });
+        setIsDialogOpen(true);
+    };
+
+    const handleFormSubmit = async (values: NavItemFormValues) => {
+        if (!firestore) return;
+        setIsSubmitting(true);
+        const docId = values.id || crypto.randomUUID();
+        const docRef = doc(firestore, 'navigationMenu', docId);
+        
+        setDoc(docRef, { ...values, id: docId }, { merge: true })
+            .then(() => {
+                toast({ title: editingItem ? 'Link Updated' : 'Link Registered' });
+                setIsDialogOpen(false);
+            })
+            .catch(e => errorEmitter.emit('permission-error', new FirestorePermissionError({ path: docRef.path, operation: 'write', requestResourceData: values })))
+            .finally(() => setIsSubmitting(false));
+    };
+
+    const handleDelete = async (id: string) => {
+        if (!firestore || !confirm('Permanently remove this navigation anchor?')) return;
+        const docRef = doc(firestore, 'navigationMenu', id);
+        deleteDoc(docRef).then(() => toast({ title: 'Anchor Purged' }));
+    };
+
+    return (
+        <div className="space-y-8">
+            <div className="flex items-center justify-between">
+                <div>
+                    <h3 className="text-2xl font-black uppercase italic tracking-tighter">Navigation Hub</h3>
+                    <p className="text-sm text-muted-foreground font-medium">Orchestrate sidebar links and global entry points.</p>
+                </div>
+                <Button onClick={() => handleOpenDialog()} className="font-black uppercase tracking-widest text-[11px] h-11 px-8 shadow-lg shadow-primary/20">
+                    <PlusCircle className="mr-2 h-4 w-4" /> Register Entry
+                </Button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {isLoading ? (
+                    [...Array(3)].map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-2xl" />)
+                ) : navItems?.map(item => {
+                    const Icon = categoryIconMap[item.icon] || Globe;
+                    return (
+                        <Card key={item.id} className={cn("bg-card/50 border-white/5 shadow-xl transition-all", !item.isActive && "opacity-50 grayscale")}>
+                            <CardHeader className="p-5">
+                                <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <div className="bg-primary/10 p-2 rounded-lg"><Icon className="h-4 w-4 text-primary" /></div>
+                                        <div>
+                                            <p className="font-bold text-sm uppercase leading-tight">{item.label}</p>
+                                            <p className="text-[10px] font-black uppercase text-muted-foreground/60 mt-1">{item.section} • Order {item.order}</p>
+                                        </div>
+                                    </div>
+                                    {item.isActive ? <Eye className="h-3 w-3 text-green-500" /> : <EyeOff className="h-3 w-3 text-destructive" />}
+                                </div>
+                            </CardHeader>
+                            <CardFooter className="bg-muted/10 p-2 justify-end gap-1">
+                                <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-primary/10" onClick={() => handleOpenDialog(item)}><Edit className="h-3.5 w-3.5" /></Button>
+                                <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:bg-destructive/10" onClick={() => handleDelete(item.id)}><Trash2 className="h-3.5 w-3.5" /></Button>
+                            </CardFooter>
+                        </Card>
+                    );
+                })}
+            </div>
+
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                <DialogContent className="max-w-lg rounded-[2rem]">
+                    <DialogHeader><DialogTitle className="uppercase italic font-black text-xl">Anchor Configuration</DialogTitle></DialogHeader>
+                    <Form {...form}>
+                        <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-5 pt-4">
+                            <FormField control={form.control} name="label" render={({ field }) => (
+                                <FormItem><FormLabel className="text-xs font-black uppercase text-muted-foreground">Display Label</FormLabel><FormControl><Input className="h-12 bg-muted/20 border-none ring-1 ring-white/10" {...field} /></FormControl></FormItem>
+                            )} />
+                            <FormField control={form.control} name="href" render={({ field }) => (
+                                <FormItem><FormLabel className="text-xs font-black uppercase text-muted-foreground">Destination (Path/URL)</FormLabel><FormControl><Input placeholder="/path" className="h-12 bg-muted/20 border-none ring-1 ring-white/10 font-mono" {...field} /></FormControl></FormItem>
+                            )} />
+                            <div className="grid grid-cols-2 gap-4">
+                                <FormField control={form.control} name="section" render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel className="text-xs font-black uppercase text-muted-foreground">UI Section</FormLabel>
+                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                            <FormControl><SelectTrigger className="h-12 bg-muted/20 border-none ring-1 ring-white/10"><SelectValue /></SelectTrigger></FormControl>
+                                            <SelectContent>
+                                                {["Marketplace", "Dashboard", "Corporate", "Resources", "Admin"].map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                                            </SelectContent>
+                                        </Select>
+                                    </FormItem>
+                                )} />
+                                <FormField control={form.control} name="icon" render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel className="text-xs font-black uppercase text-muted-foreground">Visual Icon</FormLabel>
+                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                            <FormControl><SelectTrigger className="h-12 bg-muted/20 border-none ring-1 ring-white/10"><SelectValue /></SelectTrigger></FormControl>
+                                            <SelectContent className="max-h-[300px]">
+                                                {Object.keys(categoryIconMap).sort().map(i => <SelectItem key={i} value={i}>{i}</SelectItem>)}
+                                            </SelectContent>
+                                        </Select>
+                                    </FormItem>
+                                )} />
+                            </div>
+                            <div className="grid grid-cols-2 gap-4 items-end">
+                                <FormField control={form.control} name="order" render={({ field }) => (
+                                    <FormItem><FormLabel className="text-xs font-black uppercase text-muted-foreground">Priority Index</FormLabel><FormControl><Input type="number" className="h-12 bg-muted/20 border-none ring-1 ring-white/10" {...field} onChange={e => field.onChange(parseInt(e.target.value))} /></FormControl></FormItem>
+                                )} />
+                                <FormField control={form.control} name="isActive" render={({ field }) => (
+                                    <FormItem className="flex items-center gap-3 space-y-0 h-12 bg-muted/20 px-4 rounded-xl ring-1 ring-white/10">
+                                        <FormControl><Checkbox checked={field.value} onCheckedChange={field.onChange} /></FormControl>
+                                        <FormLabel className="text-xs font-black uppercase text-muted-foreground cursor-pointer">Live in Ecosystem</FormLabel>
+                                    </FormItem>
+                                )} />
+                            </div>
+                            <DialogFooter className="pt-4"><Button type="submit" disabled={isSubmitting} className="w-full h-14 font-black uppercase tracking-widest text-xs shadow-xl shadow-primary/20">Sync Navigation Anchor</Button></DialogFooter>
+                        </form>
+                    </Form>
+                </DialogContent>
+            </Dialog>
+        </div>
+    );
+}
 
 function ContentManagerCard({ 
     contentId, 
@@ -1038,7 +1260,7 @@ function TaxonomyManager() {
     const [companyInput, setCompanyInput] = useState('');
 
     const taxonomyQuery = useMemoFirebase(() => (firestore ? collection(firestore, 'dynamicCategories') : null), [firestore]);
-    const { data: dynamicCats } = useCollection<TaxonomyFormValues>(taxonomyQuery);
+    const { data: dynamicCats } = useCollection<any>(taxonomyQuery);
 
     const form = useForm<TaxonomyFormValues>({
         resolver: zodResolver(taxonomySchema),
@@ -1072,7 +1294,7 @@ function TaxonomyManager() {
             const dynamicEntry = dynamicCats?.find(c => c.name === categoryName);
             if (dynamicEntry) {
                 const companyList = typeof dynamicEntry.companies === 'string' 
-                    ? dynamicEntry.companies.split(',').map(c => c.trim()) 
+                    ? dynamicEntry.companies.split(',').map((c: string) => c.trim()) 
                     : dynamicEntry.companies;
                 form.reset({
                     id: dynamicEntry.id,
@@ -1414,7 +1636,7 @@ function TestimonialsManager() {
                 <FormItem><FormLabel className="text-xs font-black uppercase tracking-widest text-muted-foreground">The Narrative</FormLabel><FormControl><Textarea placeholder="How did Letnix help?" className="min-h-[140px] bg-muted/20 border-none ring-1 ring-white/10" {...field} /></FormControl><FormMessage /></FormItem>
               )} />
               <FormField control={form.control} name="avatar" render={({ field }) => (
-                <FormItem><FormLabel className="text-xs font-black uppercase tracking-widest text-muted-foreground">Avatar Identity URL</FormLabel><FormControl><Input className="h-11 bg-muted/20 border-none ring-1 ring-white/10" {...field} /></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel className="text-xs font-black uppercase tracking-widest text-muted-foreground">Avatar Identity URL</FormLabel><FormControl><Input className="h-11 bg-muted/20 border-none ring-1 ring-white/10" {...field} /></FormControl></FormItem>
               )} />
               <DialogFooter className="pt-4">
                 <Button type="submit" disabled={isSubmitting} className="w-full font-black uppercase tracking-widest text-xs px-8 h-14 shadow-xl shadow-primary/20">
@@ -1531,6 +1753,7 @@ export function HomepageEditor() {
     <Tabs defaultValue="global" className="space-y-8">
         <TabsList className="grid grid-cols-4 sm:grid-cols-12 w-full h-auto sm:h-12 bg-card/50 border border-white/5 p-1 rounded-2xl">
             <TabsTrigger value="global" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><Type className="mr-1.5 h-3 w-3" /> Global</TabsTrigger>
+            <TabsTrigger value="navigation" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><Navigation className="mr-1.5 h-3 w-3" /> Nav</TabsTrigger>
             <TabsTrigger value="assets" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><ImageIcon className="mr-1.5 h-3 w-3" /> Assets</TabsTrigger>
             <TabsTrigger value="brand" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><Building className="mr-1.5 h-3 w-3" /> Brand</TabsTrigger>
             <TabsTrigger value="about" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><Users className="mr-1.5 h-3 w-3" /> About</TabsTrigger>
@@ -1541,8 +1764,6 @@ export function HomepageEditor() {
             <TabsTrigger value="categories" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><LayoutTemplate className="mr-1.5 h-3 w-3" /> Spotlight</TabsTrigger>
             <TabsTrigger value="taxonomy" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><Network className="mr-1.5 h-3 w-3" /> Domains</TabsTrigger>
             <TabsTrigger value="careers" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><Briefcase className="mr-1.5 h-3 w-3" /> Careers</TabsTrigger>
-            <TabsTrigger value="newsroom" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><Newspaper className="mr-1.5 h-3 w-3" /> News</TabsTrigger>
-            <TabsTrigger value="investors" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><PieChart className="mr-1.5 h-3 w-3" /> Invest</TabsTrigger>
         </TabsList>
 
         <TabsContent value="global" className="mt-0">
@@ -1558,6 +1779,12 @@ export function HomepageEditor() {
             </Card>
         </TabsContent>
 
+        <TabsContent value="navigation" className="mt-0">
+            <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md p-8">
+                <NavigationManager />
+            </Card>
+        </TabsContent>
+
         <TabsContent value="assets" className="mt-0">
             <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden">
                 <CardHeader className="p-8 pb-4"><CardTitle className="text-2xl font-black uppercase italic flex items-center gap-2"><ImageIcon className="h-6 w-6 text-primary" /> Visibility Assets</CardTitle></CardHeader>
@@ -1570,7 +1797,7 @@ export function HomepageEditor() {
         </TabsContent>
 
         <TabsContent value="brand" className="mt-0">
-            <Card className="border-none shadow-2xl bg-card/30 p-8">
+            <Card className="border-none shadow-2xl bg-card/30 p-8 space-y-8">
                 <div className="grid md:grid-cols-2 gap-8">
                     <ContentManagerCard 
                         contentId="platformBrand" 
@@ -1587,6 +1814,7 @@ export function HomepageEditor() {
                         defaultImageHint="app logo" 
                     />
                 </div>
+                <FooterManager />
             </Card>
         </TabsContent>
 
@@ -1635,14 +1863,6 @@ export function HomepageEditor() {
 
         <TabsContent value="careers" className="mt-0">
             <Card className="border-none shadow-2xl bg-card/30 p-8"><JobManager /></Card>
-        </TabsContent>
-
-        <TabsContent value="newsroom" className="mt-0">
-            <Card className="border-none shadow-2xl bg-card/30 p-8"><NewsroomManager /></Card>
-        </TabsContent>
-
-        <TabsContent value="investors" className="mt-0">
-            <Card className="border-none shadow-2xl bg-card/30 p-8"><InvestorManager /></Card>
         </TabsContent>
     </Tabs>
   );

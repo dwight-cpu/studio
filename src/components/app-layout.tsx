@@ -1,9 +1,43 @@
+
 "use client";
 
-import React, { Suspense } from 'react';
+import React, { Suspense, useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Briefcase, Sparkles, LogOut, User, ShoppingCart, UserPlus, LogIn, Home, Bot, Mail, Users as UsersIcon, LayoutGrid, FileText, Shield, UserCog, FolderUp, Building, LifeBuoy, MessageSquare, LayoutTemplate, Video, DollarSign, Facebook, Linkedin, Twitter, Youtube, Award, ShieldCheck, Globe, ChevronDown, Loader2 } from 'lucide-react';
+import { 
+  LayoutDashboard, 
+  Briefcase, 
+  Sparkles, 
+  LogOut, 
+  User, 
+  ShoppingCart, 
+  UserPlus, 
+  LogIn, 
+  Home, 
+  Bot, 
+  Mail, 
+  Users as UsersIcon, 
+  LayoutGrid, 
+  FileText, 
+  Shield, 
+  UserCog, 
+  FolderUp, 
+  Building, 
+  LifeBuoy, 
+  MessageSquare, 
+  LayoutTemplate, 
+  Video, 
+  DollarSign, 
+  Facebook, 
+  Linkedin, 
+  Twitter, 
+  Youtube, 
+  Award, 
+  ShieldCheck, 
+  Globe, 
+  ChevronDown, 
+  Loader2 
+} from 'lucide-react';
 import {
   SidebarProvider,
   Sidebar,
@@ -28,7 +62,7 @@ import {
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
 import CompanyLogo from './company-logo';
-import { useAuth, useUser } from '@/firebase';
+import { useAuth, useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { useAssistant } from './assistant/assistant-context';
 import { AssistantChatWindow, FloatingWidgetButton } from './assistant/assistant';
 import { useCart } from '@/context/cart-context';
@@ -39,6 +73,9 @@ import { RoleBadge } from './admin/role-badge';
 import { cn } from '@/lib/utils';
 import { MobileNavbar } from './mobile-navbar';
 import { Footer } from './footer';
+import { collection, query, orderBy, where } from 'firebase/firestore';
+import type { NavigationItem } from '@/lib/types';
+import { categoryIconMap } from '@/lib/category-icons';
 
 const getInitials = (name: string) => {
     if (!name) return 'V';
@@ -230,6 +267,7 @@ function AppSidebarContent() {
     const { language } = useLanguage();
     const t = translations[language];
     const auth = useAuth();
+    const firestore = useFirestore();
     const { setOpen } = useAssistant();
     const { isMobile, setOpenMobile } = useSidebar();
 
@@ -247,6 +285,10 @@ function AppSidebarContent() {
     };
     
     const isUserAdmin = user && !user.isAnonymous && (profile?.role === 'Admin' || user.email === 'dwight@volicron.com');
+
+    // Dynamic Navigation Fetch
+    const navQuery = useMemoFirebase(() => (firestore ? query(collection(firestore, 'navigationMenu'), where('isActive', '==', true), orderBy('order')) : null), [firestore]);
+    const { data: dynamicNavItems, isLoading: isNavLoading } = useCollection<NavigationItem>(navQuery);
 
     const marketplaceNavItems = [
       { href: '/', label: t.nav.home, icon: Home },
@@ -285,6 +327,36 @@ function AppSidebarContent() {
         { href: '/dashboard/admin/public-files', label: t.nav.publicFiles, icon: FolderUp },
     ];
 
+    // High-Fidelity Grouping Logic
+    const sections = useMemo(() => {
+        const result: Record<string, any[]> = {
+            'Marketplace': marketplaceNavItems,
+            'Dashboard': (user && !user.isAnonymous) ? dashboardNavItems : [],
+            'Corporate': companyNavItems,
+            'Resources': resourcesNavItems,
+            'Admin': isUserAdmin ? adminNavItems : [],
+        };
+
+        if (dynamicNavItems && dynamicNavItems.length > 0) {
+            // If we have dynamic items, we clear the static defaults for those sections
+            // to allow full admin control.
+            const dynamicSections = new Set(dynamicNavItems.map(i => i.section));
+            dynamicSections.forEach(s => result[s] = []);
+
+            dynamicNavItems.forEach(item => {
+                if (result[item.section]) {
+                    result[item.section].push({
+                        href: item.href,
+                        label: item.label,
+                        icon: categoryIconMap[item.icon] || Globe
+                    });
+                }
+            });
+        }
+
+        return result;
+    }, [dynamicNavItems, user, isUserAdmin, t]);
+
     return (
         <>
             <SidebarHeader>
@@ -295,102 +367,33 @@ function AppSidebarContent() {
             <SidebarContent>
                 <ScrollArea>
                     <SidebarMenu className="px-3">
-                        <p className="px-4 text-[10px] text-muted-foreground/60 font-black tracking-[0.3em] uppercase mb-4 mt-2 group-data-[collapsible=icon]:hidden">{t.nav.marketplace}</p>
-                        {marketplaceNavItems.map((item) => (
-                            <SidebarMenuItem key={item.href}>
-                                <SidebarMenuButton
-                                    asChild
-                                    isActive={item.href === '/' ? pathname === item.href : pathname.startsWith(item.href)}
-                                    tooltip={item.label}
-                                    onClick={handleLinkClick}
-                                    className="h-11 rounded-xl"
-                                >
-                                    <Link href={item.href}>
-                                        <item.icon className="h-4 w-4" />
-                                        <span className="text-[11px] font-black uppercase tracking-widest">{item.label}</span>
-                                    </Link>
-                                </SidebarMenuButton>
-                            </SidebarMenuItem>
-                        ))}
-                        <div className="px-2 my-6">
-                            <div className="h-px w-full bg-border/50" />
-                        </div>
-                        {user && !user.isAnonymous && (
-                            <>
-                                <p className="px-4 text-[10px] text-muted-foreground/60 font-black tracking-[0.3em] uppercase mb-4 group-data-[collapsible=icon]:hidden">{t.nav.dashboard}</p>
-                                {dashboardNavItems.map((item) => (
-                                    <SidebarMenuItem key={item.href}>
-                                        <SidebarMenuButton
-                                            asChild
-                                            isActive={pathname.startsWith(item.href)}
-                                            tooltip={item.label}
-                                            onClick={handleLinkClick}
-                                            className="h-11 rounded-xl"
-                                        >
-                                            <Link href={item.href}>
-                                                <item.icon className="h-4 w-4" />
-                                                <span className="text-[11px] font-black uppercase tracking-widest">{item.label}</span>
-                                            </Link>
-                                        </SidebarMenuButton>
-                                    </SidebarMenuItem>
-                                ))}
-                            </>
-                        )}
-                        <p className="px-4 mt-8 text-[10px] text-muted-foreground/60 font-black tracking-[0.3em] uppercase mb-4 group-data-[collapsible=icon]:hidden">Corporate</p>
-                        {companyNavItems.map((item) => (
-                             <SidebarMenuItem key={item.href}>
-                                <SidebarMenuButton
-                                    asChild
-                                    isActive={pathname.startsWith(item.href)}
-                                    tooltip={item.label}
-                                    onClick={handleLinkClick}
-                                    className="h-11 rounded-xl"
-                                >
-                                    <Link href={item.href}>
-                                        <item.icon className="h-4 w-4" />
-                                        <span className="text-[11px] font-black uppercase tracking-widest">{item.label}</span>
-                                    </Link>
-                                </SidebarMenuButton>
-                            </SidebarMenuItem>
-                        ))}
-                        <p className="px-4 mt-8 text-[10px] text-muted-foreground/60 font-black tracking-[0.3em] uppercase mb-4 group-data-[collapsible=icon]:hidden">Resources</p>
-                        {resourcesNavItems.map((item) => (
-                             <SidebarMenuItem key={item.href}>
-                                <SidebarMenuButton
-                                    asChild
-                                    isActive={pathname.startsWith(item.href)}
-                                    tooltip={item.label}
-                                    onClick={handleLinkClick}
-                                    className="h-11 rounded-xl"
-                                >
-                                    <Link href={item.href}>
-                                        <item.icon className="h-4 w-4" />
-                                        <span className="text-[11px] font-black uppercase tracking-widest">{item.label}</span>
-                                    </Link>
-                                </SidebarMenuButton>
-                            </SidebarMenuItem>
-                        ))}
-                        {isUserAdmin && (
-                            <>
-                                <p className="px-4 mt-8 text-[10px] text-muted-foreground/60 font-black tracking-[0.3em] uppercase mb-4 group-data-[collapsible=icon]:hidden">{t.nav.administration}</p>
-                                {adminNavItems.map((item) => (
-                                    <SidebarMenuItem key={item.href}>
-                                        <SidebarMenuButton
-                                            asChild
-                                            isActive={pathname.startsWith(item.href)}
-                                            tooltip={item.label}
-                                            onClick={handleLinkClick}
-                                            className="h-11 rounded-xl"
-                                        >
-                                            <Link href={item.href}>
-                                                <item.icon className="h-4 w-4" />
-                                                <span className="text-[11px] font-black uppercase tracking-widest">{item.label}</span>
-                                            </Link>
-                                        </SidebarMenuButton>
-                                    </SidebarMenuItem>
-                                ))}
-                            </>
-                        )}
+                        {Object.entries(sections).map(([title, items]) => {
+                            if (items.length === 0) return null;
+                            return (
+                                <React.Fragment key={title}>
+                                    <p className="px-4 text-[10px] text-muted-foreground/60 font-black tracking-[0.3em] uppercase mb-4 mt-8 first:mt-2 group-data-[collapsible=icon]:hidden">{title}</p>
+                                    {items.map((item) => (
+                                        <SidebarMenuItem key={item.href}>
+                                            <SidebarMenuButton
+                                                asChild
+                                                isActive={item.href === '/' ? pathname === item.href : pathname.startsWith(item.href)}
+                                                tooltip={item.label}
+                                                onClick={handleLinkClick}
+                                                className="h-11 rounded-xl"
+                                            >
+                                                <Link href={item.href}>
+                                                    <item.icon className="h-4 w-4" />
+                                                    <span className="text-[11px] font-black uppercase tracking-widest">{item.label}</span>
+                                                </Link>
+                                            </SidebarMenuButton>
+                                        </SidebarMenuItem>
+                                    ))}
+                                    <div className="px-2 my-6">
+                                        <div className="h-px w-full bg-border/50" />
+                                    </div>
+                                </React.Fragment>
+                            );
+                        })}
                     </SidebarMenu>
                 </ScrollArea>
             </SidebarContent>

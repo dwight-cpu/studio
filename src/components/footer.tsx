@@ -1,18 +1,31 @@
+
 'use client';
 
 import Link from 'next/link';
-import { Facebook, Linkedin, Twitter, Youtube, Mail, ShieldCheck, Database, Lock } from 'lucide-react';
+import { Facebook, Linkedin, Twitter, Youtube, Mail, ShieldCheck, Database, Lock, Loader2 } from 'lucide-react';
 import { useLanguage } from '@/context/language-context';
 import { translations } from '@/lib/translations';
 import { cn } from '@/lib/utils';
+import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import type { HomepageContent } from '@/lib/types';
 
 /**
- * Enterprise Footer Component.
- * Restores legal, social, and navigational continuity across the ecosystem.
+ * Dynamic Enterprise Footer Component.
+ * Content is managed via the Admin Dashboard.
  */
 export function Footer() {
   const { language } = useLanguage();
   const t = translations[language];
+  const firestore = useFirestore();
+
+  // Dynamic Content Fetch
+  const footerDoc = useMemoFirebase(() => firestore ? doc(firestore, 'homepageContent', 'footer') : null, [firestore]);
+  const { data: footerContent, isLoading } = useDoc<HomepageContent>(footerDoc);
+
+  const description = footerContent?.description || `${t.hero.subheadline} Delivering verified technical excellence through AI-driven procurement and secure ecosystem matchmaking.`;
+  const tagline = footerContent?.tagline || "Global Infrastructure";
+  const copyright = footerContent?.copyright || `© ${new Date().getFullYear()} Letnix Global Marketplace. All rights reserved.`;
 
   const socialLinks = [
     { icon: Linkedin, href: "#", label: "LinkedIn" },
@@ -32,16 +45,16 @@ export function Footer() {
           <div className="lg:col-span-4 space-y-8">
             <div className="space-y-4">
                 <Link href="/" className="group flex items-center gap-4">
-                    <div className="h-14 w-14 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 shadow-inner group-hover:scale-105 transition-transform">
-                        <span className="text-primary font-black text-2xl italic">L</span>
+                    <div className="h-14 w-14 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 shadow-inner group-hover:scale-105 transition-transform text-primary font-black text-2xl italic">
+                        L
                     </div>
                     <div className="flex flex-col">
                         <span className="text-2xl font-black uppercase italic tracking-tighter text-foreground">letnix</span>
-                        <span className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/60 leading-none">Global Infrastructure</span>
+                        <span className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/60 leading-none">{tagline}</span>
                     </div>
                 </Link>
                 <p className="text-sm text-muted-foreground leading-relaxed font-medium max-w-sm">
-                    {t.hero.subheadline} Delivering verified technical excellence through AI-driven procurement and secure ecosystem matchmaking.
+                    {description}
                 </p>
             </div>
 
@@ -109,7 +122,7 @@ export function Footer() {
                 <Database className="h-3 w-3" /> Letnix Ledger v2.5.4
             </p>
             <p className="text-[9px] font-bold text-muted-foreground/30 uppercase tracking-widest">
-                © {new Date().getFullYear()} Letnix Global Marketplace. All rights reserved.
+                {copyright}
             </p>
           </div>
           

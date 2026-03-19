@@ -1,3 +1,4 @@
+
 import { z } from 'genkit';
 
 export type User = {
@@ -29,6 +30,16 @@ export type CompanyIdentity = {
   customLogoUrl?: string;
   updatedAt?: any;
 };
+
+export type NavigationItem = {
+  id: string;
+  label: string;
+  href: string;
+  icon: string;
+  order: number;
+  section: 'Marketplace' | 'Dashboard' | 'Corporate' | 'Resources' | 'Admin';
+  isActive: boolean;
+}
 
 export type Document = {
   id: string; // from doc.id
@@ -116,6 +127,9 @@ export type HomepageContent = {
   updatedAt?: any;
   headline?: string;
   subheadline?: string;
+  description?: string;
+  copyright?: string;
+  tagline?: string;
 };
 
 export type Advertisement = {

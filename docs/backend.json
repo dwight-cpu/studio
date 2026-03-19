@@ -18,6 +18,21 @@
       },
       "required": ["id", "sellerId", "title", "description", "pricing", "category", "expertise", "keywords"]
     },
+    "NavigationItem": {
+      "title": "NavigationItem",
+      "type": "object",
+      "description": "A link in the sidebar or global navigation.",
+      "properties": {
+        "id": { "type": "string" },
+        "label": { "type": "string" },
+        "href": { "type": "string" },
+        "icon": { "type": "string" },
+        "order": { "type": "number" },
+        "section": { "type": "string", "enum": ["Marketplace", "Dashboard", "Corporate", "Resources"] },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["id", "label", "href", "icon", "order", "section", "isActive"]
+    },
     "JobOpening": {
       "title": "JobOpening",
       "type": "object",
@@ -114,6 +129,14 @@
           "entityName": "User",
           "schema": { "$ref": "#/backend/entities/User" },
           "description": "User profiles."
+        }
+      },
+      {
+        "path": "/navigationMenu/{itemId}",
+        "definition": {
+          "entityName": "NavigationItem",
+          "schema": { "$ref": "#/backend/entities/NavigationItem" },
+          "description": "Dynamic sidebar and global navigation items."
         }
       },
       {
