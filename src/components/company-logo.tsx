@@ -10,6 +10,7 @@ import Image from 'next/image';
  * High-fidelity Company Logo component.
  * Replicates the provided Letnix brand identity with custom SVG orbit mark.
  * Now dynamic: Supports remote asset overrides from the Admin Identity Hub.
+ * Enhanced: Upscaled dimensions for high visibility.
  */
 export default function CompanyLogo({ 
   className,
@@ -28,9 +29,9 @@ export default function CompanyLogo({
 
   return (
     <div className={cn("flex items-center p-0", className)}>
-      <div className="flex items-center gap-3 group">
+      <div className="flex items-center gap-4 group">
         {logoUrl ? (
-          <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-white/10 shadow-sm bg-white/5">
+          <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-white/10 shadow-lg bg-white/5">
              <Image 
                 src={logoUrl} 
                 alt={brandName} 
@@ -41,8 +42,8 @@ export default function CompanyLogo({
           </div>
         ) : (
           <svg
-            width="42"
-            height="42"
+            width="56"
+            height="56"
             viewBox="0 0 100 100"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
@@ -73,11 +74,11 @@ export default function CompanyLogo({
         )}
 
         <div className="flex flex-col group-data-[collapsible=icon]:hidden">
-            <span className="font-bold text-2xl lowercase tracking-tighter leading-none text-foreground">
+            <span className="font-black text-4xl lowercase tracking-tighter leading-none text-foreground">
                 {brandName}
             </span>
             <span className={cn(
-                "text-[10px] font-semibold text-muted-foreground uppercase tracking-[0.1em] leading-tight mt-0.5", 
+                "text-[11px] font-black uppercase tracking-[0.2em] leading-tight mt-1.5", 
                 subtitleClassName
             )}>
                 {brandSubtitle}
