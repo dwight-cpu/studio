@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useMemo, useRef } from 'react';
@@ -47,10 +48,13 @@ import {
   Globe,
   Eye,
   EyeOff,
-  ShieldCheck
+  ShieldCheck,
+  RefreshCcw,
+  Home,
+  Video
 } from 'lucide-react';
 import { useFirestore, useCollection, useMemoFirebase, useDoc, errorEmitter, FirestorePermissionError, useStorage } from '@/firebase';
-import { collection, query, orderBy, doc, writeBatch, getDocs, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, query, orderBy, doc, writeBatch, getDocs, setDoc, deleteDoc, serverTimestamp, where } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import type { Testimonial, HomepageFeaturedCategory, HomepageContent, LeadershipMember, JobOpening, PressRelease, InvestorReport, NavigationItem } from '@/lib/types';
 import { categoryDetails } from '@/lib/category-data';
@@ -195,15 +199,42 @@ function FooterManager() {
         
         setDoc(docRef, { ...values, updatedAt: serverTimestamp() }, { merge: true })
             .then(() => toast({ title: 'Footer Synchronized' }))
-            .catch(e => errorEmitter.emit('permission-error', new FirestorePermissionError({ path: docRef.path, operation: 'update', requestResourceData: values })))
+            .catch(e => {
+                console.error("Footer sync failed:", e);
+                errorEmitter.emit('permission-error', new FirestorePermissionError({ path: docRef.path, operation: 'update', requestResourceData: values }));
+            })
+            .finally(() => setIsSubmitting(false));
+    };
+
+    const seedFooterDefaults = async () => {
+        if (!firestore) return;
+        setIsSubmitting(true);
+        const docRef = doc(firestore, 'homepageContent', 'footer');
+        const defaults = {
+            description: "Delivering verified technical excellence through AI-driven procurement and secure ecosystem matchmaking.",
+            tagline: "Global Infrastructure",
+            copyright: "Letnix Global Marketplace. All rights reserved.",
+            updatedAt: serverTimestamp()
+        };
+        
+        setDoc(docRef, defaults, { merge: true })
+            .then(() => {
+                toast({ title: 'Defaults Applied', description: 'Standard footer configuration restored.' });
+                form.reset(defaults);
+            })
             .finally(() => setIsSubmitting(false));
     };
 
     return (
         <Card className="border-none shadow-xl bg-card/50">
-            <CardHeader>
-                <CardTitle className="text-lg font-black uppercase italic">Footer Management</CardTitle>
-                <CardDescription className="text-xs font-bold uppercase tracking-widest text-primary/60">Control corporate legal and social anchors.</CardDescription>
+            <CardHeader className="flex flex-row items-center justify-between">
+                <div>
+                    <CardTitle className="text-lg font-black uppercase italic">Footer Management</CardTitle>
+                    <CardDescription className="text-xs font-bold uppercase tracking-widest text-primary/60">Control corporate legal and social anchors.</CardDescription>
+                </div>
+                <Button variant="ghost" size="sm" onClick={seedFooterDefaults} disabled={isSubmitting} className="font-bold uppercase tracking-widest text-[9px] h-8 px-3 hover:bg-primary/10">
+                    <RefreshCcw className="mr-1.5 h-3 w-3" /> Restore Standard
+                </Button>
             </CardHeader>
             <CardContent>
                 <Form {...form}>
@@ -253,7 +284,7 @@ function NavigationManager() {
     const handleFormSubmit = async (values: NavItemFormValues) => {
         if (!firestore) return;
         setIsSubmitting(true);
-        const docId = values.id || crypto.randomUUID();
+        const docId = values.id || values.label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
         const docRef = doc(firestore, 'navigationMenu', docId);
         
         setDoc(docRef, { ...values, id: docId }, { merge: true })
@@ -261,7 +292,10 @@ function NavigationManager() {
                 toast({ title: editingItem ? 'Link Updated' : 'Link Registered' });
                 setIsDialogOpen(false);
             })
-            .catch(e => errorEmitter.emit('permission-error', new FirestorePermissionError({ path: docRef.path, operation: 'write', requestResourceData: values })))
+            .catch(e => {
+                console.error("Nav sync failed:", e);
+                errorEmitter.emit('permission-error', new FirestorePermissionError({ path: docRef.path, operation: 'write', requestResourceData: values }));
+            })
             .finally(() => setIsSubmitting(false));
     };
 
@@ -271,31 +305,67 @@ function NavigationManager() {
         deleteDoc(docRef).then(() => toast({ title: 'Anchor Purged' }));
     };
 
+    const seedNavDefaults = async () => {
+        if (!firestore) return;
+        setIsSubmitting(true);
+        try {
+            const batch = writeBatch(firestore);
+            const defaults = [
+                { id: 'home', label: 'Home', href: '/', icon: 'Home', order: 1, section: 'Marketplace', isActive: true },
+                { id: 'find-providers', label: 'Find Providers', href: '/match', icon: 'Sparkles', order: 2, section: 'Marketplace', isActive: true },
+                { id: 'marketplace', label: 'Marketplace', href: '/commerce', icon: 'ShoppingCart', order: 3, section: 'Marketplace', isActive: true },
+                { id: 'product-demos', label: 'Product Demos', href: '/demos', icon: 'Video', order: 4, section: 'Marketplace', isActive: true },
+                { id: 'dashboard', label: 'Dashboard', href: '/dashboard', icon: 'LayoutDashboard', order: 5, section: 'Dashboard', isActive: true },
+                { id: 'my-orders', label: 'My Orders', href: '/dashboard/orders', icon: 'ShoppingCart', order: 6, section: 'Dashboard', isActive: true },
+                { id: 'messages', label: 'Messages', href: '/dashboard/messages', icon: 'MessageSquare', order: 7, section: 'Dashboard', isActive: true },
+                { id: 'documents', label: 'Documents', href: '/dashboard/documents', icon: 'FileText', order: 8, section: 'Dashboard', isActive: true }
+            ];
+
+            defaults.forEach(item => {
+                const docRef = doc(firestore, 'navigationMenu', item.id);
+                batch.set(docRef, item, { merge: true });
+            });
+
+            await batch.commit();
+            toast({ title: 'Navigation Defaults Seeded', description: 'Core system links have been registered.' });
+        } catch (e) {
+            console.error("Seeding failed:", e);
+            toast({ variant: 'destructive', title: 'Sync Error', description: 'Check your admin permissions.' });
+        } finally {
+            setIsSubmitting(false);
+        }
+    }
+
     return (
         <div className="space-y-8">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div>
                     <h3 className="text-2xl font-black uppercase italic tracking-tighter">Navigation Hub</h3>
                     <p className="text-sm text-muted-foreground font-medium">Orchestrate sidebar links and global entry points.</p>
                 </div>
-                <Button onClick={() => handleOpenDialog()} className="font-black uppercase tracking-widest text-[11px] h-11 px-8 shadow-lg shadow-primary/20">
-                    <PlusCircle className="mr-2 h-4 w-4" /> Register Entry
-                </Button>
+                <div className="flex items-center gap-3">
+                    <Button variant="outline" onClick={seedNavDefaults} disabled={isSubmitting} className="font-bold uppercase tracking-widest text-[10px] h-11 px-6 border-primary/20 text-primary">
+                        <RefreshCcw className={cn("mr-2 h-3.5 w-3.5", isSubmitting && "animate-spin")} /> Seed Defaults
+                    </Button>
+                    <Button onClick={() => handleOpenDialog()} className="font-black uppercase tracking-widest text-[11px] h-11 px-8 shadow-lg shadow-primary/20">
+                        <PlusCircle className="mr-2 h-4 w-4" /> Register Entry
+                    </Button>
+                </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {isLoading ? (
                     [...Array(3)].map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-2xl" />)
-                ) : navItems?.map(item => {
+                ) : navItems && navItems.length > 0 ? navItems?.map(item => {
                     const Icon = categoryIconMap[item.icon] || Globe;
                     return (
-                        <Card key={item.id} className={cn("bg-card/50 border-white/5 shadow-xl transition-all", !item.isActive && "opacity-50 grayscale")}>
+                        <Card key={item.id} className={cn("bg-card/50 border-white/5 shadow-xl transition-all group", !item.isActive && "opacity-50 grayscale")}>
                             <CardHeader className="p-5">
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-3">
-                                        <div className="bg-primary/10 p-2 rounded-lg"><Icon className="h-4 w-4 text-primary" /></div>
+                                        <div className="bg-primary/10 p-2 rounded-lg group-hover:scale-110 transition-transform"><Icon className="h-4 w-4 text-primary" /></div>
                                         <div>
-                                            <p className="font-bold text-sm uppercase leading-tight">{item.label}</p>
+                                            <p className="font-bold text-sm uppercase leading-tight group-hover:text-primary transition-colors">{item.label}</p>
                                             <p className="text-[10px] font-black uppercase text-muted-foreground/60 mt-1">{item.section} • Order {item.order}</p>
                                         </div>
                                     </div>
@@ -308,7 +378,15 @@ function NavigationManager() {
                             </CardFooter>
                         </Card>
                     );
-                })}
+                }) : (
+                    <div className="col-span-full py-16 text-center bg-muted/10 border border-dashed rounded-[2rem] space-y-4">
+                        <Navigation className="h-12 w-12 mx-auto text-muted-foreground opacity-20" />
+                        <div className="space-y-1">
+                            <p className="font-black uppercase tracking-widest text-xs text-muted-foreground">Registry Empty</p>
+                            <p className="text-[10px] font-bold text-muted-foreground/60">Click 'Seed Defaults' to initialize common ecosystem links.</p>
+                        </div>
+                    </div>
+                )}
             </div>
 
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -419,6 +497,7 @@ function ContentManagerCard({
                 toast({ title: 'Copy Synchronized', description: `${title} text has been updated globally.` });
             })
             .catch((error) => {
+                console.error("Content sync failed:", error);
                 errorEmitter.emit('permission-error', new FirestorePermissionError({
                     path: docRef.path,
                     operation: 'update',
@@ -530,6 +609,7 @@ function ImageManagerCard({
                 toast({ title: 'Asset Synchronized', description: `${title} has been updated globally.` });
             })
             .catch((error) => {
+                console.error("Image sync failed:", error);
                 errorEmitter.emit('permission-error', new FirestorePermissionError({
                     path: docRef.path,
                     operation: 'update',
@@ -682,6 +762,7 @@ function LeadershipManager() {
             setIsDialogOpen(false);
         })
         .catch(async (e) => {
+            console.error("Leadership sync failed:", e);
             errorEmitter.emit('permission-error', new FirestorePermissionError({
                 path: docRef.path,
                 operation: editingMember ? 'update' : 'create',
@@ -845,6 +926,7 @@ function JobManager() {
             setIsDialogOpen(false);
         })
         .catch(async (e) => {
+            console.error("Job sync failed:", e);
             errorEmitter.emit('permission-error', new FirestorePermissionError({
                 path: docRef.path,
                 operation: 'write',
@@ -940,7 +1022,7 @@ function JobManager() {
       </div>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="max-w-xl rounded-3xl">
+        <DialogContent className="max-xl rounded-3xl">
           <DialogHeader><DialogTitle className="uppercase italic font-black">Position Details</DialogTitle></DialogHeader>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-4 pt-4">
@@ -1014,6 +1096,7 @@ function NewsroomManager() {
             setIsDialogOpen(false);
         })
         .catch(async (e) => {
+            console.error("News sync failed:", e);
             errorEmitter.emit('permission-error', new FirestorePermissionError({
                 path: docRef.path,
                 operation: 'write',
@@ -1168,6 +1251,7 @@ function InvestorManager() {
             setIsDialogOpen(false);
         })
         .catch(async (e) => {
+            console.error("Investor sync failed:", e);
             errorEmitter.emit('permission-error', new FirestorePermissionError({
                 path: docRef.path,
                 operation: 'write',
@@ -1340,6 +1424,7 @@ function TaxonomyManager() {
                 form.reset();
             })
             .catch(async (e) => {
+                console.error("Taxonomy sync failed:", e);
                 errorEmitter.emit('permission-error', new FirestorePermissionError({
                     path: docRef.path,
                     operation: 'write',
@@ -1551,6 +1636,7 @@ function TestimonialsManager() {
             setIsDialogOpen(false);
         })
         .catch((error) => {
+            console.error("Testimonial sync failed:", error);
             errorEmitter.emit('permission-error', new FirestorePermissionError({
                 path: docRef.path,
                 operation: editingTestimonial ? 'update' : 'create',
