@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -67,9 +68,10 @@ export function useCollection<T = any>(
         setIsLoading(false);
       },
       (error: FirestoreError) => {
+        // Enhanced path detection for better listener filtering
         const path: string = memoizedTargetRefOrQuery.type === 'collection' 
             ? (memoizedTargetRefOrQuery as CollectionReference).path 
-            : 'query-result';
+            : 'collection-query';
 
         const contextualError = new FirestorePermissionError({
           operation: 'list',

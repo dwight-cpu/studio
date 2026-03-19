@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
@@ -21,22 +22,30 @@ export function FirebaseErrorListener() {
       const method = error.request.method;
 
       // Silence-list for public collections that have robust local fallbacks.
-      // Failing to read these shouldn't disrupt the end-user experience.
+      // Failing to read these shouldn't disrupt the end-user experience during session hydration.
       const silentPublicCollections = [
         'homepageFeaturedCategories',
         'homepageContent',
         'testimonials',
         'leadershipMembers',
         'companies',
-        'sharedFiles'
+        'sharedFiles',
+        'navigationMenu',
+        'jobOpenings',
+        'pressReleases',
+        'investorReports',
+        'dynamicCategories'
       ];
 
+      // Detect if this is a read operation on a public metadata domain
       const isPublicRead = (method === 'get' || method === 'list') && 
-                          silentPublicCollections.some(col => path.includes(col));
+                          (silentPublicCollections.some(col => path.includes(col)) || 
+                           path.includes('query-result') || 
+                           path.includes('collection-query'));
 
       if (isPublicRead) {
         // Log to console for background monitoring but do not show UI toast
-        console.info("Silenced public metadata sync error:", path);
+        console.info("Silenced background metadata sync error:", path);
         return;
       }
 

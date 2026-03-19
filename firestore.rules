@@ -8,26 +8,27 @@ service cloud.firestore {
     }
 
     function isOwner(userId) {
-      return request.auth.uid == userId;
+      return isSignedIn() && request.auth.uid == userId;
     }
     
     function isAdmin() {
-      let userDoc = /databases/$(database)/documents/users/$(request.auth.uid);
-      return request.auth.uid == 'PQXg3gsHbZYmWM01t1ZAaKUnR953' || 
-             (isSignedIn() && (
-               (request.auth.token != null && request.auth.token.admin == true) || 
-               (exists(userDoc) && get(userDoc).data.role == 'Admin')
-             ));
+      return isSignedIn() && (
+        (request.auth.token != null && request.auth.token.admin == true) || 
+        request.auth.uid == 'PQXg3gsHbZYmWM01t1ZAaKUnR953' ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Admin')
+      );
     }
 
     match /users/{userId} {
-      allow get: if isOwner(userId) || isAdmin();
+      // BREAK RECURSION: Allow owner to get their own doc without calling isAdmin()
+      allow get: if isOwner(userId) || (isSignedIn() && request.auth.token.admin == true);
       allow list: if isAdmin();
       allow write: if isOwner(userId) || isAdmin();
     }
 
     match /invitations/{invitationId} {
-      allow read: if true; // Needed during registration to check for invited role
+      allow read: if true; 
       allow write: if isAdmin();
     }
     
@@ -59,7 +60,7 @@ service cloud.firestore {
       allow write: if isAdmin() || (isSignedIn() && isOwner(resource.data.sellerId));
     }
 
-    // Default rules for remaining collections
+    // Default rules for remaining enterprise metadata collections
     match /{path=**} {
       allow read: if true;
       allow write: if isAdmin();
