@@ -1,3 +1,2 @@
-// This file is moved to the root next.config.js. 
-// Next.js only supports configuration at the root of the project.
+// Redundant configuration removed. Next.js only supports the root next.config.js.
 module.exports = {};

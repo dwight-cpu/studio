@@ -3,17 +3,17 @@
 import React, { DependencyList, createContext, useContext, ReactNode, useMemo, useState, useEffect } from 'react';
 import { FirebaseApp } from 'firebase/app';
 import { Firestore, doc, getDoc } from 'firebase/firestore';
-import { getStorage, type Storage } from 'firebase/storage';
+import { type Storage } from 'firebase/storage';
 import { Auth, User, onIdTokenChanged } from 'firebase/auth';
 import { FirebaseErrorListener } from '@/components/FirebaseErrorListener'
 import type { UserProfile } from '@/lib/types';
 
 interface FirebaseProviderProps {
   children: ReactNode;
-  firebaseApp: FirebaseApp;
-  firestore: Firestore;
-  auth: Auth;
-  storage: Storage;
+  firebaseApp?: FirebaseApp | null;
+  firestore?: Firestore | null;
+  auth?: Auth | null;
+  storage?: Storage | null;
 }
 
 interface UserAuthState {
@@ -65,27 +65,20 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
   const [userAuthState, setUserAuthState] = useState<UserAuthState>({
     user: null,
     profile: null,
-    isUserLoading: true, // Initial state is loading
+    isUserLoading: true,
     userError: null,
   });
 
   useEffect(() => {
-    if (!auth) {
-      setUserAuthState({ user: null, profile: null, isUserLoading: false, userError: new Error("Auth service not provided.") });
+    if (!auth || !firestore) {
+      // If auth isn't provided yet, we stay in a loading state
       return;
     }
 
-    // We do NOT clear the user/profile on refresh to allow for seamless background sync
     const unsubscribe = onIdTokenChanged(
       auth,
       async (firebaseUser) => {
         if (firebaseUser) {
-          if (!firestore) {
-            setUserAuthState(prev => ({ ...prev, user: firebaseUser, isUserLoading: false, userError: new Error("Firestore not available") }));
-            return;
-          }
-          
-          // Fetch user profile from Firestore
           const userDocRef = doc(firestore, 'users', firebaseUser.uid);
           try {
             const docSnap = await getDoc(userDocRef);
@@ -100,7 +93,6 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
              setUserAuthState(prev => ({ ...prev, user: firebaseUser, isUserLoading: false, userError: error as Error }));
           }
         } else {
-          // No user logged in
           setUserAuthState({ user: null, profile: null, isUserLoading: false, userError: null });
         }
       },
@@ -116,10 +108,10 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
     const servicesAvailable = !!(firebaseApp && firestore && auth && storage);
     return {
       areServicesAvailable: servicesAvailable,
-      firebaseApp: servicesAvailable ? firebaseApp : null,
-      firestore: servicesAvailable ? firestore : null,
-      auth: servicesAvailable ? auth : null,
-      storage: servicesAvailable ? storage : null,
+      firebaseApp: firebaseApp ?? null,
+      firestore: firestore ?? null,
+      auth: auth ?? null,
+      storage: storage ?? null,
       ...userAuthState,
     };
   }, [firebaseApp, firestore, auth, storage, userAuthState]);
@@ -175,29 +167,16 @@ export const useStorage = (): Storage | null => {
   return context?.storage ?? null;
 };
 
-
-type MemoFirebase <T> = T & {__memo?: boolean};
-
 export function useMemoFirebase<T>(factory: () => T, deps: DependencyList): T {
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const memoized = useMemo(factory, deps);
-
-  if (typeof memoized === 'object' && memoized !== null) {
-    Object.defineProperty(memoized, '__memo', {
-        value: true,
-        writable: false,
-        enumerable: false,
-        configurable: false,
-    });
-  }
-  
-  return memoized;
+  return useMemo(factory, deps);
 }
 
 export const useUser = (): UserHookResult => {
   const context = useContext(FirebaseContext);
   if (context === undefined) {
-    throw new Error('useUser must be used within a FirebaseProvider.');
+    // Return a default loading state instead of throwing during SSR or early hydration
+    return { user: null, profile: null, isUserLoading: true, userError: null };
   }
   const { user, profile, isUserLoading, userError } = context;
   return { user, profile, isUserLoading, userError };

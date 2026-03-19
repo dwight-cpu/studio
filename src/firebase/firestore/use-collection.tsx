@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -28,7 +27,6 @@ export interface UseCollectionResult<T> {
 
 /**
  * React hook to subscribe to a Firestore collection or query in real-time.
- * Hardened to preserve last-known results during background refreshes or transient errors.
  *  
  * @template T Optional type for document data. Defaults to any.
  * @param {CollectionReference<DocumentData> | Query<DocumentData> | null | undefined} memoizedTargetRefOrQuery -
@@ -36,7 +34,7 @@ export interface UseCollectionResult<T> {
  * @returns {UseCollectionResult<T>} Object with data, isLoading, error.
  */
 export function useCollection<T = any>(
-    memoizedTargetRefOrQuery: ((CollectionReference<DocumentData> | Query<DocumentData>) & {__memo?: boolean})  | null | undefined,
+    memoizedTargetRefOrQuery: (CollectionReference<DocumentData> | Query<DocumentData>) | null | undefined,
 ): UseCollectionResult<T> {
   type ResultItemType = WithId<T>;
   type StateDataType = ResultItemType[] | null;
@@ -54,7 +52,6 @@ export function useCollection<T = any>(
     }
 
     setIsLoading(true);
-    // Data is preserved while loading to prevent UI flicker
 
     const unsubscribe = onSnapshot(
       memoizedTargetRefOrQuery,
@@ -68,7 +65,6 @@ export function useCollection<T = any>(
         setIsLoading(false);
       },
       (error: FirestoreError) => {
-        // Enhanced path detection for better listener filtering
         const path: string = memoizedTargetRefOrQuery.type === 'collection' 
             ? (memoizedTargetRefOrQuery as CollectionReference).path 
             : 'collection-query';
@@ -79,19 +75,13 @@ export function useCollection<T = any>(
         });
 
         setError(contextualError);
-        // CRITICAL: Preserve existing data on error to prevent UI resets
         setIsLoading(false);
-
         errorEmitter.emit('permission-error', contextualError);
       }
     );
 
     return () => unsubscribe();
   }, [memoizedTargetRefOrQuery]);
-  
-  if(memoizedTargetRefOrQuery && !memoizedTargetRefOrQuery.__memo) {
-    console.warn('Firestore Reference/Query was not properly memoized using useMemoFirebase.');
-  }
   
   return { data, isLoading, error };
 }
