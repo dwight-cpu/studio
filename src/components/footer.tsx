@@ -2,13 +2,15 @@
 'use client';
 
 import Link from 'next/link';
-import { Facebook, Linkedin, Twitter, Youtube, Mail, ShieldCheck, Database, Lock, Loader2 } from 'lucide-react';
+import Image from 'next/image';
+import { Mail, ShieldCheck, Database, Lock, Globe } from 'lucide-react';
 import { useLanguage } from '@/context/language-context';
 import { translations } from '@/lib/translations';
 import { cn } from '@/lib/utils';
 import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import type { HomepageContent } from '@/lib/types';
+import { categoryIconMap } from '@/lib/category-icons';
 
 /**
  * Dynamic Enterprise Footer Component.
@@ -21,17 +23,20 @@ export function Footer() {
 
   // Dynamic Content Fetch
   const footerDoc = useMemoFirebase(() => firestore ? doc(firestore, 'homepageContent', 'footer') : null, [firestore]);
-  const { data: footerContent, isLoading } = useDoc<HomepageContent>(footerDoc);
+  const { data: footerContent } = useDoc<HomepageContent>(footerDoc);
 
   const description = footerContent?.description || `${t.hero.subheadline} Delivering verified technical excellence through AI-driven procurement and secure ecosystem matchmaking.`;
   const tagline = footerContent?.tagline || "Global Infrastructure";
   const copyright = footerContent?.copyright || `© ${new Date().getFullYear()} Letnix Global Marketplace. All rights reserved.`;
+  const logoType = footerContent?.logoType || 'letter';
+  const logoLetter = footerContent?.logoLetter || 'L';
+  const logoImage = footerContent?.imageUrl;
 
-  const socialLinks = [
-    { icon: Linkedin, href: "#", label: "LinkedIn" },
-    { icon: Twitter, href: "#", label: "Twitter" },
-    { icon: Facebook, href: "#", label: "Facebook" },
-    { icon: Youtube, href: "#", label: "YouTube" },
+  const socialLinks = footerContent?.socialLinks || [
+    { icon: 'Linkedin', href: "#", label: "LinkedIn" },
+    { icon: 'Twitter', href: "#", label: "Twitter" },
+    { icon: 'Facebook', href: "#", label: "Facebook" },
+    { icon: 'Youtube', href: "#", label: "YouTube" },
   ];
 
   return (
@@ -45,8 +50,12 @@ export function Footer() {
           <div className="lg:col-span-4 space-y-8">
             <div className="space-y-4">
                 <Link href="/" className="group flex items-center gap-4">
-                    <div className="h-14 w-14 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 shadow-inner group-hover:scale-105 transition-transform text-primary font-black text-2xl italic">
-                        L
+                    <div className="h-14 w-14 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 shadow-inner group-hover:scale-105 transition-transform overflow-hidden relative">
+                        {logoType === 'image' && logoImage ? (
+                            <Image src={logoImage} alt="Footer Logo" fill className="object-cover" unoptimized />
+                        ) : (
+                            <span className="text-primary font-black text-2xl italic uppercase">{logoLetter}</span>
+                        )}
                     </div>
                     <div className="flex flex-col">
                         <span className="text-2xl font-black uppercase italic tracking-tighter text-foreground">letnix</span>
@@ -58,17 +67,20 @@ export function Footer() {
                 </p>
             </div>
 
-            <div className="flex items-center gap-3">
-              {socialLinks.map((social) => (
-                <Link 
-                    key={social.label} 
-                    href={social.href} 
-                    className="h-10 w-10 rounded-xl bg-muted/50 border border-border flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/30 hover:bg-primary/5 transition-all"
-                    aria-label={social.label}
-                >
-                  <social.icon className="h-5 w-5" />
-                </Link>
-              ))}
+            <div className="flex flex-wrap gap-3">
+              {socialLinks.map((social, idx) => {
+                const Icon = categoryIconMap[social.icon] || Globe;
+                return (
+                    <Link 
+                        key={`${social.label}-${idx}`} 
+                        href={social.href} 
+                        className="h-10 w-10 rounded-xl bg-muted/50 border border-border flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/30 hover:bg-primary/5 transition-all"
+                        aria-label={social.label}
+                    >
+                    <Icon className="h-5 w-5" />
+                    </Link>
+                )
+              })}
             </div>
           </div>
 

@@ -130,6 +130,9 @@ export type HomepageContent = {
   description?: string;
   copyright?: string;
   tagline?: string;
+  logoType?: 'letter' | 'image';
+  logoLetter?: string;
+  socialLinks?: { icon: string; href: string; label: string; }[];
 };
 
 export type Advertisement = {

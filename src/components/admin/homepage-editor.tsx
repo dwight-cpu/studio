@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -51,7 +51,8 @@ import {
   ShieldCheck,
   RefreshCcw,
   Home,
-  Video
+  Video,
+  Settings2
 } from 'lucide-react';
 import { useFirestore, useCollection, useMemoFirebase, useDoc, errorEmitter, FirestorePermissionError, useStorage } from '@/firebase';
 import { collection, query, orderBy, doc, writeBatch, getDocs, setDoc, deleteDoc, serverTimestamp, where } from 'firebase/firestore';
@@ -68,6 +69,7 @@ import { Badge } from '../ui/badge';
 import { cn } from '@/lib/utils';
 import { rawProviderData } from '@/lib/providers';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Separator } from '@/components/ui/separator';
 
 const testimonialSchema = z.object({
   id: z.string().optional(),
@@ -137,10 +139,20 @@ const navItemSchema = z.object({
 
 type NavItemFormValues = z.infer<typeof navItemSchema>;
 
+const socialLinkSchema = z.object({
+    icon: z.string().min(1, "Icon required"),
+    href: z.string().min(1, "URL required"),
+    label: z.string().min(1, "Label required")
+});
+
 const footerContentSchema = z.object({
   description: z.string().min(10, "Description is required."),
   tagline: z.string().min(5, "Tagline is required."),
   copyright: z.string().min(5, "Copyright text is required."),
+  logoType: z.enum(['letter', 'image']).default('letter'),
+  logoLetter: z.string().max(2).optional(),
+  imageUrl: z.string().url('Must be a valid URL.').optional().or(z.literal('')),
+  socialLinks: z.array(socialLinkSchema).optional(),
 });
 
 type FooterContentFormValues = z.infer<typeof footerContentSchema>;
@@ -179,7 +191,21 @@ function FooterManager() {
             description: "Delivering verified technical excellence through AI-driven procurement and secure ecosystem matchmaking.",
             tagline: "Global Infrastructure",
             copyright: "Letnix Global Marketplace. All rights reserved.",
+            logoType: 'letter',
+            logoLetter: 'L',
+            imageUrl: '',
+            socialLinks: [
+                { icon: 'Linkedin', href: '#', label: 'LinkedIn' },
+                { icon: 'Twitter', href: '#', label: 'Twitter' },
+                { icon: 'Facebook', href: '#', label: 'Facebook' },
+                { icon: 'Youtube', href: '#', label: 'YouTube' }
+            ]
         },
+    });
+
+    const { fields, append, remove } = useFieldArray({
+        control: form.control,
+        name: "socialLinks"
     });
     
     useEffect(() => {
@@ -188,6 +214,15 @@ function FooterManager() {
                 description: footerData.description || "Delivering verified technical excellence through AI-driven procurement and secure ecosystem matchmaking.",
                 tagline: footerData.tagline || "Global Infrastructure",
                 copyright: footerData.copyright || "Letnix Global Marketplace. All rights reserved.",
+                logoType: footerData.logoType || 'letter',
+                logoLetter: footerData.logoLetter || 'L',
+                imageUrl: footerData.imageUrl || '',
+                socialLinks: footerData.socialLinks || [
+                    { icon: 'Linkedin', href: '#', label: 'LinkedIn' },
+                    { icon: 'Twitter', href: '#', label: 'Twitter' },
+                    { icon: 'Facebook', href: '#', label: 'Facebook' },
+                    { icon: 'Youtube', href: '#', label: 'YouTube' }
+                ]
             });
         }
     }, [footerData, form]);
@@ -214,6 +249,14 @@ function FooterManager() {
             description: "Delivering verified technical excellence through AI-driven procurement and secure ecosystem matchmaking.",
             tagline: "Global Infrastructure",
             copyright: "Letnix Global Marketplace. All rights reserved.",
+            logoType: 'letter',
+            logoLetter: 'L',
+            socialLinks: [
+                { icon: 'Linkedin', href: '#', label: 'LinkedIn' },
+                { icon: 'Twitter', href: '#', label: 'Twitter' },
+                { icon: 'Facebook', href: '#', label: 'Facebook' },
+                { icon: 'Youtube', href: '#', label: 'YouTube' }
+            ],
             updatedAt: serverTimestamp()
         };
         
@@ -227,30 +270,111 @@ function FooterManager() {
 
     return (
         <Card className="border-none shadow-xl bg-card/50">
-            <CardHeader className="flex flex-row items-center justify-between">
+            <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <CardTitle className="text-lg font-black uppercase italic">Footer Management</CardTitle>
-                    <CardDescription className="text-xs font-bold uppercase tracking-widest text-primary/60">Control corporate legal and social anchors.</CardDescription>
+                    <CardTitle className="text-lg font-black uppercase italic">Footer Orchestration</CardTitle>
+                    <CardDescription className="text-xs font-bold uppercase tracking-widest text-primary/60">Manage global branding and social integrations.</CardDescription>
                 </div>
-                <Button variant="ghost" size="sm" onClick={seedFooterDefaults} disabled={isSubmitting} className="font-bold uppercase tracking-widest text-[9px] h-8 px-3 hover:bg-primary/10">
+                <Button variant="ghost" size="sm" onClick={seedFooterDefaults} disabled={isSubmitting} className="font-bold uppercase tracking-widest text-[9px] h-8 px-3 hover:bg-primary/10 shrink-0">
                     <RefreshCcw className="mr-1.5 h-3 w-3" /> Restore Standard
                 </Button>
             </CardHeader>
             <CardContent>
                 <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                        <FormField control={form.control} name="tagline" render={({ field }) => (
-                            <FormItem><FormLabel className="text-xs font-black uppercase text-muted-foreground">Global Tagline</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
-                        )} />
-                        <FormField control={form.control} name="description" render={({ field }) => (
-                            <FormItem><FormLabel className="text-xs font-black uppercase text-muted-foreground">Corporate Description</FormLabel><FormControl><Textarea className="min-h-[100px] resize-none" {...field} /></FormControl></FormItem>
-                        )} />
-                        <FormField control={form.control} name="copyright" render={({ field }) => (
-                            <FormItem><FormLabel className="text-xs font-black uppercase text-muted-foreground">Copyright Notice</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
-                        )} />
-                        <Button type="submit" disabled={isSubmitting} className="w-full font-black uppercase tracking-widest text-xs h-12 shadow-lg shadow-primary/20">
-                            {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />}
-                            Sync Footer Records
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-10">
+                        {/* 1. Branding Anchor */}
+                        <div className="space-y-6">
+                            <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/60 flex items-center gap-2 border-b pb-2">
+                                <Monitor className="h-3 w-3" /> 1. Visual Anchor
+                            </h3>
+                            <div className="grid md:grid-cols-2 gap-8">
+                                <FormField control={form.control} name="logoType" render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel className="text-xs font-black uppercase text-muted-foreground">Identity Type</FormLabel>
+                                        <Select onValueChange={field.onChange} value={field.value}>
+                                            <FormControl><SelectTrigger className="h-12 bg-muted/20 border-none ring-1 ring-white/10"><SelectValue /></SelectTrigger></FormControl>
+                                            <SelectContent>
+                                                <SelectItem value="letter">Stylized Letter</SelectItem>
+                                                <SelectItem value="image">Corporate Image URL</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </FormItem>
+                                )} />
+                                {form.watch('logoType') === 'letter' ? (
+                                    <FormField control={form.control} name="logoLetter" render={({ field }) => (
+                                        <FormItem><FormLabel className="text-xs font-black uppercase text-muted-foreground">Lettermark (1-2 chars)</FormLabel><FormControl><Input className="h-12 bg-muted/20 border-none ring-1 ring-white/10 text-center font-black text-xl" maxLength={2} {...field} /></FormControl></FormItem>
+                                    )} />
+                                ) : (
+                                    <FormField control={form.control} name="imageUrl" render={({ field }) => (
+                                        <FormItem><FormLabel className="text-xs font-black uppercase text-muted-foreground">Logo Asset URL</FormLabel><FormControl><Input placeholder="https://..." className="h-12 bg-muted/20 border-none ring-1 ring-white/10" {...field} /></FormControl></FormItem>
+                                    )} />
+                                )}
+                            </div>
+                        </div>
+
+                        {/* 2. Narrative Content */}
+                        <div className="space-y-6">
+                            <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/60 flex items-center gap-2 border-b pb-2">
+                                <Type className="h-3 w-3" /> 2. Narrative Assets
+                            </h3>
+                            <div className="grid gap-6">
+                                <FormField control={form.control} name="tagline" render={({ field }) => (
+                                    <FormItem><FormLabel className="text-xs font-black uppercase text-muted-foreground">Global Tagline</FormLabel><FormControl><Input className="h-12 bg-muted/20 border-none ring-1 ring-white/10" {...field} /></FormControl></FormItem>
+                                )} />
+                                <FormField control={form.control} name="description" render={({ field }) => (
+                                    <FormItem><FormLabel className="text-xs font-black uppercase text-muted-foreground">Corporate Description</FormLabel><FormControl><Textarea className="min-h-[100px] bg-muted/20 border-none ring-1 ring-white/10 resize-none leading-relaxed" {...field} /></FormControl></FormItem>
+                                )} />
+                                <FormField control={form.control} name="copyright" render={({ field }) => (
+                                    <FormItem><FormLabel className="text-xs font-black uppercase text-muted-foreground">Copyright Standard</FormLabel><FormControl><Input className="h-12 bg-muted/20 border-none ring-1 ring-white/10" {...field} /></FormControl></FormItem>
+                                )} />
+                            </div>
+                        </div>
+
+                        {/* 3. Social Registry */}
+                        <div className="space-y-6">
+                            <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/60 flex items-center gap-2 border-b pb-2">
+                                <LinkIcon className="h-3 w-3" /> 3. Social Connectivity Registry
+                            </h3>
+                            <div className="grid gap-4">
+                                {fields.map((field, index) => (
+                                    <Card key={field.id} className="bg-muted/10 border-white/5 shadow-sm overflow-hidden">
+                                        <CardContent className="p-4 flex flex-col sm:flex-row items-end gap-4">
+                                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 flex-1">
+                                                <FormField control={form.control} name={`socialLinks.${index}.label`} render={({ field }) => (
+                                                    <FormItem><FormLabel className="text-[10px] font-bold uppercase opacity-60">Label</FormLabel><FormControl><Input className="h-10 bg-white" {...field} /></FormControl></FormItem>
+                                                )} />
+                                                <FormField control={form.control} name={`socialLinks.${index}.icon`} render={({ field }) => (
+                                                    <FormItem>
+                                                        <FormLabel className="text-[10px] font-bold uppercase opacity-60">Icon</FormLabel>
+                                                        <Select onValueChange={field.onChange} value={field.value}>
+                                                            <FormControl><SelectTrigger className="h-10 bg-white"><SelectValue /></SelectTrigger></FormControl>
+                                                            <SelectContent className="max-h-[300px]">
+                                                                {Object.keys(categoryIconMap).sort().map(i => <SelectItem key={i} value={i}>{i}</SelectItem>)}
+                                                            </SelectContent>
+                                                        </Select>
+                                                    </FormItem>
+                                                )} />
+                                                <FormField control={form.control} name={`socialLinks.${index}.href`} render={({ field }) => (
+                                                    <FormItem><FormLabel className="text-[10px] font-bold uppercase opacity-60">Destination URL</FormLabel><FormControl><Input className="h-10 bg-white" {...field} /></FormControl></FormItem>
+                                                )} />
+                                            </div>
+                                            <Button type="button" variant="ghost" size="icon" className="h-10 w-10 text-destructive hover:bg-destructive/10 shrink-0" onClick={() => remove(index)}>
+                                                <Trash2 className="h-4 w-4" />
+                                            </Button>
+                                        </CardContent>
+                                    </Card>
+                                ))}
+                                <Button type="button" variant="outline" onClick={() => append({ icon: 'Globe', href: '#', label: 'New Link' })} className="h-12 border-dashed border-2 hover:bg-primary/5 font-bold uppercase text-[10px] tracking-widest text-primary">
+                                    <PlusCircle className="mr-2 h-4 w-4" /> Add Social Integration
+                                </Button>
+                            </div>
+                        </div>
+
+                        <Separator className="opacity-50" />
+
+                        <Button type="submit" disabled={isSubmitting} className="w-full font-black uppercase tracking-widest text-xs h-16 shadow-2xl shadow-primary/30 rounded-2xl">
+                            {isSubmitting ? <Loader2 className="mr-3 h-5 w-5 animate-spin" /> : <ShieldCheck className="mr-3 h-5 w-5" />}
+                            Sync Global Footer Records
                         </Button>
                     </form>
                 </Form>
