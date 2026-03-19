@@ -17,6 +17,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { BrandIdentity } from '@/components/brand-identity';
 import { generateSmartReplies } from '@/ai/flows/smart-replies-flow';
+import { Badge } from '@/components/ui/badge';
 
 export default function MessagesPage() {
     const { user, profile, isUserLoading } = useUser();
@@ -155,7 +156,7 @@ export default function MessagesPage() {
                                 <div className="bg-primary/10 p-2.5 rounded-2xl"><MessageSquare className="h-5 w-5 text-primary" /></div>
                                 <CardTitle className="text-lg font-black uppercase italic tracking-tight">Registry</CardTitle>
                             </div>
-                            <Badge className="bg-green-500/10 text-green-500 border-none text-[9px] font-black uppercase h-5">Live Sync</Badge>
+                            <Badge className="bg-green-500/10 text-green-500 border-none text-[10px] font-black uppercase h-5">Live Sync</Badge>
                         </div>
                     </CardHeader>
                     <ScrollArea className="flex-1">
@@ -183,7 +184,7 @@ export default function MessagesPage() {
                                             <div className="flex-1 min-w-0">
                                                 <p className={cn("text-[11px] font-black uppercase truncate", isActive ? "text-white" : "text-foreground")}>{partnerName}</p>
                                                 {convo.context?.category && (
-                                                    <p className={cn("text-[9px] font-bold uppercase opacity-60 truncate", isActive ? "text-white" : "text-primary")}>{convo.context.category}</p>
+                                                    <p className={cn("text-[10px] font-bold uppercase opacity-60 truncate", isActive ? "text-white" : "text-primary")}>{convo.context.category}</p>
                                                 )}
                                             </div>
                                         </div>
@@ -226,7 +227,7 @@ export default function MessagesPage() {
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-2">
-                                            <Badge variant="outline" className="hidden sm:flex h-7 px-3 border-primary/20 bg-primary/5 text-primary text-[9px] font-black uppercase gap-1.5">
+                                            <Badge variant="outline" className="hidden sm:flex h-7 px-3 border-primary/20 bg-primary/5 text-primary text-[10px] font-black uppercase gap-1.5">
                                                 <ShieldCheck className="h-3 w-3" /> Encrypted Sync
                                             </Badge>
                                         </div>
@@ -250,7 +251,7 @@ export default function MessagesPage() {
                                                                             <div className="bg-white/20 p-2 rounded-lg"><FileText className="h-5 w-5" /></div>
                                                                             <div className="min-w-0 flex-1">
                                                                                 <p className="text-xs font-black uppercase truncate">{msg.fileAttachment.name}</p>
-                                                                                <p className="text-[9px] opacity-60 uppercase font-bold">{msg.fileAttachment.type.split('/')[1]}</p>
+                                                                                <p className="text-[10px] opacity-60 uppercase font-bold">{msg.fileAttachment.type.split('/')[1]}</p>
                                                                             </div>
                                                                             <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-white/10" asChild>
                                                                                 <a href={msg.fileAttachment.url} target="_blank" rel="noopener noreferrer"><Plus className="h-4 w-4 rotate-45" /></a>
@@ -263,7 +264,7 @@ export default function MessagesPage() {
                                                                 )}
                                                                 
                                                                 <div className={cn("flex items-center gap-1.5 mt-2 opacity-40 group-hover:opacity-100 transition-opacity", isOwn ? "justify-end" : "justify-start")}>
-                                                                    <span className="text-[9px] font-black uppercase tracking-widest">
+                                                                    <span className="text-[10px] font-black uppercase tracking-widest">
                                                                         {msg.timestamp?.toDate ? new Date(msg.timestamp.toDate()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Syncing...'}
                                                                     </span>
                                                                     {showReceipt && (
@@ -326,7 +327,7 @@ export default function MessagesPage() {
                                                                     <div className="bg-primary/10 p-2 rounded-xl group-hover:bg-primary/20"><FileText className="h-5 w-5 text-primary" /></div>
                                                                     <div className="flex-1 min-w-0">
                                                                         <p className="text-xs font-black uppercase truncate">{doc.originalName}</p>
-                                                                        <p className="text-[9px] opacity-60 font-bold uppercase">{doc.contentType.split('/')[1]}</p>
+                                                                        <p className="text-[10px] opacity-60 font-bold uppercase">{doc.contentType.split('/')[1]}</p>
                                                                     </div>
                                                                 </button>
                                                             ))}
