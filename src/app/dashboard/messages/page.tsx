@@ -1,18 +1,22 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useTransition } from 'react';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy, addDoc, serverTimestamp, where, doc, setDoc, limit } from 'firebase/firestore';
+import { collection, query, orderBy, addDoc, serverTimestamp, where, doc, setDoc, limit, updateDoc } from 'firebase/firestore';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Send, MessageSquare, Loader2, ArrowLeft, Database } from 'lucide-react';
+import { Send, MessageSquare, Loader2, ArrowLeft, Database, Plus, FileText, CheckCheck, Check, Sparkles, Monitor, ShieldCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
-import type { Conversation, Message } from '@/lib/types';
+import type { Conversation, Message, Document as TechnicalDoc } from '@/lib/types';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { BrandIdentity } from '@/components/brand-identity';
+import { generateSmartReplies } from '@/ai/flows/smart-replies-flow';
 
 export default function MessagesPage() {
     const { user, profile, isUserLoading } = useUser();
@@ -21,6 +25,9 @@ export default function MessagesPage() {
     const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
     const [newMessage, setNewMessage] = useState('');
     const [mobileView, setMobileView] = useState<'list' | 'chat'>('list');
+    const [isDocDialogOpen, setIsDocDialogOpen] = useState(false);
+    const [smartReplies, setSmartReplies] = useState<string[]>([]);
+    const [isGeneratingReplies, startRepliesTransition] = useTransition();
     const scrollAreaRef = useRef<HTMLDivElement>(null);
 
     const isAdmin = profile?.role === 'Admin' || user?.email === 'dwight@volicron.com';
@@ -51,32 +58,82 @@ export default function MessagesPage() {
 
     const { data: messages } = useCollection<Message>(messagesQuery);
 
+    // Fetch user documents for anchoring
+    const docsQuery = useMemoFirebase(() => {
+        if (!firestore || !user) return null;
+        return collection(firestore, 'users', user.uid, 'documents');
+    }, [firestore, user]);
+    const { data: technicalDocs } = useCollection<TechnicalDoc>(docsQuery);
+
     useEffect(() => {
         if (scrollAreaRef.current) {
             scrollAreaRef.current.scrollTo({ top: scrollAreaRef.current.scrollHeight, behavior: 'smooth' });
         }
-    }, [messages]);
+        
+        // Mark as read when messages load and window is active
+        if (messages && messages.length > 0 && selectedConversationId && firestore && user) {
+            const lastMsg = messages[messages.length - 1];
+            if (lastMsg.senderId !== user.uid && !lastMsg.isRead) {
+                const msgRef = doc(firestore, 'conversations', selectedConversationId, 'messages', lastMsg.id);
+                updateDoc(msgRef, { isRead: true });
+            }
 
-    const handleSendMessage = async () => {
-        if (!newMessage.trim() || !selectedConversationId || !firestore || !user) return;
+            // Generate Smart Replies based on last message
+            if (lastMsg.senderId !== user.uid) {
+                const currentConvo = conversations?.find(c => c.id === selectedConversationId);
+                startRepliesTransition(async () => {
+                    try {
+                        const result = await generateSmartReplies({
+                            lastMessage: lastMsg.text,
+                            category: currentConvo?.context?.category
+                        });
+                        setSmartReplies(result.suggestions);
+                    } catch (e) {
+                        console.warn("Smart replies generation failed");
+                    }
+                });
+            } else {
+                setSmartReplies([]);
+            }
+        }
+    }, [messages, selectedConversationId, firestore, user, conversations]);
+
+    const handleSendMessage = async (text: string = newMessage, file?: any) => {
+        const messageText = text || newMessage;
+        if (!messageText.trim() && !file) return;
+        if (!selectedConversationId || !firestore || !user) return;
 
         const messageData = {
             senderId: user.uid,
             senderDisplayName: user.displayName,
-            text: newMessage,
+            text: messageText,
             timestamp: serverTimestamp(),
+            isRead: false,
+            ...(file && { fileAttachment: file })
         };
 
         try {
             await addDoc(collection(firestore, 'conversations', selectedConversationId, 'messages'), messageData);
             await setDoc(doc(firestore, 'conversations', selectedConversationId), {
-                lastMessage: newMessage,
+                lastMessage: file ? `[Shared File: ${file.name}]` : messageText,
                 updatedAt: serverTimestamp()
             }, { merge: true });
             setNewMessage('');
+            setSmartReplies([]);
         } catch (e) {
             toast({ variant: 'destructive', title: 'Send Failed' });
         }
+    };
+
+    const handleAnchorDoc = (doc: TechnicalDoc) => {
+        handleSendMessage(`Shared technical document: ${doc.originalName}`, {
+            id: doc.id,
+            name: doc.originalName,
+            url: doc.downloadURL,
+            type: doc.contentType
+        });
+        setIsDocDialogOpen(false);
+        toast({ title: 'Document Anchored', description: 'Technical asset registered to conversation thread.' });
     };
 
     if (isUserLoading) {
@@ -90,20 +147,47 @@ export default function MessagesPage() {
     return (
         <div className="flex flex-col h-[calc(100vh-180px)] max-w-6xl mx-auto gap-6">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-6 h-full overflow-hidden">
+                {/* Conversation List */}
                 <Card className={cn("md:col-span-4 border-none shadow-2xl bg-card/30 flex flex-col overflow-hidden rounded-[2rem]", mobileView === 'chat' ? "hidden md:flex" : "flex")}>
                     <CardHeader className="bg-muted/30 p-6 space-y-4">
-                        <div className="flex items-center gap-3">
-                            <div className="bg-primary/10 p-2.5 rounded-2xl"><MessageSquare className="h-5 w-5 text-primary" /></div>
-                            <CardTitle className="text-lg font-black uppercase italic tracking-tight">Registry</CardTitle>
+                        <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                                <div className="bg-primary/10 p-2.5 rounded-2xl"><MessageSquare className="h-5 w-5 text-primary" /></div>
+                                <CardTitle className="text-lg font-black uppercase italic tracking-tight">Registry</CardTitle>
+                            </div>
+                            <Badge className="bg-green-500/10 text-green-500 border-none text-[9px] font-black uppercase h-5">Live Sync</Badge>
                         </div>
                     </CardHeader>
                     <ScrollArea className="flex-1">
                         <div className="p-3 space-y-2">
                             {conversations?.map(convo => {
                                 const isActive = selectedConversationId === convo.id;
+                                const partnerId = convo.participants.find(p => p !== user?.uid);
+                                const partnerName = convo.participantNames?.[partnerId!] || 'System';
                                 return (
-                                    <button key={convo.id} onClick={() => { setSelectedConversationId(convo.id); setMobileView('chat'); }} className={cn("w-full text-left p-4 rounded-2xl transition-all group relative", isActive ? "bg-primary shadow-xl" : "hover:bg-primary/5")}>
-                                        <p className={cn("text-[11px] font-black uppercase truncate", isActive ? "text-white" : "text-foreground")}>{convo.lastMessage || "Identity Thread"}</p>
+                                    <button 
+                                        key={convo.id} 
+                                        onClick={() => { setSelectedConversationId(convo.id); setMobileView('chat'); }} 
+                                        className={cn(
+                                            "w-full text-left p-4 rounded-2xl transition-all group relative border-2", 
+                                            isActive ? "bg-primary border-primary shadow-xl" : "bg-white/50 border-transparent hover:bg-white hover:border-primary/10"
+                                        )}
+                                    >
+                                        <div className="flex items-center gap-3 mb-2">
+                                            <div className="relative">
+                                                <div className="h-8 w-8 rounded-full bg-muted border-2 border-white flex items-center justify-center font-bold text-[10px]">
+                                                    {partnerName.substring(0, 1)}
+                                                </div>
+                                                <div className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 bg-green-500 rounded-full border-2 border-white" />
+                                            </div>
+                                            <div className="flex-1 min-w-0">
+                                                <p className={cn("text-[11px] font-black uppercase truncate", isActive ? "text-white" : "text-foreground")}>{partnerName}</p>
+                                                {convo.context?.category && (
+                                                    <p className={cn("text-[9px] font-bold uppercase opacity-60 truncate", isActive ? "text-white" : "text-primary")}>{convo.context.category}</p>
+                                                )}
+                                            </div>
+                                        </div>
+                                        <p className={cn("text-[11px] font-bold truncate opacity-80", isActive ? "text-white" : "text-muted-foreground")}>{convo.lastMessage || "Identity Thread"}</p>
                                     </button>
                                 );
                             })}
@@ -111,44 +195,185 @@ export default function MessagesPage() {
                     </ScrollArea>
                 </Card>
 
-                <Card className={cn("md:col-span-8 border-none shadow-2xl bg-card flex flex-col overflow-hidden rounded-[2rem]", mobileView === 'list' ? "hidden md:flex" : "flex")}>
-                    {selectedConversationId ? (
-                        <>
-                            <CardHeader className="bg-muted/10 border-b p-6 flex flex-row items-center justify-between">
-                                <div className="flex items-center gap-4">
-                                    <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setMobileView('list')}><ArrowLeft className="h-5 w-5" /></Button>
-                                    <div><CardTitle className="text-base font-black uppercase italic tracking-tight">{otherName}</CardTitle></div>
-                                </div>
-                            </CardHeader>
-                            <CardContent className="flex-1 p-6 overflow-hidden bg-white/50 backdrop-blur-sm">
-                                <ScrollArea className="h-full pr-4" ref={scrollAreaRef}>
-                                    <div className="space-y-8">
-                                        {messages?.map((msg) => (
-                                            <div key={msg.id} className={cn("flex flex-col", msg.senderId === user?.uid ? "items-end" : "items-start")}>
-                                                <div className={cn("max-w-[80%] rounded-[1.5rem] px-5 py-3 text-sm font-bold shadow-xl border-2", msg.senderId === user?.uid ? "bg-primary text-primary-foreground border-primary" : "bg-card")}>
-                                                    <p>{msg.text}</p>
+                {/* Active Chat Window */}
+                <AnimatePresence mode="wait">
+                    <motion.div 
+                        key={selectedConversationId || 'empty'}
+                        initial={{ opacity: 0, x: 20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -20 }}
+                        className={cn("md:col-span-8 h-full flex", mobileView === 'list' ? "hidden md:flex" : "flex")}
+                    >
+                        <Card className="w-full h-full border-none shadow-2xl bg-card flex flex-col overflow-hidden rounded-[2rem]">
+                            {selectedConversationId ? (
+                                <>
+                                    <CardHeader className="bg-muted/10 border-b p-6 flex flex-row items-center justify-between">
+                                        <div className="flex items-center gap-4">
+                                            <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setMobileView('list')}><ArrowLeft className="h-5 w-5" /></Button>
+                                            <div className="flex items-center gap-4">
+                                                {selectedConvo?.context?.providerLogo && (
+                                                    <BrandIdentity name={otherName} logoUrl={selectedConvo.context.providerLogo} size="xs" className="h-10 w-14 rounded-lg shadow-md" />
+                                                )}
+                                                <div>
+                                                    <CardTitle className="text-base font-black uppercase italic tracking-tight flex items-center gap-2">
+                                                        {otherName}
+                                                        <div className="h-2 w-2 bg-green-500 rounded-full animate-pulse" />
+                                                    </CardTitle>
+                                                    {selectedConvo?.context?.category && (
+                                                        <p className="text-[10px] font-black text-primary uppercase tracking-[0.2em]">{selectedConvo.context.category}</p>
+                                                    )}
                                                 </div>
                                             </div>
-                                        ))}
+                                        </div>
+                                        <div className="flex items-center gap-2">
+                                            <Badge variant="outline" className="hidden sm:flex h-7 px-3 border-primary/20 bg-primary/5 text-primary text-[9px] font-black uppercase gap-1.5">
+                                                <ShieldCheck className="h-3 w-3" /> Encrypted Sync
+                                            </Badge>
+                                        </div>
+                                    </CardHeader>
+                                    
+                                    <CardContent className="flex-1 p-6 overflow-hidden bg-white/50 backdrop-blur-sm">
+                                        <ScrollArea className="h-full pr-4" ref={scrollAreaRef}>
+                                            <div className="space-y-10">
+                                                {messages?.map((msg, idx) => {
+                                                    const isOwn = msg.senderId === user?.uid;
+                                                    const showReceipt = isOwn && idx === messages.length - 1;
+                                                    return (
+                                                        <div key={msg.id} className={cn("flex flex-col group", isOwn ? "items-end" : "items-start")}>
+                                                            <div className={cn(
+                                                                "max-w-[85%] rounded-[1.5rem] px-5 py-4 text-sm font-bold shadow-xl border-2 relative", 
+                                                                isOwn ? "bg-primary text-primary-foreground border-primary" : "bg-card border-white/10"
+                                                            )}>
+                                                                {msg.fileAttachment ? (
+                                                                    <div className="space-y-3">
+                                                                        <div className="flex items-center gap-3 p-3 bg-black/10 rounded-xl border border-white/10">
+                                                                            <div className="bg-white/20 p-2 rounded-lg"><FileText className="h-5 w-5" /></div>
+                                                                            <div className="min-w-0 flex-1">
+                                                                                <p className="text-xs font-black uppercase truncate">{msg.fileAttachment.name}</p>
+                                                                                <p className="text-[9px] opacity-60 uppercase font-bold">{msg.fileAttachment.type.split('/')[1]}</p>
+                                                                            </div>
+                                                                            <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-white/10" asChild>
+                                                                                <a href={msg.fileAttachment.url} target="_blank" rel="noopener noreferrer"><Plus className="h-4 w-4 rotate-45" /></a>
+                                                                            </Button>
+                                                                        </div>
+                                                                        <p className="italic text-xs opacity-80">{msg.text}</p>
+                                                                    </div>
+                                                                ) : (
+                                                                    <p className="leading-relaxed">{msg.text}</p>
+                                                                )}
+                                                                
+                                                                <div className={cn("flex items-center gap-1.5 mt-2 opacity-40 group-hover:opacity-100 transition-opacity", isOwn ? "justify-end" : "justify-start")}>
+                                                                    <span className="text-[9px] font-black uppercase tracking-widest">
+                                                                        {msg.timestamp?.toDate ? new Date(msg.timestamp.toDate()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Syncing...'}
+                                                                    </span>
+                                                                    {showReceipt && (
+                                                                        msg.isRead ? <CheckCheck className="h-3 w-3 text-white" /> : <Check className="h-3 w-3 text-white" />
+                                                                    )}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
+                                        </ScrollArea>
+                                    </CardContent>
+
+                                    <CardFooter className="bg-muted/10 border-t p-6 flex flex-col gap-4">
+                                        {/* Smart Replies Suggestions */}
+                                        <AnimatePresence>
+                                            {smartReplies.length > 0 && (
+                                                <motion.div 
+                                                    initial={{ opacity: 0, y: 10 }}
+                                                    animate={{ opacity: 1, y: 0 }}
+                                                    className="flex flex-wrap gap-2 w-full"
+                                                >
+                                                    {smartReplies.map((reply, i) => (
+                                                        <Button 
+                                                            key={i} 
+                                                            variant="outline" 
+                                                            size="sm" 
+                                                            onClick={() => handleSendMessage(reply)}
+                                                            className="h-9 px-4 border-primary/20 bg-white hover:bg-primary/5 text-[10px] font-black uppercase tracking-widest rounded-xl shadow-sm group"
+                                                        >
+                                                            <Sparkles className="mr-2 h-3 w-3 text-primary group-hover:scale-110 transition-transform" />
+                                                            {reply}
+                                                        </Button>
+                                                    ))}
+                                                </motion.div>
+                                            )}
+                                        </AnimatePresence>
+
+                                        <div className="flex w-full gap-4 items-center">
+                                            <Dialog open={isDocDialogOpen} onOpenChange={setIsDocDialogOpen}>
+                                                <DialogTrigger asChild>
+                                                    <Button variant="outline" size="icon" className="h-14 w-14 rounded-2xl border-2 border-white shadow-lg bg-white shrink-0 hover:bg-muted group">
+                                                        <Plus className="h-6 w-6 text-primary group-hover:rotate-90 transition-transform" />
+                                                    </Button>
+                                                </DialogTrigger>
+                                                <DialogContent className="max-w-md rounded-[2rem]">
+                                                    <DialogHeader>
+                                                        <DialogTitle className="uppercase italic font-black text-xl">Technical Portfolio</DialogTitle>
+                                                        <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Select a secure asset to anchor to this conversation.</p>
+                                                    </DialogHeader>
+                                                    <ScrollArea className="h-80 pr-4">
+                                                        <div className="grid gap-3 pt-4">
+                                                            {technicalDocs?.map(doc => (
+                                                                <button 
+                                                                    key={doc.id} 
+                                                                    onClick={() => handleAnchorDoc(doc)}
+                                                                    className="flex items-center gap-4 p-4 rounded-2xl bg-muted/20 border border-white/10 hover:border-primary/20 hover:bg-primary/5 transition-all text-left group"
+                                                                >
+                                                                    <div className="bg-primary/10 p-2 rounded-xl group-hover:bg-primary/20"><FileText className="h-5 w-5 text-primary" /></div>
+                                                                    <div className="flex-1 min-w-0">
+                                                                        <p className="text-xs font-black uppercase truncate">{doc.originalName}</p>
+                                                                        <p className="text-[9px] opacity-60 font-bold uppercase">{doc.contentType.split('/')[1]}</p>
+                                                                    </div>
+                                                                </button>
+                                                            ))}
+                                                            {(!technicalDocs || technicalDocs.length === 0) && (
+                                                                <div className="py-12 text-center opacity-20">
+                                                                    <Database className="h-12 w-12 mx-auto mb-4" />
+                                                                    <p className="text-xs font-bold uppercase italic">Portfolio Repository Empty</p>
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    </ScrollArea>
+                                                </DialogContent>
+                                            </Dialog>
+
+                                            <Input 
+                                                placeholder="Consult with our team..." 
+                                                value={newMessage} 
+                                                onChange={(e) => setNewMessage(e.target.value)} 
+                                                onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()} 
+                                                className="h-14 bg-white border-2 border-white ring-1 ring-black/5 rounded-2xl shadow-inner text-base font-bold px-6 focus-visible:ring-primary" 
+                                            />
+                                            <Button onClick={() => handleSendMessage()} disabled={!newMessage.trim()} className="h-14 w-14 rounded-2xl shadow-2xl shadow-primary/20 shrink-0">
+                                                <Send className="h-5 w-5" />
+                                            </Button>
+                                        </div>
+                                    </CardFooter>
+                                </>
+                            ) : (
+                                <div className="flex-1 flex flex-col items-center justify-center p-12 text-center space-y-10">
+                                    <div className="relative">
+                                        <div className="absolute inset-0 bg-primary/20 blur-3xl rounded-full" />
+                                        <Database className="h-32 w-32 text-primary opacity-20 relative z-10" />
                                     </div>
-                                </ScrollArea>
-                            </CardContent>
-                            <CardFooter className="bg-muted/10 border-t p-6">
-                                <div className="flex w-full gap-4">
-                                    <Input placeholder="Consult with our team..." value={newMessage} onChange={(e) => setNewMessage(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()} className="h-14 bg-white rounded-2xl shadow-inner text-base font-bold px-6" />
-                                    <Button onClick={handleSendMessage} disabled={!newMessage.trim()} className="h-14 w-14 rounded-2xl shadow-2xl shadow-primary/20"><Send className="h-5 w-5" /></Button>
+                                    <div className="space-y-3">
+                                        <h3 className="text-4xl font-black uppercase italic tracking-tighter text-foreground/40">Secure Messenger</h3>
+                                        <p className="text-xs font-black uppercase tracking-[0.4em] text-muted-foreground opacity-60">Initialize an enterprise thread to begin technical sync.</p>
+                                    </div>
+                                    <Button variant="outline" className="h-12 px-10 border-primary/20 text-primary font-black uppercase tracking-widest text-[10px] rounded-xl" onClick={() => setMobileView('list')}>
+                                        <Monitor className="mr-2 h-4 w-4" /> View Thread Registry
+                                    </Button>
                                 </div>
-                            </CardFooter>
-                        </>
-                    ) : (
-                        <div className="flex-1 flex flex-col items-center justify-center p-12 text-center space-y-8">
-                            <Database className="h-24 w-24 text-primary opacity-20" />
-                            <h3 className="text-3xl font-black uppercase italic tracking-tighter text-foreground/40">Secure Messenger</h3>
-                        </div>
-                    )}
-                </Card>
+                            )}
+                        </Card>
+                    </motion.div>
+                </AnimatePresence>
             </div>
-            <div className="py-4 flex justify-center opacity-40"><p className="text-[11px] font-black uppercase tracking-[0.4em] text-muted-foreground flex items-center gap-3"><Database className="h-3 w-3" /> Letnix Secure Messenger v2.4</p></div>
+            <div className="py-4 flex justify-center opacity-40"><p className="text-[11px] font-black uppercase tracking-[0.4em] text-muted-foreground flex items-center gap-3"><Database className="h-3 w-3" /> Letnix Secure Messenger v2.5</p></div>
         </div>
     );
 }

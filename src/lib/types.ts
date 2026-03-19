@@ -232,6 +232,13 @@ export type Message = {
   senderId: string;
   text: string;
   timestamp: any;
+  isRead?: boolean;
+  fileAttachment?: {
+    id: string;
+    name: string;
+    url: string;
+    type: string;
+  };
 };
 
 export type Conversation = {
@@ -240,6 +247,11 @@ export type Conversation = {
     participantNames: Record<string, string>;
     lastMessage: string;
     updatedAt: any;
+    context?: {
+      category?: string;
+      serviceId?: string;
+      providerLogo?: string;
+    }
 };
 
 export interface AssistantMessage {
@@ -272,4 +284,14 @@ export type ServiceRecommendationInput = z.infer<typeof ServiceRecommendationInp
 
 export type ServiceRecommendationOutput = {
   recommendations: RecommendedService[];
+};
+
+export const SmartReplyInputSchema = z.object({
+  lastMessage: z.string().describe('The last message in the conversation.'),
+  category: z.string().optional().describe('The technology domain context.'),
+});
+export type SmartReplyInput = z.infer<typeof SmartReplyInputSchema>;
+
+export type SmartReplyOutput = {
+  suggestions: string[];
 };
