@@ -41,7 +41,8 @@ import {
   Megaphone,
   Mail,
   UploadCloud,
-  Search
+  Search,
+  Building
 } from 'lucide-react';
 import { useFirestore, useCollection, useMemoFirebase, useDoc, errorEmitter, FirestorePermissionError, useStorage } from '@/firebase';
 import { collection, query, orderBy, doc, writeBatch, getDocs, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
@@ -127,7 +128,7 @@ const allCategories = Object.keys(categoryDetails).sort();
 
 const homepageContentSchema = z.object({
   id: z.string().min(1),
-  imageUrl: z.string().url('Must be a valid URL.').optional(),
+  imageUrl: z.string().url('Must be a valid URL.').optional().or(z.literal('')),
   imageHint: z.string().optional(),
   headline: z.string().optional(),
   subheadline: z.string().optional(),
@@ -216,7 +217,7 @@ function ContentManagerCard({
                             name="headline"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel className="text-xs font-black uppercase tracking-widest text-muted-foreground">Main Headline</FormLabel>
+                                    <FormLabel className="text-xs font-black uppercase tracking-widest text-muted-foreground">Main Title</FormLabel>
                                     <FormControl><Input className="h-10 text-sm" {...field} /></FormControl>
                                     <FormMessage className="text-xs" />
                                 </FormItem>
@@ -329,7 +330,7 @@ function ImageManagerCard({
                         ) : (
                             <div className="relative aspect-video w-full rounded-xl border border-white/5 bg-black/20 overflow-hidden group">
                                 {imageUrl ? (
-                                    <Image src={imageUrl} alt={title} fill className="object-cover group-hover:scale-105 transition-transform duration-500" />
+                                    <Image src={imageUrl} alt={title} fill className="object-cover group-hover:scale-105 transition-transform duration-500" unoptimized />
                                 ) : (
                                     <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
                                         <ImageIcon className="h-8 w-8 opacity-20" />
@@ -485,7 +486,7 @@ function LeadershipManager() {
         {teamMembers?.map(member => (
             <Card key={member.id} className="overflow-hidden border-none shadow-lg bg-card/50">
                 <div className="relative aspect-square">
-                    <Image src={member.imageUrl} alt={member.name} fill className="object-cover grayscale hover:grayscale-0 transition-all duration-500" />
+                    <Image src={member.imageUrl} alt={member.name} fill className="object-cover grayscale hover:grayscale-0 transition-all duration-500" unoptimized />
                 </div>
                 <CardHeader className="pb-2">
                     <CardTitle className="text-base font-bold">{member.name}</CardTitle>
@@ -844,7 +845,7 @@ function NewsroomManager() {
             <Card key={release.id} className="overflow-hidden border-none shadow-lg bg-card/50 group hover:border-primary/20 transition-all">
                 <div className="grid sm:grid-cols-3">
                     <div className="relative aspect-video sm:aspect-auto">
-                        <Image src={release.imageUrl} alt={release.title} fill className="object-cover grayscale group-hover:grayscale-0 transition-all duration-500" />
+                        <Image src={release.imageUrl} alt={release.title} fill className="object-cover grayscale group-hover:grayscale-0 transition-all duration-500" unoptimized />
                     </div>
                     <div className="sm:col-span-2 p-4 space-y-2">
                         <div className="flex items-center justify-between mb-1">
@@ -863,7 +864,7 @@ function NewsroomManager() {
       </div>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="max-w-lg rounded-3xl">
+        <DialogContent className="max-lg rounded-3xl">
           <DialogHeader><DialogTitle className="uppercase italic font-black">Release Editor</DialogTitle></DialogHeader>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-4 pt-4">
@@ -1369,7 +1370,7 @@ function TestimonialsManager() {
                   <CardHeader className="pb-4">
                     <div className="flex items-center gap-3">
                         <div className="relative h-12 w-12 rounded-full overflow-hidden border-2 border-primary/20 bg-muted">
-                            <Image src={t.avatar} alt={t.name} fill className="object-cover" />
+                            <Image src={t.avatar} alt={t.name} fill className="object-cover" unoptimized />
                         </div>
                         <div className="min-w-0">
                             <p className="font-bold text-sm truncate leading-tight">{t.name}</p>
@@ -1530,7 +1531,8 @@ export function HomepageEditor() {
     <Tabs defaultValue="global" className="space-y-8">
         <TabsList className="grid grid-cols-4 sm:grid-cols-12 w-full h-auto sm:h-12 bg-card/50 border border-white/5 p-1 rounded-2xl">
             <TabsTrigger value="global" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><Type className="mr-1.5 h-3 w-3" /> Global</TabsTrigger>
-            <TabsTrigger value="assets" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><ImageIcon className="mr-1.5 h-3 w-3" /> Brand</TabsTrigger>
+            <TabsTrigger value="assets" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><ImageIcon className="mr-1.5 h-3 w-3" /> Assets</TabsTrigger>
+            <TabsTrigger value="brand" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><Building className="mr-1.5 h-3 w-3" /> Brand</TabsTrigger>
             <TabsTrigger value="about" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><Users className="mr-1.5 h-3 w-3" /> About</TabsTrigger>
             <TabsTrigger value="advertise" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><Megaphone className="mr-1.5 h-3 w-3" /> Ad</TabsTrigger>
             <TabsTrigger value="contact" className="rounded-xl font-black uppercase text-[10px] tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><Mail className="mr-1.5 h-3 w-3" /> Contact</TabsTrigger>
@@ -1564,6 +1566,27 @@ export function HomepageEditor() {
                     <ImageManagerCard contentId="partnerCtaImage" title="Partner Drive" context="Onboarding" defaultImageUrl="https://picsum.photos/seed/partner/1470/800" defaultImageHint="meeting" />
                     <ImageManagerCard contentId="loginPageHeroImage" title="Secure Auth" context="Login" defaultImageUrl="https://picsum.photos/seed/login/1470/800" defaultImageHint="security" />
                 </CardContent>
+            </Card>
+        </TabsContent>
+
+        <TabsContent value="brand" className="mt-0">
+            <Card className="border-none shadow-2xl bg-card/30 p-8">
+                <div className="grid md:grid-cols-2 gap-8">
+                    <ContentManagerCard 
+                        contentId="platformBrand" 
+                        title="Platform Name & Tagline" 
+                        context="App Branding" 
+                        defaultHeadline="letnix" 
+                        defaultSubheadline="Intelligence that connects" 
+                    />
+                    <ImageManagerCard 
+                        contentId="platformBrand" 
+                        title="Platform Logo" 
+                        context="App Branding" 
+                        defaultImageUrl="" 
+                        defaultImageHint="app logo" 
+                    />
+                </div>
             </Card>
         </TabsContent>
 
