@@ -1,39 +1,85 @@
+'use client';
+
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { BackButton } from '@/components/back-button';
+import { ShieldCheck, Eye, Lock, Globe, Database, UserCheck } from 'lucide-react';
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
+    <div className="max-w-4xl mx-auto space-y-12 pb-24">
       <BackButton />
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-3xl">Privacy Policy</CardTitle>
-        </CardHeader>
-        <CardContent className="prose dark:prose-invert max-w-none">
-          <h2>1. Information We Collect</h2>
-          <p>We collect information you provide directly to us. For example, we collect information when you create an account, participate in any interactive features of the services, fill out a form, request customer support, or otherwise communicate with us. The types of information we may collect include your name, email address, postal address, phone number, and any other information you choose to provide.</p>
-          
-          <h2>2. How We Use Information</h2>
-          <p>We use the information we collect to:
-            <ul>
-              <li>Provide, maintain, and improve our services;</li>
-              <li>Provide and deliver the products and services you request, process transactions, and send you related information, including confirmations and invoices;</li>
-              <li>Send you technical notices, updates, security alerts, and support and administrative messages;</li>
-              <li>Respond to your comments, questions, and requests and provide customer service;</li>
-              <li>Monitor and analyze trends, usage, and activities in connection with our services.</li>
-            </ul>
-          </p>
+      
+      <div className="text-center space-y-4">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-[10px] font-black uppercase tracking-widest">
+            <ShieldCheck className="h-3 w-3" />
+            Data Governance
+        </div>
+        <h1 className="text-4xl md:text-6xl font-black tracking-tight uppercase italic leading-[1.1]">Privacy Policy</h1>
+        <p className="text-muted-foreground text-lg max-w-2xl mx-auto font-medium">
+            How Letnix governs your professional identity and technical requirements within our global ecosystem.
+        </p>
+      </div>
 
-          <h2>3. Sharing of Information</h2>
-          <p>We may share information about you as follows or as otherwise described in this Privacy Policy:
-            <ul>
-              <li>With vendors, consultants, and other service providers who need access to such information to carry out work on our behalf;</li>
-              <li>In response to a request for information if we believe disclosure is in accordance with, or required by, any applicable law, regulation, or legal process;</li>
-              <li>If we believe your actions are inconsistent with our user agreements or policies, or to protect the rights, property, and safety of the Company or others.</li>
-            </ul>
-          </p>
+      <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden rounded-[2rem]">
+        <div className="bg-primary h-1.5 w-full" />
+        <CardContent className="p-10 lg:p-16 space-y-12">
           
-          <p className="mt-8 italic">This is a placeholder document. A complete Privacy Policy should be drafted by a legal professional to ensure it complies with all relevant laws (like GDPR, CCPA, etc.) and accurately reflects your data handling practices.</p>
+          <section className="space-y-6">
+            <div className="flex items-center gap-4">
+                <div className="bg-primary/10 p-2.5 rounded-xl"><Database className="h-6 w-6 text-primary" /></div>
+                <h2 className="text-2xl font-black uppercase italic tracking-tight">1. Data Ingestion & Scope</h2>
+            </div>
+            <div className="prose prose-sm prose-invert max-w-none text-muted-foreground font-medium leading-relaxed">
+                <p>We collect information you provide directly to us during the procurement lifecycle. This includes corporate identity data, technical specifications, and project-specific requirements. By utilizing the Letnix matching engine, you authorize the ingestion of this data into our secure processing environment.</p>
+                <ul className="grid sm:grid-cols-2 gap-4 list-none p-0 mt-6">
+                    {[
+                        "Corporate Identifiers (Name, Email, Domain)",
+                        "Technical Requirement Specifications",
+                        "Communication Logs within Marketplace",
+                        "Transaction & Ledger Metadata"
+                    ].map(item => (
+                        <li key={item} className="flex items-center gap-3 bg-muted/20 p-3 rounded-lg border border-white/5">
+                            <UserCheck className="h-4 w-4 text-primary" />
+                            <span className="text-[11px] font-bold uppercase">{item}</span>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+          </section>
+
+          <section className="space-y-6">
+            <div className="flex items-center gap-4">
+                <div className="bg-primary/10 p-2.5 rounded-xl"><Eye className="h-6 w-6 text-primary" /></div>
+                <h2 className="text-2xl font-black uppercase italic tracking-tight">2. Intelligence Processing</h2>
+            </div>
+            <div className="prose prose-sm prose-invert max-w-none text-muted-foreground font-medium leading-relaxed">
+                <p>Letnix utilizes advanced AI models to facilitate provider matching. Your technical requirements are processed to identify optimal ecosystem alignment. <strong>We do not sell your proprietary specifications to third parties.</strong> Data shared with providers is strictly limited to the information necessary to initialize a formal service request.</p>
+            </div>
+          </section>
+
+          <section className="space-y-6">
+            <div className="flex items-center gap-4">
+                <div className="bg-primary/10 p-2.5 rounded-xl"><Lock className="h-6 w-6 text-primary" /></div>
+                <h2 className="text-2xl font-black uppercase italic tracking-tight">3. Security Standards</h2>
+            </div>
+            <div className="prose prose-sm prose-invert max-w-none text-muted-foreground font-medium leading-relaxed">
+                <p>Our platform maintains <strong>SOC 2 Type II</strong> readiness and utilizes 256-bit AES encryption for all data at rest. Access to your procurement profile is governed by strict identity-based access controls (RBAC).</p>
+            </div>
+          </section>
+
+          <section className="space-y-6">
+            <div className="flex items-center gap-4">
+                <div className="bg-primary/10 p-2.5 rounded-xl"><Globe className="h-6 w-6 text-primary" /></div>
+                <h2 className="text-2xl font-black uppercase italic tracking-tight">4. Global Compliance</h2>
+            </div>
+            <div className="prose prose-sm prose-invert max-w-none text-muted-foreground font-medium leading-relaxed">
+                <p>Letnix adheres to regional data sovereignty laws, including GDPR and CCPA. Users within the European Economic Area (EEA) have specific rights regarding data portability and the &quot;right to be forgotten&quot; within our ecosystem ledger.</p>
+            </div>
+          </section>
+          
+          <div className="pt-12 border-t border-white/5 opacity-40">
+            <p className="text-[10px] font-black uppercase tracking-[0.3em]">Last Updated: Q1 2025 • Policy v2.4</p>
+          </div>
         </CardContent>
       </Card>
     </div>

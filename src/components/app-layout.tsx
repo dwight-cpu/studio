@@ -38,6 +38,7 @@ import { ScrollArea } from './ui/scroll-area';
 import { RoleBadge } from './admin/role-badge';
 import { cn } from '@/lib/utils';
 import { MobileNavbar } from './mobile-navbar';
+import { Footer } from './footer';
 
 const getInitials = (name: string) => {
     if (!name) return 'V';
@@ -95,7 +96,7 @@ function LanguageSelector() {
 }
 
 function Header() {
-    const { user, profile, isUserLoading } = useUser();
+    const { user, profile } = useUser();
     const { cartItems } = useCart();
     const { language } = useLanguage();
     const t = translations[language];
@@ -445,13 +446,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <AppSidebarContent />
       </Sidebar>
       <SidebarInset>
-        <div className="flex flex-col min-h-screen">
+        <div className="flex flex-col min-h-screen overflow-x-hidden">
             <Header />
-            <main className="p-4 lg:p-8 xl:p-12 flex-grow pb-24 lg:pb-8">
+            <main className="p-4 lg:p-8 xl:p-12 flex-grow">
               <Suspense fallback={<div className="flex h-64 items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary opacity-20" /></div>}>
                 {children}
               </Suspense>
             </main>
+            <Footer />
         </div>
       </SidebarInset>
       <FloatingWidgetButton />

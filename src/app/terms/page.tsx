@@ -1,31 +1,79 @@
+'use client';
+
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { BackButton } from '@/components/back-button';
+import { Scale, FileText, AlertCircle, ShieldCheck, Zap, Handshake } from 'lucide-react';
 
 export default function TermsOfServicePage() {
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
+    <div className="max-w-4xl mx-auto space-y-12 pb-24">
       <BackButton />
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-3xl">Terms of Service</CardTitle>
-        </CardHeader>
-        <CardContent className="prose dark:prose-invert max-w-none">
-          <h2>1. Introduction</h2>
-          <p>Welcome to Letnix Marketplace Global. These are the terms and conditions governing your access to and use of the website and its related sub-domains, sites, services, and tools. By accepting these terms and conditions, you represent that you agree to comply with these terms and conditions with Letnix in relation to your use of the site.</p>
+      
+      <div className="text-center space-y-4">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-[10px] font-black uppercase tracking-widest">
+            <Scale className="h-3 w-3" />
+            Platform Framework
+        </div>
+        <h1 className="text-4xl md:text-6xl font-black tracking-tight uppercase italic leading-[1.1]">Terms of Service</h1>
+        <p className="text-muted-foreground text-lg max-w-2xl mx-auto font-medium">
+            The governing standards for technology procurement and ecosystem interaction on Letnix.
+        </p>
+      </div>
+
+      <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md overflow-hidden rounded-[2rem]">
+        <div className="bg-primary h-1.5 w-full" />
+        <CardContent className="p-10 lg:p-16 space-y-12">
           
-          <h2>2. Your Account</h2>
-          <p>To access certain services offered by the platform, we require that you create an account with us. You are responsible for maintaining the confidentiality of your account and password and for restricting access to your computer, and you agree to accept responsibility for all activities that occur under your account or password. </p>
+          <section className="space-y-6">
+            <div className="flex items-center gap-4">
+                <div className="bg-primary/10 p-2.5 rounded-xl"><FileText className="h-6 w-6 text-primary" /></div>
+                <h2 className="text-2xl font-black uppercase italic tracking-tight">1. Ecosystem Eligibility</h2>
+            </div>
+            <div className="prose prose-sm prose-invert max-w-none text-muted-foreground font-medium leading-relaxed">
+                <p>Welcome to the Letnix Global Marketplace. By accessing this platform, you certify that you are an authorized representative of a professional organization. Use of the system for fraudulent procurement or non-commercial data mining is strictly prohibited.</p>
+            </div>
+          </section>
 
-          <h2>3. Pricing and Estimations</h2>
-          <p>All pricing, rates, and fee structures displayed on the Letnix platform are for <strong>budgetary and estimation purposes only</strong>. Listed rates do not constitute a formal, binding, or irrevocable offer by Letnix or its third-party service providers. Letnix acts solely as an intermediary matching engine. Final pricing, service level agreements (SLAs), and technical specifications are subject to verification of technical requirements and the execution of a formal, written contract between the Client and the respective service provider. Letnix Marketplace Global assumes no liability for discrepancies between platform estimates and final contractual rates issued by providers.</p>
+          <section className="space-y-6">
+            <div className="flex items-center gap-4">
+                <div className="bg-primary/10 p-2.5 rounded-xl"><Zap className="h-6 w-6 text-primary" /></div>
+                <h2 className="text-2xl font-black uppercase italic tracking-tight">2. Pricing & Estimations</h2>
+            </div>
+            <div className="prose prose-sm prose-invert max-w-none text-muted-foreground font-medium leading-relaxed">
+                <div className="p-6 rounded-2xl bg-primary/5 border border-primary/10 mb-6">
+                    <p className="text-foreground font-bold flex items-center gap-2 mb-4 uppercase tracking-widest text-[10px]">
+                        <AlertCircle className="h-4 w-4 text-primary" /> 
+                        Critical Pricing Disclaimer
+                    </p>
+                    <p className="italic">All rates, fees, and budgetary estimations displayed on Letnix are for <strong>strategic planning purposes only</strong>. They do not constitute a formal, binding contract. Final pricing is subject to technical site surveys, verified requirements, and official contract issuance by the ecosystem provider.</p>
+                </div>
+                <p>Letnix acts as a matching engine. We assume no liability for discrepancies between platform-generated estimates and final contractual rates issued by independent providers.</p>
+            </div>
+          </section>
 
-          <h2>4. Privacy</h2>
-          <p>We do not sell or rent your personal information to third parties for their marketing purposes without your explicit consent. We use your information only as described in the Letnix Privacy Policy. We view protection of users' privacy as a very important community principle.</p>
+          <section className="space-y-6">
+            <div className="flex items-center gap-4">
+                <div className="bg-primary/10 p-2.5 rounded-xl"><Handshake className="h-6 w-6 text-primary" /></div>
+                <h2 className="text-2xl font-black uppercase italic tracking-tight">3. Dispatch & Fulfillment</h2>
+            </div>
+            <div className="prose prose-sm prose-invert max-w-none text-muted-foreground font-medium leading-relaxed">
+                <p>When you initiate a service request, your procurement profile is cryptographically anchored to the Letnix Ledger. This notification is dispatched to the selected provider. The provider is solely responsible for service fulfillment, SLAs, and technical support as defined in the final master service agreement (MSA).</p>
+            </div>
+          </section>
 
-          <h2>5. Disclaimers</h2>
-          <p>The site is provided on an "as is" and "as available" basis without any representation or endorsement made and we make no warranties of any kind, whether express or implied, in relation to the site, or any transaction that may be conducted on or through the site including but not limited to, implied warranties of non-infringement, compatibility, security, accuracy, conditions of completeness, or any implied warranty arising from course of dealing or usage or trade.</p>
+          <section className="space-y-6">
+            <div className="flex items-center gap-4">
+                <div className="bg-primary/10 p-2.5 rounded-xl"><ShieldCheck className="h-6 w-6 text-primary" /></div>
+                <h2 className="text-2xl font-black uppercase italic tracking-tight">4. Intellectual Property</h2>
+            </div>
+            <div className="prose prose-sm prose-invert max-w-none text-muted-foreground font-medium leading-relaxed">
+                <p>All platform logic, AI matching algorithms, and brand assets are the exclusive property of Letnix. User-provided technical specifications remain the property of the respective user, subject to the processing rights defined in our Privacy Policy.</p>
+            </div>
+          </section>
           
-          <p className="mt-8 italic">This document serves as the governing framework for platform usage. Users are encouraged to consult with their legal counsel regarding specific technology procurement regulations in their jurisdiction.</p>
+          <div className="pt-12 border-t border-white/5 opacity-40">
+            <p className="text-[10px] font-black uppercase tracking-[0.3em]">Last Updated: Q1 2025 • Terms v3.1.2</p>
+          </div>
         </CardContent>
       </Card>
     </div>
