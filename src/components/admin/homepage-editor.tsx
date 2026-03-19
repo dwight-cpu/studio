@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useMemo, useRef } from 'react';
@@ -47,7 +46,8 @@ import {
   Navigation,
   Globe,
   Eye,
-  EyeOff
+  EyeOff,
+  ShieldCheck
 } from 'lucide-react';
 import { useFirestore, useCollection, useMemoFirebase, useDoc, errorEmitter, FirestorePermissionError, useStorage } from '@/firebase';
 import { collection, query, orderBy, doc, writeBatch, getDocs, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
@@ -140,6 +140,14 @@ const footerContentSchema = z.object({
 });
 
 type FooterContentFormValues = z.infer<typeof footerContentSchema>;
+
+const taxonomySchema = z.object({
+  id: z.string().optional(),
+  name: z.string().min(1, "Category name is required."),
+  companies: z.array(z.string()).min(1, "At least one partner must be registered."),
+});
+
+type TaxonomyFormValues = z.infer<typeof taxonomySchema>;
 
 const allCategories = Object.keys(categoryDetails).sort();
 
@@ -451,7 +459,7 @@ function ContentManagerCard({
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel className="text-xs font-black uppercase tracking-widest text-muted-foreground">Supporting Narrative</FormLabel>
-                                    <FormControl><Textarea className="min-h-[80px] text-sm resize-none" {...field} /></FormControl>
+                                    <FormControl><Textarea className="min-h-[100px] text-sm resize-none" {...field} /></FormControl>
                                     <FormMessage className="text-xs" />
                                 </FormItem>
                             )}
@@ -1618,7 +1626,7 @@ function TestimonialsManager() {
       </div>
 
        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="max-w-md rounded-3xl">
+        <DialogContent className="max-md rounded-3xl">
           <DialogHeader>
             <DialogTitle className="text-xl font-black uppercase italic tracking-tight">{editingTestimonial ? 'Update' : 'Capture'} Success Story</DialogTitle>
           </DialogHeader>
