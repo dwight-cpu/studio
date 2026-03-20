@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { Suspense, useMemo } from 'react';
@@ -62,7 +61,7 @@ import {
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
 import CompanyLogo from './company-logo';
-import { useAuth, useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useAuth, useUser, useFirestore, useCollection, useMemoFirebase, useMetadata } from '@/firebase';
 import { useAssistant } from './assistant/assistant-context';
 import { AssistantChatWindow, FloatingWidgetButton } from './assistant/assistant';
 import { useCart } from '@/context/cart-context';
@@ -77,16 +76,13 @@ import { collection, query, orderBy, where } from 'firebase/firestore';
 import type { NavigationItem } from '@/lib/types';
 import { categoryIconMap } from '@/lib/category-icons';
 
-const getInitials = (name: string) => {
+const getInitials = (name: string | null | undefined): string => {
     if (!name) return 'V';
-    const parts = name.split(' ');
-    if (parts.length > 1 && parts.every(p => p.length > 0)) {
-        return parts.map(n => n[0]).join('');
+    const parts = name.trim().split(/\s+/);
+    if (parts.length > 1) {
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
     }
-    if (name.length > 0) {
-      return name.substring(0, 1).toUpperCase();
-    }
-    return 'V';
+    return name.substring(0, 1).toUpperCase() || 'V';
 };
 
 const languages = [
@@ -132,7 +128,7 @@ function LanguageSelector() {
   );
 }
 
-function Header() {
+function GlobalHeader() {
     const { user, profile } = useUser();
     const { cartItems } = useCart();
     const { language } = useLanguage();
@@ -144,7 +140,7 @@ function Header() {
         if (auth) {
           auth.signOut();
         }
-    }
+    };
 
     const marketplaceNavItems = [
       { href: '/', label: t.nav.home, icon: Home },
@@ -264,10 +260,10 @@ function Header() {
 function AppSidebarContent() {
     const pathname = usePathname();
     const { user, profile } = useUser();
+    const { navigationItems } = useMetadata();
     const { language } = useLanguage();
     const t = translations[language];
     const auth = useAuth();
-    const firestore = useFirestore();
     const { setOpen } = useAssistant();
     const { isMobile, setOpenMobile } = useSidebar();
 
@@ -285,10 +281,6 @@ function AppSidebarContent() {
     };
     
     const isUserAdmin = user && !user.isAnonymous && (profile?.role === 'Admin' || user.email === 'dwight@volicron.com');
-
-    // Dynamic Navigation Fetch
-    const navQuery = useMemoFirebase(() => (firestore ? query(collection(firestore, 'navigationMenu'), where('isActive', '==', true), orderBy('order')) : null), [firestore]);
-    const { data: dynamicNavItems, isLoading: isNavLoading } = useCollection<NavigationItem>(navQuery);
 
     const marketplaceNavItems = [
       { href: '/', label: t.nav.home, icon: Home },
@@ -327,7 +319,6 @@ function AppSidebarContent() {
         { href: '/dashboard/admin/public-files', label: t.nav.publicFiles, icon: FolderUp },
     ];
 
-    // High-Fidelity Grouping Logic
     const sections = useMemo(() => {
         const result: Record<string, any[]> = {
             'Marketplace': marketplaceNavItems,
@@ -337,13 +328,8 @@ function AppSidebarContent() {
             'Admin': isUserAdmin ? adminNavItems : [],
         };
 
-        if (dynamicNavItems && dynamicNavItems.length > 0) {
-            // If we have dynamic items, we clear the static defaults for those sections
-            // to allow full admin control.
-            const dynamicSections = new Set(dynamicNavItems.map(i => i.section));
-            dynamicSections.forEach(s => result[s] = []);
-
-            dynamicNavItems.forEach(item => {
+        if (navigationItems && navigationItems.length > 0) {
+            navigationItems.forEach(item => {
                 if (result[item.section]) {
                     result[item.section].push({
                         href: item.href,
@@ -355,7 +341,7 @@ function AppSidebarContent() {
         }
 
         return result;
-    }, [dynamicNavItems, user, isUserAdmin, t]);
+    }, [navigationItems, user, isUserAdmin, t]);
 
     return (
         <>
@@ -450,7 +436,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       </Sidebar>
       <SidebarInset>
         <div className="flex flex-col min-h-screen overflow-x-hidden">
-            <Header />
+            <GlobalHeader />
             <main className="p-4 lg:p-8 xl:p-12 flex-grow">
               <Suspense fallback={<div className="flex h-64 items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary opacity-20" /></div>}>
                 {children}

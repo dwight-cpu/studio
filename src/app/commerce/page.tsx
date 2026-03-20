@@ -31,7 +31,7 @@ import { Badge } from "@/components/ui/badge";
 import { BrandIdentity } from "@/components/brand-identity";
 import { useLanguage } from "@/context/language-context";
 import { translations } from "@/lib/translations";
-import { useFirestore, useCollection, useMemoFirebase, useUser } from "@/firebase";
+import { useFirestore, useCollection, useMemoFirebase, useUser, useMetadata } from "@/firebase";
 import { collection } from "firebase/firestore";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { LogoEditDialog } from "@/components/admin/logo-edit-dialog";
@@ -145,8 +145,8 @@ export default function CommercePage() {
   const { toast } = useToast();
   const { language } = useLanguage();
   const t = translations[language];
-  const firestore = useFirestore();
   const { profile } = useUser();
+  const { companyIdentities, dynamicCategories, isMetadataLoading } = useMetadata();
   const isAdmin = profile?.role === 'Admin';
   
   const [searchTerm, setSearchTerm] = useState('');
@@ -157,10 +157,6 @@ export default function CommercePage() {
   const [expandedCategories, setExpandedCategories] = useState<string[]>([]);
   const [editingProvider, setEditingProvider] = useState<Service | null>(null);
 
-  // FETCH COLLECTION ONCE FOR ULTRA-PERFORMANCE
-  const identitiesQuery = useMemoFirebase(() => (firestore ? collection(firestore, 'companies') : null), [firestore]);
-  const { data: companyIdentities } = useCollection<CompanyIdentity>(identitiesQuery);
-
   const identityMap = useMemo(() => {
       const map = new Map<string, string>();
       companyIdentities?.forEach(id => {
@@ -169,18 +165,15 @@ export default function CommercePage() {
       return map;
   }, [companyIdentities]);
 
-  const dynamicTaxonomyQuery = useMemoFirebase(() => (firestore ? collection(firestore, 'dynamicCategories') : null), [firestore]);
-  const { data: dynamicTaxonomy } = useCollection<{ name: string, companies: string | string[] }>(dynamicTaxonomyQuery);
-
   const combinedCatalog = useMemo(() => {
     let baseServices = [...allGeneratedServices];
-    if (!dynamicTaxonomy) return baseServices;
-    const dynamicServices = dynamicTaxonomy.flatMap(cat => {
-        const companyList = Array.isArray(cat.companies) ? cat.companies : cat.companies.split(',').map(c => c.trim()).filter(c => c.length > 0);
-        return companyList.map((companyName, index) => buildDynamicService(cat.name, companyName, index));
+    if (!dynamicCategories) return baseServices;
+    const dynamicServices = dynamicCategories.flatMap(cat => {
+        const companyList = Array.isArray(cat.companies) ? cat.companies : cat.companies.split(',').map((c: any) => c.trim()).filter((c: any) => c.length > 0);
+        return companyList.map((companyName: string, index: number) => buildDynamicService(cat.name, companyName, index));
     });
     return [...baseServices, ...dynamicServices];
-  }, [dynamicTaxonomy]);
+  }, [dynamicCategories]);
 
   const uniqueCategories = useMemo(() => ['all', ...Array.from(new Set(combinedCatalog.map(s => s.category)))].sort(), [combinedCatalog]);
 
@@ -262,7 +255,14 @@ export default function CommercePage() {
                     </div>
                 </div>
                 <div className="relative h-48 md:h-full w-full md:col-span-5 opacity-40 md:opacity-100 md:border-l-2 border-border overflow-hidden">
-                    <Image src="https://images.unsplash.com/photo-1556740738-b6a63e27c4df?q=80&w=1470&auto=format&fit=crop" alt="IT" fill className="object-cover" />
+                    <Image 
+                        src="https://images.unsplash.com/photo-1556740738-b6a63e27c4df?q=80&w=1470&auto=format&fit=crop" 
+                        alt="IT" 
+                        fill 
+                        className="object-cover" 
+                        priority
+                        sizes="(max-width: 1024px) 100vw, 40vw"
+                    />
                     <div className="absolute inset-0 bg-gradient-to-r from-white via-transparent to-transparent" />
                 </div>
             </div>

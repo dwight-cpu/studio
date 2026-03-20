@@ -8,7 +8,7 @@ import { Handshake, Search, Sparkles, Globe, UserPlus, ShoppingCart, Zap, ArrowR
 import { categoryIconMap } from '@/lib/category-icons';
 import { categoryDetails } from '@/lib/category-data';
 import { motion } from 'framer-motion';
-import { useCollection, useFirestore, useMemoFirebase, useDoc, useUser } from '@/firebase';
+import { useCollection, useFirestore, useMemoFirebase, useDoc, useUser, useMetadata } from '@/firebase';
 import { collection, orderBy, query, doc } from 'firebase/firestore';
 import type { HomepageFeaturedCategory, Testimonial, HomepageContent, CompanyIdentity } from '@/lib/types';
 import { defaultFeaturedCategories, defaultTestimonials } from '@/lib/homepage-data';
@@ -57,16 +57,12 @@ function CategoryCard({ category }: { category: { name: string; icon: string; co
 export default function HomePage() {
   const firestore = useFirestore();
   const { user } = useUser();
+  const { companyIdentities } = useMetadata();
   const { language } = useLanguage();
   const t = translations[language];
 
-  // Fetch Page Content
   const heroImageQuery = useMemoFirebase(() => firestore ? doc(firestore, 'homepageContent', 'heroImage') : null, [firestore]);
   const { data: heroImageData } = useDoc<HomepageContent>(heroImageQuery);
-
-  // High-performance Identity Sync
-  const identitiesQuery = useMemoFirebase(() => (firestore ? collection(firestore, 'companies') : null), [firestore]);
-  const { data: companyIdentities } = useCollection<CompanyIdentity>(identitiesQuery);
 
   const identityMap = useMemo(() => {
       const map = new Map<string, string>();

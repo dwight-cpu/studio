@@ -2,11 +2,11 @@
 
 import React, { DependencyList, createContext, useContext, ReactNode, useMemo, useState, useEffect } from 'react';
 import { FirebaseApp } from 'firebase/app';
-import { Firestore, doc, getDoc } from 'firebase/firestore';
+import { Firestore, doc, getDoc, collection, query, where, orderBy, onSnapshot } from 'firebase/firestore';
 import { type Storage } from 'firebase/storage';
 import { Auth, User, onIdTokenChanged } from 'firebase/auth';
 import { FirebaseErrorListener } from '@/components/FirebaseErrorListener'
-import type { UserProfile } from '@/lib/types';
+import type { UserProfile, NavigationItem, CompanyIdentity } from '@/lib/types';
 
 interface FirebaseProviderProps {
   children: ReactNode;
@@ -23,34 +23,26 @@ interface UserAuthState {
   userError: Error | null;
 }
 
-export interface FirebaseContextState {
+interface EcosystemMetadata {
+  navigationItems: NavigationItem[];
+  companyIdentities: CompanyIdentity[];
+  dynamicCategories: any[];
+  isMetadataLoading: boolean;
+}
+
+export interface FirebaseContextState extends UserAuthState, EcosystemMetadata {
   areServicesAvailable: boolean;
   firebaseApp: FirebaseApp | null;
   firestore: Firestore | null;
   auth: Auth | null;
   storage: Storage | null;
-  user: User | null;
-  profile: UserProfile | null;
-  isUserLoading: boolean;
-  userError: Error | null;
 }
 
-export interface FirebaseServicesAndUser {
+export interface FirebaseServicesAndUser extends FirebaseContextState {
   firebaseApp: FirebaseApp;
   firestore: Firestore;
   auth: Auth;
   storage: Storage;
-  user: User | null;
-  profile: UserProfile | null;
-  isUserLoading: boolean;
-  userError: Error | null;
-}
-
-export interface UserHookResult {
-  user: User | null;
-  profile: UserProfile | null;
-  isUserLoading: boolean;
-  userError: Error | null;
 }
 
 export const FirebaseContext = createContext<FirebaseContextState | undefined>(undefined);
@@ -69,40 +61,64 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
     userError: null,
   });
 
-  useEffect(() => {
-    if (!auth || !firestore) {
-      // If auth isn't provided yet, we stay in a loading state
-      return;
-    }
+  const [metadata, setMetadata] = useState<EcosystemMetadata>({
+    navigationItems: [],
+    companyIdentities: [],
+    dynamicCategories: [],
+    isMetadataLoading: true,
+  });
 
-    const unsubscribe = onIdTokenChanged(
-      auth,
-      async (firebaseUser) => {
-        if (firebaseUser) {
-          const userDocRef = doc(firestore, 'users', firebaseUser.uid);
-          try {
-            const docSnap = await getDoc(userDocRef);
-            if (docSnap.exists()) {
-              const profileData = docSnap.data() as UserProfile;
-              setUserAuthState({ user: firebaseUser, profile: profileData, isUserLoading: false, userError: null });
-            } else {
-              setUserAuthState({ user: firebaseUser, profile: null, isUserLoading: false, userError: null });
-            }
-          } catch (error) {
-             console.error("FirebaseProvider: Error fetching user profile:", error);
-             setUserAuthState(prev => ({ ...prev, user: firebaseUser, isUserLoading: false, userError: error as Error }));
+  // 1. Unified User Identity Sync
+  useEffect(() => {
+    if (!auth || !firestore) return;
+
+    const unsubscribe = onIdTokenChanged(auth, async (firebaseUser) => {
+      if (firebaseUser) {
+        const userDocRef = doc(firestore, 'users', firebaseUser.uid);
+        try {
+          const docSnap = await getDoc(userDocRef);
+          if (docSnap.exists()) {
+            setUserAuthState({ user: firebaseUser, profile: docSnap.data() as UserProfile, isUserLoading: false, userError: null });
+          } else {
+            setUserAuthState({ user: firebaseUser, profile: null, isUserLoading: false, userError: null });
           }
-        } else {
-          setUserAuthState({ user: null, profile: null, isUserLoading: false, userError: null });
+        } catch (error) {
+           setUserAuthState(prev => ({ ...prev, user: firebaseUser, isUserLoading: false, userError: error as Error }));
         }
-      },
-      (error) => {
-        console.error("FirebaseProvider: onIdTokenChanged error:", error);
-        setUserAuthState({ user: null, profile: null, isUserLoading: false, userError: error });
+      } else {
+        setUserAuthState({ user: null, profile: null, isUserLoading: false, userError: null });
       }
-    );
+    });
     return () => unsubscribe();
   }, [auth, firestore]);
+
+  // 2. Global Ecosystem Metadata Singleton
+  useEffect(() => {
+    if (!firestore) return;
+
+    // Fetch Nav, Categories, and Branding in parallel listeners
+    const navUnsub = onSnapshot(query(collection(firestore, 'navigationMenu'), where('isActive', '==', true), orderBy('order')), (snap) => {
+        setMetadata(prev => ({ ...prev, navigationItems: snap.docs.map(d => ({ ...d.data(), id: d.id })) as NavigationItem[] }));
+    });
+
+    const categoriesUnsub = onSnapshot(collection(firestore, 'dynamicCategories'), (snap) => {
+        setMetadata(prev => ({ ...prev, dynamicCategories: snap.docs.map(d => ({ ...d.data(), id: d.id })) }));
+    });
+
+    const brandingUnsub = onSnapshot(collection(firestore, 'companies'), (snap) => {
+        setMetadata(prev => ({ 
+            ...prev, 
+            companyIdentities: snap.docs.map(d => ({ ...d.data(), id: d.id })) as CompanyIdentity[],
+            isMetadataLoading: false 
+        }));
+    });
+
+    return () => {
+        navUnsub();
+        categoriesUnsub();
+        brandingUnsub();
+    };
+  }, [firestore]);
 
   const contextValue = useMemo((): FirebaseContextState => {
     const servicesAvailable = !!(firebaseApp && firestore && auth && storage);
@@ -113,8 +129,9 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
       auth: auth ?? null,
       storage: storage ?? null,
       ...userAuthState,
+      ...metadata,
     };
-  }, [firebaseApp, firestore, auth, storage, userAuthState]);
+  }, [firebaseApp, firestore, auth, storage, userAuthState, metadata]);
 
   return (
     <FirebaseContext.Provider value={contextValue}>
@@ -126,58 +143,33 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
 
 export const useFirebase = (): FirebaseServicesAndUser => {
   const context = useContext(FirebaseContext);
-
-  if (context === undefined) {
-    throw new Error('useFirebase must be used within a FirebaseProvider.');
-  }
-
+  if (context === undefined) throw new Error('useFirebase must be used within a FirebaseProvider.');
   if (!context.areServicesAvailable || !context.firebaseApp || !context.firestore || !context.auth || !context.storage) {
-    throw new Error('Firebase core services not available. Check FirebaseProvider props.');
+    throw new Error('Firebase core services not available.');
   }
-
-  return {
-    firebaseApp: context.firebaseApp,
-    firestore: context.firestore,
-    auth: context.auth,
-    storage: context.storage,
-    user: context.user,
-    profile: context.profile,
-    isUserLoading: context.isUserLoading,
-    userError: context.userError,
-  };
+  return context as FirebaseServicesAndUser;
 };
 
-export const useAuth = (): Auth | null => {
-  const context = useContext(FirebaseContext);
-  return context?.auth ?? null;
-};
-
-export const useFirestore = (): Firestore | null => {
-  const context = useContext(FirebaseContext);
-  return context?.firestore ?? null;
-};
-
-export const useFirebaseApp = (): FirebaseApp | null => {
-  const context = useContext(FirebaseContext);
-  return context?.firebaseApp ?? null;
-};
-
-export const useStorage = (): Storage | null => {
-  const context = useContext(FirebaseContext);
-  return context?.storage ?? null;
-};
+export const useAuth = (): Auth | null => useContext(FirebaseContext)?.auth ?? null;
+export const useFirestore = (): Firestore | null => useContext(FirebaseContext)?.firestore ?? null;
+export const useFirebaseApp = (): FirebaseApp | null => useContext(FirebaseContext)?.firebaseApp ?? null;
+export const useStorage = (): Storage | null => useContext(FirebaseContext)?.storage ?? null;
 
 export function useMemoFirebase<T>(factory: () => T, deps: DependencyList): T {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   return useMemo(factory, deps);
 }
 
-export const useUser = (): UserHookResult => {
+export const useUser = () => {
   const context = useContext(FirebaseContext);
-  if (context === undefined) {
-    // Return a default loading state instead of throwing during SSR or early hydration
-    return { user: null, profile: null, isUserLoading: true, userError: null };
-  }
+  if (context === undefined) return { user: null, profile: null, isUserLoading: true, userError: null };
   const { user, profile, isUserLoading, userError } = context;
   return { user, profile, isUserLoading, userError };
 };
+
+export const useMetadata = () => {
+    const context = useContext(FirebaseContext);
+    if (context === undefined) return { navigationItems: [], companyIdentities: [], dynamicCategories: [], isMetadataLoading: true };
+    const { navigationItems, companyIdentities, dynamicCategories, isMetadataLoading } = context;
+    return { navigationItems, companyIdentities, dynamicCategories, isMetadataLoading };
+}
