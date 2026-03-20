@@ -1,8 +1,9 @@
+
 'use client';
 
 import React, { DependencyList, createContext, useContext, ReactNode, useMemo, useState, useEffect } from 'react';
 import { FirebaseApp } from 'firebase/app';
-import { Firestore, doc, getDoc, collection, query, where, orderBy, onSnapshot } from 'firebase/firestore';
+import { Firestore, doc, getDoc, collection, onSnapshot } from 'firebase/firestore';
 import { type Storage } from 'firebase/storage';
 import { Auth, User, onIdTokenChanged } from 'firebase/auth';
 import { FirebaseErrorListener } from '@/components/FirebaseErrorListener'
@@ -97,8 +98,14 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
     if (!firestore) return;
 
     // Fetch Nav, Categories, and Branding in parallel listeners
-    const navUnsub = onSnapshot(query(collection(firestore, 'navigationMenu'), where('isActive', '==', true), orderBy('order')), (snap) => {
-        setMetadata(prev => ({ ...prev, navigationItems: snap.docs.map(d => ({ ...d.data(), id: d.id })) as NavigationItem[] }));
+    // We perform navigation filtering and sorting on the client side to avoid index requirements
+    const navUnsub = onSnapshot(collection(firestore, 'navigationMenu'), (snap) => {
+        const items = snap.docs
+            .map(d => ({ ...d.data(), id: d.id } as NavigationItem))
+            .filter(item => item.isActive !== false) // Default to active if missing, but filter explicit false
+            .sort((a, b) => (a.order || 0) - (b.order || 0));
+        
+        setMetadata(prev => ({ ...prev, navigationItems: items }));
     });
 
     const categoriesUnsub = onSnapshot(collection(firestore, 'dynamicCategories'), (snap) => {
