@@ -13,6 +13,7 @@ import { Slider } from '@/components/ui/slider';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Input } from '@/components/ui/input';
 import { ArrowLeft, ArrowRight, MessageSquare, Star, Loader2, Sparkles, CheckCircle2, ShieldCheck } from 'lucide-react';
 import type { Service, RecommendedService } from '@/lib/types';
 import type { CartItem } from '@/context/cart-context';
@@ -30,7 +31,7 @@ import { motion } from 'framer-motion';
 type Question = {
   name: string;
   label: string;
-  type: 'slider' | 'select' | 'checkbox-group' | 'radio-group';
+  type: 'slider' | 'select' | 'checkbox-group' | 'radio-group' | 'text';
   options?: string[];
   min?: number;
   max?: number;
@@ -61,6 +62,27 @@ interface ServiceConfiguratorWizardProps {
 
 const renderQuestion = (question: Question, control: any) => {
   switch (question.type) {
+    case 'text':
+      return (
+        <FormField
+          control={control}
+          name={question.name}
+          defaultValue={question.defaultValue || ''}
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{question.label}</FormLabel>
+              <FormControl>
+                <Input 
+                  placeholder="Enter full physical address (Street, City, Zip)..." 
+                  className="h-12 bg-muted/20 border-none ring-1 ring-white/10 font-bold" 
+                  {...field} 
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      );
     case 'slider':
       return (
         <FormField
@@ -286,7 +308,7 @@ export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceCo
                   (acc as any)[q.name] = [];
               }
               else {
-                  (acc as any)[q.name] = q.defaultValue;
+                  (acc as any)[q.name] = q.defaultValue || '';
               }
           }
           return acc;
@@ -315,7 +337,7 @@ export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceCo
     // Explicitly validate deploymentAddress if it's in the current step
     if (currentStep.questions.some(q => q.name === 'deploymentAddress')) {
         if (!formData.deploymentAddress) {
-            methods.setError('deploymentAddress', { message: 'Geographic anchor required for regional pinning.' });
+            methods.setError('deploymentAddress', { message: 'Physical business address required for regional pinning.' });
             return;
         }
     }

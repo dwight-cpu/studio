@@ -1,9 +1,8 @@
-
 /**
  * Exhaustive Technical Configuration Registry.
  * Provides deep, multi-step wizards for core technology domains.
  * Expanded to ~15 questions per core category to ensure maximum matching precision.
- * Includes mandatory Geospatial Anchor (Deployment Address) in every initial step.
+ * Includes mandatory Geospatial Anchor (Physical Business Address) in every initial step.
  */
 
 export const configuratorData = {
@@ -15,7 +14,7 @@ export const configuratorData = {
         "id": "geospatial",
         "title": "1. Geospatial & Scale Anchor",
         "questions": [
-          { "name": "deploymentAddress", "label": "Primary Corporate Headquarters or Regional Hub Address?", "type": "select", "options": ["North America (East/West)", "European Union (DACH/Benelux)", "United Kingdom", "Asia Pacific (Japan/Singapore)", "LATAM / Brazil"], "defaultValue": "North America (East/West)" },
+          { "name": "deploymentAddress", "label": "Full Physical Business Address for Deployment Area Pinpointing?", "type": "text" },
           { "name": "sites", "label": "Total estimated branch locations for this deployment phase?", "type": "slider", "min": 2, "max": 1000, "step": 1, "defaultValue": 25 },
           { "name": "globalPresence", "label": "Do you require international PoP (Point of Presence) optimization?", "type": "radio-group", "options": ["Domestic Only", "Regional / Continental", "Global Multilateral"], "defaultValue": "Domestic Only" }
         ]
@@ -66,7 +65,7 @@ export const configuratorData = {
         "id": "geospatial",
         "title": "1. Geospatial & User Anchor",
         "questions": [
-          { "name": "deploymentAddress", "label": "Primary Data Ingress Region?", "type": "select", "options": ["North America", "European Union", "APAC / East Asia", "Middle East / Africa", "LATAM"], "defaultValue": "North America" },
+          { "name": "deploymentAddress", "label": "Primary Physical Business Location for Proximity Matching?", "type": "text" },
           { "name": "userScale", "label": "Total estimated protected user identities?", "type": "slider", "min": 10, "max": 5000, "step": 10, "defaultValue": 250 },
           { "name": "remoteWork", "label": "Percentage of workforce working remotely?", "type": "slider", "min": 0, "max": 100, "step": 5, "defaultValue": 50 }
         ]
@@ -117,7 +116,7 @@ export const configuratorData = {
         "id": "geospatial",
         "title": "1. Geospatial Anchor",
         "questions": [
-          { "name": "deploymentAddress", "label": "Target Primary Metro Area?", "type": "select", "options": ["Northern Virginia (Ashburn)", "London / Slough", "Frankfurt", "Tokyo", "Singapore", "New York / NJ", "Silicon Valley / San Jose"], "defaultValue": "Northern Virginia (Ashburn)" },
+          { "name": "deploymentAddress", "label": "Target Office Address for Local PoP Pinpointing?", "type": "text" },
           { "name": "edgeRequirement", "label": "Is this a core hub or an edge deployment?", "type": "radio-group", "options": ["Core Data Center", "Edge Site", "Disaster Recovery Node"], "defaultValue": "Core Data Center" }
         ]
       },
@@ -168,7 +167,7 @@ export const configuratorData = {
         "id": "geospatial",
         "title": "1. Geospatial Anchor",
         "questions": [
-          { "name": "deploymentAddress", "label": "Installation Site Metro Area?", "type": "select", "options": ["East Coast (US)", "West Coast (US)", "Central (US)", "Canada", "Europe", "APAC"], "defaultValue": "East Coast (US)" },
+          { "name": "deploymentAddress", "label": "Physical Business Address for Installation Site?", "type": "text" },
           { "name": "siteType", "label": "Is this for a commercial office or a data center?", "type": "radio-group", "options": ["Commercial Office", "Data Center / Carrier Hotel", "Retail / Distributed"], "defaultValue": "Commercial Office" }
         ]
       },
@@ -219,7 +218,7 @@ export const configuratorData = {
         "id": "geospatial",
         "title": "1. Geospatial & Presence Anchor",
         "questions": [
-          { "name": "deploymentAddress", "label": "Primary Corporate Headquarters Region?", "type": "select", "options": ["North America", "United Kingdom", "European Union", "APAC", "Global / Multi-Region"], "defaultValue": "North America" },
+          { "name": "deploymentAddress", "label": "Primary Business Headquarters Physical Address?", "type": "text" },
           { "name": "userCount", "label": "Total anticipated phone users / seats?", "type": "slider", "min": 5, "max": 1000, "step": 5, "defaultValue": 100 },
           { "name": "localNumbers", "label": "Do you require local numbers in multiple countries?", "type": "radio-group", "options": ["Yes", "No"], "defaultValue": "No" }
         ]

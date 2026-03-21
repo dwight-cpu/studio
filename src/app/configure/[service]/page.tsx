@@ -1,4 +1,3 @@
-
 'use client';
 
 import { use, useState, useEffect } from 'react';
@@ -47,10 +46,8 @@ function getAutomaticConfig(categoryName: string) {
                 questions: [
                     { 
                         name: "deploymentAddress", 
-                        label: "Target Deployment Metro or Regional Hub?", 
-                        type: "select", 
-                        options: ["North America (US/CA)", "European Union (UK/EU)", "APAC (JP/SG)", "Global Distributed"], 
-                        defaultValue: "North America (US/CA)" 
+                        label: "Full Physical Business Address for Regional Pinpointing?", 
+                        type: "text"
                     },
                     { 
                         name: "businessPriority", 
