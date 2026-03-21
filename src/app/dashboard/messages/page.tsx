@@ -1,23 +1,23 @@
 'use client';
 
-import { useState, useEffect, useRef, useTransition } from 'react';
+import { useState, useEffect, useRef, useTransition, useMemo } from 'react';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, addDoc, serverTimestamp, where, doc, setDoc, limit, updateDoc, getDocs } from 'firebase/firestore';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Send, MessageSquare, Loader2, ArrowLeft, Database, Plus, FileText, CheckCheck, Check, Sparkles, Monitor, ShieldCheck } from 'lucide-react';
+import { Send, MessageSquare, Loader2, ArrowLeft, Database, Plus, FileText, CheckCheck, Check, Sparkles, Monitor, ShieldCheck, Search, PlusCircle, LayoutGrid } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
-import type { Conversation, Message, Document as TechnicalDoc } from '@/lib/types';
+import type { Conversation, Message, Document as TechnicalDoc, Service } from '@/lib/types';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { BrandIdentity } from '@/components/brand-identity';
 import { generateSmartReplies } from '@/ai/flows/smart-replies-flow';
 import { Badge } from '@/components/ui/badge';
-import { allGeneratedServices } from '@/lib/providers';
+import { allGeneratedServices, slugify } from '@/lib/providers';
 
 export default function MessagesPage() {
     const { user, profile, isUserLoading } = useUser();
@@ -29,11 +29,24 @@ export default function MessagesPage() {
     const [newMessage, setNewMessage] = useState('');
     const [mobileView, setMobileView] = useState<'list' | 'chat'>('list');
     const [isDocDialogOpen, setIsDocDialogOpen] = useState(false);
+    const [isNewConsultDialogOpen, setIsNewConsultDialogOpen] = useState(false);
+    const [consultSearch, setConsultSearch] = useState('');
     const [smartReplies, setSmartReplies] = useState<string[]>([]);
     const [isGeneratingReplies, startRepliesTransition] = useTransition();
     const scrollAreaRef = useRef<HTMLDivElement>(null);
 
     const isAdmin = profile?.role === 'Admin' || user?.email === 'dwight@volicron.com';
+
+    // Filtered services for the internal consult dialog
+    const filteredServicesForConsult = useMemo(() => {
+        if (!consultSearch) return allGeneratedServices.slice(0, 15);
+        const s = consultSearch.toLowerCase();
+        return allGeneratedServices.filter(svc => 
+            svc.title.toLowerCase().includes(s) || 
+            svc.seller.name.toLowerCase().includes(s) ||
+            svc.category.toLowerCase().includes(s)
+        ).slice(0, 15);
+    }, [consultSearch]);
 
     // Fetch conversations
     const conversationsQuery = useMemoFirebase(() => {
@@ -196,6 +209,11 @@ export default function MessagesPage() {
         toast({ title: 'Document Anchored', description: 'Technical asset registered to conversation thread.' });
     };
 
+    const handleStartConsultFromDialog = (service: Service) => {
+        router.push(`/dashboard/messages?recipient=${service.seller.id}&serviceId=${service.id}`);
+        setIsNewConsultDialogOpen(false);
+    };
+
     if (isUserLoading) {
         return <div className="flex h-[80vh] items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
     }
@@ -215,7 +233,57 @@ export default function MessagesPage() {
                                 <div className="bg-primary/10 p-2.5 rounded-2xl"><MessageSquare className="h-5 w-5 text-primary" /></div>
                                 <CardTitle className="text-lg font-black uppercase italic tracking-tight">Registry</CardTitle>
                             </div>
-                            <Badge className="bg-green-500/10 text-green-500 border-none text-[10px] font-black uppercase h-5">Live Sync</Badge>
+                            <Dialog open={isNewConsultDialogOpen} onOpenChange={setIsNewConsultDialogOpen}>
+                                <DialogTrigger asChild>
+                                    <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-primary/10 text-primary transition-all">
+                                        <PlusCircle className="h-5 w-5" />
+                                    </Button>
+                                </DialogTrigger>
+                                <DialogContent className="max-w-2xl rounded-[2.5rem] border-none shadow-2xl overflow-hidden p-0">
+                                    <div className="bg-primary/10 p-8 border-b border-white/5">
+                                        <DialogHeader>
+                                            <DialogTitle className="text-2xl font-black uppercase italic tracking-tight flex items-center gap-3">
+                                                <Sparkles className="h-6 w-6 text-primary" />
+                                                Initialize Consultation
+                                            </DialogTitle>
+                                            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary/60 mt-1">Select a verified partner to begin technical discovery.</p>
+                                        </DialogHeader>
+                                        <div className="relative mt-6">
+                                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary opacity-40" />
+                                            <Input 
+                                                placeholder="Search providers or technology domains..." 
+                                                className="h-12 pl-11 bg-white border-none shadow-inner text-sm font-bold rounded-xl"
+                                                value={consultSearch}
+                                                onChange={(e) => setConsultSearch(e.target.value)}
+                                            />
+                                        </div>
+                                    </div>
+                                    <ScrollArea className="h-[400px] bg-card p-6">
+                                        <div className="grid gap-3">
+                                            {filteredServicesForConsult.map(svc => (
+                                                <button 
+                                                    key={svc.id} 
+                                                    onClick={() => handleStartConsultFromDialog(svc)}
+                                                    className="flex items-center gap-4 p-4 rounded-2xl bg-muted/20 border border-transparent hover:border-primary/20 hover:bg-primary/5 transition-all text-left group"
+                                                >
+                                                    <BrandIdentity name={svc.seller.name} logoPath={svc.logoPath} logoUrl={svc.logoUrl} size="xs" className="h-10 w-14 rounded-lg shadow-md shrink-0" />
+                                                    <div className="flex-1 min-w-0">
+                                                        <p className="text-xs font-black uppercase truncate group-hover:text-primary transition-colors">{svc.title}</p>
+                                                        <p className="text-[9px] font-bold uppercase text-muted-foreground/60 tracking-widest mt-1">{svc.category} • {svc.seller.name}</p>
+                                                    </div>
+                                                    <ArrowRight className="h-4 w-4 text-primary opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
+                                                </button>
+                                            ))}
+                                            {filteredServicesForConsult.length === 0 && (
+                                                <div className="py-12 text-center opacity-30">
+                                                    <LayoutGrid className="h-12 w-12 mx-auto mb-4" />
+                                                    <p className="text-xs font-bold uppercase tracking-widest italic">Zero Alignment in Registry</p>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </ScrollArea>
+                                </DialogContent>
+                            </Dialog>
                         </div>
                     </CardHeader>
                     <ScrollArea className="flex-1">
@@ -429,9 +497,14 @@ export default function MessagesPage() {
                                         <h3 className="text-4xl font-black uppercase italic tracking-tighter text-foreground/40">Secure Messenger</h3>
                                         <p className="text-xs font-black uppercase tracking-[0.4em] text-muted-foreground opacity-60">Initialize an enterprise thread to begin technical sync.</p>
                                     </div>
-                                    <Button variant="outline" className="h-12 px-10 border-primary/20 text-primary font-black uppercase tracking-widest text-[10px] rounded-xl" onClick={() => setMobileView('list')}>
-                                        <Monitor className="mr-2 h-4 w-4" /> View Thread Registry
-                                    </Button>
+                                    <div className="flex gap-4">
+                                        <Button variant="outline" className="h-12 px-10 border-primary/20 text-primary font-black uppercase tracking-widest text-[10px] rounded-xl" onClick={() => setMobileView('list')}>
+                                            <Monitor className="mr-2 h-4 w-4" /> View Thread Registry
+                                        </Button>
+                                        <Button className="h-12 px-10 font-black uppercase tracking-widest text-[10px] rounded-xl shadow-xl shadow-primary/20" onClick={() => setIsNewConsultDialogOpen(true)}>
+                                            <PlusCircle className="mr-2 h-4 w-4" /> New Consultation
+                                        </Button>
+                                    </div>
                                 </div>
                             )}
                         </Card>
