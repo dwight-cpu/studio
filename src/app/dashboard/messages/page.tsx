@@ -7,7 +7,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Send, MessageSquare, Loader2, ArrowLeft, ArrowRight, Database, Plus, FileText, CheckCheck, Check, Sparkles, Monitor, ShieldCheck, Search, PlusCircle, LayoutGrid } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Send, MessageSquare, Loader2, ArrowLeft, ArrowRight, Database, Plus, FileText, CheckCheck, Check, Sparkles, Monitor, ShieldCheck, Search, PlusCircle, LayoutGrid, SlidersHorizontal } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
@@ -47,6 +48,13 @@ export default function MessagesPage() {
             svc.category.toLowerCase().includes(s)
         ).slice(0, 15);
     }, [consultSearch]);
+
+    const configuratorCategories = useMemo(() => {
+        return Array.from(new Set(allGeneratedServices.map(s => s.category))).sort().map(name => ({
+            name,
+            slug: slugify(name)
+        }));
+    }, []);
 
     // Fetch conversations
     const conversationsQuery = useMemoFirebase(() => {
@@ -233,57 +241,59 @@ export default function MessagesPage() {
                                 <div className="bg-primary/10 p-2.5 rounded-2xl"><MessageSquare className="h-5 w-5 text-primary" /></div>
                                 <CardTitle className="text-lg font-black uppercase italic tracking-tight">Registry</CardTitle>
                             </div>
-                            <Dialog open={isNewConsultDialogOpen} onOpenChange={setIsNewConsultDialogOpen}>
-                                <DialogTrigger asChild>
-                                    <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-primary/10 text-primary transition-all">
-                                        <PlusCircle className="h-5 w-5" />
-                                    </Button>
-                                </DialogTrigger>
-                                <DialogContent className="max-w-2xl rounded-[2.5rem] border-none shadow-2xl overflow-hidden p-0">
-                                    <div className="bg-primary/10 p-8 border-b border-white/5">
-                                        <DialogHeader>
-                                            <DialogTitle className="text-2xl font-black uppercase italic tracking-tight flex items-center gap-3">
-                                                <Sparkles className="h-6 w-6 text-primary" />
-                                                Initialize Consultation
-                                            </DialogTitle>
-                                            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary/60 mt-1">Select a verified partner to begin technical discovery.</p>
-                                        </DialogHeader>
-                                        <div className="relative mt-6">
-                                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary opacity-40" />
-                                            <Input 
-                                                placeholder="Search providers or technology domains..." 
-                                                className="h-12 pl-11 bg-white border-none shadow-inner text-sm font-bold rounded-xl"
-                                                value={consultSearch}
-                                                onChange={(e) => setConsultSearch(e.target.value)}
-                                            />
+                            <div className="flex items-center gap-2">
+                                <Dialog open={isNewConsultDialogOpen} onOpenChange={setIsNewConsultDialogOpen}>
+                                    <DialogTrigger asChild>
+                                        <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-primary/10 text-primary transition-all">
+                                            <PlusCircle className="h-5 w-5" />
+                                        </Button>
+                                    </DialogTrigger>
+                                    <DialogContent className="max-w-2xl rounded-[2.5rem] border-none shadow-2xl overflow-hidden p-0">
+                                        <div className="bg-primary/10 p-8 border-b border-white/5">
+                                            <DialogHeader>
+                                                <DialogTitle className="text-2xl font-black uppercase italic tracking-tight flex items-center gap-3">
+                                                    <Sparkles className="h-6 w-6 text-primary" />
+                                                    Initialize Consultation
+                                                </DialogTitle>
+                                                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary/60 mt-1">Select a verified partner to begin technical discovery.</p>
+                                            </DialogHeader>
+                                            <div className="relative mt-6">
+                                                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary opacity-40" />
+                                                <Input 
+                                                    placeholder="Search providers or technology domains..." 
+                                                    className="h-12 pl-11 bg-white border-none shadow-inner text-sm font-bold rounded-xl"
+                                                    value={consultSearch}
+                                                    onChange={(e) => setConsultSearch(e.target.value)}
+                                                />
+                                            </div>
                                         </div>
-                                    </div>
-                                    <ScrollArea className="h-[400px] bg-card p-6">
-                                        <div className="grid gap-3">
-                                            {filteredServicesForConsult.map(svc => (
-                                                <button 
-                                                    key={svc.id} 
-                                                    onClick={() => handleStartConsultFromDialog(svc)}
-                                                    className="flex items-center gap-4 p-4 rounded-2xl bg-muted/20 border border-transparent hover:border-primary/20 hover:bg-primary/5 transition-all text-left group"
-                                                >
-                                                    <BrandIdentity name={svc.seller.name} logoPath={svc.logoPath} logoUrl={svc.logoUrl} size="xs" className="h-10 w-14 rounded-lg shadow-md shrink-0" />
-                                                    <div className="flex-1 min-w-0">
-                                                        <p className="text-xs font-black uppercase truncate group-hover:text-primary transition-colors">{svc.title}</p>
-                                                        <p className="text-[9px] font-bold uppercase text-muted-foreground/60 tracking-widest mt-1">{svc.category} • {svc.seller.name}</p>
+                                        <ScrollArea className="h-[400px] bg-card p-6">
+                                            <div className="grid gap-3">
+                                                {filteredServicesForConsult.map(svc => (
+                                                    <button 
+                                                        key={svc.id} 
+                                                        onClick={() => handleStartConsultFromDialog(svc)}
+                                                        className="flex items-center gap-4 p-4 rounded-2xl bg-muted/20 border border-transparent hover:border-primary/20 hover:bg-primary/5 transition-all text-left group"
+                                                    >
+                                                        <BrandIdentity name={svc.seller.name} logoPath={svc.logoPath} logoUrl={svc.logoUrl} size="xs" className="h-10 w-14 rounded-lg shadow-md shrink-0" />
+                                                        <div className="flex-1 min-w-0">
+                                                            <p className="text-xs font-black uppercase truncate group-hover:text-primary transition-colors">{svc.title}</p>
+                                                            <p className="text-[9px] font-bold uppercase text-muted-foreground/60 tracking-widest mt-1">{svc.category} • {svc.seller.name}</p>
+                                                        </div>
+                                                        <ArrowRight className="h-4 w-4 text-primary opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
+                                                    </button>
+                                                ))}
+                                                {filteredServicesForConsult.length === 0 && (
+                                                    <div className="py-12 text-center opacity-30">
+                                                        <LayoutGrid className="h-12 w-12 mx-auto mb-4" />
+                                                        <p className="text-xs font-bold uppercase tracking-widest italic">Zero Alignment in Registry</p>
                                                     </div>
-                                                    <ArrowRight className="h-4 w-4 text-primary opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
-                                                </button>
-                                            ))}
-                                            {filteredServicesForConsult.length === 0 && (
-                                                <div className="py-12 text-center opacity-30">
-                                                    <LayoutGrid className="h-12 w-12 mx-auto mb-4" />
-                                                    <p className="text-xs font-bold uppercase tracking-widest italic">Zero Alignment in Registry</p>
-                                                </div>
-                                            )}
-                                        </div>
-                                    </ScrollArea>
-                                </DialogContent>
-                            </Dialog>
+                                                )}
+                                            </div>
+                                        </ScrollArea>
+                                    </DialogContent>
+                                </Dialog>
+                            </div>
                         </div>
                     </CardHeader>
                     <ScrollArea className="flex-1">
@@ -335,27 +345,42 @@ export default function MessagesPage() {
                         <Card className="w-full h-full border-none shadow-2xl bg-card flex flex-col overflow-hidden rounded-[2rem]">
                             {selectedConversationId ? (
                                 <>
-                                    <CardHeader className="bg-muted/10 border-b p-6 flex flex-row items-center justify-between">
-                                        <div className="flex items-center gap-4">
+                                    <CardHeader className="bg-muted/10 border-b p-6 flex flex-row items-center justify-between gap-4">
+                                        <div className="flex items-center gap-4 min-w-0">
                                             <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setMobileView('list')}><ArrowLeft className="h-5 w-5" /></Button>
-                                            <div className="flex items-center gap-4">
+                                            <div className="flex items-center gap-4 min-w-0">
                                                 {selectedConvo?.context?.providerLogo && (
-                                                    <BrandIdentity name={otherName} logoUrl={selectedConvo.context.providerLogo} size="xs" className="h-10 w-14 rounded-lg shadow-md" />
+                                                    <BrandIdentity name={otherName} logoUrl={selectedConvo.context.providerLogo} size="xs" className="h-10 w-14 rounded-lg shadow-md shrink-0" />
                                                 )}
-                                                <div>
-                                                    <CardTitle className="text-base font-black uppercase italic tracking-tight flex items-center gap-2">
+                                                <div className="min-w-0">
+                                                    <CardTitle className="text-base font-black uppercase italic tracking-tight flex items-center gap-2 truncate">
                                                         {selectedConvo?.context?.serviceTitle || otherName}
-                                                        <div className="h-2 w-2 bg-green-500 rounded-full animate-pulse" />
+                                                        <div className="h-2 w-2 bg-green-500 rounded-full animate-pulse shrink-0" />
                                                     </CardTitle>
                                                     {selectedConvo?.context?.category && (
-                                                        <p className="text-[10px] font-black text-primary uppercase tracking-[0.2em]">{selectedConvo.context.category}</p>
+                                                        <p className="text-[10px] font-black text-primary uppercase tracking-[0.2em] truncate">{selectedConvo.context.category}</p>
                                                     )}
                                                 </div>
                                             </div>
                                         </div>
-                                        <div className="flex items-center gap-2">
-                                            <Badge variant="outline" className="hidden sm:flex h-7 px-3 border-primary/20 bg-primary/5 text-primary text-[10px] font-black uppercase gap-1.5">
-                                                <ShieldCheck className="h-3 w-3" /> Encrypted Sync
+                                        <div className="flex items-center gap-2 shrink-0">
+                                            <div className="hidden lg:block w-[200px]">
+                                                <Select onValueChange={(slug) => router.push(`/configure/${slug}`)}>
+                                                    <SelectTrigger className="h-10 px-4 gap-2 border-primary/20 bg-white hover:bg-muted font-black uppercase tracking-widest text-[9px] rounded-xl shadow-sm">
+                                                        <SlidersHorizontal className="h-3 w-3 text-primary" />
+                                                        <SelectValue placeholder="Launch Wizard" />
+                                                    </SelectTrigger>
+                                                    <SelectContent className="max-h-[300px]">
+                                                        {configuratorCategories.map(({ name, slug }) => (
+                                                            <SelectItem key={name} value={slug} className="text-[10px] font-black uppercase tracking-widest py-2">
+                                                                {name}
+                                                            </SelectItem>
+                                                        ))}
+                                                    </SelectContent>
+                                                </Select>
+                                            </div>
+                                            <Badge variant="outline" className="hidden sm:flex h-7 px-3 border-primary/20 bg-primary/5 text-primary text-[10px] font-black uppercase gap-1.5 whitespace-nowrap">
+                                                <ShieldCheck className="h-3.5 w-3.5" /> Encrypted
                                             </Badge>
                                         </div>
                                     </CardHeader>
@@ -387,7 +412,7 @@ export default function MessagesPage() {
                                                                         <p className="italic text-xs opacity-80">{msg.text}</p>
                                                                     </div>
                                                                 ) : (
-                                                                    <p className="leading-relaxed">{msg.text}</p>
+                                                                    <p className="leading-relaxed whitespace-pre-wrap">{msg.text}</p>
                                                                 )}
                                                                 
                                                                 <div className={cn("flex items-center gap-1.5 mt-2 opacity-40 group-hover:opacity-100 transition-opacity", isOwn ? "justify-end" : "justify-start")}>
@@ -497,13 +522,28 @@ export default function MessagesPage() {
                                         <h3 className="text-4xl font-black uppercase italic tracking-tighter text-foreground/40">Secure Messenger</h3>
                                         <p className="text-xs font-black uppercase tracking-[0.4em] text-muted-foreground opacity-60">Initialize an enterprise thread to begin technical sync.</p>
                                     </div>
-                                    <div className="flex gap-4">
+                                    <div className="flex flex-wrap justify-center gap-4">
                                         <Button variant="outline" className="h-12 px-10 border-primary/20 text-primary font-black uppercase tracking-widest text-[10px] rounded-xl" onClick={() => setMobileView('list')}>
                                             <Monitor className="mr-2 h-4 w-4" /> View Thread Registry
                                         </Button>
                                         <Button className="h-12 px-10 font-black uppercase tracking-widest text-[10px] rounded-xl shadow-xl shadow-primary/20" onClick={() => setIsNewConsultDialogOpen(true)}>
                                             <PlusCircle className="mr-2 h-4 w-4" /> New Consultation
                                         </Button>
+                                        <div className="w-full max-w-[280px]">
+                                            <Select onValueChange={(slug) => router.push(`/configure/${slug}`)}>
+                                                <SelectTrigger className="h-12 px-6 gap-3 border-border bg-white hover:bg-muted font-black uppercase tracking-widest text-[10px] shadow-lg rounded-xl">
+                                                    <SlidersHorizontal className="h-4 w-4 text-primary" />
+                                                    <SelectValue placeholder="Launch Config Wizard" />
+                                                </SelectTrigger>
+                                                <SelectContent className="max-h-[300px]">
+                                                    {configuratorCategories.map(({ name, slug }) => (
+                                                        <SelectItem key={name} value={slug} className="text-[10px] font-black uppercase tracking-widest py-2.5">
+                                                            {name}
+                                                        </SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
                                     </div>
                                 </div>
                             )}
