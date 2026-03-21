@@ -3,7 +3,8 @@
 import { Resend } from 'resend';
 
 interface RegistrationInfo {
-  displayName: string;
+  firstName: string;
+  lastName: string;
   email: string;
   companyName: string;
   title: string;
@@ -28,7 +29,7 @@ export async function sendRegistrationEmail(userInfo: RegistrationInfo) {
             subject: 'New User Registration on Letnix',
             html: `
                 <p>A new user has registered on the Letnix platform.</p>
-                <p><strong>Name:</strong> ${userInfo.displayName}</p>
+                <p><strong>Name:</strong> ${userInfo.firstName} ${userInfo.lastName}</p>
                 <p><strong>Title:</strong> ${userInfo.title}</p>
                 <p><strong>Email:</strong> ${userInfo.email}</p>
                 <p><strong>Company:</strong> ${userInfo.companyName}</p>
@@ -39,22 +40,9 @@ export async function sendRegistrationEmail(userInfo: RegistrationInfo) {
             `,
         });
 
-        if (error) {
-            console.error('Registration email sending error:', error);
-            if (error.name === 'invalid_api_key') {
-                 console.warn("Resend API key is invalid. Skipping email sending.");
-                 return { success: true };
-            }
-            return { success: false, error: error.message };
-        }
-
+        if (error) return { success: false, error: error.message };
         return { success: true, data };
     } catch (error: any) {
-        console.error('Failed to send registration email:', error);
-        if (error.name === 'invalid_api_key' || error.message?.includes('invalid')) {
-            console.warn("Resend API key is invalid. Skipping email sending.");
-            return { success: true };
-        }
-        return { success: false, error: 'An unexpected error occurred.' };
+        return { success: false, error: 'Registration email dispatch error.' };
     }
 }

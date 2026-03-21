@@ -92,11 +92,10 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
     return () => unsubscribe();
   }, [auth, firestore]);
 
-  // 2. Global Ecosystem Metadata Singleton - Streamlined state updates
+  // 2. Global Ecosystem Metadata Singleton - Hardened against hydration flicker
   useEffect(() => {
     if (!firestore) return;
 
-    // Fetch Nav, Categories, and Branding in parallel listeners
     const navUnsub = onSnapshot(collection(firestore, 'navigationMenu'), (snap) => {
         const items = snap.docs
             .map(d => ({ ...d.data(), id: d.id } as NavigationItem))

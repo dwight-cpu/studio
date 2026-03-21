@@ -57,11 +57,7 @@ export default function RegisterPage() {
 
   async function onSubmit(values: RegisterInput) {
     if (!auth || !firestore) {
-        toast({
-            title: "Service Error",
-            description: "Authentication services are currently unavailable.",
-            variant: "destructive",
-        });
+        toast({ title: "Service Error", description: "Authentication services unavailable.", variant: "destructive" });
         return;
     }
     setIsSubmitting(true);
@@ -69,22 +65,17 @@ export default function RegisterPage() {
     const cleanEmail = values.email.toLowerCase();
 
     try {
-      // 1. Check for invitation in ledger
       const invitationId = cleanEmail.replace(/[^a-z0-9]+/g, '-');
       const invitationRef = doc(firestore, 'invitations', invitationId);
       const invitationSnap = await getDoc(invitationRef);
       
-      let assignedRole: UserProfile['role'] = 'Buyer'; // Default
+      let assignedRole: UserProfile['role'] = 'Buyer';
       if (invitationSnap.exists() && invitationSnap.data().status === 'pending') {
           assignedRole = invitationSnap.data().role;
       }
 
-      // Hardcoded admin override
-      if (cleanEmail === 'dwight@volicron.com') {
-          assignedRole = 'Admin';
-      }
+      if (cleanEmail === 'dwight@volicron.com') assignedRole = 'Admin';
 
-      // 2. Create Auth User
       const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
       
       if (userCredential.user) {
@@ -106,38 +97,19 @@ export default function RegisterPage() {
             addressCity: values.addressCity,
             addressState: values.addressState,
             addressZip: values.addressZip,
-            address: `${values.addressStreet}, ${values.addressCity}, ${values.addressState} ${values.addressZip}`,
+            address: `${values.addressStreet}\n${values.addressCity}, ${values.addressState} ${values.addressZip}`,
         };
 
-        // 3. Create Firestore Profile
         await setDoc(doc(firestore, "users", user.uid), profileData);
+        if (invitationSnap.exists()) await updateDoc(invitationRef, { status: 'accepted' });
 
-        // 4. Mark invitation as accepted if it existed
-        if (invitationSnap.exists()) {
-            await updateDoc(invitationRef, { status: 'accepted' });
-        }
-
-        await sendRegistrationEmail({
-          displayName: displayName,
-          email: cleanEmail,
-          companyName: values.companyName,
-          title: values.title,
-          addressStreet: values.addressStreet,
-          addressCity: values.addressCity,
-          addressState: values.addressState,
-          addressZip: values.addressZip,
-        });
+        await sendRegistrationEmail(values);
       }
 
-      toast({ title: "Identity Registered", description: "Your professional profile has been anchored. Verification email sent." });
+      toast({ title: "Identity Registered", description: "Profile anchored successfully." });
       router.push('/login');
     } catch (error: any) {
-      console.error("Registration error:", error);
-      toast({
-        title: "Registration Failed",
-        description: error.code === 'auth/email-already-in-use' ? "This email is already registered." : "An unexpected error occurred during profile anchoring.",
-        variant: "destructive",
-      });
+      toast({ title: "Registration Failed", description: error.message, variant: "destructive" });
     } finally {
       setIsSubmitting(false);
     }
@@ -145,27 +117,13 @@ export default function RegisterPage() {
 
   const form = useForm<RegisterInput>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      firstName: "",
-      lastName: "",
-      title: "",
-      email: "",
-      companyName: "",
-      phoneNumber: "",
-      addressStreet: "",
-      addressCity: "",
-      addressState: "",
-      addressZip: "",
-      password: "",
-      confirmPassword: "",
-    },
+    defaultValues: { firstName: "", lastName: "", title: "", email: "", companyName: "", phoneNumber: "", addressStreet: "", addressCity: "", addressState: "", addressZip: "", password: "", confirmPassword: "" },
   });
 
   return (
     <div className="max-w-5xl mx-auto space-y-8 pb-24">
       <BackButton />
       <div className="grid lg:grid-cols-12 gap-8 items-start">
-        {/* Left Side: Onboarding Content */}
         <div className="lg:col-span-5 space-y-8">
             <div className="bg-card p-8 rounded-3xl border shadow-xl space-y-6">
                 <CompanyLogo subtitleClassName="text-muted-foreground" />
@@ -184,12 +142,8 @@ export default function RegisterPage() {
                     ))}
                 </div>
             </div>
-            <div className="relative h-64 rounded-3xl overflow-hidden border shadow-inner">
-                <Image src="https://images.unsplash.com/photo-1554224155-1696413565d3?q=80&w=1470&auto=format&fit=crop" alt="Business Onboarding" fill className="object-cover" />
-            </div>
         </div>
 
-        {/* Right Side: Registration Form */}
         <Card className="lg:col-span-7 border-none shadow-2xl overflow-hidden">
           <CardHeader className="bg-muted/30 pb-8">
             <CardTitle>Register Your Profile</CardTitle>
@@ -198,73 +152,70 @@ export default function RegisterPage() {
           <CardContent className="p-8">
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-                {/* Personal Information */}
                 <div className="space-y-6">
                     <h3 className="text-xs font-black uppercase tracking-widest text-primary/60 flex items-center gap-2">
                         <User className="h-3 w-3" /> 1. Personal Details
                     </h3>
                     <div className="grid sm:grid-cols-2 gap-6">
                         <FormField control={form.control} name="firstName" render={({ field }) => (
-                            <FormItem><FormLabel>First Name</FormLabel><FormControl><Input placeholder="John" {...field} /></FormControl><FormMessage /></FormItem>
+                            <FormItem><FormLabel className="text-xs font-bold uppercase">First Name</FormLabel><FormControl><Input placeholder="John" {...field} /></FormControl><FormMessage /></FormItem>
                         )} />
                         <FormField control={form.control} name="lastName" render={({ field }) => (
-                            <FormItem><FormLabel>Last Name</FormLabel><FormControl><Input placeholder="Doe" {...field} /></FormControl><FormMessage /></FormItem>
+                            <FormItem><FormLabel className="text-xs font-bold uppercase">Last Name</FormLabel><FormControl><Input placeholder="Doe" {...field} /></FormControl><FormMessage /></FormItem>
                         )} />
                     </div>
                     <FormField control={form.control} name="title" render={({ field }) => (
-                        <FormItem><FormLabel>Job Title</FormLabel><FormControl><Input placeholder="e.g. IT Manager" {...field} /></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel className="text-xs font-bold uppercase">Professional Title</FormLabel><FormControl><Input placeholder="e.g. IT Manager" {...field} /></FormControl><FormMessage /></FormItem>
                     )} />
                 </div>
 
                 <Separator />
 
-                {/* Company Information */}
                 <div className="space-y-6">
                     <h3 className="text-xs font-black uppercase tracking-widest text-primary/60 flex items-center gap-2">
                         <Building className="h-3 w-3" /> 2. Organization Details
                     </h3>
                     <FormField control={form.control} name="companyName" render={({ field }) => (
-                        <FormItem><FormLabel>Company Name</FormLabel><FormControl><Input placeholder="Acme Technologies" {...field} /></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel className="text-xs font-bold uppercase">Company Name</FormLabel><FormControl><Input placeholder="Acme Technologies" {...field} /></FormControl><FormMessage /></FormItem>
                     )} />
                     
                     <div className="space-y-4">
-                        <FormLabel className="text-xs font-bold uppercase tracking-widest text-primary">Office Address</FormLabel>
+                        <FormLabel className="text-xs font-black uppercase tracking-widest text-primary">Office Address</FormLabel>
                         <FormField control={form.control} name="addressStreet" render={({ field }) => (
-                            <FormItem><FormLabel className="text-[10px] font-black uppercase text-muted-foreground">Street Address</FormLabel><FormControl><div className="relative"><MapPin className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input placeholder="5003 SW 168 Avenue" className="pl-10" {...field} /></div></FormControl><FormMessage /></FormItem>
+                            <FormItem><FormLabel className="text-[10px] font-bold uppercase text-muted-foreground">Street Address</FormLabel><FormControl><Input placeholder="5003 SW 168 Avenue" {...field} /></FormControl><FormMessage /></FormItem>
                         )} />
-                        <div className="grid sm:grid-cols-3 gap-4">
-                            <FormField control={form.control} name="addressCity" render={({ field }) => (
-                                <FormItem><FormLabel className="text-[10px] font-black uppercase text-muted-foreground">City</FormLabel><FormControl><Input placeholder="Miramar" {...field} /></FormControl><FormMessage /></FormItem>
-                            )} />
+                        <FormField control={form.control} name="addressCity" render={({ field }) => (
+                            <FormItem><FormLabel className="text-[10px] font-bold uppercase text-muted-foreground">City</FormLabel><FormControl><Input placeholder="Miramar" {...field} /></FormControl><FormMessage /></FormItem>
+                        )} />
+                        <div className="grid sm:grid-cols-2 gap-4">
                             <FormField control={form.control} name="addressState" render={({ field }) => (
-                                <FormItem><FormLabel className="text-[10px] font-black uppercase text-muted-foreground">State</FormLabel><FormControl><Input placeholder="FL" {...field} /></FormControl><FormMessage /></FormItem>
+                                <FormItem><FormLabel className="text-[10px] font-bold uppercase text-muted-foreground">State</FormLabel><FormControl><Input placeholder="FL" {...field} /></FormControl><FormMessage /></FormItem>
                             )} />
                             <FormField control={form.control} name="addressZip" render={({ field }) => (
-                                <FormItem><FormLabel className="text-[10px] font-black uppercase text-muted-foreground">Zip Code</FormLabel><FormControl><Input placeholder="33027" {...field} /></FormControl><FormMessage /></FormItem>
+                                <FormItem><FormLabel className="text-[10px] font-bold uppercase text-muted-foreground">Zip Code</FormLabel><FormControl><Input placeholder="33027" {...field} /></FormControl><FormMessage /></FormItem>
                             )} />
                         </div>
                     </div>
 
                     <div className="grid sm:grid-cols-2 gap-6">
                         <FormField control={form.control} name="email" render={({ field }) => (
-                            <FormItem><FormLabel>Work Email</FormLabel><FormControl><Input type="email" placeholder="john@acme.com" {...field} /></FormControl><FormMessage /></FormItem>
+                            <FormItem><FormLabel className="text-xs font-bold uppercase">Work Email</FormLabel><FormControl><Input type="email" placeholder="john@acme.com" {...field} /></FormControl><FormMessage /></FormItem>
                         )} />
                         <FormField control={form.control} name="phoneNumber" render={({ field }) => (
-                            <FormItem><FormLabel>Phone Number</FormLabel><FormControl><Input placeholder="+1 (555) 000-0000" {...field} /></FormControl><FormMessage /></FormItem>
+                            <FormItem><FormLabel className="text-xs font-bold uppercase">Phone Number</FormLabel><FormControl><Input placeholder="+1 (555) 000-0000" {...field} /></FormControl><FormMessage /></FormItem>
                         )} />
                     </div>
                 </div>
 
                 <Separator />
 
-                {/* Security */}
                 <div className="space-y-6">
                     <h3 className="text-xs font-black uppercase tracking-widest text-primary/60 flex items-center gap-2">
                         <Lock className="h-3 w-3" /> 3. Security Credentials
                     </h3>
                     <div className="grid sm:grid-cols-2 gap-6">
                         <FormField control={form.control} name="password" render={({ field }) => (
-                            <FormItem><FormLabel>Password</FormLabel>
+                            <FormItem><FormLabel className="text-xs font-bold uppercase">Password</FormLabel>
                                 <div className="relative"><FormControl><Input type={showPassword ? 'text' : 'password'} placeholder="********" {...field} /></FormControl>
                                 <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7" onClick={() => setShowPassword(!showPassword)}>
                                     {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
@@ -272,7 +223,7 @@ export default function RegisterPage() {
                             <FormMessage /></FormItem>
                         )} />
                         <FormField control={form.control} name="confirmPassword" render={({ field }) => (
-                            <FormItem><FormLabel>Confirm Password</FormLabel><FormControl><Input type="password" placeholder="********" {...field} /></FormControl><FormMessage /></FormItem>
+                            <FormItem><FormLabel className="text-xs font-bold uppercase">Confirm Password</FormLabel><FormControl><Input type="password" placeholder="********" {...field} /></FormControl><FormMessage /></FormItem>
                         )} />
                     </div>
                 </div>
@@ -288,17 +239,14 @@ export default function RegisterPage() {
                     </FormItem>
                 )} />
 
-                <Button type="submit" className="w-full h-14 text-base font-black uppercase tracking-widest" disabled={isSubmitting}>
+                <Button type="submit" className="w-full h-14 text-base font-black uppercase tracking-widest shadow-xl shadow-primary/20" disabled={isSubmitting}>
                   {isSubmitting ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : <><UserPlus className="mr-2 h-5 w-5" /> Create Account</>}
                 </Button>
               </form>
             </Form>
           </CardContent>
           <CardFooter className="bg-muted/30 p-6 flex justify-center border-t">
-            <p className="text-sm text-muted-foreground">
-                Already have a Letnix account?{" "}
-                <Link href="/login" className="font-bold text-primary hover:underline">Log in here</Link>
-            </p>
+            <p className="text-sm text-muted-foreground">Already have a Letnix account? <Link href="/login" className="font-bold text-primary hover:underline">Log in here</Link></p>
           </CardFooter>
         </Card>
       </div>

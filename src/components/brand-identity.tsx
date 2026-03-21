@@ -9,7 +9,6 @@ import Image from 'next/image';
  * High-performance Branding Component with Visual Resilience.
  * PRIORITIZES: Immediate rendering from props to achieve <0.1s navigation.
  * FALLBACK: Automatically detects broken image loads and falls back to initials/gradient.
- * Optimized with Next.js Image for remote CDN resolution.
  */
 interface BrandIdentityProps {
     name: string;
@@ -39,7 +38,7 @@ export function BrandIdentity({
 }: BrandIdentityProps) {
     const [hasError, setHasError] = useState(false);
     
-    // We compute these values immediately to ensure 0ms visual feedback
+    // Immediate compute for zero-latency feedback
     const initials = getBrandInitials(name, 20);
     const brandGradient = getBrandColor(name);
 
@@ -68,12 +67,10 @@ export function BrandIdentity({
         );
     };
 
-    // If we have no URL or we've confirmed an error, show the high-fidelity CSS fallback immediately
     if (!logoUrl || hasError) {
         return renderFallback();
     }
 
-    // Standard high-fidelity corporate resolution with Next.js optimization
     return (
         <div className={cn(
             "shrink-0 relative rounded-lg border bg-white shadow-sm overflow-hidden flex items-center justify-center", 

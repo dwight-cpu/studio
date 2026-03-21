@@ -8,7 +8,7 @@ import { AssistantProvider } from '@/components/assistant/assistant-context';
 import { CartProvider } from '@/context/cart-context';
 import { LanguageProvider } from '@/context/language-context';
 
-// Letnix Global Infrastructure v2.1 - Stability Update
+// Letnix Global Infrastructure v2.2 - Stability & Precision Update
 const poppins = Poppins({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700', '800'],
