@@ -42,15 +42,15 @@ function getAutomaticConfig(categoryName: string) {
         description: `Map your specific requirements for ${categoryName} infrastructure to our verified provider capabilities.`,
         steps: [
             {
-                id: "strategic",
-                title: "Strategic Alignment",
+                id: "geospatial",
+                title: "1. Geospatial Anchor",
                 questions: [
                     { 
-                        name: "primaryExpertise", 
-                        label: `What is your primary ${categoryName} focus?`, 
+                        name: "deploymentAddress", 
+                        label: "Target Deployment Metro or Regional Hub?", 
                         type: "select", 
-                        options: expertise, 
-                        defaultValue: expertise[0] 
+                        options: ["North America (US/CA)", "European Union (UK/EU)", "APAC (JP/SG)", "Global Distributed"], 
+                        defaultValue: "North America (US/CA)" 
                     },
                     { 
                         name: "businessPriority", 
@@ -62,8 +62,21 @@ function getAutomaticConfig(categoryName: string) {
                 ]
             },
             {
+                id: "strategic",
+                title: "2. Strategic Alignment",
+                questions: [
+                    { 
+                        name: "primaryExpertise", 
+                        label: `What is your primary ${categoryName} focus?`, 
+                        type: "select", 
+                        options: expertise, 
+                        defaultValue: expertise[0] 
+                    }
+                ]
+            },
+            {
                 id: "technical",
-                title: "Technical Requirements",
+                title: "3. Technical Requirements",
                 questions: [
                     { 
                         name: "mustHaveKeywords", 
@@ -75,7 +88,7 @@ function getAutomaticConfig(categoryName: string) {
             },
             {
                 id: "logistics",
-                title: "Project Scope",
+                title: "4. Project Scope",
                 questions: [
                     { 
                         name: "userScale", 
@@ -150,7 +163,7 @@ export default function ConfigureServicePage({ params }: { params: Promise<{ ser
         <Sparkles className="h-10 w-10 text-primary" />
         <div>
           <h1 className="text-3xl font-black font-headline uppercase italic tracking-tight">Ecosystem Configuration</h1>
-          <p className="text-muted-foreground mt-1 font-semibold text-xs uppercase tracking-widest">
+          <p className="text-muted-foreground mt-1 font-semibold text-[10px] uppercase tracking-[0.2em]">
             {resolvedCategoryName ? `Refining requirements for ${resolvedCategoryName}.` : "Initialize a technical discovery session."}
           </p>
         </div>
@@ -158,16 +171,16 @@ export default function ConfigureServicePage({ params }: { params: Promise<{ ser
       
       {resolvedConfig ? (
         <div className="space-y-8">
-            <Card className="bg-card/50 border-white/5 shadow-xl">
-                <CardHeader>
-                    <CardTitle className="text-xl font-bold uppercase">{resolvedConfig.title}</CardTitle>
-                    <CardDescription className="text-sm font-medium italic">{resolvedConfig.description}</CardDescription>
+            <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-md rounded-[2rem] overflow-hidden group">
+                <CardHeader className="bg-primary/10 p-8 border-b border-white/5">
+                    <CardTitle className="text-2xl font-black uppercase italic tracking-tight">{resolvedConfig.title}</CardTitle>
+                    <CardDescription className="text-xs font-bold uppercase tracking-widest text-primary/60 mt-1">{resolvedConfig.description}</CardDescription>
                 </CardHeader>
             </Card>
             <ServiceConfiguratorWizard config={resolvedConfig} serviceCategory={resolvedCategoryName} />
         </div>
       ) : (
-        <Alert variant="destructive" className="bg-destructive/10 border-destructive/20 shadow-2xl">
+        <Alert variant="destructive" className="bg-destructive/10 border-destructive/20 shadow-2xl rounded-[2rem]">
             <AlertCircle className="h-5 w-5" />
             <AlertTitle className="font-black uppercase tracking-tight">Registry Conflict</AlertTitle>
             <AlertDescription className="font-medium">

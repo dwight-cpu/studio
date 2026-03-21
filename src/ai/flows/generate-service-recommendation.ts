@@ -28,7 +28,10 @@ export async function generateServiceRecommendation(input: ServiceRecommendation
 
   // 2. Multi-vector weighted scoring
   let scoredServices = availableServices.map(service => {
-    let score = 0;
+    // We start with a base score derived from the provider's ID to ensure a baseline diversity
+    // adding a tiny bit of "jitter" based on the ID to prevent same-score ties always picking the same order
+    const idJitter = service.id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0) % 10;
+    let score = idJitter; 
     const reasons: string[] = [];
 
     // GEOSPATIAL ANCHORING (Critical weight: 100 points)
@@ -36,8 +39,8 @@ export async function generateServiceRecommendation(input: ServiceRecommendation
     if (deploymentAddress) {
         const lowerAddress = String(deploymentAddress).toLowerCase();
         // Check for metro/region matches in description or provider name
-        if (service.description.toLowerCase().includes(lowerAddress)) {
-            score += 100;
+        if (service.description.toLowerCase().includes(lowerAddress) || service.seller.name.toLowerCase().includes(lowerAddress)) {
+            score += 150; // Priority boost for local infrastructure
             reasons.push(`verified high-velocity infrastructure in ${deploymentAddress}`);
         } else {
             // Baseline regional alignment
@@ -46,17 +49,29 @@ export async function generateServiceRecommendation(input: ServiceRecommendation
     }
 
     // TECHNICAL ARCHITECTURE & SCALE (High weight: 50 points per hit)
+    // We map specific configuration keys to provider keywords/features
     const scaleKeys = ['sites', 'userScale', 'rackUnits', 'bandwidth', 'deviceCount'];
     scaleKeys.forEach(key => {
         const val = userConfiguration[key];
-        if (val && Number(val) > 100) {
-            score += 50; // Boost for high-scale capability providers
-            if (reasons.length < 2) reasons.push("optimized for high-scale enterprise deployment");
+        if (val) {
+            const numVal = Number(Array.isArray(val) ? val[0] : val);
+            if (numVal > 500) {
+                // Large scale needs providers with "Enterprise" or "Global" in their features/keywords
+                if (service.features.some(f => f.toLowerCase().includes('global')) || service.keywords.some(k => k.toLowerCase().includes('enterprise'))) {
+                    score += 60;
+                    if (!reasons.includes("optimized for high-scale enterprise deployment")) {
+                        reasons.push("optimized for high-scale enterprise deployment");
+                    }
+                }
+            } else if (numVal < 50) {
+                // Smaller scale might benefit from "Simplified" or "Direct" providers
+                score += 20;
+            }
         }
     });
 
     // COMPLIANCE & SECURITY VECTORS (Weight: 40 points)
-    const complianceList = userConfiguration.complianceFramework || userConfiguration.complianceNeeds || [];
+    const complianceList = userConfiguration.complianceFramework || userConfiguration.complianceNeeds || userConfiguration.securityPosture || [];
     if (Array.isArray(complianceList)) {
         complianceList.forEach(framework => {
             const lowerF = String(framework).toLowerCase();
@@ -77,16 +92,16 @@ export async function generateServiceRecommendation(input: ServiceRecommendation
 
         // Check features
         if (service.features.some(f => f.toLowerCase().includes(lowerVal))) {
-            score += 20;
+            score += 30;
             reasons.push(`native support for ${val} requirements`);
         } 
         // Check keywords
         else if (service.keywords.some(k => k.toLowerCase().includes(lowerVal))) {
-            score += 15;
+            score += 20;
         }
         // General description match
         else if (service.description.toLowerCase().includes(lowerVal)) {
-            score += 5;
+            score += 10;
         }
       }
 
@@ -97,8 +112,8 @@ export async function generateServiceRecommendation(input: ServiceRecommendation
       }
     }
 
-    // Baseline Quality (Rating tie-breaker)
-    score += (service.rating * 5);
+    // Baseline Quality (Rating multiplier)
+    score += (service.rating * 10);
 
     return { service, score, reasons };
   });
@@ -117,7 +132,7 @@ export async function generateServiceRecommendation(input: ServiceRecommendation
   // 4. Transform to RecommendedService type with unique justifications
   const recommendations: RecommendedService[] = topRecommendations.map((rec, index) => {
       const service = rec.service;
-      const idHash = service.id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0) + index;
+      const idHash = service.id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0) + index + Math.floor(Date.now() / 10000);
 
       const personas = [
           "Architectural Review:",

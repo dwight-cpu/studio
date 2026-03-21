@@ -14,7 +14,7 @@ import { Slider } from '@/components/ui/slider';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { ArrowLeft, ArrowRight, MessageSquare, Star, Loader2, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, MessageSquare, Star, Loader2, Sparkles, CheckCircle2, ShieldCheck } from 'lucide-react';
 import type { Service, RecommendedService } from '@/lib/types';
 import type { CartItem } from '@/context/cart-context';
 import { CartControls } from '@/components/cart-controls';
@@ -22,6 +22,9 @@ import { generateServiceRecommendation } from '@/ai/flows/generate-service-recom
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { ComparisonToolbar } from '@/components/comparison-toolbar';
 import { useToast } from '@/hooks/use-toast';
+import { Badge } from './ui/badge';
+import { BrandIdentity } from './brand-identity';
+import { cn } from '@/lib/utils';
 
 // Types from the JSON structure
 type Question = {
@@ -66,18 +69,20 @@ const renderQuestion = (question: Question, control: any) => {
           defaultValue={[question.defaultValue]}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>{question.label}</FormLabel>
+              <FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{question.label}</FormLabel>
               <FormControl>
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-6 pt-2">
                   <Slider
                     min={question.min}
                     max={question.max}
                     step={question.step}
                     value={field.value}
                     onValueChange={field.onChange}
-                    className="w-[85%]"
+                    className="flex-1"
                   />
-                  <span className="w-[15%] text-center font-bold text-primary">{field.value?.[0]}</span>
+                  <div className="w-16 h-10 flex items-center justify-center bg-primary/10 rounded-xl border border-primary/20 font-black text-primary">
+                    {field.value?.[0]}
+                  </div>
                 </div>
               </FormControl>
               <FormMessage />
@@ -93,14 +98,14 @@ const renderQuestion = (question: Question, control: any) => {
           defaultValue={question.defaultValue}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>{question.label}</FormLabel>
+              <FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{question.label}</FormLabel>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
-                  <SelectTrigger><SelectValue placeholder="Select an option" /></SelectTrigger>
+                  <SelectTrigger className="h-12 bg-muted/20 border-none ring-1 ring-white/10 font-bold"><SelectValue placeholder="Select an option" /></SelectTrigger>
                 </FormControl>
-                <SelectContent>
+                <SelectContent className="rounded-xl">
                   {question.options?.map(option => (
-                    <SelectItem key={option} value={option}>{option}</SelectItem>
+                    <SelectItem key={option} value={option} className="text-xs font-bold uppercase tracking-wide py-2.5">{option}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -117,26 +122,26 @@ const renderQuestion = (question: Question, control: any) => {
           defaultValue={[]}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>{question.label}</FormLabel>
-              <div className="space-y-2">
+              <FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{question.label}</FormLabel>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                 {question.options?.map(option => (
                   <FormField
                     key={option}
                     control={control}
                     name={question.name}
-                    render={({ field }) => (
-                      <FormItem className="flex items-center space-x-3 space-y-0">
+                    render={({ field: checkboxField }) => (
+                      <FormItem className="flex items-center space-x-3 space-y-0 p-4 rounded-xl border-2 border-transparent bg-muted/20 hover:bg-muted/30 transition-all cursor-pointer has-[:checked]:border-primary/40 has-[:checked]:bg-primary/5">
                         <FormControl>
                           <Checkbox
-                            checked={field.value?.includes(option)}
+                            checked={checkboxField.value?.includes(option)}
                             onCheckedChange={(checked) => {
                               return checked
-                                ? field.onChange([...(field.value || []), option])
-                                : field.onChange(field.value?.filter((value: string) => value !== option));
+                                ? checkboxField.onChange([...(checkboxField.value || []), option])
+                                : checkboxField.onChange(checkboxField.value?.filter((value: string) => value !== option));
                             }}
                           />
                         </FormControl>
-                        <FormLabel className="font-normal">{option}</FormLabel>
+                        <FormLabel className="font-bold text-xs uppercase tracking-tight w-full cursor-pointer">{option}</FormLabel>
                       </FormItem>
                     )}
                   />
@@ -155,19 +160,19 @@ const renderQuestion = (question: Question, control: any) => {
           defaultValue={question.defaultValue}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>{question.label}</FormLabel>
+              <FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{question.label}</FormLabel>
               <FormControl>
                 <RadioGroup
                   onValueChange={field.onChange}
                   defaultValue={field.value}
-                  className="grid grid-cols-2 gap-4"
+                  className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2"
                 >
                   {question.options?.map(option => (
-                    <FormItem key={option} className="flex items-center space-x-3 space-y-0 border p-3 rounded-md has-[:checked]:border-primary">
+                    <FormItem key={option} className="flex items-center space-x-3 space-y-0 border-2 border-transparent bg-muted/20 p-4 rounded-xl hover:bg-muted/30 transition-all cursor-pointer has-[:checked]:border-primary has-[:checked]:bg-primary/5">
                       <FormControl>
                         <RadioGroupItem value={option} />
                       </FormControl>
-                      <FormLabel className="font-normal w-full cursor-pointer">{option}</FormLabel>
+                      <FormLabel className="font-bold text-xs uppercase tracking-tight w-full cursor-pointer">{option}</FormLabel>
                     </FormItem>
                   ))}
                 </RadioGroup>
@@ -195,51 +200,66 @@ function RecommendationCard({ service, onSelect, isSelected, selectionDisabled }
     };
 
     return (
-        <Card className="flex flex-col h-full overflow-hidden">
-            <CardHeader>
-                <CardTitle className="text-lg">{service.title}</CardTitle>
-                <CardDescription>by {service.seller.name}</CardDescription>
-                <div className="flex items-center gap-2 pt-1">
-                    <Star className="h-4 w-4 text-primary fill-primary" />
-                    <span className="font-bold">{service.rating}</span>
-                    <span className="text-sm text-muted-foreground">({service.reviews} reviews)</span>
+        <Card className="flex flex-col h-full overflow-hidden border-none shadow-xl bg-card/50 backdrop-blur-md group hover:border-primary/20 transition-all rounded-[2rem]">
+            <CardHeader className="p-6">
+                <div className="flex justify-between items-start gap-4 mb-4">
+                    <div className="space-y-1 min-w-0">
+                        <p className="text-[10px] font-black text-primary uppercase tracking-[0.2em]">{service.seller.name}</p>
+                        <CardTitle className="text-lg font-bold leading-tight line-clamp-2 italic uppercase">{service.title}</CardTitle>
+                    </div>
+                    <BrandIdentity name={service.seller.name} logoPath={service.logoPath} logoUrl={service.logoUrl} size="sm" className="h-12 w-16 shadow-lg ring-1 ring-white/10 shrink-0" />
+                </div>
+                <div className="flex items-center gap-3">
+                    <div className="flex items-center bg-primary/10 px-2 py-0.5 rounded text-primary">
+                        <Star className="h-3.5 w-3.5 fill-primary mr-1" />
+                        <span className="text-xs font-black">{service.rating.toFixed(1)}</span>
+                    </div>
+                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">({service.reviews} reviews)</span>
                 </div>
             </CardHeader>
-            <CardContent className="flex-grow space-y-4">
-                 <div>
-                    <p className="text-sm font-semibold mb-1">Match Score: {Math.round(service.matchScore)}%</p>
-                    <Progress value={service.matchScore} />
+            <CardContent className="flex-grow space-y-6 px-6">
+                 <div className="bg-white/50 p-4 rounded-2xl border border-primary/10 shadow-inner">
+                    <div className="flex items-center justify-between mb-2">
+                        <p className="text-[9px] font-black uppercase text-primary tracking-[0.3em]">Registry Alignment</p>
+                        <p className="text-sm font-black text-primary italic">{Math.round(service.matchScore)}%</p>
+                    </div>
+                    <Progress value={service.matchScore} className="h-1.5" />
                  </div>
-                 <div>
-                    <p className="text-sm font-semibold">Reason:</p>
-                    <p className="text-sm text-muted-foreground line-clamp-3">{service.justification}</p>
+                 <div className="space-y-2">
+                    <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                        <CheckCircle2 className="h-3 w-3 text-primary" />
+                        Intelligence Justification
+                    </p>
+                    <p className="text-xs text-muted-foreground leading-relaxed font-medium italic">&quot;{service.justification}&quot;</p>
                  </div>
             </CardContent>
-            <CardFooter className="flex flex-col gap-2 items-stretch">
-                <div className="flex flex-col sm:flex-row gap-2">
-                    <CartControls item={cartItem} />
-                     <Button asChild variant="secondary" size="sm" className="w-full flex-grow">
+            <CardFooter className="p-6 pt-0 flex flex-col gap-3 items-stretch">
+                <div className="flex gap-2 pt-4 border-t border-white/5">
+                    <div className="flex-1">
+                        <CartControls item={cartItem} className="w-full h-11 font-black uppercase tracking-widest text-[10px] rounded-xl" />
+                    </div>
+                     <Button asChild variant="outline" size="icon" className="h-11 w-11 shrink-0 border-primary/20 bg-white hover:bg-primary/5 text-primary rounded-xl">
                         <Link href={`/dashboard/messages?recipient=${service.seller.id}`}>
-                            <MessageSquare className="mr-2 h-4 w-4" />
-                            Chat
+                            <MessageSquare className="h-4 w-4" />
                         </Link>
                     </Button>
                 </div>
-                 <Button asChild variant="outline" size="sm" className="w-full">
-                    <Link href={`/services/${service.id}`}>View Details</Link>
+                 <Button asChild variant="ghost" size="sm" className="w-full font-black uppercase tracking-widest text-[9px] h-9 text-primary hover:bg-primary/5">
+                    <Link href={`/services/${service.id}`}>Detailed Specifications <ArrowRight className="ml-2 h-3 w-3" /></Link>
                 </Button>
-                <div className="flex items-center space-x-2 pt-2 border-t w-full mt-2">
+                <div className="flex items-center justify-center space-x-2 pt-2 border-t border-white/5 w-full opacity-60 hover:opacity-100 transition-opacity">
                     <Checkbox
                         id={`compare-${service.id}`}
                         onCheckedChange={onSelect}
                         checked={isSelected}
                         disabled={selectionDisabled && !isSelected}
+                        className="h-3.5 w-3.5"
                     />
                     <label
                         htmlFor={`compare-${service.id}`}
-                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                        className="text-[9px] font-black uppercase tracking-[0.2em] cursor-pointer"
                     >
-                        Compare
+                        Matrix Compare
                     </label>
                 </div>
             </CardFooter>
@@ -291,6 +311,15 @@ export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceCo
 
   const handleNext = async () => {
     const isStepValid = await methods.trigger(currentStep.questions.map(q => q.name));
+    
+    // Explicitly validate deploymentAddress if it's in the current step
+    if (currentStep.questions.some(q => q.name === 'deploymentAddress')) {
+        if (!formData.deploymentAddress) {
+            methods.setError('deploymentAddress', { message: 'Geographic anchor required for regional pinning.' });
+            return;
+        }
+    }
+
     if (isStepValid) {
       if (currentStepIndex < totalSteps - 1) {
         setCurrentStepIndex(currentStepIndex + 1);
@@ -357,49 +386,67 @@ export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceCo
 
   if (isComplete) {
     return (
-        <div className="space-y-6">
-            <Card>
-                <CardHeader>
-                    <CardTitle>Configuration Summary</CardTitle>
-                    <CardDescription>Here is a summary of your selections. Based on this, we have generated our top recommendations for you.</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                {Object.entries(formData).map(([key, value]) => {
-                    if (!value || (Array.isArray(value) && value.length === 0)) return null;
-                    const questionLabel = config.steps.flatMap(s => s.questions).find(q => q.name === key)?.label || key.replace(/([A-Z])/g, ' $1');
+        <div className="space-y-10">
+            <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-xl rounded-[2rem] overflow-hidden">
+                <div className="bg-primary/10 px-8 py-6 border-b border-white/5">
+                    <CardTitle className="text-xl font-black uppercase italic tracking-tight">Requirement Profile</CardTitle>
+                    <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-primary/60">Anchoring configuration to intelligence matching engine.</CardDescription>
+                </div>
+                <CardContent className="p-8">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-4">
+                        {Object.entries(formData).map(([key, value]) => {
+                            if (!value || (Array.isArray(value) && value.length === 0)) return null;
+                            const questionLabel = config.steps.flatMap(s => s.questions).find(q => q.name === key)?.label || key.replace(/([A-Z])/g, ' $1');
 
-                    return (
-                        <div key={key} className="flex justify-between border-b pb-2">
-                            <span className="font-medium capitalize">{questionLabel}</span>
-                            <span className="text-muted-foreground text-right">{Array.isArray(value) ? value.join(', ') : String(value)}</span>
-                        </div>
-                    )
-                })}
+                            return (
+                                <div key={key} className="flex justify-between items-center py-3 border-b border-white/5 last:border-0">
+                                    <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60 max-w-[180px]">{questionLabel}</span>
+                                    <span className="text-xs font-bold uppercase text-right pl-4">{Array.isArray(value) ? value.join(', ') : String(value)}</span>
+                                </div>
+                            )
+                        })}
+                    </div>
                 </CardContent>
+                <CardFooter className="bg-muted/10 p-6 flex justify-between">
+                    <Button onClick={handleStartOver} variant="ghost" className="font-bold uppercase tracking-widest text-[10px] h-10 px-6"><ArrowLeft className="mr-2 h-3.5 w-3.5" /> Re-configure</Button>
+                    <Badge variant="outline" className="h-10 px-6 border-primary/20 bg-primary/5 text-primary font-black uppercase tracking-[0.2em] gap-2">
+                        <ShieldCheck className="h-4 w-4" /> SECURE SESSION
+                    </Badge>
+                </CardFooter>
             </Card>
 
             {isPending && (
-                <Card className="flex flex-col items-center justify-center p-8 text-center min-h-[200px]">
-                    <Loader2 className="h-12 w-12 text-primary animate-spin mb-4" />
-                    <h3 className="text-xl font-semibold">Analyzing your needs...</h3>
-                    <p className="text-muted-foreground mt-2">Our AI is finding the best providers for you.</p>
+                <Card className="flex flex-col items-center justify-center p-16 text-center min-h-[300px] border-none shadow-2xl bg-card/30 rounded-[2rem]">
+                    <div className="relative mb-8">
+                        <div className="absolute inset-0 bg-primary/20 blur-2xl rounded-full" />
+                        <Loader2 className="h-16 w-16 text-primary animate-spin relative z-10" />
+                    </div>
+                    <h3 className="text-2xl font-black uppercase italic tracking-tight">Ecosystem Analysis...</h3>
+                    <p className="text-muted-foreground mt-2 max-w-xs font-bold uppercase tracking-widest text-[10px]">Comparing your architecture against verified provider capabilities.</p>
                 </Card>
             )}
 
             {error && (
-                <Alert variant="destructive">
-                    <AlertTitle>Recommendation Failed</AlertTitle>
-                    <AlertDescription>{error}</AlertDescription>
+                <Alert variant="destructive" className="rounded-[2rem] shadow-xl">
+                    <AlertTitle className="font-black uppercase italic">Alignment Issue</AlertTitle>
+                    <AlertDescription className="font-medium">{error}</AlertDescription>
                 </Alert>
             )}
 
             {recommendations && (
-                 <div className="space-y-6">
-                    <div className="flex items-center gap-2">
-                        <Sparkles className="text-primary h-6 w-6" />
-                        <h2 className="text-2xl font-bold">Your Top Matches</h2>
+                 <div className="space-y-8">
+                    <div className="flex items-center justify-between px-2">
+                        <div className="flex items-center gap-4">
+                            <div className="bg-primary/10 p-3 rounded-2xl">
+                                <Sparkles className="text-primary h-6 w-6" />
+                            </div>
+                            <div>
+                                <h2 className="text-3xl font-black uppercase italic tracking-tighter text-foreground">Strategic Matches</h2>
+                                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60">Verified high-fidelity alignment recommendations.</p>
+                            </div>
+                        </div>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
                         {recommendations.map(rec => (
                             <RecommendationCard 
                                 key={rec.id} 
@@ -413,7 +460,6 @@ export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceCo
                 </div>
             )}
 
-            <Button onClick={handleStartOver} variant="outline"><ArrowLeft className="mr-2 h-4 w-4" /> Start Over</Button>
             <ComparisonToolbar 
                 selectedServices={selectedForComparison}
                 onCompare={handleCompare}
@@ -426,26 +472,35 @@ export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceCo
 
   return (
     <FormProvider {...methods}>
-      <Card>
-        <CardHeader>
-          <Progress value={progress} className="mb-4" />
-          <CardTitle>{currentStep.title}</CardTitle>
+      <Card className="border-none shadow-2xl bg-card/30 backdrop-blur-xl rounded-[2rem] overflow-hidden">
+        <div className="bg-primary h-1.5 w-full overflow-hidden">
+            <motion.div className="h-full bg-indigo-400" initial={{ width: 0 }} animate={{ width: `${progress}%` }} />
+        </div>
+        <CardHeader className="p-8">
+          <div className="flex justify-between items-start mb-2">
+            <CardTitle className="text-2xl font-black uppercase italic tracking-tighter">{currentStep.title}</CardTitle>
+            <Badge variant="outline" className="h-7 px-3 font-black uppercase text-[9px] tracking-widest border-primary/20 bg-primary/5 text-primary">
+                Lifecycle Stage {currentStepIndex + 1}/{totalSteps}
+            </Badge>
+          </div>
+          <CardDescription className="font-bold text-xs uppercase tracking-widest text-muted-foreground/60">Configure your specific infrastructure requirements.</CardDescription>
         </CardHeader>
-        <CardContent>
-          <form className="space-y-8">
+        <CardContent className="p-8 pt-0">
+          <form className="space-y-10">
             {currentStep.questions.map(q => (
-              <div key={q.name}>
+              <div key={q.name} className="space-y-2">
                 {renderQuestion(q, methods.control)}
               </div>
             ))}
           </form>
         </CardContent>
-        <CardFooter className="flex justify-between">
-          <Button variant="outline" onClick={handleBack} disabled={currentStepIndex === 0 && !isComplete}>
+        <CardFooter className="p-8 pt-0 flex justify-between gap-4">
+          <Button variant="ghost" onClick={handleBack} disabled={currentStepIndex === 0} className="font-bold uppercase tracking-widest text-[10px] h-12 px-8">
             <ArrowLeft className="mr-2 h-4 w-4" /> Back
           </Button>
-          <Button onClick={handleNext}>
-            {currentStepIndex === totalSteps - 1 ? 'Finish & Get Recommendation' : 'Next'} <ArrowRight className="ml-2 h-4 w-4" />
+          <Button onClick={handleNext} className="font-black uppercase tracking-widest text-[11px] h-14 px-10 shadow-xl shadow-primary/20 rounded-xl">
+            {currentStepIndex === totalSteps - 1 ? 'Execute Matching Engine' : 'Continue'} 
+            {currentStepIndex === totalSteps - 1 ? <Sparkles className="ml-3 h-5 w-5" /> : <ArrowRight className="ml-3 h-5 w-5" />}
           </Button>
         </CardFooter>
       </Card>
