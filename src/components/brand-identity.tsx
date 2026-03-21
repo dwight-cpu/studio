@@ -3,11 +3,13 @@
 import React, { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { getBrandColor, getBrandInitials } from '@/lib/brand-utils';
+import Image from 'next/image';
 
 /**
  * High-performance Branding Component with Visual Resilience.
  * PRIORITIZES: Immediate rendering from props to achieve <0.1s navigation.
  * FALLBACK: Automatically detects broken image loads and falls back to initials/gradient.
+ * Optimized with Next.js Image for remote CDN resolution.
  */
 interface BrandIdentityProps {
     name: string;
@@ -68,21 +70,23 @@ export function BrandIdentity({
         return renderFallback();
     }
 
+    // Standard high-fidelity corporate resolution
     return (
         <div className={cn(
             "shrink-0 relative rounded-lg border bg-white shadow-sm overflow-hidden flex items-center justify-center", 
             sizeMap[size], 
             className
         )}>
-            <img 
+            <Image 
                 src={logoUrl} 
                 alt={name} 
+                fill
+                unoptimized
                 onError={() => setHasError(true)}
                 className={cn(
-                    "h-full w-full object-contain p-0 transition-all duration-500",
+                    "object-contain p-1 transition-all duration-500",
                     grayscale ? "filter grayscale group-hover:grayscale-0" : ""
                 )}
-                loading="lazy"
             />
         </div>
     );

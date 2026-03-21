@@ -662,11 +662,11 @@ const SidebarMenuSkeleton = React.forwardRef<
     showIcon?: boolean
   }
 >(({ className, showIcon = false, ...props }, ref) => {
-  // Use a stable width for the initial render to avoid hydration mismatch.
+  // CRITICAL: Initialize width with a stable value to prevent hydration mismatch.
   const [width, setWidth] = React.useState("80%");
 
   React.useEffect(() => {
-    // Randomize width after mounting on the client.
+    // Only randomize width after client-side hydration is complete.
     setWidth(`${Math.floor(Math.random() * 40) + 50}%`);
   }, []);
 

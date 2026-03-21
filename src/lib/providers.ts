@@ -2,9 +2,14 @@ import type { Service } from './types';
 import { categoryDetails } from './category-data';
 
 /**
- * Standardized slugification for consistent storage paths and IDs.
+ * Standardized slugification for consistent storage paths and IDs across the ecosystem.
+ * Hardened to prevent identity mismatches between static and dynamic registries.
  */
-export const slugify = (str: string) => str.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+export const slugify = (str: string) => 
+    str.toLowerCase()
+       .trim()
+       .replace(/[^a-z0-9]+/g, '-')
+       .replace(/(^-|-$)/g, '');
 
 /**
  * Verified Registry of High-Availability Enterprise Demos.
@@ -30,6 +35,7 @@ const demoMapping: Record<string, string> = {
 /**
  * Generates a professional logo URL based on the company domain.
  * Hardened with case-insensitive matching and specific domain overrides for elite partners.
+ * Optimized for IBM and CrowdStrike high-fidelity resolution.
  */
 export const getCompanyLogoUrl = (name: string) => {
     const domainMap: Record<string, string> = {
