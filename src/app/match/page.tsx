@@ -93,6 +93,10 @@ function RecommendationCard({ recommendation, onSelect, isSelected, selectionDis
                 </p>
                 <p className="text-sm text-muted-foreground leading-relaxed italic font-medium">&quot;{reason}&quot;</p>
              </div>
+             <div className="pt-2 border-t border-border">
+                <p className="text-[10px] font-black uppercase text-primary tracking-widest">Estimated Rate</p>
+                <p className="text-xl font-black">${service.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} <span className="text-[9px] font-bold text-muted-foreground">/{service.priceModel}</span></p>
+             </div>
         </CardContent>
         <CardFooter className="p-4 pt-0 flex flex-col gap-3 items-stretch border-t border-border mt-2">
             <div className="flex gap-2 pt-4">

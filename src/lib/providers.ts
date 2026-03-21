@@ -114,6 +114,32 @@ const getCategoryHint = (category: string) => {
 }
 
 /**
+ * Returns a realistic base price range for enterprise technology categories.
+ */
+const getCategoryPriceRange = (category: string): { min: number; max: number } => {
+    const ranges: Record<string, { min: number; max: number }> = {
+        "SD-WAN": { min: 150, max: 1200 },
+        "Data Center Services": { min: 850, max: 4500 },
+        "Cloud Hosting Services (IaaS & PaaS)": { min: 45, max: 1800 },
+        "Internet Access": { min: 250, max: 3200 },
+        "VoIP Solutions": { min: 18, max: 55 },
+        "Cloud Security Services (SSE)": { min: 35, max: 165 },
+        "Managed Detection and Response (MDR)": { min: 12, max: 65 },
+        "Extended Detection and Response (XDR)": { min: 8, max: 45 },
+        "Security Professional Services": { min: 5000, max: 25000 },
+        "CRM": { min: 25, max: 250 },
+        "ERP": { min: 150, max: 1200 },
+        "UCaaS": { min: 20, max: 65 },
+        "Telecom Expense Management": { min: 1, max: 15 },
+        "Mobile Device Management": { min: 4, max: 12 },
+        "Broadband & Fixed Wireless Access": { min: 65, max: 350 },
+        "Contact Center": { min: 85, max: 250 },
+        "Contact Center AI": { min: 45, max: 150 }
+    };
+    return ranges[category] || { min: 50, max: 500 };
+}
+
+/**
  * Builds a high-fidelity service object for dynamic partners added via the UI.
  * Maps the company to core category metadata for professional descriptions.
  */
@@ -125,7 +151,9 @@ export function buildDynamicService(categoryName: string, companyName: string, i
     // Seed price and rating based on name hash for consistency
     const hash = simpleHash(companyName);
     const rating = 4.7 + ((hash % 4) / 10);
-    const price = 150 + (index * 50) + (hash % 100);
+    
+    const range = getCategoryPriceRange(categoryName);
+    const price = range.min + (hash % (range.max - range.min));
 
     const description = `A premium ${categoryName} solution powered by ${companyName}, engineered for global scale and enterprise-grade reliability. This placement leverages ${companyName}'s specialized infrastructure to deliver high-performance results tailored to your organizational needs.`;
 
@@ -152,7 +180,7 @@ export function buildDynamicService(categoryName: string, companyName: string, i
         benefits: categoryMeta?.benefits || "Accelerate your digital transformation with this verified ecosystem partner.",
         imageUrl: `https://picsum.photos/seed/${id}/600/400`,
         imageHint: getCategoryHint(categoryName),
-        priceModel: "site/mo",
+        priceModel: categoryName.includes('SD-WAN') || categoryName.includes('Internet') ? "site/mo" : "user/mo",
     };
 }
 
@@ -224,7 +252,9 @@ export const allGeneratedServices: Service[] = Object.entries(rawProviderData)
                 
                 const priceModels = ['user/mo', 'mo', 'endpoint/mo', 'site/mo'];
                 const priceModel = priceModels[hash % priceModels.length];
-                const basePrice = (hash % 5) === 0 ? 0 : (20 + ((hash % 100) * 5));
+                
+                const range = getCategoryPriceRange(categoryName);
+                const basePrice = (hash % 10) === 0 ? 0 : (range.min + (hash % (range.max - range.min)));
 
                 const primaryKeyword = categoryKeywords[index % categoryKeywords.length];
                 const secondaryKeyword = categoryKeywords[(index + 1) % categoryKeywords.length];

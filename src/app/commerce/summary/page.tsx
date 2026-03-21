@@ -45,6 +45,10 @@ function SummaryPageContent() {
   const tax = subtotal * 0.08;
   const finalTotal = subtotal + tax;
 
+  const formatCurrency = (val: number) => {
+      return val.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  };
+
   const handlePriceBlur = (itemId: string, currentPrice: string | number) => {
     const numericPrice = parseFloat(String(currentPrice).replace(/[^0-9.]/g, ''));
     const price = isNaN(numericPrice) || numericPrice < 0 ? 0 : numericPrice;
@@ -208,7 +212,7 @@ function SummaryPageContent() {
                             </TableCell>
                             <TableCell className="text-right px-6 font-mono font-black text-lg">
                                 <span className="sr-only">Total: </span>
-                                ${((Number(item.price) || 0) * item.quantity).toLocaleString()}
+                                ${formatCurrency((Number(item.price) || 0) * item.quantity)}
                             </TableCell>
                             <TableCell>
                             <Button variant="ghost" size="icon" className="h-10 w-10 hover:bg-destructive/10 hover:text-destructive rounded-xl" onClick={() => removeFromCart(item.id)} aria-label={`Remove ${item.name} from procurement session`}>
@@ -231,17 +235,17 @@ function SummaryPageContent() {
                 <CardContent className="space-y-6 px-10 pb-6 flex-grow">
                     <div className="flex justify-between text-base font-bold">
                         <span className="text-muted-foreground uppercase tracking-widest">{t.cart.financial.subtotal}</span>
-                        <span className="font-mono font-black">${subtotal.toLocaleString()}</span>
+                        <span className="font-mono font-black">${formatCurrency(subtotal)}</span>
                     </div>
                     <div className="flex justify-between text-base font-bold">
                         <span className="text-muted-foreground uppercase tracking-widest">{t.cart.financial.tax}</span>
-                        <span className="font-mono font-black">${tax.toLocaleString()}</span>
+                        <span className="font-mono font-black">${formatCurrency(tax)}</span>
                     </div>
                     <Separator className="bg-white/10" />
                     <div className="flex justify-between items-end pt-2">
                         <span className="text-xs font-black uppercase tracking-[0.3em] text-primary">{t.cart.financial.total}</span>
-                        <span className="text-4xl font-black tracking-tighter leading-none" role="status" aria-label={`Grand Total: ${finalTotal.toLocaleString()}`}>
-                            ${finalTotal.toLocaleString()}
+                        <span className="text-4xl font-black tracking-tighter leading-none" role="status" aria-label={`Grand Total: ${formatCurrency(finalTotal)}`}>
+                            ${formatCurrency(finalTotal)}
                         </span>
                     </div>
                 </CardContent>

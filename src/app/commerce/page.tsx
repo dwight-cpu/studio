@@ -113,7 +113,7 @@ function ServiceCard({
                         <div className="flex items-baseline gap-1.5">
                             {price > 0 ? (
                                 <>
-                                    <span className="text-2xl font-black tracking-tighter text-foreground">${price.toLocaleString()}</span>
+                                    <span className="text-2xl font-black tracking-tighter text-foreground">${price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                                     <span className="text-[11px] text-muted-foreground font-black uppercase tracking-widest">/{priceModel}</span>
                                 </>
                             ) : (

@@ -94,7 +94,7 @@ function ComparePageContent() {
                   <TableCell className="font-bold uppercase text-xs tracking-wider text-muted-foreground/60 sticky left-0 bg-card z-10 align-middle px-8">{t.comparison.financial}</TableCell>
                   {servicesToCompare.map(service => (
                     <TableCell key={service.id} className="text-center align-middle p-8 border-l border-white/5">
-                      <div className="text-3xl font-black tracking-tighter">${service.price.toLocaleString()}</div>
+                      <div className="text-3xl font-black tracking-tighter">${service.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
                       <div className="text-xs font-bold text-muted-foreground uppercase tracking-widest mt-2">{t.comparison.per} {service.priceModel}</div>
                     </TableCell>
                   ))}
@@ -196,7 +196,7 @@ function ComparePageContent() {
                     <div key={service.id} className="flex justify-between items-center p-6">
                         <span className="font-bold text-xs uppercase tracking-wider truncate pr-4 text-muted-foreground/80">{service.seller.name}</span>
                         <div className="text-right flex-shrink-0">
-                            <div className="text-2xl font-black tracking-tighter">${service.price.toLocaleString()}</div>
+                            <div className="text-2xl font-black tracking-tighter">${service.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
                             <div className="text-xs font-bold text-muted-foreground uppercase tracking-widest">{t.comparison.per} {service.priceModel}</div>
                         </div>
                     </div>

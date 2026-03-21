@@ -272,7 +272,7 @@ export default function ServiceDetailPage() {
                                   <CardContent className="p-5 pt-3">
                                       <h3 className="font-bold text-base line-clamp-1 group-hover:text-primary transition-colors">{s.title}</h3>
                                       <div className="flex items-center justify-between mt-2">
-                                          <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">${s.price.toLocaleString()} / {s.priceModel}</p>
+                                          <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">${s.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} / {s.priceModel}</p>
                                           <div className="flex items-center gap-1 text-primary">
                                               <Star className="h-3 w-3 fill-primary" />
                                               <span className="text-[10px] font-black">{s.rating}</span>
@@ -372,7 +372,7 @@ export default function ServiceDetailPage() {
                 </div>
                 <div className="text-right shrink-0">
                     <div className="text-4xl font-black tracking-tighter leading-none">
-                        {service.price > 0 ? `$${service.price.toLocaleString()}` : t.marketplace.contactSales.split(' ')[1]}
+                        {service.price > 0 ? `$${service.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : t.marketplace.contactSales.split(' ')[1]}
                     </div>
                 </div>
               </div>

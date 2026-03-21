@@ -190,7 +190,7 @@ export default function MyOrdersPage() {
                                 </Badge>
                             </TableCell>
                             <TableCell className="text-right font-mono font-black text-sm sm:text-base">
-                                ${transaction.amount.toLocaleString()}
+                                ${transaction.amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                             </TableCell>
                             <TableCell className="pr-4 sm:pr-8">
                                 <Button variant="ghost" size="icon" className="h-9 w-9 rounded-lg hover:bg-primary/10 hover:text-primary" asChild>

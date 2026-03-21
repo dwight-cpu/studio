@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo, Suspense, useEffect } from 'react';
@@ -201,7 +200,7 @@ function ServiceDemoCard({ service, onSelect, isSelected, selectionDisabled }: {
              <div className="flex items-baseline gap-1.5 pt-4 border-t border-white/5 mt-auto">
                 {service.price > 0 ? (
                     <>
-                        <p className="text-2xl font-black tracking-tighter">${service.price.toLocaleString()}</p>
+                        <p className="text-2xl font-black tracking-tighter">${service.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                         <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest">/mo unit</p>
                     </>
                 ) : (

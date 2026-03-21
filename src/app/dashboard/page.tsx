@@ -1,4 +1,3 @@
-
 'use client';
 import { useState, useEffect, useMemo } from 'react';
 import {
@@ -19,7 +18,7 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Activity, MessageSquare, DollarSign, Loader2, Clock, TrendingUp, ShoppingCart, UserPlus, FileText, CheckCircle2, Download, ExternalLink, ShieldAlert, ArrowRight, BarChart3, Layers, Target, ShieldCheck } from 'lucide-react';
+import { Activity, MessageSquare, DollarSign, Loader2, Clock, TrendingUp, ShoppingCart, UserPlus, FileText, CheckCircle2, Download, ExternalLink, ShieldAlert, ArrowRight, BarChart3, Layers, Target, ShieldCheck, Progress } from 'lucide-react';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, limit } from 'firebase/firestore';
 import Link from 'next/link';
@@ -127,7 +126,7 @@ function UserDashboard({ user, profile, isAdmin }: { user: FirebaseUser | null, 
                   <DollarSign className="h-5 w-5 text-chart-2" />
               </CardHeader>
               <CardContent>
-                  <div className="text-3xl sm:text-4xl font-black">${totalSpent.toLocaleString()}</div>
+                  <div className="text-3xl sm:text-4xl font-black">${totalSpent.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
                   <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider mt-1">Lifetime procurement</p>
               </CardContent>
           </Card>
@@ -282,7 +281,7 @@ function UserDashboard({ user, profile, isAdmin }: { user: FirebaseUser | null, 
                 <TableRow key={t.id} className="border-white/5 hover:bg-white/[0.02] h-20">
                   <TableCell className="px-8 font-black text-sm uppercase">{t.service.title}</TableCell>
                   <TableCell><Badge variant="outline" className="text-[9px] font-black uppercase">{t.status}</Badge></TableCell>
-                  <TableCell className="text-right px-8 font-mono font-black">${t.amount.toLocaleString()}</TableCell>
+                  <TableCell className="text-right px-8 font-mono font-black">${t.amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</TableCell>
                 </TableRow>
               )) : (
                 <TableRow>
