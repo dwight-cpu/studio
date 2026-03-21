@@ -2,7 +2,7 @@
 /**
  * Exhaustive Technical Configuration Registry.
  * Provides multi-step wizards for all core technology domains.
- * Restored to include 8-10 technical prompts per major category.
+ * Includes geographic pinpointing via Deployment Address fields.
  */
 
 export const configuratorData = {
@@ -12,8 +12,9 @@ export const configuratorData = {
     "steps": [
       {
         "id": "scale",
-        "title": "Network Scale",
+        "title": "Network Scale & Location",
         "questions": [
+          { "name": "deploymentAddress", "label": "Primary Headquarters or Hub Address?", "type": "select", "options": ["North America", "EMEA", "APAC", "LATAM"], "defaultValue": "North America" },
           { "name": "sites", "label": "Total branch locations?", "type": "slider", "min": 2, "max": 1000, "step": 1, "defaultValue": 25 },
           { "name": "bandwidth", "label": "Average bandwidth per site?", "type": "select", "options": ["< 100 Mbps", "100-500 Mbps", "500 Mbps - 1 Gbps", "1 Gbps+"], "defaultValue": "100-500 Mbps" }
         ]
@@ -46,6 +47,7 @@ export const configuratorData = {
         "title": "Security Priorities",
         "questions": [
           { "name": "priorities", "label": "Required SSE capabilities?", "type": "checkbox-group", "options": ["Zero Trust (ZTNA)", "Secure Web Gateway (SWG)", "Cloud Access Broker (CASB)", "Data Loss Prevention (DLP)"] },
+          { "name": "deploymentAddress", "label": "Primary Region for Data Ingress?", "type": "select", "options": ["US East/West", "Europe Central", "Southeast Asia", "South America"], "defaultValue": "US East/West" },
           { "name": "userScale", "label": "Estimated protected users?", "type": "slider", "min": 10, "max": 5000, "step": 10, "defaultValue": 250 }
         ]
       },
@@ -73,8 +75,9 @@ export const configuratorData = {
     "steps": [
       {
         "id": "space",
-        "title": "Space & Power",
+        "title": "Space, Power & Location",
         "questions": [
+          { "name": "deploymentAddress", "label": "Target City/Market for Colocation?", "type": "select", "options": ["New York / NJ", "London", "Tokyo", "Sao Paulo", "Ashburn (NoVA)"], "defaultValue": "Ashburn (NoVA)" },
           { "name": "rackUnits", "label": "How many rack units (U) do you need?", "type": "slider", "min": 1, "max": 42, "step": 1, "defaultValue": 10 },
           { "name": "power", "label": "Power density per rack?", "type": "select", "options": ["< 5 kW", "5-10 kW", "10-15 kW", "15+ kW"], "defaultValue": "5-10 kW" }
         ]
@@ -103,8 +106,9 @@ export const configuratorData = {
     "steps": [
       {
         "id": "users",
-        "title": "User Scale",
+        "title": "User Scale & Presence",
         "questions": [
+          { "name": "deploymentAddress", "label": "Primary Country for Number Porting?", "type": "select", "options": ["United States", "United Kingdom", "Canada", "Germany", "Japan"], "defaultValue": "United States" },
           { "name": "seatCount", "label": "Total phone users?", "type": "slider", "min": 5, "max": 1000, "step": 5, "defaultValue": 50 },
           { "name": "mobileUsers", "label": "Percentage of mobile users?", "type": "slider", "min": 0, "max": 100, "step": 5, "defaultValue": 30 }
         ]
@@ -133,8 +137,9 @@ export const configuratorData = {
     "steps": [
       {
         "id": "fleet",
-        "title": "Fleet Profile",
+        "title": "Fleet Profile & Logistics",
         "questions": [
+          { "name": "deploymentAddress", "label": "Primary Shipping Region?", "type": "select", "options": ["North America", "European Union", "Asia Pacific", "Global"], "defaultValue": "North America" },
           { "name": "deviceCount", "label": "Initial hardware volume?", "type": "slider", "min": 5, "max": 5000, "step": 5, "defaultValue": 100 },
           { "name": "userType", "label": "Primary user profile?", "type": "select", "options": ["General Office", "Software Engineering", "Creative/Power User", "Mobile/Field Sales"], "defaultValue": "General Office" }
         ]

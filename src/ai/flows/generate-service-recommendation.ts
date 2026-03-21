@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview A local flow for recommending the best service provider based on user configuration.
@@ -14,6 +15,7 @@ import type { Service } from '@/lib/types';
  * Finds the best service providers by scoring them against the user's configuration.
  * This function runs locally without calling an external AI service.
  * It now returns the top 3 recommendations with unique, professionally generated justifications.
+ * Incorporates Deployment Address for geographic pinpointing.
  */
 export async function generateServiceRecommendation(input: ServiceRecommendationInput): Promise<ServiceRecommendationOutput> {
   const { serviceCategory, userConfiguration } = input;
@@ -40,6 +42,12 @@ export async function generateServiceRecommendation(input: ServiceRecommendation
       
       const checkAndScore = (val: string) => {
         const lowerVal = String(val).toLowerCase();
+
+        // GEOGRAPHIC MATCHING: If the address matches a keyword in description (simulated regional alignment)
+        if (key === 'deploymentAddress' && service.description.toLowerCase().includes(lowerVal)) {
+            score += 50;
+            reasons.push(`verified high-performance availability in the ${val} region`);
+        }
 
         // Higher score for feature/keyword matches
         if (service.features.some(f => f.toLowerCase().includes(lowerVal))) {

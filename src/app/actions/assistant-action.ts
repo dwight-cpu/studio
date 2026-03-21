@@ -1,3 +1,4 @@
+
 'use server';
 
 import { allGeneratedServices } from '@/lib/providers';
@@ -32,6 +33,7 @@ function searchInternalServices(query: string) {
       const seller = service.seller.name.toLowerCase();
       const keywords = service.keywords.map(k => k.toLowerCase());
       const description = service.description.toLowerCase();
+      const features = service.features.map(f => f.toLowerCase());
 
       // 1. EXACT CATEGORY MATCH
       if (category === lowercasedQuery) score += 100;
@@ -45,6 +47,7 @@ function searchInternalServices(query: string) {
           if (category.includes(token)) score += isNoise ? 5 : 20;
           if (tokenRegex.test(title)) score += isNoise ? 10 : 30;
           if (keywords.some(k => k.includes(token))) score += isNoise ? 5 : 25;
+          if (features.some(f => f.includes(token))) score += 15;
           if (seller.includes(token)) score += 5;
           if (description.includes(token)) score += 1;
       });

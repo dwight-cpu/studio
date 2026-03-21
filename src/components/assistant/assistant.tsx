@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useRef, useEffect, useTransition } from 'react';
@@ -5,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { X, Send, Bot, User, ArrowRight, Loader2, Maximize, Minimize, Mic, MicOff, Share2, GripHorizontal } from 'lucide-react';
+import { X, Send, Bot, User, ArrowRight, Loader2, Maximize, Minimize, Mic, MicOff, Share2, GripHorizontal, RefreshCcw } from 'lucide-react';
 import { AnimatePresence, motion, useDragControls } from 'framer-motion';
 import { runAssistant, generateAudioForText } from '@/app/actions/assistant-action';
 import type { AssistantMessage } from '@/lib/types';
@@ -172,6 +173,12 @@ export function AssistantChatWindow() {
   };
   
   const handleToggleExpand = () => setIsExpanded(!isExpanded);
+
+  const handleClear = () => {
+      setMessages([]);
+      setInput('');
+      toast({ title: 'Thread Reset', description: 'Session initialized for new request.' });
+  };
   
   const handleAction = (url: string) => {
     if (!user && (url.startsWith('/contract') || url.startsWith('/commerce'))) {
@@ -308,6 +315,9 @@ export function AssistantChatWindow() {
                       </div>
                   </div>
                   <div className="flex items-center gap-1">
+                      <Button variant="ghost" size="icon" onClick={handleClear} className="h-8 w-8 hover:bg-primary/5" aria-label="Reset Conversation">
+                          <RefreshCcw className="h-4 w-4" />
+                      </Button>
                       <Button variant="ghost" size="icon" onClick={handleShare} className="h-8 w-8 hover:bg-primary/5" aria-label="Share Chat History">
                           <Share2 className="h-4 w-4" />
                       </Button>

@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo, useEffect } from "react";
@@ -12,7 +13,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ShoppingCart, Search, Star, ArrowRight, Sparkles, Filter, SlidersHorizontal, CheckCircle2, Layers, Edit } from 'lucide-react';
+import { ShoppingCart, Search, Star, ArrowRight, Sparkles, Filter, SlidersHorizontal, CheckCircle2, Layers, Edit, X } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCart, type CartItem } from "@/context/cart-context";
 import { allGeneratedServices, buildDynamicService, slugify } from "@/lib/providers";
@@ -149,7 +150,7 @@ export default function CommercePage() {
   const { companyIdentities, dynamicCategories, isMetadataLoading } = useMetadata();
   const isAdmin = profile?.role === 'Admin';
   
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState(searchParams.get('q') || '');
   const [debouncedSearchTerm] = useDebounce(searchTerm, 300);
   const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || 'all');
   const [sortBy, setSortBy] = useState('rating-desc');
@@ -177,13 +178,31 @@ export default function CommercePage() {
 
   const uniqueCategories = useMemo(() => ['all', ...Array.from(new Set(combinedCatalog.map(s => s.category)))].sort(), [combinedCatalog]);
 
+  /**
+   * Refined search logic with tokenized keyword matching.
+   * Scans Title, Description, Seller, Category, Features, and Keywords.
+   */
   const filteredServices = useMemo(() => {
     let final = combinedCatalog;
     if (debouncedSearchTerm) {
         const queryStr = debouncedSearchTerm.toLowerCase();
-        final = final.filter(s => s.title.toLowerCase().includes(queryStr) || s.seller.name.toLowerCase().includes(queryStr) || s.category.toLowerCase().includes(queryStr));
+        const tokens = queryStr.split(/\s+/).filter(t => t.length > 1);
+        
+        final = final.filter(s => {
+            const searchPile = [
+                s.title, 
+                s.seller.name, 
+                s.category, 
+                s.description, 
+                ...s.features, 
+                ...s.keywords
+            ].join(' ').toLowerCase();
+            
+            return tokens.every(token => searchPile.includes(token));
+        });
     }
     if (selectedCategory && selectedCategory !== 'all') final = final.filter(s => s.category === selectedCategory);
+    
     return final.sort((a, b) => {
         if (sortBy === 'price-asc') return a.price - b.price;
         if (sortBy === 'price-desc') return b.price - a.price;
@@ -198,12 +217,12 @@ export default function CommercePage() {
   }, [filteredServices]);
 
   useEffect(() => { 
-    if (selectedCategory === 'all') {
-        setExpandedCategories(groupedServices.slice(0, 8).map(([name]) => name)); 
+    if (debouncedSearchTerm || (selectedCategory !== 'all' && selectedCategory !== '')) {
+        setExpandedCategories(groupedServices.map(([name]) => name)); 
     } else {
-        setExpandedCategories([selectedCategory]);
+        setExpandedCategories(groupedServices.slice(0, 8).map(([name]) => name));
     }
-  }, [groupedServices, selectedCategory]);
+  }, [groupedServices, selectedCategory, debouncedSearchTerm]);
 
   const allCategoriesList = useMemo(() => uniqueCategories.filter(c => c !== 'all').map(name => ({ name, slug: slugify(name) })), [uniqueCategories]);
 
@@ -269,11 +288,24 @@ export default function CommercePage() {
         </Card>
 
         <div className="sticky top-[100px] z-30 flex flex-col gap-4">
-            <Card className="p-3 md:p-4 shadow-2xl border-border border-2 backdrop-blur-2xl bg-white/95 rounded-[1.5rem]">
+            <Card className="p-3 md:p-4 shadow-2xl border-border border-2 backdrop-blur-xl bg-white/95 rounded-[1.5rem]">
                 <div className="flex flex-col lg:grid lg:grid-cols-12 gap-3 md:gap-6 items-center">
                     <div className="relative flex-grow w-full lg:col-span-6">
                         <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-primary opacity-50" />
-                        <Input placeholder={t.marketplace.searchPlaceholder} className="pl-12 h-14 border-border bg-muted/20 focus-visible:ring-primary text-base font-bold rounded-xl" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+                        <Input 
+                            placeholder={t.marketplace.searchPlaceholder} 
+                            className="pl-12 h-14 border-border bg-muted/20 focus-visible:ring-primary text-base font-bold rounded-xl pr-12" 
+                            value={searchTerm} 
+                            onChange={(e) => setSearchTerm(e.target.value)} 
+                        />
+                        {searchTerm && (
+                            <button 
+                                onClick={() => setSearchTerm('')} 
+                                className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary p-1"
+                            >
+                                <X className="h-4 w-4" />
+                            </button>
+                        )}
                     </div>
                     <div className="flex items-center gap-3 w-full lg:col-span-6">
                         <Select value={selectedCategory} onValueChange={setSelectedCategory}>
