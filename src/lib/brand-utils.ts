@@ -1,4 +1,3 @@
-
 /**
  * Centralized utility for Brand Identity and Corporate Visuals.
  */

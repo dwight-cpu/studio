@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { Building, Image as ImageIcon, UploadCloud, Loader2, Trash2, ShieldAlert, CheckCircle2, AlertCircle, RefreshCcw, ShieldCheck, Link as LinkIcon, Sparkles, X } from 'lucide-react';
+import { Building, Image as ImageIcon, UploadCloud, Loader2, Trash2, ShieldAlert, CheckCircle2, AlertCircle, RefreshCcw, ShieldCheck, Link as LinkIcon, Sparkles, X, Search } from 'lucide-react';
 import { allGeneratedServices, slugify } from '@/lib/providers';
 import Image from 'next/image';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
@@ -162,13 +162,23 @@ function ProviderIdentityManager({ provider }: { provider: Provider }) {
                 <Input 
                     value={urlInput} 
                     onChange={(e) => setUrlInput(e.target.value)}
-                    placeholder="Paste corporate logo URL..."
+                    placeholder="Paste image address (e.g. from LinkedIn)..."
                     className="h-10 text-xs bg-muted/20 border-none ring-1 ring-white/10"
                     disabled={isDisabled}
                 />
                 <Button variant="secondary" size="icon" className="h-10 w-10 shrink-0" onClick={handleUrlUpdate} disabled={isDisabled}>
                     {isSyncing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
                 </Button>
+            </div>
+            <div className="flex justify-center">
+                <a 
+                    href={`https://www.google.com/search?q=${encodeURIComponent(provider.name + ' logo png transparent')}&tbm=isch`} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="text-[9px] font-bold text-primary flex items-center gap-1 uppercase hover:underline"
+                >
+                    <Search className="h-2.5 w-2.5" /> Find high-res asset
+                </a>
             </div>
         </div>
       </CardContent>
@@ -191,6 +201,7 @@ export default function CompanyLogosPage() {
     const { toast } = useToast();
     const firestore = useFirestore();
     const [isVerifying, setIsVerifying] = useState(false);
+    const [searchTerm, setSearchTerm] = useState('');
 
     // Fetch dynamic categories to ensure manually added companies (like "Ping") propagate here
     const dynamicTaxonomyQuery = useMemoFirebase(() => (firestore ? collection(firestore, 'dynamicCategories') : null), [firestore]);
@@ -233,8 +244,15 @@ export default function CompanyLogosPage() {
             });
         });
 
-        return Array.from(providerMap.values()).sort((a, b) => a.name.localeCompare(b.name));
-    }, [dynamicTaxonomy]);
+        let list = Array.from(providerMap.values()).sort((a, b) => a.name.localeCompare(b.name));
+        
+        if (searchTerm) {
+            const s = searchTerm.toLowerCase();
+            list = list.filter(p => p.name.toLowerCase().includes(s));
+        }
+
+        return list;
+    }, [dynamicTaxonomy, searchTerm]);
 
     const handleVerifySession = async () => {
         if (!user) return;
@@ -259,20 +277,36 @@ export default function CompanyLogosPage() {
                     <div>
                         <h1 className="text-3xl font-black tracking-tight uppercase italic leading-none mb-1">Identity Hub</h1>
                         <p className="text-muted-foreground text-sm font-semibold tracking-wide">
-                            Centralized management of ecosystem partner branding and visual assets.
+                            Centralized management of ecosystem partner branding and high-fidelity visual assets.
                         </p>
                     </div>
                 </div>
-                <Button variant="outline" onClick={handleVerifySession} disabled={isVerifying} className="font-black uppercase tracking-widest text-[10px] h-11 px-6 border-primary/20 bg-primary/5 text-primary">
-                    {isVerifying ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />}
-                    Sync Identity Session
-                </Button>
+                <div className="flex items-center gap-4">
+                    <div className="relative">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary opacity-40" />
+                        <Input 
+                            placeholder="Filter registry..." 
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="pl-9 h-11 w-full md:w-64 bg-white shadow-sm font-bold uppercase text-[10px] tracking-widest"
+                        />
+                    </div>
+                    <Button variant="outline" onClick={handleVerifySession} disabled={isVerifying} className="font-black uppercase tracking-widest text-[10px] h-11 px-6 border-primary/20 bg-primary/5 text-primary">
+                        {isVerifying ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />}
+                        Sync Identity Session
+                    </Button>
+                </div>
             </div>
             
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
                 {combinedProviders.map(provider => (
                     <ProviderIdentityManager key={provider.name} provider={provider} />
                 ))}
+                {combinedProviders.length === 0 && (
+                    <div className="col-span-full py-24 text-center opacity-30 italic uppercase font-black tracking-widest">
+                        Zero matches in identity registry
+                    </div>
+                )}
             </div>
         </div>
     )

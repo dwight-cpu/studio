@@ -51,7 +51,8 @@ import {
   RefreshCcw,
   Home,
   Video,
-  Settings2
+  Settings2,
+  ArrowRight
 } from 'lucide-react';
 import { useFirestore, useCollection, useMemoFirebase, useDoc, errorEmitter, FirestorePermissionError, useStorage } from '@/firebase';
 import { collection, query, orderBy, doc, writeBatch, getDocs, setDoc, deleteDoc, serverTimestamp, where } from 'firebase/firestore';
@@ -69,6 +70,7 @@ import { cn } from '@/lib/utils';
 import { rawProviderData, allGeneratedServices } from '@/lib/providers';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
+import Link from 'next/link';
 
 const testimonialSchema = z.object({
   id: z.string().optional(),
@@ -1815,10 +1817,17 @@ function PartnerLogosManager() {
                     <h3 className="text-2xl font-black uppercase italic tracking-tighter">Global Partners Marquee</h3>
                     <p className="text-sm text-muted-foreground font-medium">Select technology leaders to showcase on the landing page.</p>
                 </div>
-                <Button onClick={handleSave} disabled={isSubmitting} className="font-black uppercase tracking-widest text-[11px] h-11 px-8 shadow-lg shadow-primary/20 w-full sm:w-auto">
-                    {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />}
-                    Sync Marquee
-                </Button>
+                <div className="flex items-center gap-3">
+                    <Button asChild variant="outline" className="font-bold uppercase tracking-widest text-[10px] h-11 px-6 border-primary/20 text-primary hover:bg-primary/5">
+                        <Link href="/dashboard/admin/company-logos">
+                            <Building className="mr-2 h-4 w-4" /> Manage Brand Assets
+                        </Link>
+                    </Button>
+                    <Button onClick={handleSave} disabled={isSubmitting} className="font-black uppercase tracking-widest text-[11px] h-11 px-8 shadow-lg shadow-primary/20 w-full sm:w-auto">
+                        {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />}
+                        Sync Marquee
+                    </Button>
+                </div>
             </div>
 
             <div className="space-y-4">
@@ -1895,7 +1904,7 @@ function TestimonialsManager() {
   });
 
   const handleOpenDialog = (testimonial: Testimonial | null = null) => {
-    setEditingTestimonial(testimonial);
+    setEditingMember(testimonial);
     if (testimonial) {
       form.reset(testimonial);
     } else {
