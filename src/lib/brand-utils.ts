@@ -1,3 +1,4 @@
+
 /**
  * Centralized utility for Brand Identity and Corporate Visuals.
  */
@@ -30,7 +31,7 @@ export const brandColorMap: Record<string, string> = {
     'salesforce': 'linear-gradient(135deg, #00A1E0, #0070D2)',
     'hubspot': 'linear-gradient(135deg, #FF7A59, #FF5C35)',
     'zoom': 'linear-gradient(135deg, #2D8CFF, #0B5FFF)',
-    'ibm': 'linear-gradient(135deg, #006699, #0043ce)',
+    'ibm': 'linear-gradient(135deg, #0f62fe, #0043ce)',
 };
 
 export function getBrandColor(name: string) {
