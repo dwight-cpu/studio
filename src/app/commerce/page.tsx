@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo, useEffect } from "react";
@@ -13,7 +12,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ShoppingCart, Search, Star, ArrowRight, Sparkles, Filter, SlidersHorizontal, CheckCircle2, Layers, Edit, X } from 'lucide-react';
+import { ShoppingCart, Search, Star, ArrowRight, Sparkles, Filter, SlidersHorizontal, CheckCircle2, Layers, Edit, X, MessageSquare } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCart, type CartItem } from "@/context/cart-context";
 import { allGeneratedServices, buildDynamicService, slugify } from "@/lib/providers";
@@ -130,9 +129,16 @@ function ServiceCard({
                             <Checkbox id={`compare-${id}`} onCheckedChange={onSelect} checked={isSelected} disabled={selectionDisabled && !isSelected} className="h-4 w-4" />
                             <label htmlFor={`compare-${id}`} className="text-[11px] font-black uppercase tracking-widest leading-none cursor-pointer text-muted-foreground/80">Compare</label>
                         </div>
-                        <Button asChild size="sm" variant="ghost" className="h-9 text-[11px] px-3 text-primary font-black uppercase tracking-widest">
-                            <Link href={`/services/${id}`}>Details <ArrowRight className="ml-1.5 h-3.5 w-3.5" /></Link>
-                        </Button>
+                        <div className="flex items-center gap-2">
+                            <Button asChild size="sm" variant="ghost" className="h-9 px-2 text-primary font-black uppercase tracking-widest" title="Consult Assistant">
+                                <Link href={`/dashboard/messages?recipient=${seller.id}&serviceId=${id}`}>
+                                    <MessageSquare className="h-4 w-4" />
+                                </Link>
+                            </Button>
+                            <Button asChild size="sm" variant="ghost" className="h-9 text-[11px] px-3 text-primary font-black uppercase tracking-widest">
+                                <Link href={`/services/${id}`}>Details <ArrowRight className="ml-1.5 h-3.5 w-3.5" /></Link>
+                            </Button>
+                        </div>
                     </div>
                 </CardFooter>
             </Card>

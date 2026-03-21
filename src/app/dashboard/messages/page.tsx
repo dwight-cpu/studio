@@ -293,7 +293,7 @@ export default function MessagesPage() {
                                     </CardHeader>
                                     
                                     <CardContent className="flex-1 p-6 overflow-hidden bg-white/50 backdrop-blur-sm">
-                                        <ScrollArea className="h-full pr-4" ref={scrollAreaRef}>
+                                        <ScrollArea className="h-full pr-4" ref={scrollAreaRef} style={{ overscrollBehavior: 'contain' }}>
                                             <div className="space-y-10">
                                                 {messages?.map((msg, idx) => {
                                                     const isOwn = msg.senderId === user?.uid;
