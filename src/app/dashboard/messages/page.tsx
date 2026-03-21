@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Send, MessageSquare, Loader2, ArrowLeft, Database, Plus, FileText, CheckCheck, Check, Sparkles, Monitor, ShieldCheck, Search, PlusCircle, LayoutGrid } from 'lucide-react';
+import { Send, MessageSquare, Loader2, ArrowLeft, ArrowRight, Database, Plus, FileText, CheckCheck, Check, Sparkles, Monitor, ShieldCheck, Search, PlusCircle, LayoutGrid } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
