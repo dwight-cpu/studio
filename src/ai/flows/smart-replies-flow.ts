@@ -2,7 +2,7 @@
 /**
  * @fileOverview A specialized flow for generating context-aware smart replies in the enterprise messenger.
  *
- * - generateSmartReplies - A function that suggests three professional responses based on chat context.
+ * - generateSmartReplies - A function that suggests three professional responses based on chat context and user role.
  */
 
 import { ai } from '@/ai/genkit';
@@ -23,11 +23,16 @@ const prompt = ai.definePrompt({
   output: { schema: SmartReplyOutputSchema },
   prompt: `You are an enterprise IT procurement assistant. 
 Based on the following last message in a chat, suggest exactly three short, professional, and actionable replies.
+
+User Role Context: {{#if role}}{{{role}}}{{else}}Buyer{{/if}}
 Context Domain: {{#if category}}{{{category}}}{{else}}General Technology{{/if}}
 
 Last Message: "{{{lastMessage}}}"
 
-Suggestions should facilitate the next step in the sales or technical discovery process.`,
+If the role is 'Admin', suggestions should focus on technical validation, ROI analysis, or moving to the next architectural milestone.
+If the role is 'Buyer', suggestions should facilitate the next step in the sales or discovery process.
+
+Suggestions must be brief, high-confidence, and authoritative.`,
 });
 
 const smartRepliesFlow = ai.defineFlow(

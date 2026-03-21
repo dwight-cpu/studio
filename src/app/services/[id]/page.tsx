@@ -352,7 +352,7 @@ export default function ServiceDetailPage() {
                 </div>
               </div>
               <Button variant="outline" className="w-full h-14 font-bold uppercase tracking-widest text-[11px] border-primary/20 hover:bg-primary/5 text-primary rounded-xl shadow-lg" asChild>
-                <Link href={`/dashboard/messages?recipient=${service.seller.id}`}>
+                <Link href={`/dashboard/messages?recipient=${service.seller.id}&serviceId=${service.id}`}>
                   <MessageSquare className="mr-3 h-4 w-4" />
                   {t.buttons.consult}
                 </Link>

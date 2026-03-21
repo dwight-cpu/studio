@@ -2,15 +2,14 @@
 
 import { useState, useEffect, useRef, useTransition } from 'react';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy, addDoc, serverTimestamp, where, doc, setDoc, limit, updateDoc } from 'firebase/firestore';
+import { collection, query, orderBy, addDoc, serverTimestamp, where, doc, setDoc, limit, updateDoc, getDocs } from 'firebase/firestore';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Send, MessageSquare, Loader2, ArrowLeft, Database, Plus, FileText, CheckCheck, Check, Sparkles, Monitor, ShieldCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useSearchParams } from 'next/navigation';
-import Link from 'next/link';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import type { Conversation, Message, Document as TechnicalDoc } from '@/lib/types';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -18,11 +17,14 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { BrandIdentity } from '@/components/brand-identity';
 import { generateSmartReplies } from '@/ai/flows/smart-replies-flow';
 import { Badge } from '@/components/ui/badge';
+import { allGeneratedServices } from '@/lib/providers';
 
 export default function MessagesPage() {
     const { user, profile, isUserLoading } = useUser();
     const firestore = useFirestore();
     const { toast } = useToast();
+    const searchParams = useSearchParams();
+    const router = useRouter();
     const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
     const [newMessage, setNewMessage] = useState('');
     const [mobileView, setMobileView] = useState<'list' | 'chat'>('list');
@@ -48,6 +50,64 @@ export default function MessagesPage() {
 
     const { data: conversations, isLoading: isLoadingConvos } = useCollection<Conversation>(conversationsQuery);
 
+    // Contextual Initialization Logic
+    useEffect(() => {
+        const recipientId = searchParams.get('recipient');
+        const serviceId = searchParams.get('serviceId');
+
+        if (!firestore || !user || !recipientId) return;
+
+        const initializeConversation = async () => {
+            // Check if convo exists
+            const convosRef = collection(firestore, 'conversations');
+            const q = query(convosRef, where('participants', 'array-contains', user.uid));
+            const snap = await getDocs(q);
+            
+            const existing = snap.docs.find(d => {
+                const data = d.data() as Conversation;
+                return data.participants.includes(recipientId);
+            });
+
+            if (existing) {
+                setSelectedConversationId(existing.id);
+                setMobileView('chat');
+            } else {
+                // Create new thread with metadata
+                const service = allGeneratedServices.find(s => s.id === serviceId);
+                const newConvoId = [user.uid, recipientId].sort().join('-');
+                const partnerName = service?.seller.name || 'Ecosystem Partner';
+                
+                const newConvo: Conversation = {
+                    id: newConvoId,
+                    participants: [user.uid, recipientId],
+                    participantNames: {
+                        [user.uid]: user.displayName || 'Buyer',
+                        [recipientId]: partnerName
+                    },
+                    lastMessage: 'Initial technical inquiry',
+                    updatedAt: serverTimestamp(),
+                    context: {
+                        category: service?.category || 'Strategic Consultation',
+                        serviceId: serviceId || undefined,
+                        serviceTitle: service?.title,
+                        providerLogo: service?.logoUrl
+                    }
+                };
+
+                try {
+                    await setDoc(doc(firestore, 'conversations', newConvoId), newConvo);
+                    setSelectedConversationId(newConvoId);
+                    setMobileView('chat');
+                    toast({ title: 'Thread Anchored', description: 'Consultation initialized.' });
+                } catch (e) {
+                    console.error("Failed to initialize conversation", e);
+                }
+            }
+        };
+
+        initializeConversation();
+    }, [searchParams, firestore, user, toast]);
+
     // Fetch messages for selected conversation
     const messagesQuery = useMemoFirebase(() => {
         if (!firestore || !selectedConversationId) return null;
@@ -71,7 +131,6 @@ export default function MessagesPage() {
             scrollAreaRef.current.scrollTo({ top: scrollAreaRef.current.scrollHeight, behavior: 'smooth' });
         }
         
-        // Mark as read when messages load and window is active
         if (messages && messages.length > 0 && selectedConversationId && firestore && user) {
             const lastMsg = messages[messages.length - 1];
             if (lastMsg.senderId !== user.uid && !lastMsg.isRead) {
@@ -79,14 +138,14 @@ export default function MessagesPage() {
                 updateDoc(msgRef, { isRead: true });
             }
 
-            // Generate Smart Replies based on last message
             if (lastMsg.senderId !== user.uid) {
                 const currentConvo = conversations?.find(c => c.id === selectedConversationId);
                 startRepliesTransition(async () => {
                     try {
                         const result = await generateSmartReplies({
                             lastMessage: lastMsg.text,
-                            category: currentConvo?.context?.category
+                            category: currentConvo?.context?.category,
+                            role: profile?.role
                         });
                         setSmartReplies(result.suggestions);
                     } catch (e) {
@@ -97,7 +156,7 @@ export default function MessagesPage() {
                 setSmartReplies([]);
             }
         }
-    }, [messages, selectedConversationId, firestore, user, conversations]);
+    }, [messages, selectedConversationId, firestore, user, conversations, profile?.role]);
 
     const handleSendMessage = async (text: string = newMessage, file?: any) => {
         const messageText = text || newMessage;
@@ -217,7 +276,7 @@ export default function MessagesPage() {
                                                 )}
                                                 <div>
                                                     <CardTitle className="text-base font-black uppercase italic tracking-tight flex items-center gap-2">
-                                                        {otherName}
+                                                        {selectedConvo?.context?.serviceTitle || otherName}
                                                         <div className="h-2 w-2 bg-green-500 rounded-full animate-pulse" />
                                                     </CardTitle>
                                                     {selectedConvo?.context?.category && (
@@ -280,26 +339,31 @@ export default function MessagesPage() {
                                     </CardContent>
 
                                     <CardFooter className="bg-muted/10 border-t p-6 flex flex-col gap-4">
-                                        {/* Smart Replies Suggestions */}
                                         <AnimatePresence>
-                                            {smartReplies.length > 0 && (
+                                            {(smartReplies.length > 0 || isGeneratingReplies) && (
                                                 <motion.div 
                                                     initial={{ opacity: 0, y: 10 }}
                                                     animate={{ opacity: 1, y: 0 }}
                                                     className="flex flex-wrap gap-2 w-full"
                                                 >
-                                                    {smartReplies.map((reply, i) => (
-                                                        <Button 
-                                                            key={i} 
-                                                            variant="outline" 
-                                                            size="sm" 
-                                                            onClick={() => handleSendMessage(reply)}
-                                                            className="h-9 px-4 border-primary/20 bg-white hover:bg-primary/5 text-[10px] font-black uppercase tracking-widest rounded-xl shadow-sm group"
-                                                        >
-                                                            <Sparkles className="mr-2 h-3 w-3 text-primary group-hover:scale-110 transition-transform" />
-                                                            {reply}
-                                                        </Button>
-                                                    ))}
+                                                    {isGeneratingReplies ? (
+                                                        <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-primary/40 animate-pulse">
+                                                            <Sparkles className="h-3 w-3" /> Consulting AI Assist...
+                                                        </div>
+                                                    ) : (
+                                                        smartReplies.map((reply, i) => (
+                                                            <Button 
+                                                                key={i} 
+                                                                variant="outline" 
+                                                                size="sm" 
+                                                                onClick={() => handleSendMessage(reply)}
+                                                                className="h-9 px-4 border-primary/20 bg-white hover:bg-primary/5 text-[10px] font-black uppercase tracking-widest rounded-xl shadow-sm group"
+                                                            >
+                                                                <Sparkles className="mr-2 h-3 w-3 text-primary group-hover:scale-110 transition-transform" />
+                                                                {reply}
+                                                            </Button>
+                                                        ))
+                                                    )}
                                                 </motion.div>
                                             )}
                                         </AnimatePresence>

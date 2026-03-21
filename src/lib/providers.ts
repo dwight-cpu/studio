@@ -1,4 +1,3 @@
-
 import type { Service } from './types';
 import { categoryDetails } from './category-data';
 
@@ -51,7 +50,7 @@ export const getCompanyLogoUrl = (name: string) => {
         'dell': 'dell.com',
         'hp': 'hp.com',
         'hpe': 'hpe.com',
-        'ibm': 'www.ibm.com',
+        'ibm': 'ibm.com',
         'oracle': 'oracle.com',
         'sap': 'sap.com',
         'salesforce': 'salesforce.com',

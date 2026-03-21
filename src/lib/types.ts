@@ -266,6 +266,7 @@ export type Conversation = {
     context?: {
       category?: string;
       serviceId?: string;
+      serviceTitle?: string;
       providerLogo?: string;
     }
 };
@@ -305,6 +306,7 @@ export type ServiceRecommendationOutput = {
 export const SmartReplyInputSchema = z.object({
   lastMessage: z.string().describe('The last message in the conversation.'),
   category: z.string().optional().describe('The technology domain context.'),
+  role: z.string().optional().describe('The role of the current user (e.g., Admin, Buyer).'),
 });
 export type SmartReplyInput = z.infer<typeof SmartReplyInputSchema>;
 
