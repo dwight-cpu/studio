@@ -278,7 +278,7 @@ export function AssistantChatWindow() {
         {isOpen && (
           <motion.div
             drag={!isMobile}
-            dragListener={!isMobile}
+            dragListener={false}
             dragControls={dragControls}
             dragConstraints={constraintsRef}
             dragMomentum={false}
@@ -331,7 +331,7 @@ export function AssistantChatWindow() {
                 </CardHeader>
               </motion.div>
               <CardContent className="flex-1 overflow-hidden p-0 bg-white">
-                <ScrollArea className="h-full" ref={scrollAreaRef}>
+                <ScrollArea className="h-full" ref={scrollAreaRef} style={{ overscrollBehavior: 'contain' }}>
                   <div className="p-4 space-y-4">
                      <div className={cn('flex items-start gap-3', 'justify-start')}>
                        <AvatarIcon><Bot className="h-5 w-5" aria-hidden="true" /></AvatarIcon>
