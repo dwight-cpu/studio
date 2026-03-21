@@ -35,6 +35,7 @@ export const getCompanyLogoUrl = (name: string) => {
     const domainMap: Record<string, string> = {
         'cisco': 'cisco.com',
         'aws': 'aws.amazon.com',
+        'amazon': 'aws.amazon.com',
         'microsoft': 'microsoft.com',
         'google': 'google.com',
         'crowdstrike': 'crowdstrike.com',

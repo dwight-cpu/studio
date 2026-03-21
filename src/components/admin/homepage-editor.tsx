@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useMemo, useRef } from 'react';
@@ -1759,6 +1758,124 @@ function TaxonomyManager() {
     );
 }
 
+function PartnerLogosManager() {
+    const firestore = useFirestore();
+    const { toast } = useToast();
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [selectedPartners, setSelectedPartners] = useState<string[]>([]);
+    const [searchInput, setSearchInput] = useState('');
+
+    const marqueeDoc = useMemoFirebase(() => firestore ? doc(firestore, 'homepageContent', 'partnerMarquee') : null, [firestore]);
+    const { data: marqueeData } = useDoc<any>(marqueeDoc);
+
+    const dynamicTaxonomyQuery = useMemoFirebase(() => (firestore ? collection(firestore, 'dynamicCategories') : null), [firestore]);
+    const { data: dynamicTaxonomy } = useCollection<{ name: string, companies: string | string[] }>(dynamicTaxonomyQuery);
+
+    const allPartnersList = useMemo(() => {
+        const partners = new Set<string>();
+        allGeneratedServices.forEach(s => partners.add(s.seller.name));
+        dynamicTaxonomy?.forEach(cat => {
+            const list = Array.isArray(cat.companies) ? cat.companies : cat.companies.split(',').map(c => c.trim());
+            list.forEach(c => { if(c) partners.add(c) });
+        });
+        return Array.from(partners).sort();
+    }, [dynamicTaxonomy]);
+
+    useEffect(() => {
+        if (marqueeData?.partners) {
+            setSelectedPartners(marqueeData.partners);
+        } else if (!marqueeData) {
+            // Default list if nothing in DB
+            setSelectedPartners(['Cisco', 'AWS', 'Microsoft Azure', 'Google Cloud', 'CrowdStrike', 'Palo Alto Networks', 'Verizon', 'IBM']);
+        }
+    }, [marqueeData]);
+
+    const handleTogglePartner = (name: string) => {
+        setSelectedPartners(prev => {
+            if (prev.includes(name)) return prev.filter(p => p !== name);
+            return [...prev, name];
+        });
+    };
+
+    const handleSave = async () => {
+        if (!firestore) return;
+        setIsSubmitting(true);
+        const docRef = doc(firestore, 'homepageContent', 'partnerMarquee');
+        setDoc(docRef, { partners: selectedPartners, updatedAt: serverTimestamp() }, { merge: true })
+            .then(() => toast({ title: 'Marquee Updated', description: `${selectedPartners.length} partners registered for display.` }))
+            .finally(() => setIsSubmitting(false));
+    };
+
+    const filteredPartners = allPartnersList.filter(p => p.toLowerCase().includes(searchInput.toLowerCase()));
+
+    return (
+        <div className="space-y-8 pt-10 border-t border-white/5">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
+                <div>
+                    <h3 className="text-2xl font-black uppercase italic tracking-tighter">Global Partners Marquee</h3>
+                    <p className="text-sm text-muted-foreground font-medium">Select technology leaders to showcase on the landing page.</p>
+                </div>
+                <Button onClick={handleSave} disabled={isSubmitting} className="font-black uppercase tracking-widest text-[11px] h-11 px-8 shadow-lg shadow-primary/20 w-full sm:w-auto">
+                    {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />}
+                    Sync Marquee
+                </Button>
+            </div>
+
+            <div className="space-y-4">
+                <div className="relative">
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary opacity-40" />
+                    <Input 
+                        placeholder="Search ecosystem partners..." 
+                        value={searchInput}
+                        onChange={(e) => setSearchInput(e.target.value)}
+                        className="pl-11 h-12 bg-muted/20 border-none ring-1 ring-white/10 text-sm font-bold rounded-xl"
+                    />
+                </div>
+                <ScrollArea className="h-64 border rounded-2xl p-6 bg-card/30">
+                    <div className="flex flex-wrap gap-2">
+                        {filteredPartners.map(name => {
+                            const isSelected = selectedPartners.includes(name);
+                            return (
+                                <Badge 
+                                    key={name} 
+                                    variant={isSelected ? "default" : "outline"}
+                                    className={cn(
+                                        "h-9 px-4 cursor-pointer font-bold uppercase text-[10px] tracking-widest transition-all rounded-lg",
+                                        isSelected ? "bg-primary text-white border-primary" : "opacity-60 hover:opacity-100 hover:border-primary/40"
+                                    )}
+                                    onClick={() => handleTogglePartner(name)}
+                                >
+                                    {name}
+                                </Badge>
+                            )
+                        })}
+                    </div>
+                </ScrollArea>
+            </div>
+            
+            <div className="p-6 bg-primary/5 rounded-[2rem] border border-primary/10 shadow-inner">
+                <div className="flex items-center justify-between mb-4">
+                    <p className="text-[10px] font-black uppercase tracking-[0.3em] text-primary">Active Display Ledger ({selectedPartners.length})</p>
+                    {selectedPartners.length > 0 && (
+                        <button onClick={() => setSelectedPartners([])} className="text-[9px] font-bold text-destructive uppercase hover:underline">Clear All</button>
+                    )}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                    {selectedPartners.map(name => (
+                        <Badge key={name} variant="secondary" className="h-8 px-4 font-black text-[10px] uppercase tracking-wider bg-white shadow-sm border-border group gap-2">
+                            {name}
+                            <X className="h-3 w-3 text-muted-foreground hover:text-destructive cursor-pointer" onClick={() => handleTogglePartner(name)} />
+                        </Badge>
+                    ))}
+                    {selectedPartners.length === 0 && (
+                        <p className="text-xs italic text-muted-foreground/40 py-4">No partners selected for display.</p>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+}
+
 function TestimonialsManager() {
   const firestore = useFirestore();
   const { toast } = useToast();
@@ -2015,6 +2132,8 @@ function FeaturedCategoriesManager() {
                 )
             })}
         </div>
+
+        <PartnerLogosManager />
     </div>
   )
 }

@@ -64,6 +64,9 @@ export default function HomePage() {
   const heroImageQuery = useMemoFirebase(() => firestore ? doc(firestore, 'homepageContent', 'heroImage') : null, [firestore]);
   const { data: heroImageData } = useDoc<HomepageContent>(heroImageQuery);
 
+  const partnerMarqueeQuery = useMemoFirebase(() => firestore ? doc(firestore, 'homepageContent', 'partnerMarquee') : null, [firestore]);
+  const { data: partnerMarqueeData } = useDoc<any>(partnerMarqueeQuery);
+
   const identityMap = useMemo(() => {
       const map = new Map<string, string>();
       companyIdentities?.forEach(id => {
@@ -72,16 +75,25 @@ export default function HomePage() {
       return map;
   }, [companyIdentities]);
 
-  const partnerLogos = useMemo(() => [
-    { name: 'Cisco', slug: 'cisco' },
-    { name: 'AWS', slug: 'aws' },
-    { name: 'Microsoft Azure', slug: 'microsoft-azure' },
-    { name: 'Google Cloud', slug: 'google-cloud' },
-    { name: 'CrowdStrike', slug: 'crowdstrike' },
-    { name: 'Palo Alto Networks', slug: 'palo-alto-networks' },
-    { name: 'Verizon', slug: 'verizon' },
-    { name: 'IBM', slug: 'ibm' },
-  ], []);
+  const displayedPartners = useMemo(() => {
+      if (partnerMarqueeData?.partners && partnerMarqueeData.partners.length > 0) {
+          return partnerMarqueeData.partners.map((name: string) => ({
+              name,
+              slug: slugify(name)
+          }));
+      }
+      // System defaults
+      return [
+        { name: 'Cisco', slug: 'cisco' },
+        { name: 'AWS', slug: 'aws' },
+        { name: 'Microsoft Azure', slug: 'microsoft-azure' },
+        { name: 'Google Cloud', slug: 'google-cloud' },
+        { name: 'CrowdStrike', slug: 'crowdstrike' },
+        { name: 'Palo Alto Networks', slug: 'palo-alto-networks' },
+        { name: 'Verizon', slug: 'verizon' },
+        { name: 'IBM', slug: 'ibm' },
+      ];
+  }, [partnerMarqueeData]);
 
   const whyUsItems = useMemo(() => [
     {
@@ -294,7 +306,7 @@ export default function HomePage() {
                 Partnering with Global Technology Leaders
             </p>
             <div className="flex flex-wrap justify-center items-center gap-6 md:gap-8 lg:gap-12">
-                {partnerLogos.map(logo => (
+                {displayedPartners.map(logo => (
                     <Link 
                         key={logo.name} 
                         href={`/commerce?q=${encodeURIComponent(logo.name)}`}
