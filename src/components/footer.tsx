@@ -69,11 +69,14 @@ export function Footer() {
 
             <div className="flex flex-wrap gap-3">
               {socialLinks.map((social, idx) => {
+                // Ensure we use the correct key from the icon map
                 const Icon = categoryIconMap[social.icon] || Globe;
                 return (
                     <Link 
                         key={`${social.label}-${idx}`} 
                         href={social.href} 
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="h-10 w-10 rounded-xl bg-muted/50 border border-border flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/30 hover:bg-primary/5 transition-all"
                         aria-label={social.label}
                     >
@@ -92,7 +95,7 @@ export function Footer() {
                     <li><Link href="/commerce" className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">{t.nav.marketplace}</Link></li>
                     <li><Link href="/match" className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">{t.nav.match}</Link></li>
                     <li><Link href="/demos" className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">{t.nav.demos}</Link></li>
-                    <li><Link href="/register" className="text-xs font-black uppercase tracking-widest text-primary hover:underline underline-offset-4">{t.nav.join}</Link></li>
+                    <li><Link href="/register" className="text-xs font-black uppercase tracking-widest text-primary hover:underline underline-offset-4">Join Marketplace</Link></li>
                 </ul>
             </div>
 
