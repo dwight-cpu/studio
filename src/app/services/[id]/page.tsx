@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import Image from "next/image";
 import Link from "next/link";
-import { allGeneratedServices, buildDynamicService } from "@/lib/providers";
+import { allGeneratedServices, buildDynamicService, slugify } from "@/lib/providers";
 import { notFound, useParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
@@ -21,7 +21,7 @@ import { BrandIdentity } from '@/components/brand-identity';
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/context/language-context';
 import { translations } from '@/lib/translations';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, useMetadata } from '@/firebase';
 import { collection } from 'firebase/firestore';
 
 const mockReviews: Review[] = [
@@ -108,6 +108,16 @@ export default function ServiceDetailPage() {
   const { language } = useLanguage();
   const t = translations[language];
   const firestore = useFirestore();
+  const { companyIdentities } = useMetadata();
+
+  // Map custom identities for high-fidelity logo resolution
+  const identityMap = useMemo(() => {
+      const map = new Map<string, string>();
+      companyIdentities?.forEach(id => {
+          if (id.customLogoUrl) map.set(id.id, id.customLogoUrl);
+      });
+      return map;
+  }, [companyIdentities]);
 
   // Fetch dynamic categories to support viewing details of added partners
   const dynamicTaxonomyQuery = useMemoFirebase(() => (firestore ? collection(firestore, 'dynamicCategories') : null), [firestore]);
@@ -147,7 +157,7 @@ export default function ServiceDetailPage() {
   }, [service]);
 
   if (!isClient || (isTaxonomyLoading && !service)) {
-    return <div className="max-w-6xl mx-auto py-12 flex justify-center"><Loader2 className="animate-spin h-8 w-8 text-primary" /></div>;
+    return <div className="max-w-6xl auto py-12 flex justify-center"><Loader2 className="animate-spin h-8 w-8 text-primary" /></div>;
   }
 
   // Final fallback if taxonomy loaded and still no service
@@ -184,6 +194,8 @@ export default function ServiceDetailPage() {
     }
     router.push('/commerce/summary');
   };
+
+  const currentCustomLogo = identityMap.get(slugify(service.seller.name));
 
   return (
     <div className="max-w-6xl mx-auto pb-24 px-4 sm:px-0">
@@ -340,7 +352,13 @@ export default function ServiceDetailPage() {
             </CardHeader>
             <CardContent className="space-y-8">
               <div className="flex items-center gap-5">
-                <BrandIdentity name={service.seller.name} logoPath={service.logoPath} logoUrl={service.logoUrl} size="md" className="h-20 w-28 rounded-xl shadow-2xl ring-1 ring-white/5 group-hover:scale-105 transition-transform duration-500" />
+                <BrandIdentity 
+                    name={service.seller.name} 
+                    logoPath={!currentCustomLogo ? service.logoPath : undefined} 
+                    logoUrl={currentCustomLogo || service.logoUrl} 
+                    size="md" 
+                    className="h-20 w-28 rounded-xl shadow-2xl ring-1 ring-white/5 group-hover:scale-105 transition-transform duration-500" 
+                />
                 <div className="min-w-0 flex-1">
                   <p className="font-black text-xl uppercase italic tracking-tighter leading-tight group-hover:text-primary transition-colors break-words">
                     {service.seller.name}
