@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Input } from '@/components/ui/input';
-import { ArrowLeft, ArrowRight, MessageSquare, Star, Loader2, Sparkles, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, MessageSquare, Star, Loader2, Sparkles, CheckCircle2, ShieldCheck, ChevronDown } from 'lucide-react';
 import type { Service, RecommendedService } from '@/lib/types';
 import type { CartItem } from '@/context/cart-context';
 import { CartControls } from '@/components/cart-controls';
@@ -25,7 +25,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Badge } from './ui/badge';
 import { BrandIdentity } from './brand-identity';
 import { cn } from '@/lib/utils';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 
 // Types from the JSON structure
 type Question = {
@@ -292,6 +292,7 @@ function RecommendationCard({ service, onSelect, isSelected, selectionDisabled }
 export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceConfiguratorWizardProps) {
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [isComplete, setIsComplete] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [recommendations, setRecommendations] = useState<RecommendedService[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -334,7 +335,6 @@ export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceCo
   const handleNext = async () => {
     const isStepValid = await methods.trigger(currentStep.questions.map(q => q.name));
     
-    // Explicitly validate deploymentAddress if it's in the current step
     if (currentStep.questions.some(q => q.name === 'deploymentAddress')) {
         if (!formData.deploymentAddress) {
             methods.setError('deploymentAddress', { message: 'Physical business address required for regional pinning.' });
@@ -368,6 +368,7 @@ export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceCo
       setIsComplete(false);
       setRecommendations(null);
       setError(null);
+      setIsExpanded(false);
     } else if (currentStepIndex > 0) {
       setCurrentStepIndex(currentStepIndex - 1);
     }
@@ -380,6 +381,7 @@ export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceCo
       setRecommendations(null);
       setError(null);
       setSelectedForComparison([]);
+      setIsExpanded(false);
   }
 
   const handleSelectService = (service: Service) => {
@@ -405,6 +407,7 @@ export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceCo
     router.push(`/compare?ids=${ids}`);
   };
 
+  const displayedRecommendations = isExpanded ? recommendations : recommendations?.slice(0, 3);
 
   if (isComplete) {
     return (
@@ -456,29 +459,52 @@ export function ServiceConfiguratorWizard({ config, serviceCategory }: ServiceCo
             )}
 
             {recommendations && (
-                 <div className="space-y-8">
+                 <div className="space-y-12">
                     <div className="flex items-center justify-between px-2">
                         <div className="flex items-center gap-4">
                             <div className="bg-primary/10 p-3 rounded-2xl">
                                 <Sparkles className="text-primary h-6 w-6" />
                             </div>
                             <div>
-                                <h2 className="text-3xl font-black uppercase italic tracking-tighter text-foreground">Strategic Matches</h2>
-                                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60">Verified high-fidelity alignment recommendations.</p>
+                                <h2 className="text-3xl font-black uppercase italic tracking-tighter text-foreground">
+                                    {isExpanded ? "Domain Ecosystem" : "Strategic Matches"}
+                                </h2>
+                                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60">
+                                    {isExpanded ? `Full Ranked Registry (${recommendations.length} Providers)` : "Verified high-fidelity alignment recommendations."}
+                                </p>
                             </div>
                         </div>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
-                        {recommendations.map(rec => (
-                            <RecommendationCard 
-                                key={rec.id} 
-                                service={rec} 
-                                onSelect={() => handleSelectService(rec)}
-                                isSelected={selectedForComparison.some(s => s.id === rec.id)}
-                                selectionDisabled={selectedForComparison.length >= 4 && !selectedForComparison.some(s => s.id === rec.id)}
-                            />
+                        {displayedRecommendations?.map(rec => (
+                            <motion.div 
+                                layout
+                                initial={{ opacity: 0, scale: 0.95 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                key={rec.id}
+                            >
+                                <RecommendationCard 
+                                    service={rec} 
+                                    onSelect={() => handleSelectService(rec)}
+                                    isSelected={selectedForComparison.some(s => s.id === rec.id)}
+                                    selectionDisabled={selectedForComparison.length >= 4 && !selectedForComparison.some(s => s.id === rec.id)}
+                                />
+                            </motion.div>
                         ))}
                     </div>
+
+                    {!isExpanded && recommendations.length > 3 && (
+                        <div className="text-center pt-8">
+                            <Button 
+                                variant="outline" 
+                                onClick={() => setIsExpanded(true)}
+                                className="h-14 px-10 border-primary/20 text-primary font-black uppercase tracking-[0.2em] text-[10px] bg-white hover:bg-primary/5 shadow-xl rounded-2xl group"
+                            >
+                                Discover All Verified Providers ({recommendations.length - 3} more)
+                                <ChevronDown className="ml-2 h-4 w-4 group-hover:translate-y-1 transition-transform" />
+                            </Button>
+                        </div>
+                    )}
                 </div>
             )}
 
