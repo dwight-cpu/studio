@@ -67,7 +67,7 @@ import Image from 'next/image';
 import { Skeleton } from '../ui/skeleton';
 import { Badge } from '../ui/badge';
 import { cn } from '@/lib/utils';
-import { rawProviderData } from '@/lib/providers';
+import { rawProviderData, allGeneratedServices } from '@/lib/providers';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 
@@ -1778,7 +1778,6 @@ function TestimonialsManager() {
   });
 
   const handleOpenDialog = (testimonial: Testimonial | null = null) => {
-    setEditingMember(null); // Clear other managers
     setEditingTestimonial(testimonial);
     if (testimonial) {
       form.reset(testimonial);

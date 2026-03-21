@@ -92,7 +92,7 @@ export function Footer() {
                     <li><Link href="/commerce" className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">{t.nav.marketplace}</Link></li>
                     <li><Link href="/match" className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">{t.nav.match}</Link></li>
                     <li><Link href="/demos" className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">{t.nav.demos}</Link></li>
-                    <li><Link href="/success-stories" className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">{t.nav.successStories}</Link></li>
+                    <li><Link href="/register" className="text-xs font-black uppercase tracking-widest text-primary hover:underline underline-offset-4">{t.nav.join}</Link></li>
                 </ul>
             </div>
 
