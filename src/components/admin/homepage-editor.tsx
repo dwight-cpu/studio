@@ -1478,6 +1478,9 @@ function TaxonomyManager() {
     const taxonomyQuery = useMemoFirebase(() => (firestore ? collection(firestore, 'dynamicCategories') : null), [firestore]);
     const { data: dynamicCats } = useCollection<any>(taxonomyQuery);
 
+    const hiddenQuery = useMemoFirebase(() => (firestore ? collection(firestore, 'hiddenCategories') : null), [firestore]);
+    const { data: hiddenCats } = useCollection<any>(hiddenQuery);
+
     const form = useForm<TaxonomyFormValues>({
         resolver: zodResolver(taxonomySchema),
         defaultValues: { name: '', companies: [] }
@@ -1531,12 +1534,18 @@ function TaxonomyManager() {
     const handleFormSubmit = async (values: TaxonomyFormValues) => {
         if (!firestore) return;
         setIsSubmitting(true);
-        const docId = values.id || values.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-        const docRef = doc(firestore, 'dynamicCategories', docId);
+        const newId = values.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
         
+        // 1. If ID exists and is different from new generated ID, it's a rename
+        if (values.id && values.id !== newId) {
+            const oldRef = doc(firestore, 'dynamicCategories', values.id);
+            await deleteDoc(oldRef);
+        }
+
+        const docRef = doc(firestore, 'dynamicCategories', newId);
         const dataToSave = {
             ...values,
-            id: docId,
+            id: newId,
             companies: values.companies.join(', '), 
             createdAt: serverTimestamp()
         };
@@ -1558,20 +1567,59 @@ function TaxonomyManager() {
             .finally(() => setIsSubmitting(false));
     };
 
-    const handleDeleteOverride = async (id: string) => {
-        if (!firestore || !confirm('Permanently remove this category override? The category will revert to standard platform defaults.')) return;
-        const docRef = doc(firestore, 'dynamicCategories', id);
-        deleteDoc(docRef).then(() => toast({ title: 'Taxonomy Override Purged' }));
+    const handleDeleteCategory = async (cat: { name: string, id?: string, isManaged: boolean }) => {
+        if (!firestore) return;
+        const msg = cat.isManaged 
+            ? `Permanently remove "${cat.name}" and its associated partner ledger?` 
+            : `Hide "${cat.name}" from the public marketplace? This will not delete underlying data.`;
+        
+        if (!confirm(msg)) return;
+
+        setIsSubmitting(true);
+        try {
+            if (cat.isManaged && cat.id) {
+                await deleteDoc(doc(firestore, 'dynamicCategories', cat.id));
+            } else {
+                // For standard categories, we register them in 'hiddenCategories'
+                const docId = cat.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+                await setDoc(doc(firestore, 'hiddenCategories', docId), { name: cat.name, hiddenAt: serverTimestamp() });
+            }
+            toast({ title: 'Taxonomy Purged', description: `"${cat.name}" removed from active registry.` });
+        } catch (e) {
+            toast({ variant: 'destructive', title: 'Purge Failed' });
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
+    const handleRestoreDefaults = async () => {
+        if (!firestore || !confirm('Restore all hidden standard categories?')) return;
+        setIsSubmitting(true);
+        try {
+            const snapshot = await getDocs(collection(firestore, 'hiddenCategories'));
+            const batch = writeBatch(firestore);
+            snapshot.docs.forEach(d => batch.delete(d.ref));
+            await batch.commit();
+            toast({ title: 'Defaults Restored' });
+        } catch (e) {
+            toast({ variant: 'destructive', title: 'Restoration Failed' });
+        } finally {
+            setIsSubmitting(false);
+        }
+    }
+
     const unifiedCategories = useMemo(() => {
+        const hiddenNames = new Set(hiddenCats?.map(c => c.name) || []);
         const dynamicNames = new Set(dynamicCats?.map(c => c.name) || []);
-        const categories = allCategories.map(name => ({
-            name,
-            isManaged: dynamicNames.has(name),
-            isStandard: true,
-            id: dynamicCats?.find(c => c.name === name)?.id
-        }));
+        
+        const categories = allCategories
+            .filter(name => !hiddenNames.has(name))
+            .map(name => ({
+                name,
+                isManaged: dynamicNames.has(name),
+                isStandard: true,
+                id: dynamicCats?.find(c => c.name === name)?.id
+            }));
 
         const staticNames = new Set(allCategories);
         dynamicCats?.forEach(dc => {
@@ -1586,7 +1634,7 @@ function TaxonomyManager() {
         });
 
         return categories.sort((a, b) => a.name.localeCompare(b.name));
-    }, [dynamicCats]);
+    }, [dynamicCats, hiddenCats]);
 
     return (
         <div className="space-y-10">
@@ -1595,9 +1643,16 @@ function TaxonomyManager() {
                     <h3 className="text-2xl font-black uppercase italic tracking-tighter">Marketplace Taxonomy</h3>
                     <p className="text-sm text-muted-foreground font-medium">Manage infrastructure domains and individual technology partners.</p>
                 </div>
-                <Button onClick={() => { form.reset({ name: '', companies: [] }); setIsDialogOpen(true); }} className="font-black uppercase tracking-widest text-[11px] h-11 px-8 shadow-lg shadow-primary/20">
-                    <PlusCircle className="mr-2 h-4 w-4" /> Create New Domain
-                </Button>
+                <div className="flex items-center gap-3">
+                    {hiddenCats && hiddenCats.length > 0 && (
+                        <Button variant="ghost" onClick={handleRestoreDefaults} className="text-xs font-bold uppercase tracking-widest h-11 px-6 text-primary hover:bg-primary/5">
+                            <RefreshCcw className="mr-2 h-3.5 w-3.5" /> Restore Standard List
+                        </Button>
+                    )}
+                    <Button onClick={() => { form.reset({ name: '', companies: [] }); setIsDialogOpen(true); }} className="font-black uppercase tracking-widest text-[11px] h-11 px-8 shadow-lg shadow-primary/20">
+                        <PlusCircle className="mr-2 h-4 w-4" /> Create New Domain
+                    </Button>
+                </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -1627,13 +1682,11 @@ function TaxonomyManager() {
                         </CardContent>
                         <CardFooter className="bg-muted/10 p-2 justify-end gap-1">
                             <Button variant="ghost" size="sm" className="h-8 px-3 font-black uppercase text-[9px] tracking-widest hover:bg-primary/10 hover:text-primary" onClick={() => handleEditCategory(cat.name, cat.isManaged)}>
-                                <Edit className="mr-1.5 h-3 w-3" /> Manage
+                                <Edit className="mr-1.5 h-3.5 w-3.5" /> Manage
                             </Button>
-                            {cat.isManaged && (
-                                <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:bg-destructive/10" onClick={() => handleDeleteOverride(cat.id!)}>
-                                    <Trash2 className="h-3.5 w-3.5" />
-                                </Button>
-                            )}
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:bg-destructive/10" onClick={() => handleDeleteCategory(cat)}>
+                                <Trash2 className="h-3.5 w-3.5" />
+                            </Button>
                         </CardFooter>
                     </Card>
                 ))}
@@ -1643,13 +1696,13 @@ function TaxonomyManager() {
                 <DialogContent className="max-w-2xl overflow-hidden rounded-[2rem] border-none shadow-2xl">
                     <DialogHeader>
                         <DialogTitle className="uppercase italic font-black text-2xl">Ecosystem Configuration</DialogTitle>
-                        <DialogDescription className="font-medium text-xs">Precisely add or delete technology partners from the <strong>{form.watch('name') || 'new domain'}</strong> registry.</DialogDescription>
+                        <DialogDescription className="font-medium text-xs">Precisely update domain identity and associated technology partners.</DialogDescription>
                     </DialogHeader>
                     <Form {...form}>
                         <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-8 pt-6">
                             <FormField control={form.control} name="name" render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Domain Label</FormLabel>
+                                    <FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Domain Label (Editable)</FormLabel>
                                     <FormControl><Input placeholder="e.g. Cybersecurity Audit" className="h-12 text-base font-bold bg-muted/20 border-none ring-1 ring-white/10" {...field} /></FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -1725,6 +1778,7 @@ function TestimonialsManager() {
   });
 
   const handleOpenDialog = (testimonial: Testimonial | null = null) => {
+    setEditingMember(null); // Clear other managers
     setEditingTestimonial(testimonial);
     if (testimonial) {
       form.reset(testimonial);
