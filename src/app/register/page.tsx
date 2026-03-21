@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useForm } from 'react-hook-form';
@@ -32,7 +31,10 @@ const formSchema = z.object({
   email: z.string().email("Please enter a valid email address."),
   companyName: z.string().min(2, "Company name must be at least 2 characters."),
   phoneNumber: z.string().optional(),
-  address: z.string().min(5, "Physical office address is required for verification."),
+  addressStreet: z.string().min(5, "Street address is required."),
+  addressCity: z.string().min(2, "City is required."),
+  addressState: z.string().min(2, "State is required."),
+  addressZip: z.string().min(5, "Zip code is required."),
   password: z.string().min(8, "Password must be at least 8 characters."),
   confirmPassword: z.string().min(8, "Password must be at least 8 characters."),
   terms: z.literal(true, {
@@ -100,7 +102,11 @@ export default function RegisterPage() {
             title: values.title,
             companyName: values.companyName,
             phoneNumber: values.phoneNumber || undefined,
-            address: values.address,
+            addressStreet: values.addressStreet,
+            addressCity: values.addressCity,
+            addressState: values.addressState,
+            addressZip: values.addressZip,
+            address: `${values.addressStreet}, ${values.addressCity}, ${values.addressState} ${values.addressZip}`,
         };
 
         // 3. Create Firestore Profile
@@ -115,6 +121,11 @@ export default function RegisterPage() {
           displayName: displayName,
           email: cleanEmail,
           companyName: values.companyName,
+          title: values.title,
+          addressStreet: values.addressStreet,
+          addressCity: values.addressCity,
+          addressState: values.addressState,
+          addressZip: values.addressZip,
         });
       }
 
@@ -141,7 +152,10 @@ export default function RegisterPage() {
       email: "",
       companyName: "",
       phoneNumber: "",
-      address: "",
+      addressStreet: "",
+      addressCity: "",
+      addressState: "",
+      addressZip: "",
       password: "",
       confirmPassword: "",
     },
@@ -212,18 +226,25 @@ export default function RegisterPage() {
                     <FormField control={form.control} name="companyName" render={({ field }) => (
                         <FormItem><FormLabel>Company Name</FormLabel><FormControl><Input placeholder="Acme Technologies" {...field} /></FormControl><FormMessage /></FormItem>
                     )} />
-                    <FormField control={form.control} name="address" render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Office Address</FormLabel>
-                            <FormControl>
-                                <div className="relative">
-                                    <MapPin className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                                    <Input placeholder="5003 SW 168 Avenue, Miramar, FL 33027" className="pl-10 h-12" {...field} />
-                                </div>
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )} />
+                    
+                    <div className="space-y-4">
+                        <FormLabel className="text-xs font-bold uppercase tracking-widest text-primary">Office Address</FormLabel>
+                        <FormField control={form.control} name="addressStreet" render={({ field }) => (
+                            <FormItem><FormLabel className="text-[10px] font-black uppercase text-muted-foreground">Street Address</FormLabel><FormControl><div className="relative"><MapPin className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input placeholder="5003 SW 168 Avenue" className="pl-10" {...field} /></div></FormControl><FormMessage /></FormItem>
+                        )} />
+                        <div className="grid sm:grid-cols-3 gap-4">
+                            <FormField control={form.control} name="addressCity" render={({ field }) => (
+                                <FormItem><FormLabel className="text-[10px] font-black uppercase text-muted-foreground">City</FormLabel><FormControl><Input placeholder="Miramar" {...field} /></FormControl><FormMessage /></FormItem>
+                            )} />
+                            <FormField control={form.control} name="addressState" render={({ field }) => (
+                                <FormItem><FormLabel className="text-[10px] font-black uppercase text-muted-foreground">State</FormLabel><FormControl><Input placeholder="FL" {...field} /></FormControl><FormMessage /></FormItem>
+                            )} />
+                            <FormField control={form.control} name="addressZip" render={({ field }) => (
+                                <FormItem><FormLabel className="text-[10px] font-black uppercase text-muted-foreground">Zip Code</FormLabel><FormControl><Input placeholder="33027" {...field} /></FormControl><FormMessage /></FormItem>
+                            )} />
+                        </div>
+                    </div>
+
                     <div className="grid sm:grid-cols-2 gap-6">
                         <FormField control={form.control} name="email" render={({ field }) => (
                             <FormItem><FormLabel>Work Email</FormLabel><FormControl><Input type="email" placeholder="john@acme.com" {...field} /></FormControl><FormMessage /></FormItem>

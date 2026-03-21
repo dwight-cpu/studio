@@ -45,8 +45,23 @@ function getAutomaticConfig(categoryName: string) {
                 title: "1. Geospatial Anchor",
                 questions: [
                     { 
-                        name: "deploymentAddress", 
-                        label: "Full Physical Business Address for Regional Pinpointing?", 
+                        name: "addressStreet", 
+                        label: "Physical Street Address?", 
+                        type: "text"
+                    },
+                    { 
+                        name: "addressCity", 
+                        label: "City?", 
+                        type: "text"
+                    },
+                    { 
+                        name: "addressState", 
+                        label: "State?", 
+                        type: "text"
+                    },
+                    { 
+                        name: "addressZip", 
+                        label: "Zip Code?", 
                         type: "text"
                     },
                     { 

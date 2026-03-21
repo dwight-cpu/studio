@@ -25,8 +25,13 @@ import Image from 'next/image';
 const formSchema = z.object({
   firstName: z.string().min(2, "First name must be at least 2 characters."),
   lastName: z.string().min(2, "Last name must be at least 2 characters."),
+  title: z.string().min(1, "Professional title is required."),
   email: z.string().email("Please enter a valid email address."),
   phoneNumber: z.string().optional(),
+  addressStreet: z.string().min(5, "Street address is required."),
+  addressCity: z.string().min(2, "City is required."),
+  addressState: z.string().min(2, "State is required."),
+  addressZip: z.string().min(5, "Zip code is required."),
   subject: z.string().optional(),
   message: z.string().min(10, "Message must be at least 10 characters long."),
 });
@@ -55,8 +60,13 @@ export default function ContactPage() {
     defaultValues: {
       firstName: "",
       lastName: "",
+      title: "",
       email: "",
       phoneNumber: "",
+      addressStreet: "",
+      addressCity: "",
+      addressState: "",
+      addressZip: "",
       subject: "",
       message: "",
     },
@@ -166,17 +176,37 @@ export default function ContactPage() {
                                     <FormItem><FormLabel className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Last Name</FormLabel><FormControl><Input placeholder="Doe" {...field} /></FormControl><FormMessage /></FormItem>
                                 )} />
                             </div>
+                            <FormField control={form.control} name="title" render={({ field }) => (
+                                <FormItem><FormLabel className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Professional Title</FormLabel><FormControl><Input placeholder="e.g. IT Director" {...field} /></FormControl><FormMessage /></FormItem>
+                            )} />
                              <FormField control={form.control} name="email" render={({ field }) => (
                                 <FormItem><FormLabel className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Professional Email</FormLabel><FormControl><Input type="email" placeholder="you@company.com" {...field} /></FormControl><FormMessage /></FormItem>
                             )} />
-                            <div className="grid sm:grid-cols-2 gap-6">
-                                <FormField control={form.control} name="phoneNumber" render={({ field }) => (
-                                    <FormItem><FormLabel className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Phone Number</FormLabel><FormControl><Input type="tel" placeholder="(123) 456-7890" {...field} /></FormControl><FormMessage /></FormItem>
+                            <FormField control={form.control} name="phoneNumber" render={({ field }) => (
+                                <FormItem><FormLabel className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Phone Number</FormLabel><FormControl><Input type="tel" placeholder="(123) 456-7890" {...field} /></FormControl><FormMessage /></FormItem>
+                            )} />
+                            
+                            <div className="space-y-4">
+                                <FormLabel className="text-xs font-bold uppercase tracking-widest text-primary">Office Address</FormLabel>
+                                <FormField control={form.control} name="addressStreet" render={({ field }) => (
+                                    <FormItem><FormLabel className="text-[10px] font-black uppercase text-muted-foreground">Street Address</FormLabel><FormControl><Input placeholder="5003 SW 168 Avenue" {...field} /></FormControl><FormMessage /></FormItem>
                                 )} />
-                                <FormField control={form.control} name="subject" render={({ field }) => (
-                                    <FormItem><FormLabel className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Area of Interest</FormLabel><FormControl><Input placeholder="e.g. SD-WAN Deployment" {...field} /></FormControl><FormMessage /></FormItem>
-                                )} />
+                                <div className="grid sm:grid-cols-3 gap-4">
+                                    <FormField control={form.control} name="addressCity" render={({ field }) => (
+                                        <FormItem><FormLabel className="text-[10px] font-black uppercase text-muted-foreground">City</FormLabel><FormControl><Input placeholder="Miramar" {...field} /></FormControl><FormMessage /></FormItem>
+                                    )} />
+                                    <FormField control={form.control} name="addressState" render={({ field }) => (
+                                        <FormItem><FormLabel className="text-[10px] font-black uppercase text-muted-foreground">State</FormLabel><FormControl><Input placeholder="FL" {...field} /></FormControl><FormMessage /></FormItem>
+                                    )} />
+                                    <FormField control={form.control} name="addressZip" render={({ field }) => (
+                                        <FormItem><FormLabel className="text-[10px] font-black uppercase text-muted-foreground">Zip Code</FormLabel><FormControl><Input placeholder="33027" {...field} /></FormControl><FormMessage /></FormItem>
+                                    )} />
+                                </div>
                             </div>
+
+                            <FormField control={form.control} name="subject" render={({ field }) => (
+                                <FormItem><FormLabel className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Area of Interest</FormLabel><FormControl><Input placeholder="e.g. SD-WAN Deployment" {...field} /></FormControl><FormMessage /></FormItem>
+                            )} />
                             <FormField control={form.control} name="message" render={({ field }) => (
                                 <FormItem><FormLabel className="text-xs font-bold uppercase tracking-widest text-muted-foreground">How can we help?</FormLabel><FormControl><Textarea placeholder="Please describe your technical goals or specific challenges..." {...field} rows={5}/></FormControl><FormMessage /></FormItem>
                             )} />

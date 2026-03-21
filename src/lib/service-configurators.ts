@@ -14,7 +14,10 @@ export const configuratorData = {
         "id": "geospatial",
         "title": "1. Geospatial & Scale Anchor",
         "questions": [
-          { "name": "deploymentAddress", "label": "Full Physical Business Address for Deployment Area Pinpointing?", "type": "text" },
+          { "name": "addressStreet", "label": "Physical Street Address?", "type": "text" },
+          { "name": "addressCity", "label": "City?", "type": "text" },
+          { "name": "addressState", "label": "State?", "type": "text" },
+          { "name": "addressZip", "label": "Zip Code?", "type": "text" },
           { "name": "sites", "label": "Total estimated branch locations for this deployment phase?", "type": "slider", "min": 2, "max": 1000, "step": 1, "defaultValue": 25 },
           { "name": "globalPresence", "label": "Do you require international PoP (Point of Presence) optimization?", "type": "radio-group", "options": ["Domestic Only", "Regional / Continental", "Global Multilateral"], "defaultValue": "Domestic Only" }
         ]
@@ -65,7 +68,10 @@ export const configuratorData = {
         "id": "geospatial",
         "title": "1. Geospatial & User Anchor",
         "questions": [
-          { "name": "deploymentAddress", "label": "Primary Physical Business Location for Proximity Matching?", "type": "text" },
+          { "name": "addressStreet", "label": "Physical Street Address?", "type": "text" },
+          { "name": "addressCity", "label": "City?", "type": "text" },
+          { "name": "addressState", "label": "State?", "type": "text" },
+          { "name": "addressZip", "label": "Zip Code?", "type": "text" },
           { "name": "userScale", "label": "Total estimated protected user identities?", "type": "slider", "min": 10, "max": 5000, "step": 10, "defaultValue": 250 },
           { "name": "remoteWork", "label": "Percentage of workforce working remotely?", "type": "slider", "min": 0, "max": 100, "step": 5, "defaultValue": 50 }
         ]
@@ -76,7 +82,7 @@ export const configuratorData = {
         "questions": [
           { "name": "mustHaveFeatures", "label": "Mandatory security vectors?", "type": "checkbox-group", "options": ["ZTNA (Zero Trust)", "SWG (Secure Web Gateway)", "CASB (Cloud Broker)", "DLP (Data Loss Prevention)", "FWaaS (Firewall-as-a-Service)"] },
           { "name": "inspectEncrypted", "label": "Do you require SSL/TLS deep packet inspection?", "type": "radio-group", "options": ["Yes", "No"], "defaultValue": "Yes" },
-          { "name": "browserSecurity", "label": "Is Remote Browser Isolation (RBI) required?", "type": "radio-group", "options": ["Yes", "No"], "defaultValue": "No" }
+          { "name": "borderSecurity", "label": "Is Remote Browser Isolation (RBI) required?", "type": "radio-group", "options": ["Yes", "No"], "defaultValue": "No" }
         ]
       },
       {
@@ -116,7 +122,10 @@ export const configuratorData = {
         "id": "geospatial",
         "title": "1. Geospatial Anchor",
         "questions": [
-          { "name": "deploymentAddress", "label": "Target Office Address for Local PoP Pinpointing?", "type": "text" },
+          { "name": "addressStreet", "label": "Physical Street Address?", "type": "text" },
+          { "name": "addressCity", "label": "City?", "type": "text" },
+          { "name": "addressState", "label": "State?", "type": "text" },
+          { "name": "addressZip", "label": "Zip Code?", "type": "text" },
           { "name": "edgeRequirement", "label": "Is this a core hub or an edge deployment?", "type": "radio-group", "options": ["Core Data Center", "Edge Site", "Disaster Recovery Node"], "defaultValue": "Core Data Center" }
         ]
       },
@@ -167,7 +176,10 @@ export const configuratorData = {
         "id": "geospatial",
         "title": "1. Geospatial Anchor",
         "questions": [
-          { "name": "deploymentAddress", "label": "Physical Business Address for Installation Site?", "type": "text" },
+          { "name": "addressStreet", "label": "Physical Street Address?", "type": "text" },
+          { "name": "addressCity", "label": "City?", "type": "text" },
+          { "name": "addressState", "label": "State?", "type": "text" },
+          { "name": "addressZip", "label": "Zip Code?", "type": "text" },
           { "name": "siteType", "label": "Is this for a commercial office or a data center?", "type": "radio-group", "options": ["Commercial Office", "Data Center / Carrier Hotel", "Retail / Distributed"], "defaultValue": "Commercial Office" }
         ]
       },
@@ -218,7 +230,10 @@ export const configuratorData = {
         "id": "geospatial",
         "title": "1. Geospatial & Presence Anchor",
         "questions": [
-          { "name": "deploymentAddress", "label": "Primary Business Headquarters Physical Address?", "type": "text" },
+          { "name": "addressStreet", "label": "Physical Street Address?", "type": "text" },
+          { "name": "addressCity", "label": "City?", "type": "text" },
+          { "name": "addressState", "label": "State?", "type": "text" },
+          { "name": "addressZip", "label": "Zip Code?", "type": "text" },
           { "name": "userCount", "label": "Total anticipated phone users / seats?", "type": "slider", "min": 5, "max": 1000, "step": 5, "defaultValue": 100 },
           { "name": "localNumbers", "label": "Do you require local numbers in multiple countries?", "type": "radio-group", "options": ["Yes", "No"], "defaultValue": "No" }
         ]

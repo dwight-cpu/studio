@@ -1,4 +1,3 @@
-
 'use server';
 
 import { Resend } from 'resend';
@@ -10,6 +9,11 @@ const formSchema = z.object({
   firstName: z.string(),
   lastName: z.string(),
   email: z.string().email(),
+  title: z.string().optional(),
+  addressStreet: z.string().optional(),
+  addressCity: z.string().optional(),
+  addressState: z.string().optional(),
+  addressZip: z.string().optional(),
   phoneNumber: z.string().optional(),
   subject: z.string().optional(),
   message: z.string(),
@@ -35,8 +39,13 @@ export async function sendContactEmail(formData: ContactFormValues) {
             html: `
                 <p>You have received a new message from the Letnix contact form.</p>
                 <p><strong>Name:</strong> ${fullName}</p>
+                <p><strong>Title:</strong> ${formData.title || 'N/A'}</p>
                 <p><strong>Email:</strong> ${formData.email}</p>
                 <p><strong>Phone:</strong> ${formData.phoneNumber || 'N/A'}</p>
+                <p><strong>Address:</strong><br/>
+                   ${formData.addressStreet || 'N/A'}<br/>
+                   ${formData.addressCity || ''}, ${formData.addressState || ''} ${formData.addressZip || ''}
+                </p>
                 <p><strong>Subject:</strong> ${formData.subject || 'N/A'}</p>
                 <hr>
                 <p><strong>Message:</strong></p>

@@ -19,6 +19,10 @@ export type UserProfile = {
   companyName?: string;
   phoneNumber?: string;
   address?: string;
+  addressStreet?: string;
+  addressCity?: string;
+  addressState?: string;
+  addressZip?: string;
   skills?: string[];
   portfolio?: { title: string; description: string; imageUrl: string; imageHint: string; }[];
 }
