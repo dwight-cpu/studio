@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { DependencyList, createContext, useContext, ReactNode, useMemo, useState, useEffect } from 'react';
@@ -93,29 +92,30 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
     return () => unsubscribe();
   }, [auth, firestore]);
 
-  // 2. Global Ecosystem Metadata Singleton
+  // 2. Global Ecosystem Metadata Singleton - Streamlined state updates
   useEffect(() => {
     if (!firestore) return;
 
     // Fetch Nav, Categories, and Branding in parallel listeners
-    // We perform navigation filtering and sorting on the client side to avoid index requirements
     const navUnsub = onSnapshot(collection(firestore, 'navigationMenu'), (snap) => {
         const items = snap.docs
             .map(d => ({ ...d.data(), id: d.id } as NavigationItem))
-            .filter(item => item.isActive !== false) // Default to active if missing, but filter explicit false
+            .filter(item => item.isActive !== false)
             .sort((a, b) => (a.order || 0) - (b.order || 0));
         
         setMetadata(prev => ({ ...prev, navigationItems: items }));
     });
 
     const categoriesUnsub = onSnapshot(collection(firestore, 'dynamicCategories'), (snap) => {
-        setMetadata(prev => ({ ...prev, dynamicCategories: snap.docs.map(d => ({ ...d.data(), id: d.id })) }));
+        const items = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+        setMetadata(prev => ({ ...prev, dynamicCategories: items }));
     });
 
     const brandingUnsub = onSnapshot(collection(firestore, 'companies'), (snap) => {
+        const items = snap.docs.map(d => ({ ...d.data(), id: d.id })) as CompanyIdentity[];
         setMetadata(prev => ({ 
             ...prev, 
-            companyIdentities: snap.docs.map(d => ({ ...d.data(), id: d.id })) as CompanyIdentity[],
+            companyIdentities: items,
             isMetadataLoading: false 
         }));
     });

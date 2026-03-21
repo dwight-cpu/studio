@@ -44,7 +44,7 @@ type MatchFormValues = z.infer<typeof formSchema>;
 
 function RecommendationCard({ recommendation, onSelect, isSelected, selectionDisabled }: { recommendation: RecommendedService, onSelect: () => void, isSelected: boolean, selectionDisabled: boolean }) {
   const { matchScore, reason, ...service } = recommendation;
-  const cartItem: CartItem = {
+  const cartItem: CartItem = useMemo(() => ({
       id: service.id,
       name: service.title,
       provider: service.seller.name,
@@ -52,7 +52,8 @@ function RecommendationCard({ recommendation, onSelect, isSelected, selectionDis
       quantity: 1,
       logoPath: service.logoPath,
       logoHint: service.logoHint,
-  };
+  }), [service.id, service.title, service.seller.name, service.price, service.logoPath]);
+
   return (
     <Card className="flex flex-col h-full overflow-hidden hover:shadow-xl transition-all duration-300 border-border bg-white">
         <div className="relative h-44 w-full">
@@ -144,23 +145,23 @@ export default function MatchPage() {
   const { language } = useLanguage();
   const t = translations[language];
 
-  const categories = Object.keys(categoryDetails).sort();
+  const categories = useMemo(() => Object.keys(categoryDetails).sort(), []);
   
-  const keywordsByCategory = Object.entries(categoryDetails).reduce(
+  const keywordsByCategory = useMemo(() => Object.entries(categoryDetails).reduce(
     (acc, [category, details]) => {
       acc[category] = details.keywords;
       return acc;
     },
     {} as Record<string, string[]>
-  );
+  ), []);
 
-  const expertiseByCategory = Object.entries(categoryDetails).reduce(
+  const expertiseByCategory = useMemo(() => Object.entries(categoryDetails).reduce(
     (acc, [category, details]) => {
       acc[category] = details.expertise;
       return acc;
     },
     {} as Record<string, string[]>
-  );
+  ), []);
 
   const form = useForm<MatchFormValues>({
     resolver: zodResolver(formSchema),
@@ -179,8 +180,6 @@ export default function MatchPage() {
 
   async function onSubmit(values: MatchFormValues) {
     setError(null);
-    setRecommendations(null);
-    setIsExpanded(false);
     startTransition(async () => {
       const result = await findMatchingProviders(values);
       if (result.error) {
@@ -188,6 +187,7 @@ export default function MatchPage() {
       } else if (result.recommendations) {
         setRecommendations(result.recommendations);
         setStep(2);
+        setIsExpanded(false);
       }
     });
   }

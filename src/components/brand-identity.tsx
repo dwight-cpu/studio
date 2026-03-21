@@ -38,6 +38,8 @@ export function BrandIdentity({
     grayscale = false 
 }: BrandIdentityProps) {
     const [hasError, setHasError] = useState(false);
+    
+    // We compute these values immediately to ensure 0ms visual feedback
     const initials = getBrandInitials(name, 20);
     const brandGradient = getBrandColor(name);
 
@@ -66,11 +68,12 @@ export function BrandIdentity({
         );
     };
 
+    // If we have no URL or we've confirmed an error, show the high-fidelity CSS fallback immediately
     if (!logoUrl || hasError) {
         return renderFallback();
     }
 
-    // Standard high-fidelity corporate resolution
+    // Standard high-fidelity corporate resolution with Next.js optimization
     return (
         <div className={cn(
             "shrink-0 relative rounded-lg border bg-white shadow-sm overflow-hidden flex items-center justify-center", 

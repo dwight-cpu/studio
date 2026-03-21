@@ -55,7 +55,7 @@ function ServiceCard({
 }) {
     const { seller, title, price, priceModel, id, logoUrl, rating, reviews, features } = service;
 
-    const cartItem: CartItem = {
+    const cartItem: CartItem = useMemo(() => ({
         id: id,
         name: title,
         provider: seller.name,
@@ -63,7 +63,7 @@ function ServiceCard({
         quantity: 1,
         logoPath: service.logoPath,
         logoHint: `logo ${seller.name}`,
-    };
+    }), [id, title, seller.name, price, service.logoPath]);
 
     return (
         <motion.div layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="h-full">
@@ -153,7 +153,7 @@ export default function CommercePage() {
   const { language } = useLanguage();
   const t = translations[language];
   const { profile } = useUser();
-  const { companyIdentities, dynamicCategories, isMetadataLoading } = useMetadata();
+  const { companyIdentities, dynamicCategories } = useMetadata();
   const isAdmin = profile?.role === 'Admin';
   
   const [searchTerm, setSearchTerm] = useState(searchParams.get('q') || '');
@@ -184,10 +184,6 @@ export default function CommercePage() {
 
   const uniqueCategories = useMemo(() => ['all', ...Array.from(new Set(combinedCatalog.map(s => s.category)))].sort(), [combinedCatalog]);
 
-  /**
-   * Refined search logic with tokenized keyword matching.
-   * Scans Title, Description, Seller, Category, Features, and Keywords.
-   */
   const filteredServices = useMemo(() => {
     let final = combinedCatalog;
     if (debouncedSearchTerm) {
