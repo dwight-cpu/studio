@@ -1,3 +1,4 @@
+
 'use client';
 import { useState, useEffect, useMemo } from 'react';
 import {
@@ -18,7 +19,7 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Activity, MessageSquare, DollarSign, Loader2, Clock, TrendingUp, ShoppingCart, UserPlus, FileText, CheckCircle2, Download, ExternalLink, ShieldAlert, ArrowRight, BarChart3, Layers } from 'lucide-react';
+import { Activity, MessageSquare, DollarSign, Loader2, Clock, TrendingUp, ShoppingCart, UserPlus, FileText, CheckCircle2, Download, ExternalLink, ShieldAlert, ArrowRight, BarChart3, Layers, Target, ShieldCheck } from 'lucide-react';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, limit } from 'firebase/firestore';
 import Link from 'next/link';
@@ -29,6 +30,7 @@ import type { JobApplication, Transaction } from '@/lib/types';
 import { allTransactions } from '@/lib/data';
 import { Area, AreaChart, CartesianGrid, XAxis, Bar, BarChart, ResponsiveContainer } from "recharts";
 import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import { cn } from '@/lib/utils';
 
 const performanceData = [
   { month: "Jan", value: 4500 },
@@ -56,7 +58,7 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
-function UserDashboard({ user, isAdmin }: { user: FirebaseUser | null, isAdmin: boolean }) {
+function UserDashboard({ user, profile, isAdmin }: { user: FirebaseUser | null, profile: any, isAdmin: boolean }) {
   const { language } = useLanguage();
   const t = translations[language];
 
@@ -72,6 +74,8 @@ function UserDashboard({ user, isAdmin }: { user: FirebaseUser | null, isAdmin: 
 
   if (!user) return null;
 
+  const isBuyer = profile?.role === 'Buyer';
+
   return (
     <div className="flex flex-col gap-10 pb-24">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -79,14 +83,21 @@ function UserDashboard({ user, isAdmin }: { user: FirebaseUser | null, isAdmin: 
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight uppercase italic">{t.dashboard.welcome}, {user.displayName?.split(' ')[0] || 'User'}!</h1>
             <p className="text-muted-foreground text-sm sm:text-base font-medium">{t.dashboard.subtitle}</p>
         </div>
-        {isAdmin && (
-            <Button asChild variant="outline" className="h-12 border-primary/20 bg-primary/5 text-primary font-black uppercase tracking-widest text-[10px] px-6">
-                <Link href="/dashboard/admin/users">
-                    <ShieldAlert className="mr-2 h-4 w-4" />
-                    Enter Admin Command Center
-                </Link>
-            </Button>
-        )}
+        <div className="flex gap-3">
+            {isBuyer && (
+                <Badge variant="outline" className="h-12 border-primary/30 bg-primary/5 text-primary font-black uppercase tracking-[0.2em] px-6 rounded-xl gap-2">
+                    <ShieldCheck className="h-4 w-4" /> Authorized Buyer
+                </Badge>
+            )}
+            {isAdmin && (
+                <Button asChild variant="outline" className="h-12 border-primary/20 bg-primary/5 text-primary font-black uppercase tracking-widest text-[10px] px-6">
+                    <Link href="/dashboard/admin/users">
+                        <ShieldAlert className="mr-2 h-4 w-4" />
+                        Admin Command Center
+                    </Link>
+                </Button>
+            )}
+        </div>
       </div>
 
        <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3">
@@ -121,6 +132,54 @@ function UserDashboard({ user, isAdmin }: { user: FirebaseUser | null, isAdmin: 
               </CardContent>
           </Card>
        </div>
+
+       {/* Buyer-Specific Intelligence Section */}
+       {isBuyer && (
+           <Card className="border-2 border-primary/20 bg-primary/5 shadow-2xl overflow-hidden rounded-[2rem]">
+               <CardHeader className="bg-primary/10 px-8 py-6">
+                   <div className="flex items-center gap-4">
+                       <div className="bg-primary p-3 rounded-2xl shadow-lg">
+                           <Target className="h-6 w-6 text-white" />
+                       </div>
+                       <div>
+                           <CardTitle className="text-xl font-black uppercase italic tracking-tight">Buyer Intelligence Hub</CardTitle>
+                           <CardDescription className="font-bold text-[10px] uppercase tracking-widest text-primary/60">Restricted access profile: Active Procurement Stream</CardDescription>
+                       </div>
+                   </div>
+               </CardHeader>
+               <CardContent className="p-8">
+                   <div className="grid md:grid-cols-2 gap-8 items-center">
+                       <div className="space-y-6">
+                           <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">Active Lifecycle Mapping</h3>
+                           <div className="space-y-4">
+                               {[
+                                   { label: "Requirements Defined", status: "Completed", progress: 100 },
+                                   { label: "Provider Matching", status: "In Progress", progress: 65 },
+                                   { label: "Contract Anchoring", status: "Pending", progress: 0 }
+                               ].map((step, idx) => (
+                                   <div key={idx} className="space-y-2">
+                                       <div className="flex justify-between text-[10px] font-black uppercase">
+                                           <span>{step.label}</span>
+                                           <span className={cn(step.progress === 100 ? "text-green-500" : "text-primary")}>{step.status}</span>
+                                       </div>
+                                       <Progress value={step.progress} className="h-1.5" />
+                                   </div>
+                               ))}
+                           </div>
+                       </div>
+                       <div className="bg-white/50 backdrop-blur-sm p-6 rounded-3xl border border-primary/10 shadow-inner space-y-4">
+                           <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">Procurement Strategy</h3>
+                           <p className="text-sm font-semibold leading-relaxed italic text-foreground/80">
+                               "Your current procurement velocity is 12% higher than last quarter. We recommend initializing a technical discovery session for SD-WAN expansion based on your recent activity."
+                           </p>
+                           <Button asChild size="sm" className="w-full font-black uppercase tracking-widest text-[10px] h-10 rounded-xl shadow-lg">
+                               <Link href="/match">Launch New Discovery Session <ArrowRight className="ml-2 h-3 w-3" /></Link>
+                           </Button>
+                       </div>
+                   </div>
+               </CardContent>
+           </Card>
+       )}
 
        {/* Performance Intelligence Section */}
        <div className="grid gap-6 lg:grid-cols-12">
@@ -256,5 +315,5 @@ export default function DashboardPage() {
 
   const isAdmin = profile?.role === 'Admin' || user?.email === 'dwight@volicron.com';
 
-  return <UserDashboard user={user} isAdmin={isAdmin} />;
+  return <UserDashboard user={user} profile={profile} isAdmin={isAdmin} />;
 }

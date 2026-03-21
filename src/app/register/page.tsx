@@ -9,7 +9,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDes
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
-import { UserPlus, Loader, Eye, EyeOff, Building, User, Lock, ShieldCheck } from 'lucide-react';
+import { UserPlus, Loader, Eye, EyeOff, Building, User, Lock, ShieldCheck, MapPin } from 'lucide-react';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
@@ -32,7 +32,7 @@ const formSchema = z.object({
   email: z.string().email("Please enter a valid email address."),
   companyName: z.string().min(2, "Company name must be at least 2 characters."),
   phoneNumber: z.string().optional(),
-  address: z.string().optional(),
+  address: z.string().min(5, "Physical office address is required for verification."),
   password: z.string().min(8, "Password must be at least 8 characters."),
   confirmPassword: z.string().min(8, "Password must be at least 8 characters."),
   terms: z.literal(true, {
@@ -100,7 +100,7 @@ export default function RegisterPage() {
             title: values.title,
             companyName: values.companyName,
             phoneNumber: values.phoneNumber || undefined,
-            address: values.address || undefined,
+            address: values.address,
         };
 
         // 3. Create Firestore Profile
@@ -212,6 +212,18 @@ export default function RegisterPage() {
                     <FormField control={form.control} name="companyName" render={({ field }) => (
                         <FormItem><FormLabel>Company Name</FormLabel><FormControl><Input placeholder="Acme Technologies" {...field} /></FormControl><FormMessage /></FormItem>
                     )} />
+                    <FormField control={form.control} name="address" render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Office Address</FormLabel>
+                            <FormControl>
+                                <div className="relative">
+                                    <MapPin className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                                    <Input placeholder="5003 SW 168 Avenue, Miramar, FL 33027" className="pl-10 h-12" {...field} />
+                                </div>
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )} />
                     <div className="grid sm:grid-cols-2 gap-6">
                         <FormField control={form.control} name="email" render={({ field }) => (
                             <FormItem><FormLabel>Work Email</FormLabel><FormControl><Input type="email" placeholder="john@acme.com" {...field} /></FormControl><FormMessage /></FormItem>
@@ -256,7 +268,7 @@ export default function RegisterPage() {
                 )} />
 
                 <Button type="submit" className="w-full h-14 text-base font-black uppercase tracking-widest" disabled={isSubmitting}>
-                  {isSubmitting ? <Loader className="mr-2 h-5 w-5 animate-spin" /> : <><UserPlus className="mr-2 h-5 w-5" /> Create Account</>}
+                  {isSubmitting ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : <><UserPlus className="mr-2 h-5 w-5" /> Create Account</>}
                 </Button>
               </form>
             </Form>
