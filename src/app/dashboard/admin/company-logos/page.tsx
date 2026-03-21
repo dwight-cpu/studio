@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { Building, Image as ImageIcon, UploadCloud, Loader2, Trash2, ShieldAlert, CheckCircle2, AlertCircle, RefreshCcw, ShieldCheck, Link as LinkIcon, Sparkles, X, Search } from 'lucide-react';
+import { Building, Image as ImageIcon, UploadCloud, Loader2, Trash2, ShieldAlert, CheckCircle2, AlertCircle, RefreshCcw, ShieldCheck, Link as LinkIcon, Sparkles, X, Search, PlusCircle } from 'lucide-react';
 import { allGeneratedServices, slugify } from '@/lib/providers';
 import Image from 'next/image';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
@@ -16,6 +16,7 @@ import { doc, setDoc, deleteDoc, serverTimestamp, collection } from 'firebase/fi
 import { cn } from '@/lib/utils';
 import { BrandIdentity } from '@/components/brand-identity';
 import type { CompanyIdentity } from '@/lib/types';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'];
 
@@ -139,7 +140,6 @@ function ProviderIdentityManager({ provider }: { provider: Provider }) {
                 <BrandIdentity 
                     name={provider.name} 
                     logoUrl={urlInput || undefined} 
-                    logoPath={!urlInput ? provider.logoPath : undefined} 
                     size="md" 
                     className="h-20 w-32 shadow-2xl ring-1 ring-white/5" 
                 />
@@ -202,8 +202,10 @@ export default function CompanyLogosPage() {
     const firestore = useFirestore();
     const [isVerifying, setIsVerifying] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
+    const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+    const [newCompanyName, setNewCompanyName] = useState('');
 
-    // Fetch dynamic categories to ensure manually added companies (like "Ping") propagate here
+    // Fetch dynamic categories to ensure manually added companies propagate here
     const dynamicTaxonomyQuery = useMemoFirebase(() => (firestore ? collection(firestore, 'dynamicCategories') : null), [firestore]);
     const { data: dynamicTaxonomy } = useCollection<{ name: string, companies: string | string[] }>(dynamicTaxonomyQuery);
 
@@ -258,13 +260,27 @@ export default function CompanyLogosPage() {
         if (!user) return;
         setIsVerifying(true);
         try {
-            // Atomic refresh of the ID token to sync claims in background
             await user.getIdToken(true);
             toast({ title: "Session Verified", description: "Identity registry synced successfully." });
         } catch (e) {
             toast({ variant: 'destructive', title: "Verification Failed" });
         }
         setIsVerifying(false);
+    }
+
+    const handleAddManualIdentity = async () => {
+        if (!newCompanyName.trim() || !firestore) return;
+        const id = slugify(newCompanyName);
+        const docRef = doc(firestore, 'companies', id);
+        
+        try {
+            await setDoc(docRef, { id, name: newCompanyName, updatedAt: serverTimestamp() }, { merge: true });
+            toast({ title: 'Identity Created', description: `Registered ${newCompanyName} in the ecosystem ledger.` });
+            setNewCompanyName('');
+            setIsAddDialogOpen(false);
+        } catch (e) {
+            toast({ variant: 'destructive', title: 'Creation Failed' });
+        }
     }
 
     return (
@@ -277,7 +293,7 @@ export default function CompanyLogosPage() {
                     <div>
                         <h1 className="text-3xl font-black tracking-tight uppercase italic leading-none mb-1">Identity Hub</h1>
                         <p className="text-muted-foreground text-sm font-semibold tracking-wide">
-                            Centralized management of ecosystem partner branding and high-fidelity visual assets.
+                            Centralized management of ecosystem partner branding and visual assets.
                         </p>
                     </div>
                 </div>
@@ -291,9 +307,12 @@ export default function CompanyLogosPage() {
                             className="pl-9 h-11 w-full md:w-64 bg-white shadow-sm font-bold uppercase text-[10px] tracking-widest"
                         />
                     </div>
-                    <Button variant="outline" onClick={handleVerifySession} disabled={isVerifying} className="font-black uppercase tracking-widest text-[10px] h-11 px-6 border-primary/20 bg-primary/5 text-primary">
+                    <Button variant="outline" onClick={() => setIsAddDialogOpen(true)} className="font-black uppercase tracking-widest text-[10px] h-11 px-6 border-primary/20 bg-primary/5 text-primary">
+                        <PlusCircle className="mr-2 h-4 w-4" /> Add Identity
+                    </Button>
+                    <Button variant="outline" onClick={handleVerifySession} disabled={isVerifying} className="hidden sm:flex font-black uppercase tracking-widest text-[10px] h-11 px-6 border-primary/20 bg-primary/5 text-primary">
                         {isVerifying ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />}
-                        Sync Identity Session
+                        Sync Session
                     </Button>
                 </div>
             </div>
@@ -308,6 +327,33 @@ export default function CompanyLogosPage() {
                     </div>
                 )}
             </div>
+
+            <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+                <DialogContent className="max-w-md rounded-[2rem]">
+                    <DialogHeader>
+                        <DialogTitle className="uppercase italic font-black text-xl">Register Manual Identity</DialogTitle>
+                        <DialogDescription className="text-[10px] font-bold uppercase tracking-widest">
+                            Create a placeholder in the ledger for a company not yet in the service catalog.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="space-y-4 pt-4">
+                        <div className="space-y-2">
+                            <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Company Legal Name</Label>
+                            <Input 
+                                placeholder="e.g. Acme Corporation" 
+                                value={newCompanyName} 
+                                onChange={(e) => setNewCompanyName(e.target.value)}
+                                className="h-12 bg-muted/20 border-none ring-1 ring-white/10 font-bold"
+                            />
+                        </div>
+                        <DialogFooter className="pt-4">
+                            <Button onClick={handleAddManualIdentity} disabled={!newCompanyName.trim()} className="w-full h-12 font-black uppercase tracking-widest text-[10px] shadow-xl shadow-primary/20">
+                                Register Identity intent
+                            </Button>
+                        </DialogFooter>
+                    </div>
+                </DialogContent>
+            </Dialog>
         </div>
     )
 }

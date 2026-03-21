@@ -35,7 +35,6 @@ const demoMapping: Record<string, string> = {
 /**
  * Generates a professional logo URL based on the company domain.
  * Hardened with case-insensitive matching and specific domain overrides for elite partners.
- * Optimized for IBM and CrowdStrike high-fidelity resolution.
  */
 export const getCompanyLogoUrl = (name: string) => {
     const domainMap: Record<string, string> = {

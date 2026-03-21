@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { getBrandColor, getBrandInitials } from '@/lib/brand-utils';
 import Image from 'next/image';
@@ -41,6 +41,11 @@ export function BrandIdentity({
     // Immediate compute for zero-latency feedback
     const initials = getBrandInitials(name, 20);
     const brandGradient = getBrandColor(name);
+
+    // Reset error state if logoUrl changes (e.g. during admin edit)
+    useEffect(() => {
+        setHasError(false);
+    }, [logoUrl]);
 
     const renderFallback = () => {
         const getFontSizeClass = () => {
