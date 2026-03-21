@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useTransition } from 'react';
@@ -25,6 +24,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Badge } from './ui/badge';
 import { BrandIdentity } from './brand-identity';
 import { cn } from '@/lib/utils';
+import { motion } from 'framer-motion';
 
 // Types from the JSON structure
 type Question = {
