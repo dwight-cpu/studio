@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useTransition, useMemo } from 'react';
-import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useUser, useFirestore, useCollection, useMemoFirebase, useMetadata } from '@/firebase';
 import { collection, query, orderBy, addDoc, serverTimestamp, where, doc, setDoc, limit, updateDoc, getDocs } from 'firebase/firestore';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -22,6 +22,7 @@ import { allGeneratedServices, slugify } from '@/lib/providers';
 
 export default function MessagesPage() {
     const { user, profile, isUserLoading } = useUser();
+    const { companyIdentities } = useMetadata();
     const firestore = useFirestore();
     const { toast } = useToast();
     const searchParams = useSearchParams();
@@ -37,6 +38,15 @@ export default function MessagesPage() {
     const scrollAreaRef = useRef<HTMLDivElement>(null);
 
     const isAdmin = profile?.role === 'Admin' || user?.email === 'dwight@volicron.com';
+
+    // Map custom identities for high-fidelity logo resolution
+    const identityMap = useMemo(() => {
+        const map = new Map<string, string>();
+        companyIdentities?.forEach(id => {
+            if (id.customLogoUrl) map.set(id.id, id.customLogoUrl);
+        });
+        return map;
+    }, [companyIdentities]);
 
     // Filtered services for the internal consult dialog
     const filteredServicesForConsult = useMemo(() => {
@@ -275,7 +285,12 @@ export default function MessagesPage() {
                                                         onClick={() => handleStartConsultFromDialog(svc)}
                                                         className="flex items-center gap-4 p-4 rounded-2xl bg-muted/20 border border-transparent hover:border-primary/20 hover:bg-primary/5 transition-all text-left group"
                                                     >
-                                                        <BrandIdentity name={svc.seller.name} logoPath={svc.logoPath} logoUrl={svc.logoUrl} size="xs" className="h-10 w-14 rounded-lg shadow-md shrink-0" />
+                                                        <BrandIdentity 
+                                                            name={svc.seller.name} 
+                                                            logoUrl={identityMap.get(slugify(svc.seller.name)) || svc.logoUrl} 
+                                                            size="xs" 
+                                                            className="h-10 w-14 rounded-lg shadow-md shrink-0" 
+                                                        />
                                                         <div className="flex-1 min-w-0">
                                                             <p className="text-xs font-black uppercase truncate group-hover:text-primary transition-colors">{svc.title}</p>
                                                             <p className="text-[9px] font-bold uppercase text-muted-foreground/60 tracking-widest mt-1">{svc.category} • {svc.seller.name}</p>
@@ -302,6 +317,7 @@ export default function MessagesPage() {
                                 const isActive = selectedConversationId === convo.id;
                                 const partnerId = convo.participants.find(p => p !== user?.uid);
                                 const partnerName = convo.participantNames?.[partnerId!] || 'System';
+                                const providerLogo = identityMap.get(slugify(partnerName)) || convo.context?.providerLogo;
                                 return (
                                     <button 
                                         key={convo.id} 
@@ -313,9 +329,13 @@ export default function MessagesPage() {
                                     >
                                         <div className="flex items-center gap-3 mb-2">
                                             <div className="relative">
-                                                <div className="h-8 w-8 rounded-full bg-muted border-2 border-white flex items-center justify-center font-bold text-[10px]">
-                                                    {partnerName.substring(0, 1)}
-                                                </div>
+                                                {providerLogo ? (
+                                                    <BrandIdentity name={partnerName} logoUrl={providerLogo} size="xs" className="h-8 w-8 rounded-full border-2 border-white shadow-sm shrink-0" />
+                                                ) : (
+                                                    <div className="h-8 w-8 rounded-full bg-muted border-2 border-white flex items-center justify-center font-bold text-[10px]">
+                                                        {partnerName.substring(0, 1)}
+                                                    </div>
+                                                )}
                                                 <div className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 bg-green-500 rounded-full border-2 border-white" />
                                             </div>
                                             <div className="flex-1 min-w-0">
@@ -349,9 +369,12 @@ export default function MessagesPage() {
                                         <div className="flex items-center gap-4 min-w-0">
                                             <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setMobileView('list')}><ArrowLeft className="h-5 w-5" /></Button>
                                             <div className="flex items-center gap-4 min-w-0">
-                                                {selectedConvo?.context?.providerLogo && (
-                                                    <BrandIdentity name={otherName} logoUrl={selectedConvo.context.providerLogo} size="xs" className="h-10 w-14 rounded-lg shadow-md shrink-0" />
-                                                )}
+                                                <BrandIdentity 
+                                                    name={otherName} 
+                                                    logoUrl={identityMap.get(slugify(otherName)) || selectedConvo?.context?.providerLogo} 
+                                                    size="xs" 
+                                                    className="h-10 w-14 rounded-lg shadow-md shrink-0" 
+                                                />
                                                 <div className="min-w-0">
                                                     <CardTitle className="text-base font-black uppercase italic tracking-tight flex items-center gap-2 truncate">
                                                         {selectedConvo?.context?.serviceTitle || otherName}
