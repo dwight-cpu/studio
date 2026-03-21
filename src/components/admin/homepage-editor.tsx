@@ -1386,7 +1386,7 @@ function InvestorManager() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!firestore || !confirm('Permanently purge this financial record?')) return;
+    if (!firestore || !confirm('Permanently remove this financial record?')) return;
     const docRef = doc(firestore, 'investorReports', id);
     deleteDoc(docRef)
         .then(() => toast({ title: 'Record Purged' }))
