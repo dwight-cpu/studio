@@ -4,15 +4,17 @@ import React, { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { getBrandColor, getBrandInitials } from '@/lib/brand-utils';
 import Image from 'next/image';
+import { useStorageUrl } from '@/hooks/use-storage-url';
 
 /**
  * High-performance Branding Component with Visual Resilience.
  * PRIORITIZES: Immediate rendering from props to achieve <0.1s navigation.
- * FALLBACK: Automatically detects broken image loads and falls back to initials/gradient.
+ * FALLBACK: Supports both direct logoUrl and Firebase Storage logoPath.
  */
 interface BrandIdentityProps {
     name: string;
     logoUrl?: string; 
+    logoPath?: string;
     size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'custom';
     className?: string;
     fallbackClassName?: string;
@@ -31,6 +33,7 @@ const sizeMap = {
 export function BrandIdentity({ 
     name, 
     logoUrl, 
+    logoPath,
     size = 'md', 
     className, 
     fallbackClassName, 
@@ -38,14 +41,20 @@ export function BrandIdentity({
 }: BrandIdentityProps) {
     const [hasError, setHasError] = useState(false);
     
+    // Attempt to resolve storage path if provided
+    const { url: storageUrl } = useStorageUrl(logoPath);
+    
+    // Priority: Custom Prop URL > Resolved Storage URL
+    const activeUrl = logoUrl || storageUrl;
+
     // Immediate compute for zero-latency feedback
     const initials = getBrandInitials(name, 20);
     const brandGradient = getBrandColor(name);
 
-    // Reset error state if logoUrl changes (e.g. during admin edit)
+    // Reset error state if the URL changes
     useEffect(() => {
         setHasError(false);
-    }, [logoUrl]);
+    }, [activeUrl]);
 
     const renderFallback = () => {
         const getFontSizeClass = () => {
@@ -72,7 +81,7 @@ export function BrandIdentity({
         );
     };
 
-    if (!logoUrl || hasError) {
+    if (!activeUrl || hasError) {
         return renderFallback();
     }
 
@@ -83,7 +92,7 @@ export function BrandIdentity({
             className
         )}>
             <Image 
-                src={logoUrl} 
+                src={activeUrl} 
                 alt={name} 
                 fill
                 unoptimized
