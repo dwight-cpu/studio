@@ -103,13 +103,22 @@
   }
 }
 
-/* Custom Mobile Navigation Styles */
+/* Custom Mobile Navigation & Interface Stability */
 .mobile-nav-active {
   @apply text-primary !important;
 }
 
 .mobile-nav-active svg {
   @apply text-primary fill-primary/10 !important;
+}
+
+/* PRODUCTION: Mobile Safe-Area Offsets */
+.fixed-bottom-safe {
+    padding-bottom: max(env(safe-area-inset-bottom), 12px);
+}
+
+.messenger-input-container {
+    padding-bottom: max(env(safe-area-inset-bottom), 24px);
 }
 
 /* Smooth Scrolling */

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useDeferredValue } from "react";
 import Image from "next/image";
 import Link from 'next/link';
 import {
@@ -74,6 +74,7 @@ function ServiceCard({
                         size="icon" 
                         className="absolute top-2 right-2 z-10 h-8 w-8 rounded-full opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
                         onClick={(e) => { e.preventDefault(); onEditLogo(service); }}
+                        aria-label={`Edit ${seller.name} logo`}
                     >
                         <Edit className="h-3.5 w-3.5" />
                     </Button>
@@ -157,7 +158,8 @@ export default function CommercePage() {
   const isAdmin = profile?.role === 'Admin';
   
   const [searchTerm, setSearchTerm] = useState(searchParams.get('q') || '');
-  const [debouncedSearchTerm] = useDebounce(searchTerm, 300);
+  const deferredSearchTerm = useDeferredValue(searchTerm);
+  
   const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || 'all');
   const [sortBy, setSortBy] = useState('rating-desc');
   const [selectedServices, setSelectedServices] = useState<Service[]>([]);
@@ -186,8 +188,8 @@ export default function CommercePage() {
 
   const filteredServices = useMemo(() => {
     let final = combinedCatalog;
-    if (debouncedSearchTerm) {
-        const queryStr = debouncedSearchTerm.toLowerCase();
+    if (deferredSearchTerm) {
+        const queryStr = deferredSearchTerm.toLowerCase();
         const tokens = queryStr.split(/\s+/).filter(t => t.length > 1);
         
         final = final.filter(s => {
@@ -210,7 +212,7 @@ export default function CommercePage() {
         if (sortBy === 'price-desc') return b.price - a.price;
         return b.rating - a.rating;
     });
-  }, [combinedCatalog, debouncedSearchTerm, selectedCategory, sortBy]);
+  }, [combinedCatalog, deferredSearchTerm, selectedCategory, sortBy]);
 
   const groupedServices = useMemo(() => {
     const groups: Record<string, Service[]> = {};
@@ -219,12 +221,12 @@ export default function CommercePage() {
   }, [filteredServices]);
 
   useEffect(() => { 
-    if (debouncedSearchTerm || (selectedCategory !== 'all' && selectedCategory !== '')) {
+    if (deferredSearchTerm || (selectedCategory !== 'all' && selectedCategory !== '')) {
         setExpandedCategories(groupedServices.map(([name]) => name)); 
     } else {
         setExpandedCategories(groupedServices.slice(0, 8).map(([name]) => name));
     }
-  }, [groupedServices, selectedCategory, debouncedSearchTerm]);
+  }, [groupedServices, selectedCategory, deferredSearchTerm]);
 
   const allCategoriesList = useMemo(() => uniqueCategories.filter(c => c !== 'all').map(name => ({ name, slug: slugify(name) })), [uniqueCategories]);
 
@@ -263,7 +265,7 @@ export default function CommercePage() {
                         </Button>
                         <div className="w-[320px]">
                             <Select onValueChange={(slug) => router.push(`/configure/${slug}`)}>
-                                <SelectTrigger className="h-14 px-8 gap-3 border-border bg-white hover:bg-muted font-black uppercase tracking-widest text-[11px] shadow-lg rounded-2xl">
+                                <SelectTrigger className="h-14 px-8 gap-3 border-border bg-white hover:bg-muted font-black uppercase tracking-widest text-[11px] shadow-lg rounded-2xl" aria-label="Select domain wizard">
                                     <div className="flex items-center gap-2"><SlidersHorizontal className="h-4 w-4 text-primary" /> {t.buttons.launchWizard}</div>
                                 </SelectTrigger>
                                 <SelectContent className="max-h-[400px]">
@@ -278,7 +280,7 @@ export default function CommercePage() {
                 <div className="relative h-48 md:h-full w-full md:col-span-5 opacity-40 md:opacity-100 md:border-l-2 border-border overflow-hidden">
                     <Image 
                         src="https://images.unsplash.com/photo-1556740738-b6a63e27c4df?q=80&w=1470&auto=format&fit=crop" 
-                        alt="IT" 
+                        alt="IT Procurement Interface" 
                         fill 
                         className="object-cover" 
                         priority
@@ -299,11 +301,13 @@ export default function CommercePage() {
                             className="pl-12 h-14 border-border bg-muted/20 focus-visible:ring-primary text-base font-bold rounded-xl pr-12" 
                             value={searchTerm} 
                             onChange={(e) => setSearchTerm(e.target.value)} 
+                            aria-label="Search Marketplace"
                         />
                         {searchTerm && (
                             <button 
                                 onClick={() => setSearchTerm('')} 
                                 className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary p-1"
+                                aria-label="Clear search"
                             >
                                 <X className="h-4 w-4" />
                             </button>
@@ -311,7 +315,7 @@ export default function CommercePage() {
                     </div>
                     <div className="flex items-center gap-3 w-full lg:col-span-6">
                         <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                            <SelectTrigger className="h-14 w-full text-[11px] font-black uppercase tracking-widest bg-muted/20 border-border shadow-sm rounded-xl">
+                            <SelectTrigger className="h-14 w-full text-[11px] font-black uppercase tracking-widest bg-muted/20 border-border shadow-sm rounded-xl" aria-label="Filter by Category">
                                 <div className="flex items-center gap-2"><Filter className="h-4 w-4 opacity-50" /><SelectValue placeholder="All Categories" /></div>
                             </SelectTrigger>
                             <SelectContent className="max-h-[400px]">
@@ -322,7 +326,7 @@ export default function CommercePage() {
                             </SelectContent>
                         </Select>
                         <Select value={sortBy} onValueChange={setSortBy}>
-                            <SelectTrigger className="h-14 w-full text-[11px] font-black uppercase tracking-widest bg-muted/20 border-border shadow-sm rounded-xl">
+                            <SelectTrigger className="h-14 w-full text-[11px] font-black uppercase tracking-widest bg-muted/20 border-border shadow-sm rounded-xl" aria-label="Sort options">
                                 <SelectValue placeholder={t.marketplace.sortBy} />
                             </SelectTrigger>
                             <SelectContent className="rounded-xl">

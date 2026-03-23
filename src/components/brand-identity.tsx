@@ -7,9 +7,9 @@ import Image from 'next/image';
 import { useStorageUrl } from '@/hooks/use-storage-url';
 
 /**
- * High-performance Branding Component with Visual Resilience.
- * PRIORITIZES: Immediate rendering from props to achieve <0.1s navigation.
- * FALLBACK: Supports both direct logoUrl and Firebase Storage logoPath.
+ * Production-Grade Branding Component with Double-Buffered Rendering.
+ * PRIORITIZES: Immediate rendering of brand-calibrated fallback to achieve <0.1s response.
+ * STRATEGY: Renders the logo in the background and swaps only after successful load.
  */
 interface BrandIdentityProps {
     name: string;
@@ -39,20 +39,17 @@ export function BrandIdentity({
     fallbackClassName, 
     grayscale = false 
 }: BrandIdentityProps) {
+    const [isLoaded, setIsLoaded] = useState(false);
     const [hasError, setHasError] = useState(false);
     
-    // Attempt to resolve storage path if provided
     const { url: storageUrl } = useStorageUrl(logoPath);
-    
-    // Priority: Custom Prop URL > Resolved Storage URL
     const activeUrl = logoUrl || storageUrl;
 
-    // Immediate compute for zero-latency feedback
     const initials = getBrandInitials(name, 20);
     const brandGradient = getBrandColor(name);
 
-    // Reset error state if the URL changes
     useEffect(() => {
+        setIsLoaded(false);
         setHasError(false);
     }, [activeUrl]);
 
@@ -66,24 +63,21 @@ export function BrandIdentity({
         return (
             <div 
                 className={cn(
-                    "flex items-center justify-center rounded-lg border font-black text-white text-center uppercase p-1 leading-none shadow-lg ring-1 ring-inset ring-white/10 overflow-hidden shrink-0", 
+                    "flex items-center justify-center rounded-lg border font-black text-white text-center uppercase p-1 leading-none shadow-lg ring-1 ring-inset ring-white/10 overflow-hidden shrink-0 transition-opacity duration-300", 
                     sizeMap[size],
                     getFontSizeClass(),
                     className,
-                    fallbackClassName
+                    fallbackClassName,
+                    isLoaded ? "opacity-0 absolute inset-0" : "opacity-100"
                 )}
                 style={{ background: brandGradient }}
                 role="img"
-                aria-label={`${name} identity`}
+                aria-label={`${name} identity placeholder`}
             >
                 <span className="drop-shadow-md break-all px-0.5 tracking-tighter">{initials}</span>
             </div>
         );
     };
-
-    if (!activeUrl || hasError) {
-        return renderFallback();
-    }
 
     return (
         <div className={cn(
@@ -91,17 +85,26 @@ export function BrandIdentity({
             sizeMap[size], 
             className
         )}>
-            <Image 
-                src={activeUrl} 
-                alt={name} 
-                fill
-                unoptimized
-                onError={() => setHasError(true)}
-                className={cn(
-                    "object-contain p-1 transition-all duration-500",
-                    grayscale ? "filter grayscale group-hover:grayscale-0" : ""
-                )}
-            />
+            {renderFallback()}
+            {activeUrl && !hasError && (
+                <div className={cn(
+                    "relative w-full h-full transition-opacity duration-500",
+                    isLoaded ? "opacity-100" : "opacity-0"
+                )}>
+                    <Image 
+                        src={activeUrl} 
+                        alt={`${name} corporate logo`} 
+                        fill
+                        unoptimized
+                        onLoad={() => setIsLoaded(true)}
+                        onError={() => setHasError(true)}
+                        className={cn(
+                            "object-contain p-1",
+                            grayscale ? "filter grayscale group-hover:grayscale-0" : ""
+                        )}
+                    />
+                </div>
+            )}
         </div>
     );
 }

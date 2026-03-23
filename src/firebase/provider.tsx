@@ -47,6 +47,10 @@ export interface FirebaseServicesAndUser extends FirebaseContextState {
 
 export const FirebaseContext = createContext<FirebaseContextState | undefined>(undefined);
 
+/**
+ * Production-Grade Firebase Provider.
+ * Optimized metadata handling to prevent initial session hydration popping.
+ */
 export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
   children,
   firebaseApp,
@@ -92,31 +96,52 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
     return () => unsubscribe();
   }, [auth, firestore]);
 
-  // 2. Global Ecosystem Metadata Singleton - Hardened against hydration flicker
+  // 2. Consolidated Global Ecosystem Metadata - Prevents UI Popping during hydration
   useEffect(() => {
     if (!firestore) return;
 
+    const metadataState = {
+        nav: [] as NavigationItem[],
+        cats: [] as any[],
+        brands: [] as CompanyIdentity[],
+        loadingCount: 3
+    };
+
+    const maybeFinishLoading = () => {
+        metadataState.loadingCount--;
+        if (metadataState.loadingCount <= 0) {
+            setMetadata({
+                navigationItems: metadataState.nav,
+                dynamicCategories: metadataState.cats,
+                companyIdentities: metadataState.brands,
+                isMetadataLoading: false
+            });
+        } else {
+            setMetadata(prev => ({
+                ...prev,
+                navigationItems: metadataState.nav.length > 0 ? metadataState.nav : prev.navigationItems,
+                dynamicCategories: metadataState.cats.length > 0 ? metadataState.cats : prev.dynamicCategories,
+                companyIdentities: metadataState.brands.length > 0 ? metadataState.brands : prev.companyIdentities,
+            }));
+        }
+    };
+
     const navUnsub = onSnapshot(collection(firestore, 'navigationMenu'), (snap) => {
-        const items = snap.docs
+        metadataState.nav = snap.docs
             .map(d => ({ ...d.data(), id: d.id } as NavigationItem))
             .filter(item => item.isActive !== false)
             .sort((a, b) => (a.order || 0) - (b.order || 0));
-        
-        setMetadata(prev => ({ ...prev, navigationItems: items }));
+        maybeFinishLoading();
     });
 
     const categoriesUnsub = onSnapshot(collection(firestore, 'dynamicCategories'), (snap) => {
-        const items = snap.docs.map(d => ({ ...d.data(), id: d.id }));
-        setMetadata(prev => ({ ...prev, dynamicCategories: items }));
+        metadataState.cats = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+        maybeFinishLoading();
     });
 
     const brandingUnsub = onSnapshot(collection(firestore, 'companies'), (snap) => {
-        const items = snap.docs.map(d => ({ ...d.data(), id: d.id })) as CompanyIdentity[];
-        setMetadata(prev => ({ 
-            ...prev, 
-            companyIdentities: items,
-            isMetadataLoading: false 
-        }));
+        metadataState.brands = snap.docs.map(d => ({ ...d.data(), id: d.id })) as CompanyIdentity[];
+        maybeFinishLoading();
     });
 
     return () => {

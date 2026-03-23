@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useRef, useEffect, useTransition } from 'react';
@@ -33,6 +32,7 @@ function ToolButton({ toolRequest, onAction }: { toolRequest: any; onAction: (ur
         size="sm"
         className="mt-2 h-auto py-2.5 px-4 text-left justify-start whitespace-normal break-words w-full border-primary/20 hover:bg-primary/5 hover:text-primary transition-all"
         onClick={() => onAction(toolRequest.input.url)}
+        aria-label={`Navigate to ${toolRequest.input.description}`}
       >
         <span className="flex-1 font-bold text-[11px] uppercase tracking-tight leading-tight">{toolRequest.input.description}</span>
         <ArrowRight className="ml-2 h-3.5 w-3.5 shrink-0 opacity-50" />
@@ -48,6 +48,7 @@ function ToolButton({ toolRequest, onAction }: { toolRequest: any; onAction: (ur
           size="sm"
           className="mt-2 h-auto py-2.5 px-4 text-left justify-start whitespace-normal break-words w-full font-bold uppercase tracking-widest text-[10px] shadow-lg shadow-primary/20"
           onClick={() => onAction(serviceUrl)}
+          aria-label="Proceed to secure service request"
         >
           <span className="flex-1">Proceed to Service Request</span>
           <ArrowRight className="ml-2 h-4 w-4 shrink-0" />
@@ -293,6 +294,7 @@ export function AssistantChatWindow() {
             )}
             role="dialog"
             aria-labelledby="assistant-title"
+            aria-modal="true"
           >
             <Card className="w-full h-full flex flex-col shadow-2xl overflow-hidden border-2 border-primary/10">
               <motion.div
@@ -334,7 +336,7 @@ export function AssistantChatWindow() {
                 <ScrollArea className="h-full" ref={scrollAreaRef} style={{ overscrollBehavior: 'contain' }}>
                   <div className="p-4 space-y-4">
                      <div className={cn('flex items-start gap-3', 'justify-start')}>
-                       <AvatarIcon><Bot className="h-5 w-5" aria-hidden="true" /></AvatarIcon>
+                       <AvatarIcon aria-hidden="true"><Bot className="h-5 w-5" /></AvatarIcon>
                        <div className="flex flex-col gap-2 max-w-[85%]">
                           <div className={cn('rounded-2xl px-4 py-3', 'prose prose-sm max-w-full break-words shadow-sm bg-muted/50 border')}>
                             <ReactMarkdown>Welcome to the Letnix IT Marketplace! How can I help you find or compare services today?</ReactMarkdown>
@@ -343,7 +345,7 @@ export function AssistantChatWindow() {
                      </div>
                     {messages.map((msg) => (
                       <div key={msg.id} className={cn('flex w-full items-start gap-3', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
-                        {msg.role === 'model' && <AvatarIcon><Bot className="h-5 w-5 text-primary" aria-hidden="true" /></AvatarIcon>}
+                        {msg.role === 'model' && <AvatarIcon aria-hidden="true"><Bot className="h-5 w-5 text-primary" /></AvatarIcon>}
                         <div className="flex flex-col gap-1 items-start w-full max-w-[85%]">
                           {msg.audio && (
                             <audio controls src={msg.audio} className="w-full h-10 mb-2">
@@ -366,12 +368,12 @@ export function AssistantChatWindow() {
                             ))}
                           </div>
                         </div>
-                        {msg.role === 'user' && <AvatarIcon className="bg-primary/10 border-primary/20"><User className="h-5 w-5 text-primary" aria-hidden="true" /></AvatarIcon>}
+                        {msg.role === 'user' && <AvatarIcon className="bg-primary/10 border-primary/20" aria-hidden="true"><User className="h-5 w-5 text-primary" /></AvatarIcon>}
                       </div>
                     ))}
                     {isPending && (
-                        <div className="flex gap-3 justify-start">
-                             <AvatarIcon><Bot className="h-5 w-5 text-primary animate-pulse" aria-hidden="true" /></AvatarIcon>
+                        <div className="flex gap-3 justify-start" aria-busy="true">
+                             <AvatarIcon aria-hidden="true"><Bot className="h-5 w-5 text-primary animate-pulse" /></AvatarIcon>
                              <div className="rounded-2xl px-4 py-3 bg-muted/50 border flex items-center">
                                 <Loader2 className="h-5 w-5 animate-spin text-primary/40" aria-label="Assistant is thinking" />
                              </div>
